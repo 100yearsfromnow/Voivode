@@ -1,0 +1,37 @@
+// A "run" is one whole reign, from day 1 until Vlad wins or falls.
+// Everything that must carry over from one day to the next lives in this one object,
+// which the court and the siege hand back and forth.
+import rules from '../data/court.json';
+
+// Returns a fresh run: day 1, starting loyalty, an empty hill and empty statistics.
+export function newRun ()
+{
+    return {
+        day: 1,
+        loyalty: rules.loyalty.start,
+
+        // The hill: one entry per standing stake (see makeStake below).
+        stakes: [],
+
+        // Numbers for the summary card at the end of the run.
+        stats: {
+            impaled: 0,          // prisoners impaled in total
+            innocentsImpaled: 0, // of those, how many were innocent
+            bestCombo: null      // { name, gain }: the combo that added the most score at once
+        }
+    };
+}
+
+// Turns an impaled prisoner into a stake for the hill.
+// `day` is the day it went up. `sieges` counts how many sieges it has stood through
+// (0 = brand new); src/data/siege.json says how much it scores at each one.
+export function makeStake (prisoner, day)
+{
+    return {
+        type: prisoner.type,
+        name: prisoner.name,
+        chips: prisoner.chips,
+        day: day,
+        sieges: 0
+    };
+}

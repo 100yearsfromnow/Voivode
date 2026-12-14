@@ -2,23 +2,27 @@
 // Greybox version: plain boxes and pixel text, no art yet.
 //
 // Screen layout (270 x 480), top to bottom:
+//   the hill: one small mark per standing stake
 //   loyalty pips and day counter
+//   tonight's army and its Resolve (the score needed to beat it)
 //   hourglass bar (time left for this prisoner)
 //   prisoner box: type and plea
 //   evidence cards (tap to enlarge)
 //   red pot (spare)   warrant   black pot (impale)
 //
 // All numbers that tune the game (timer, chances, loyalty) are in src/data/court.json.
-// All prisoner text is in src/data/prisoners.json.
+// All prisoner text is in src/data/prisoners.json, the armies in src/data/armies.json.
 import Phaser from 'phaser';
 import { addPixelText, addPixelParagraph } from '../ui/pixelFont.js';
 import { addButton } from '../ui/button.js';
 import { makePrisoner } from '../court/makePrisoner.js';
+import { newRun, makeStake } from '../court/newRun.js';
 import palette from '../data/palette.json';
 import prisonerData from '../data/prisoners.json';
 import rules from '../data/court.json';
+import armyData from '../data/armies.json';
 import effects from '../data/effects.json';
-import { spray, drip, splat, pick } from '../effects/blood.js';
+import { spray, drip, splat, pick, hillDrip } from '../effects/blood.js';
 import { playCutaway } from '../effects/cutaway.js';
 import { ditherTexture } from '../effects/redDither.js';
 
@@ -27,9 +31,11 @@ const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
 // Where things sit on the screen. Kept together so the layout is easy to change.
 const LAYOUT = {
-    pipsY: 10,
-    hourglassY: 24,
-    prisonerBox: { x: 135, y: 132, width: 250, height: 196 },
+    hillY: 6,
+    pipsY: 20,
+    armyY: 32,
+    hourglassY: 42,
+    prisonerBox: { x: 135, y: 140, width: 250, height: 180 },
     cardsY: 284,
     cardHeight: 88,
     warrant: { x: 135, y: 392, width: 110, height: 74 },
@@ -52,14 +58,16 @@ export class CourtScene extends Phaser.Scene
     }
 
     // init runs every time the scene starts. `data` is what the last scene passed in:
-    // the siege screen passes { day, loyalty } to carry them into the next day.
+    // the siege screen passes { run } to carry the reign into the next day.
+    // With no run (a new game, or RESTART), a fresh one is made.
     init (data = {})
     {
-        this.day = data.day ?? 1;
-        this.loyalty = data.loyalty ?? rules.loyalty.start;
+        this.run = data.run ?? newRun();
+        this.day = this.run.day;
+        this.loyalty = this.run.loyalty;
 
         this.prisonerNumber = 0;  // which prisoner of the day (1 to 5)
-        this.impaled = [];        // today's impaled prisoners, for the siege screen
+        this.verdicts = [];       // today's verdicts in order, for the combos at the siege
         this.prisoner = null;     // the prisoner being judged right now
         this.timeLeft = 0;        // seconds left on the hourglass
 
@@ -73,7 +81,9 @@ export class CourtScene extends Phaser.Scene
     {
         this.cameras.main.setBackgroundColor(palette.night);
 
+        this.drawHill();
         this.createLoyaltyPips();
+        this.drawArmy();
         this.createHourglass();
         this.createWarrant();
 
@@ -103,6 +113,45 @@ export class CourtScene extends Phaser.Scene
             // Out of time: the prisoner goes free and the boyars think you are weak.
             this.giveVerdict('timeRunsOut');
         }
+    }
+
+    // ---------------------------------------------------------------- Hill and army
+
+    // A thin strip at the very top: one small upright mark per standing stake.
+    // Fresh stakes (put up today, full Chips tonight) are pale bone.
+    // Rotting stakes (they stood through one siege already, half Chips tonight) are brown.
+    drawHill ()
+    {
+        if (this.hill)
+        {
+            this.hill.destroy();
+        }
+
+        const y = LAYOUT.hillY;
+        const parts = [];
+
+        parts.push(this.add.rectangle(135, y, 270, 12, toNumber(palette.earth)));
+        parts.push(addPixelText(this, 14, y, 'HILL', palette.brass, 1));
+
+        this.run.stakes.forEach((stake, index) =>
+        {
+            const color = stake.sieges === 0 ? palette.bone : palette.wood;
+            parts.push(this.add.rectangle(34 + index * 5, y, 2, 8, toNumber(color)));
+        });
+
+        const count = String(this.run.stakes.length);
+        parts.push(addPixelText(this, 262, y, count, palette.bone, 1).setOrigin(1, 0.5));
+
+        this.hill = this.add.container(0, 0, parts);
+    }
+
+    // One line saying who attacks tonight and how much score it takes to beat them.
+    drawArmy ()
+    {
+        const army = armyData.armies[this.day - 1];
+        const label = `${army.name}  RESOLVE ${army.resolve}`;
+
+        addPixelText(this, 135, LAYOUT.armyY, label, palette.fire, 1);
     }
 
     // ---------------------------------------------------------------- Loyalty
@@ -192,7 +241,9 @@ export class CourtScene extends Phaser.Scene
 
         if (this.prisonerNumber > rules.prisonersPerDay)
         {
-            this.scene.start('Siege', { day: this.day, loyalty: this.loyalty, impaled: this.impaled });
+            // Save today's loyalty into the run, then off to the siege.
+            this.run.loyalty = this.loyalty;
+            this.scene.start('Siege', { run: this.run, verdicts: this.verdicts });
             return;
         }
 
@@ -401,6 +452,22 @@ export class CourtScene extends Phaser.Scene
         // Blood splats on the desk. They stay all day.
         this.splats = this.add.container(0, 0);
         this.splats.setDepth(DEPTH.splats);
+
+        // Drips under the stake marks on the hill strip. They get their own layer because
+        // drawHill() throws the whole strip away and redraws it each time a stake is added.
+        this.hillDrips = this.add.container(0, 0);
+        this.hillDrips.setDepth(DEPTH.seal);
+    }
+
+    // A small red drip runs down from the newest stake mark on the hill strip.
+    // The marks are drawn in drawHill(): 2 x 8 pixels, centred at x = 34 + index * 5.
+    dripOnNewStake ()
+    {
+        const index = this.run.stakes.length - 1;
+        const x = 34 + index * 5;
+        const markBottom = LAYOUT.hillY + 4;
+
+        hillDrip(this, x, markBottom - 1, this.hillDrips);
     }
 
     // The black seal has landed: blood sprays and drips, then the cutaway, then the verdict.
@@ -504,6 +571,9 @@ export class CourtScene extends Phaser.Scene
 
         const prisoner = this.prisoner;
 
+        // Remember the verdict, in order: combos at the siege look at this list.
+        this.verdicts.push({ verdict: verdict, type: prisoner.type, guilty: prisoner.guilty });
+
         if (verdict === 'spare')
         {
             this.changeLoyalty(rules.loyalty.spare);
@@ -514,10 +584,15 @@ export class CourtScene extends Phaser.Scene
         }
         else if (verdict === 'impale')
         {
-            this.impaled.push(prisoner);
+            // The prisoner becomes a stake on the hill.
+            this.run.stakes.push(makeStake(prisoner, this.day));
+            this.run.stats.impaled += 1;
+            this.drawHill();
+            this.dripOnNewStake();
 
             if (!prisoner.guilty)
             {
+                this.run.stats.innocentsImpaled += 1;
                 this.changeLoyalty(rules.loyalty.impaleInnocent);
             }
         }

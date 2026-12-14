@@ -1,0 +1,69 @@
+{
+  "_about": "Combos are triggered by the order of the day's verdicts. 'rule' says what has to happen (the kinds are explained in '_rules'); 'effect' says what the combo gives. Effects are applied in this order at the siege: all +chips first, then all +mult, then all xmult. 'loyalty' is added after the siege. Each combo can trigger at most once per siege. Prisoner types are the 'id' values in prisoners.json.",
+  "_rules": {
+    "impaledCount": "At least 'count' prisoners of 'type' impaled today.",
+    "impaledInARow": "The prisoners in 'types' impaled one straight after another, in that order (no other prisoner judged between them).",
+    "impaledSameDay": "Every type in 'types' impaled at least once today, in any order.",
+    "impaledAllGuilty": "At least 'count' prisoners impaled today, and every one of them guilty.",
+    "sparedInARow": "'count' prisoners spared one straight after another. Running out of time does not count and breaks the run.",
+    "stakesStanding": "At least 'count' stakes standing on the hill at the siege (old and new)."
+  },
+  "combos": [
+    {
+      "id": "purge",
+      "name": "Purge",
+      "description": "3 Boyars impaled in one day",
+      "rule": { "kind": "impaledCount", "type": "boyar", "count": 3 },
+      "effect": { "addMult": 3 }
+    },
+    {
+      "id": "message_to_the_sultan",
+      "name": "Message to the Sultan",
+      "description": "An Envoy impaled right after a Spy",
+      "rule": { "kind": "impaledInARow", "types": [ "spy", "ottoman_envoy" ] },
+      "effect": { "timesMult": 2 }
+    },
+    {
+      "id": "merchants_toll",
+      "name": "Merchants' Toll",
+      "description": "2 Saxon merchants impaled in a row",
+      "rule": { "kind": "impaledInARow", "types": [ "saxon_merchant", "saxon_merchant" ] },
+      "effect": { "chips": 40 }
+    },
+    {
+      "id": "clean_streets",
+      "name": "Clean Streets",
+      "description": "A Thief and a Beggar impaled the same day",
+      "rule": { "kind": "impaledSameDay", "types": [ "thief", "beggar" ] },
+      "effect": { "addMult": 2, "loyalty": -1 }
+    },
+    {
+      "id": "iron_justice",
+      "name": "Iron Justice",
+      "description": "5 impaled in a day, all guilty",
+      "rule": { "kind": "impaledAllGuilty", "count": 5 },
+      "effect": { "timesMult": 1.5 }
+    },
+    {
+      "id": "princes_mercy",
+      "name": "Prince's Mercy",
+      "description": "3 spared in a row",
+      "rule": { "kind": "sparedInARow", "count": 3 },
+      "effect": { "loyalty": 2 }
+    },
+    {
+      "id": "holy_wrath",
+      "name": "Holy Wrath",
+      "description": "A Priest impaled",
+      "rule": { "kind": "impaledCount", "type": "priest", "count": 1 },
+      "effect": { "timesMult": 3, "loyalty": -3 }
+    },
+    {
+      "id": "forest_of_the_impaled",
+      "name": "Forest of the Impaled",
+      "description": "10 or more stakes standing at the siege",
+      "rule": { "kind": "stakesStanding", "count": 10 },
+      "effect": { "timesMult": 2 }
+    }
+  ]
+}
