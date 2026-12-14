@@ -1,0 +1,26 @@
+{
+  "name": "voivode",
+  "version": "0.1.0",
+  "description": "Voivode: a portrait pixel-art roguelike about Vlad III.",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/100yearsfromnow/Voivode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/100yearsfromnow/Voivode/issues"
+  },
+  "homepage": "https://github.com/100yearsfromnow/Voivode#readme",
+  "dependencies": {
+    "phaser": "^4.3.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.3"
+  },
+  "private": true,
+  "type": "module"
+}
