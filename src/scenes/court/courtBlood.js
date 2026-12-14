@@ -1,16 +1,16 @@
-// Blood in the court: spray from the IMPALE seal, drips, splats on the desk, and the
+// Blood in the court: spray from the IMPALE wax on the prisoner, drips on the hill, splats on the desk, and the
 // background getting redder with each impaling. All of it is cleared at dawn, because the
 // court scene starts afresh each day. The bigger the BLOODLUST streak, the bigger the
 // spray and the more drips and splats (bloodGrowth in bloodlust.js), and the redder the light.
 // Timings, counts and colours are in src/data/effects.json.
 // In REDUCED gore, the helpers in src/effects/blood.js swap blood for dark dust.
 import Phaser from 'phaser';
-import { spray, drip, splat, pick, hillDrip } from '../../effects/blood.js';
+import { spray, splat, pick, hillDrip } from '../../effects/blood.js';
 import { ditherTexture } from '../../effects/redDither.js';
 import effects from '../../data/effects.json';
 import { bloodGrowth } from './bloodlust.js';
 import { stakeSpot } from './courtArt.js';
-import { LAYOUT, DEPTH } from './layout.js';
+import { DEPTH } from './layout.js';
 import { animateVerdict } from './seals.js';
 import { giveVerdict } from './verdicts.js';
 
@@ -43,11 +43,11 @@ export function dripOnNewStake (scene)
     hillDrip(scene, spot.x, spot.y - 8, scene.hillDrips);
 }
 
-// The black seal has landed: blood sprays and drips on the desk while the prisoner is
-// impaled in the top half. When that ends, the verdict (and the new stake on the hill).
-export function impale (scene)
+// The black seal's wax has landed on the prisoner at (x, y): blood sprays out from there,
+// and the desk gets splats, while the prisoner is impaled. When that ends, the verdict
+// (and the new stake on the hill).
+export function impale (scene, x, y)
 {
-    const w = LAYOUT.warrant;
     const stampSettings = effects.stamp;
 
     // This impaling adds 1 to the streak: the blood grows with it. The burst on the
@@ -56,19 +56,17 @@ export function impale (scene)
     const growth = bloodGrowth(streak);
     scene.bloodGrowth = growth;
 
-    // Blood sprays out from the seal. Wherever a drop lands on the desk, it leaves a splat.
-    // A bigger streak throws more drops, further.
-    spray(scene, w.x, w.y + LAYOUT.waxY, {
+    // Blood sprays out from the wax mark. Wherever a drop lands on the desk, it leaves a
+    // splat. A bigger streak throws more drops, further.
+    spray(scene, x, y, {
         count: Math.round(stampSettings.sprayCount * growth),
         distance: stampSettings.sprayDistance.map((d) => Math.round(d * (1 + (growth - 1) / 2))),
         ms: stampSettings.sprayMs,
         pixelSize: stampSettings.pixelSize
     }, {
         depth: DEPTH.spray,
-        onLand: (x, y) => addSplat(scene, x, y)
+        onLand: (landX, landY) => addSplat(scene, landX, landY)
     });
-
-    dripDownWarrant(scene, streak);
 
     // A few more splats around the desk, so the mess grows with each impaling.
     const extra = Math.round(pick(effects.buildUp.extraSplatsPerImpaling) * growth);
@@ -76,42 +74,14 @@ export function impale (scene)
 
     for (let i = 0; i < extra; i++)
     {
-        const x = Phaser.Math.Between(desk.x, desk.x + desk.width);
-        const y = Phaser.Math.Between(desk.y, desk.y + desk.height);
-        addSplat(scene, x, y);
+        const splatX = Phaser.Math.Between(desk.x, desk.x + desk.width);
+        const splatY = Phaser.Math.Between(desk.y, desk.y + desk.height);
+        addSplat(scene, splatX, splatY);
     }
 
     // The impaling animation. When it ends, the truth is shown as usual (and the court
     // gets redder: see drawRedLight, called after every verdict).
     animateVerdict(scene, 'impale', () => giveVerdict(scene, 'impale'));
-}
-
-// 2 or 3 drips run from the bottom of the wax seal down the warrant paper, and more as
-// the streak grows. They belong to this prisoner's warrant, so they are cleared with it.
-export function dripDownWarrant (scene, streak)
-{
-    const w = LAYOUT.warrant;
-    const sealRadius = 21; // the wax mark (see stamp in seals.js)
-    const centreY = w.y + LAYOUT.waxY;
-    const warrantBottom = w.y + w.height / 2 - 3;
-    const bloodlust = effects.bloodlust;
-    const drips = Math.min(bloodlust.maxDrips, pick(effects.stamp.drips) + Math.floor(streak * bloodlust.extraDripsPerStreak));
-
-    for (let i = 0; i < drips; i++)
-    {
-        // Pick a spot along the bottom edge of the round seal...
-        const offset = Phaser.Math.Between(-16, 16);
-        const x = w.x + offset;
-        const y = Math.round(centreY + Math.sqrt(sealRadius * sealRadius - offset * offset)) - 1;
-
-        // ...and run down from there, but never past the bottom of the warrant.
-        const length = Math.min(pick(effects.stamp.dripLength), warrantBottom - y);
-
-        if (length > 1)
-        {
-            drip(scene, x, y, length, pick(effects.stamp.dripMs), scene.prisonerParts);
-        }
-    }
 }
 
 // Leaves a blood splat at (x, y), but only on the desk area.

@@ -14,13 +14,13 @@
       "kind": "tell",
       "text": "Royal letters use red wax. Any other colour is fake.",
       "lines": [
-        { "types": "all", "obey": "A royal letter with red wax.", "break": "A royal letter with green wax." },
-        { "types": "all", "odd": true, "obey": "An order to open the gates at night. Red wax.", "break": "An order to open the gates at night. Black wax." },
-        { "types": [ "saxon_merchant" ], "obey": "A royal permit to sell salt. Red wax.", "break": "A royal permit to sell salt. Green wax." },
-        { "types": [ "boyar" ], "obey": "A royal paper for his lands. Red wax.", "break": "A royal paper for his lands. Black wax." },
-        { "types": [ "priest" ], "obey": "A royal gift to his church. Red wax.", "break": "A royal gift to his church. Black wax." },
-        { "types": [ "pretenders_man" ], "odd": true, "obey": "A royal letter: Dan is a traitor. Red wax.", "break": "A royal letter: Dan is a friend. Black wax." },
-        { "types": [ "ottoman_envoy" ], "obey": "A royal letter of safe travel. Red wax.", "break": "A royal letter of safe travel. Green wax." }
+        { "types": "all", "obey": "A royal letter with red wax.", "break": "A royal letter with green wax.", "object": "letter", "breakObject": "letter_green" },
+        { "types": "all", "odd": true, "obey": "An order to open the gates at night. Red wax.", "break": "An order to open the gates at night. Black wax.", "object": "letter", "breakObject": "letter_black" },
+        { "types": [ "saxon_merchant" ], "obey": "A royal permit to sell salt. Red wax.", "break": "A royal permit to sell salt. Green wax.", "object": "letter", "breakObject": "letter_green" },
+        { "types": [ "boyar" ], "obey": "A royal paper for his lands. Red wax.", "break": "A royal paper for his lands. Black wax.", "object": "letter", "breakObject": "letter_black" },
+        { "types": [ "priest" ], "obey": "A royal gift to his church. Red wax.", "break": "A royal gift to his church. Black wax.", "object": "letter", "breakObject": "letter_black" },
+        { "types": [ "pretenders_man" ], "odd": true, "obey": "A royal letter: Dan is a traitor. Red wax.", "break": "A royal letter: Dan is a friend. Black wax.", "object": "letter", "breakObject": "letter_black" },
+        { "types": [ "ottoman_envoy" ], "obey": "A royal letter of safe travel. Red wax.", "break": "A royal letter of safe travel. Green wax.", "object": "letter", "breakObject": "letter_green" }
       ]
     },
     {
@@ -28,11 +28,11 @@
       "kind": "tell",
       "text": "Coins with the Sultan's mark mean treason.",
       "lines": [
-        { "types": "all", "obey": "A purse of plain local coins.", "break": "A purse of coins with the Sultan's mark." },
-        { "types": "all", "except": [ "priest" ], "odd": true, "obey": "A big purse of Hungarian gold. Too much!", "break": "A big purse of gold with the Sultan's mark." },
-        { "types": [ "beggar" ], "obey": "A bowl with two copper coins.", "break": "A bowl hiding a coin with the Sultan's mark." },
-        { "types": [ "ottoman_envoy" ], "odd": true, "obey": "A Turkish purse full of local silver.", "break": "A Turkish purse of coins with the Sultan's mark." },
-        { "types": [ "thief" ], "obey": "A stolen loaf. A copper coin.", "break": "A stolen loaf. A coin with the Sultan's mark." }
+        { "types": "all", "obey": "A purse of plain local coins.", "break": "A purse of coins with the Sultan's mark.", "object": "purse", "breakObject": "sultan_coin" },
+        { "types": "all", "except": [ "priest" ], "odd": true, "obey": "A big purse of Hungarian gold. Too much!", "break": "A big purse of gold with the Sultan's mark.", "object": "purse", "breakObject": "sultan_coin" },
+        { "types": [ "beggar" ], "obey": "A bowl with two copper coins.", "break": "A bowl hiding a coin with the Sultan's mark.", "object": "coin_copper", "breakObject": "sultan_coin" },
+        { "types": [ "ottoman_envoy" ], "odd": true, "obey": "A Turkish purse full of local silver.", "break": "A Turkish purse of coins with the Sultan's mark.", "object": "purse", "breakObject": "sultan_coin" },
+        { "types": [ "thief" ], "obey": "A stolen loaf. A copper coin.", "break": "A stolen loaf. A coin with the Sultan's mark.", "object": "coin_copper", "breakObject": "sultan_coin" }
       ]
     },
     {
@@ -40,9 +40,9 @@
       "kind": "tell",
       "text": "Saxon goods need a Brasov toll mark. No mark means smuggling.",
       "lines": [
-        { "types": [ "saxon_merchant" ], "obey": "Salt wagons with the Brasov toll mark.", "break": "Salt wagons with no toll mark." },
-        { "types": [ "saxon_merchant" ], "odd": true, "obey": "Barrels of gunpowder with the Brasov toll mark.", "break": "Barrels of gunpowder with no toll mark." },
-        { "types": [ "saxon_merchant" ], "obey": "Cloth with the Brasov toll mark.", "break": "Cloth with the toll mark cut off." }
+        { "types": [ "saxon_merchant" ], "obey": "Salt wagons with the Brasov toll mark.", "break": "Salt wagons with no toll mark.", "object": "toll_tag", "breakObject": "toll_tag_blank" },
+        { "types": [ "saxon_merchant" ], "odd": true, "obey": "Barrels of gunpowder with the Brasov toll mark.", "break": "Barrels of gunpowder with no toll mark.", "object": "toll_tag", "breakObject": "toll_tag_blank" },
+        { "types": [ "saxon_merchant" ], "obey": "Cloth with the Brasov toll mark.", "break": "Cloth with the toll mark cut off.", "object": "toll_tag", "breakObject": "toll_tag_blank" }
       ]
     },
     {
@@ -50,8 +50,8 @@
       "kind": "tell",
       "text": "Nobles wear rings with their own family crest.",
       "lines": [
-        { "types": [ "boyar" ], "obey": "A gold ring with his own family crest.", "break": "A gold ring with another family's crest." },
-        { "types": [ "boyar" ], "odd": true, "obey": "A ring with his own crest. Covered in blood.", "break": "A ring with another family's crest. Covered in blood." }
+        { "types": [ "boyar" ], "obey": "A gold ring with his own family crest.", "break": "A gold ring with another family's crest.", "object": "ring", "breakObject": "ring_other" },
+        { "types": [ "boyar" ], "odd": true, "obey": "A ring with his own crest. Covered in blood.", "break": "A ring with another family's crest. Covered in blood.", "object": "ring", "breakObject": "ring_other" }
       ]
     },
     {
@@ -59,9 +59,9 @@
       "kind": "tell",
       "text": "Priests carry no gold.",
       "lines": [
-        { "types": [ "priest" ], "obey": "Money for the poor, all copper coins.", "break": "Money for the poor. Some gold coins." },
-        { "types": [ "priest" ], "odd": true, "obey": "A heavy silver cross with red stones.", "break": "A heavy gold cross with red stones." },
-        { "types": [ "priest" ], "obey": "A prayer book with a plain wood cover.", "break": "A prayer book with a gold cover." }
+        { "types": [ "priest" ], "obey": "Money for the poor, all copper coins.", "break": "Money for the poor. Some gold coins.", "object": "coin_copper", "breakObject": "coin" },
+        { "types": [ "priest" ], "odd": true, "obey": "A heavy silver cross with red stones.", "break": "A heavy gold cross with red stones.", "object": "rosary_silver", "breakObject": "rosary" },
+        { "types": [ "priest" ], "obey": "A prayer book with a plain wood cover.", "break": "A prayer book with a gold cover.", "object": "book", "breakObject": "book_gold" }
       ]
     },
     {
@@ -69,11 +69,11 @@
       "kind": "tell",
       "text": "A letter has one handwriting. Two means a fake.",
       "lines": [
-        { "types": "all", "obey": "A letter home in one handwriting.", "break": "A letter home in two handwritings." },
-        { "types": [ "spy" ], "odd": true, "obey": "Notes on the city walls. One handwriting.", "break": "Notes on the city walls. Two handwritings." },
-        { "types": [ "ottoman_envoy" ], "obey": "A peace letter from the Sultan. One handwriting.", "break": "A peace letter from the Sultan. Two handwritings." },
-        { "types": [ "boyar" ], "obey": "A letter to the council. One handwriting.", "break": "A letter to the council. Two handwritings." },
-        { "types": [ "thief" ], "odd": true, "obey": "A money note for 100 gold. One handwriting.", "break": "A money note for 100 gold. Two handwritings." }
+        { "types": "all", "obey": "A letter home in one handwriting.", "break": "A letter home in two handwritings.", "object": "letter" },
+        { "types": [ "spy" ], "odd": true, "obey": "Notes on the city walls. One handwriting.", "break": "Notes on the city walls. Two handwritings.", "object": "scroll" },
+        { "types": [ "ottoman_envoy" ], "obey": "A peace letter from the Sultan. One handwriting.", "break": "A peace letter from the Sultan. Two handwritings.", "object": "scroll" },
+        { "types": [ "boyar" ], "obey": "A letter to the council. One handwriting.", "break": "A letter to the council. Two handwritings.", "object": "letter" },
+        { "types": [ "thief" ], "odd": true, "obey": "A money note for 100 gold. One handwriting.", "break": "A money note for 100 gold. Two handwritings.", "object": "scroll" }
       ]
     },
     {
@@ -81,9 +81,9 @@
       "kind": "tell",
       "text": "Southerners need a pass signed by you.",
       "lines": [
-        { "types": [ "ottoman_envoy" ], "obey": "A river pass, signed by you.", "break": "A river pass, signed by a Turkish lord." },
-        { "types": [ "spy", "beggar", "thief", "pretenders_man" ], "odd": true, "obey": "Dusty boots from the south. A pass signed by you.", "break": "Dusty boots from the south. No pass." },
-        { "types": [ "spy" ], "obey": "A southern pilgrim pass, signed by you.", "break": "A southern pilgrim pass, not signed." }
+        { "types": [ "ottoman_envoy" ], "obey": "A river pass, signed by you.", "break": "A river pass, signed by a Turkish lord.", "object": "pass", "breakObject": "pass_forged" },
+        { "types": [ "spy", "beggar", "thief", "pretenders_man" ], "odd": true, "obey": "Dusty boots from the south. A pass signed by you.", "break": "Dusty boots from the south. No pass.", "object": "pass", "breakObject": "boots" },
+        { "types": [ "spy" ], "obey": "A southern pilgrim pass, signed by you.", "break": "A southern pilgrim pass, not signed.", "object": "pass", "breakObject": "pass_unsigned" }
       ]
     },
     {
@@ -91,9 +91,10 @@
       "kind": "sworn",
       "text": "A dragon token marks your loyal man. Staking him is like killing an innocent.",
       "lines": [
-        { "types": "all", "obey": "A dragon token on a leather cord." },
-        { "types": "all", "obey": "A dragon token sewn in his collar." }
+        { "types": "all", "obey": "A dragon token on a leather cord.", "object": "dragon_token" },
+        { "types": "all", "obey": "A dragon token sewn in his collar.", "object": "dragon_token" }
       ]
     }
-  ]
+  ],
+  "_object": "Each line names the 'object' that lies on the desk for it (see src/data/evidenceObjects.json). 'breakObject' is the object for the break version when it looks different (a green-wax letter, a Sultan's coin)."
 }

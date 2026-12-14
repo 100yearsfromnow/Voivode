@@ -7,23 +7,19 @@ import { addPixelText, addPixelParagraph } from '../../ui/pixelFont.js';
 import palette from '../../data/palette.json';
 import { LAYOUT, DEPTH } from './layout.js';
 
-// The rulebook lies on the desk: the book picture is the button. Its name sits on a
-// dark strip across the book, in two big lines (RULE / BOOK), so it is easy to read.
+// The rulebook lies open on the desk: the book picture is the button, with a small
+// RULES under it.
 export function createRulebookButton (scene)
 {
     const b = LAYOUT.rulebook;
 
-    const book = scene.add.image(b.x, b.y, 'rulebook');
+    const book = scene.add.image(b.x, b.y, 'rulebook_open');
     book.setInteractive();
     book.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => openRulebook(scene));
 
-    const strip = scene.add.rectangle(b.x, b.y, 54, 36, toNumber(palette.night));
-    strip.setStrokeStyle(1, toNumber(palette.gold));
-    const top = addPixelText(scene, b.x, b.y - 8, 'RULE', palette.bone, 2);
-    const bottom = addPixelText(scene, b.x, b.y + 8, 'BOOK', palette.bone, 2);
+    const label = addPixelText(scene, b.x, b.labelY, 'RULES', palette.gold, 1);
 
-    // The words go in last, so they are drawn on top of the book.
-    scene.rulebookButton = scene.add.container(0, 0, [ book, strip, top, bottom ]);
+    scene.rulebookButton = scene.add.container(0, 0, [ book, label ]).setDepth(DEPTH.objects);
 }
 
 // Opens the rulebook over the court. Tap anywhere to close it.

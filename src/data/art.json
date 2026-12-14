@@ -13,9 +13,17 @@
             "width": 96,
             "height": 194
         },
-        "desk_top": {
+        "desk_surface": {
             "width": 360,
-            "height": 320
+            "height": 95
+        },
+        "desk_front": {
+            "width": 360,
+            "height": 128
+        },
+        "desk_near": {
+            "width": 360,
+            "height": 117
         },
         "pot_red": {
             "width": 47,
@@ -46,32 +54,92 @@
             "height": 74
         },
         "hand_left": {
-            "width": 88,
-            "height": 96
+            "width": 133,
+            "height": 143
         },
         "hand_right": {
-            "width": 94,
-            "height": 95
+            "width": 141,
+            "height": 142
         },
         "hand_seal": {
-            "width": 127,
-            "height": 107
+            "width": 191,
+            "height": 161
         },
         "boyar_kneel": {
-            "width": 101,
-            "height": 131
+            "width": 146,
+            "height": 188
         },
         "boyar_jolt": {
-            "width": 132,
-            "height": 144
+            "width": 189,
+            "height": 207
         },
         "boyar_slump": {
-            "width": 110,
-            "height": 112
+            "width": 159,
+            "height": 163
         },
         "boyar_walk": {
-            "width": 95,
-            "height": 148
+            "width": 137,
+            "height": 212
+        },
+        "obj_letter": {
+            "width": 47,
+            "height": 33
+        },
+        "obj_scroll": {
+            "width": 51,
+            "height": 43
+        },
+        "obj_purse": {
+            "width": 50,
+            "height": 43
+        },
+        "obj_coin": {
+            "width": 31,
+            "height": 30
+        },
+        "obj_ring": {
+            "width": 33,
+            "height": 27
+        },
+        "obj_map": {
+            "width": 56,
+            "height": 27
+        },
+        "obj_rosary": {
+            "width": 37,
+            "height": 41
+        },
+        "obj_coins": {
+            "width": 44,
+            "height": 31
+        },
+        "obj_stakes": {
+            "width": 49,
+            "height": 36
+        },
+        "hourglass": {
+            "width": 43,
+            "height": 78
+        },
+        "rulebook_open": {
+            "width": 72,
+            "height": 44
+        },
+        "clue_sultan_coin": {
+            "width": 36,
+            "height": 36
+        },
+        "clue_dragon": {
+            "width": 37,
+            "height": 43
+        },
+        "clue_pass": {
+            "width": 59,
+            "height": 32
+        },
+        "clue_toll_tag": {
+            "width": 40,
+            "height": 45
         },
         "title_logo": {
             "width": 300,
@@ -80,6 +148,42 @@
         "pot_gold": {
             "width": 47,
             "height": 44
+        },
+        "hourglass_empty": {
+            "width": 43,
+            "height": 78
+        },
+        "obj_letter_green": {
+            "width": 47,
+            "height": 33
+        },
+        "obj_letter_black": {
+            "width": 47,
+            "height": 33
+        },
+        "obj_ring_other": {
+            "width": 33,
+            "height": 27
+        },
+        "obj_coin_copper": {
+            "width": 31,
+            "height": 30
+        },
+        "obj_rosary_silver": {
+            "width": 37,
+            "height": 41
+        },
+        "clue_toll_tag_blank": {
+            "width": 40,
+            "height": 45
+        },
+        "clue_pass_unsigned": {
+            "width": 59,
+            "height": 32
+        },
+        "clue_pass_real": {
+            "width": 59,
+            "height": 32
         }
     },
     "hallWindow": {

@@ -1,7 +1,7 @@
 // The court: Vlad judges prisoners one at a time, until the queue is empty or the sun sets.
 //
-// Each day 8 prisoners wait in a queue by the door (prisonersPerDay in src/data/court.json),
-// and a day lasts 75 seconds (dayLengthSeconds). The sun crosses the bar at the top and never
+// Each day 8 prisoners wait in the queue (prisonersPerDay in src/data/court.json), and a day
+// lasts 75 seconds (dayLengthSeconds). The sand in the hourglass on the desk runs and never
 // stops: it keeps moving while prisoners walk in, during verdict animations and while cards
 // are open. The day ends when the queue is empty or the sun sets, whichever comes first.
 // Judging fast means judging everyone; judging slowly means fewer mistakes. At sunset the
@@ -9,19 +9,22 @@
 //
 // This file only connects the pieces. Each job has its own file in src/scenes/court/:
 //   layout.js         where everything sits on the screen, and draw order
-//   hillStrip.js      the hill of stakes, grip pips, gold, day counter and tonight's army
-//   dayClock.js       the sun bar and sunset
-//   prisonerPanel.js  the prisoner, their name and plea, and bringing in the next prisoner
-//   queue.js          the door, and the prisoners still waiting by it today
-//   evidenceCards.js  the evidence cards, and reading one large
-//   seals.js          the warrant, the wax pots (SPARE, FINE, JAIL, IMPALE), and dragging a seal
+//   courtArt.js       the hall, the hill and stakes in its window, the desk, Vlad's hands
+//   hillStrip.js      the thin top bar: grip pips, the day, tonight's army; "2/8" under it
+//   dayClock.js       the hourglass (the day clock, with its candle) and sunset
+//   prisonerPanel.js  the prisoner, the speech scroll, the name plate, the next prisoner
+//   queue.js          how many prisoners are still waiting today
+//   evidenceCards.js  the evidence objects on the desk, and the close-up card
+//   deskThings.js     the chalice of blood (BLOODLUST) and the gold coins
+//   seals.js          the wax pots (SPARE, FINE, JAIL, IMPALE), dragging a seal onto the prisoner
 //   courtBlood.js     blood on the desk and the court getting redder
-//   rulebook.js       the RULEBOOK of decrees
-//   question.js       the QUESTION button and the prisoner's answer
-//   rings.js          the relic rings beside the warrant
-//   stakePile.js      the stakes left today on the desk, and locking IMPALE when they run out
+//   rulebook.js       the open RULEBOOK of decrees
+//   question.js       the ASK button and the prisoner's answer
+//   rings.js          Vlad's rings (the relics): tap a hand to see them
+//   stakePile.js      the bundle of today's stakes, and locking IMPALE when they run out
+//   tips.js           the small notes shown when you tap something on the desk
 //   verdicts.js       what a verdict does, the GUILTY/INNOCENT stamp, and the revolt
-//   bloodlust.js      the BLOODLUST streak: its counter, crows, red light, edge pulse, banners
+//   bloodlust.js      the BLOODLUST streak: the chalice, crows, red light, edge pulse, banners
 //   dawnCards.js      the cards shown at dawn (new decree, news, tonight's army)
 //
 // Every piece is a set of plain functions that take this scene as `scene`. What they draw
@@ -32,6 +35,7 @@
 // and what they did (src/consequences/consequences.js, numbers in src/data/consequences.json).
 //
 // Triple-tap the top-left corner to open the debug menu (src/debug/debugMenu.js).
+// The layout to match is art/reference/layout_target.png.
 //
 // All numbers that tune the game (day length, question cost, jail cells, chances, grip)
 // are in src/data/court.json.
@@ -52,13 +56,14 @@ import { drawCourtArt } from './court/courtArt.js';
 import { announceNewDecree, armyCard, showDawnCards } from './court/dawnCards.js';
 import { dayLengthToday, createSunBar, drawSun, sunset } from './court/dayClock.js';
 import { drawTellBorders } from './court/evidenceCards.js';
-import { drawHill, drawArmy, createGripPips, drawGripPips, drawGold } from './court/hillStrip.js';
-import { LAYOUT } from './court/layout.js';
+import { createChalice, drawGold } from './court/deskThings.js';
+import { drawHill, drawArmy, createGripPips, drawGripPips } from './court/hillStrip.js';
+import { LAYOUT, DEPTH } from './court/layout.js';
+import { createPrisonerTap } from './court/prisonerPanel.js';
 import { createQuestionButton, drawQuestionButton } from './court/question.js';
 import { drawRings } from './court/rings.js';
 import { createRulebookButton } from './court/rulebook.js';
-import { drawQueue } from './court/queue.js';
-import { createWarrant, createPot, createJailPot, createFinePot } from './court/seals.js';
+import { createPot, createJailPot, createFinePot } from './court/seals.js';
 import { drawStakePile } from './court/stakePile.js';
 import { afterVerdict, showRevolt } from './court/verdicts.js';
 
@@ -85,12 +90,19 @@ export class CourtScene extends Phaser.Scene
         this.crows = null;        // the crows over the hill (src/effects/crows.js); more with a bigger streak
         this.edgePulse = null;    // the red pulse round the screen edges, at a high streak
         this.crowLayer = null;    // what the crows fly in (left over from yesterday's court otherwise)
-        this.bloodlustTag = null; // the BLOODLUST counter under the top bar
 
         // The BLOODLUST streak (run.bloodlust) carries over from yesterday, but the banners
         // reached (and their siege bonuses) start afresh each day.
         this.run.bloodlustBanners = [];
         this.prisoner = null;     // the prisoner being judged right now
+
+        // Phaser keeps a scene's own fields when it starts again the next day, but the things
+        // they pointed at are gone. Forget them, so each piece draws its things afresh.
+        [ 'topBar', 'coinPile', 'goldText', 'stakePile', 'impaleLabel', 'jailLabel', 'tip',
+            'prisonerText', 'speechTimer', 'truthStamp', 'armyText', 'dayText', 'queueCount',
+            'debugGuilt', 'bigCard', 'rulebook', 'dawnCard', 'prisonerParts', 'stage' ]
+            .forEach((name) => { this[name] = null; });
+        this.handsTappable = false; // the new day's hands are not tappable yet (see rings.js)
         this.debugMenu = null;    // the debug menu, while it is open (it stops the sun)
 
         // The day clock. The Sand of Wallachia relic makes the day longer.
@@ -122,23 +134,26 @@ export class CourtScene extends Phaser.Scene
         // The hall, the hill in its window, the desk and Vlad's hands, behind everything else.
         drawCourtArt(this);
 
+        // The thin bar at the top: GRIP, DAY and tonight's ARMY.
         drawHill(this);
         createGripPips(this);
-        drawGold(this);
         drawArmy(this);
-        createSunBar(this);
-        createWarrant(this);
 
-        // The wax pots, in one row along the bottom: SPARE, FINE, JAIL, IMPALE.
-        createPot(this, LAYOUT.redPot, 'pot_red', 'spare', palette.red, 'SPARE');
+        // On the desk top: the chalice and coins, the RULEBOOK, the hourglass (the day clock).
+        createChalice(this);
+        drawGold(this);
+        createRulebookButton(this);
+        createSunBar(this);
+
+        // The wax pots, in one row on the near desk: SPARE, FINE, JAIL, IMPALE.
+        createPot(this, 'spare', 'pot_red', palette.red, 'SPARE');
         createFinePot(this);
         createJailPot(this);
-        this.impaleSeal = createPot(this, LAYOUT.blackPot, 'pot_black', 'impale', palette.iron, 'IMPALE');
-        drawStakePile(this); // the stakes left today; with none, the IMPALE seal is locked
+        this.impaleSeal = createPot(this, 'impale', 'pot_black', palette.iron, null);
+        drawStakePile(this); // the bundle of stakes left today; with none, IMPALE is locked
 
-        drawQueue(this);
-        drawRings(this);
-        createRulebookButton(this);
+        drawRings(this);     // tap a hand to see Vlad's rings (the relics)
+        createPrisonerTap(this);
         createQuestionButton(this);
 
         createBloodLayers(this);
@@ -173,8 +188,8 @@ export class CourtScene extends Phaser.Scene
     // Runs every frame. `delta` is how many milliseconds passed since the last frame.
     update (time, delta)
     {
-        // The sun starts when the first prisoner comes in (the dawn cards come before that) and
-        // then never stops: not while a prisoner walks in, not during a verdict animation, not
+        // The sand starts running when the first prisoner comes in (the dawn cards come before
+        // that) and then never stops: not while a prisoner walks in, not during a verdict animation, not
         // while a card or the rulebook is open. Only the debug menu stops it.
         if (!this.dayStarted || this.debugMenu)
         {
@@ -268,7 +283,7 @@ export class CourtScene extends Phaser.Scene
             this.run.relics.push(id);
         }
 
-        // Show the change: the rings, the Golden Cup's border on today's cards, and the
+        // Show the change: the rings, the Golden Cup's frame on today's evidence, and the
         // army's STRENGTH (the Sultan's Nightmare lowers it).
         drawRings(this);
         drawTellBorders(this);
@@ -336,7 +351,7 @@ export class CourtScene extends Phaser.Scene
             return;
         }
 
-        const box = LAYOUT.prisonerBox;
+        const spot = LAYOUT.debugGuilt;
         let word = this.prisoner.guilty ? 'GUILTY' : 'INNOCENT';
         const color = this.prisoner.guilty ? palette.red : palette.bone;
 
@@ -345,7 +360,7 @@ export class CourtScene extends Phaser.Scene
             word += ' LOYAL';
         }
 
-        this.debugGuilt = addPixelText(this, box.x + box.width / 2 - 5, LAYOUT.bloodlust.y, word, color, 1);
-        this.debugGuilt.setOrigin(1, 0.5);
+        this.debugGuilt = addPixelText(this, spot.x, spot.y, word, color, 1);
+        this.debugGuilt.setOrigin(1, 0.5).setDepth(DEPTH.words);
     }
 }

@@ -8,6 +8,9 @@
 //     line in its 'obey' version (some of those look odd on purpose but are fine).
 //   - An innocent prisoner's cards all obey.
 //   - Once the dragon token decree is in force, any prisoner may carry a token: a sworn man.
+//
+// Each card is { text, object }: the words on the close-up card, and the object that lies on
+// the desk for it (an id from src/data/evidenceObjects.json, such as 'letter' or 'sultan_coin').
 import { activeDecrees, allDecrees, lineFits } from './decrees.js';
 
 // Picks one random item from a list.
@@ -64,20 +67,32 @@ function linesFor (decrees, typeId)
     return found;
 }
 
+// One card from a decree line: its 'obey' or 'break' version, with the object for it.
+// The break version may look different ('breakObject', say a green-wax letter).
+function cardFromLine (line, version)
+{
+    if (version === 'break')
+    {
+        return { text: line.break, object: line.breakObject ?? line.object };
+    }
+
+    return { text: line.obey, object: line.object };
+}
+
 // The guilty card: the 'break' version of a line from one decree in force today.
-// Returns { decree, text }.
+// Returns { decree, card }.
 function pickBrokenRule (type, decrees)
 {
     const rules = decrees.filter((decree) => decree.kind === 'tell');
     const choices = linesFor(rules, type.id);
     const choice = pickOne(choices);
 
-    return { decree: choice.decree, text: choice.line.break };
+    return { decree: choice.decree, card: cardFromLine(choice.line, 'break') };
 }
 
 // One card that obeys every decree. `usedDecrees` holds the ids of decrees already on this
 // prisoner's cards, so no prisoner carries two versions of the same thing (say, two royal
-// letters). `usedPlain` holds plain lines already used. Returns the text, or null if none fits.
+// letters). `usedPlain` holds plain lines already used. Returns the card, or null if none fits.
 function pickInnocentCard (type, rules, usedDecrees, usedPlain)
 {
     // Decree lines in their obey version. Any decree will do, in force or not:
@@ -97,23 +112,23 @@ function pickInnocentCard (type, rules, usedDecrees, usedPlain)
         const entry = pickOne(pool);
 
         usedDecrees.push(entry.decree.id);
-        return entry.line.obey;
+        return cardFromLine(entry.line, 'obey');
     }
 
     if (plainLines.length > 0)
     {
-        const text = pickOne(plainLines);
+        const plain = pickOne(plainLines);
 
-        usedPlain.push(text);
-        return text;
+        usedPlain.push(plain);
+        return { text: plain.text, object: plain.object };
     }
 
     return null;
 }
 
-// Chooses the evidence cards. Returns { cards: [text...], tellIndex, tokenCard }.
+// Chooses the evidence cards. Returns { cards: [{ text, object }...], tellIndex, tokenCard }.
 // tellIndex is the position of the card that breaks a decree, or null for an innocent prisoner.
-// tokenCard is the text of the dragon token card, or null if there is none.
+// tokenCard is the dragon token card, or null if there is none.
 function pickEvidence (type, guilty, day, rules)
 {
     const decrees = activeDecrees(day);
@@ -128,7 +143,7 @@ function pickEvidence (type, guilty, day, rules)
     if (guilty)
     {
         const broken = pickBrokenRule(type, decrees);
-        guiltyCard = broken.text;
+        guiltyCard = broken.card;
         usedDecrees.push(broken.decree.id);
     }
 
@@ -139,7 +154,7 @@ function pickEvidence (type, guilty, day, rules)
 
     if (tokenDecree && roomForToken && Math.random() < rules.swornChance)
     {
-        tokenCard = pickOne(tokenDecree.lines.filter((line) => lineFits(line, type.id))).obey;
+        tokenCard = cardFromLine(pickOne(tokenDecree.lines.filter((line) => lineFits(line, type.id))), 'obey');
         cardCount = Math.max(cardCount, guilty ? 2 : 1);
     }
 
@@ -149,11 +164,11 @@ function pickEvidence (type, guilty, day, rules)
 
     for (let i = fixedCards; i < cardCount; i++)
     {
-        const text = pickInnocentCard(type, rules, usedDecrees, usedPlain);
+        const card = pickInnocentCard(type, rules, usedDecrees, usedPlain);
 
-        if (text)
+        if (card)
         {
-            cards.push(text);
+            cards.push(card);
         }
     }
 
@@ -203,7 +218,7 @@ function hideSomeCards (evidence, count)
 }
 
 // Returns a new prisoner for `day`:
-//   { type, name, chips, fine, plea, answer, evidence: [text...], tellIndex, guilty, sworn, secret }
+//   { type, name, chips, fine, plea, answer, evidence: [{ text, object }...], tellIndex, guilty, sworn, secret }
 // `answer` is what they say if Vlad asks a QUESTION: the guilty or innocent answer from prisoners.json.
 // `tellIndex` is which evidence card breaks a decree (null if innocent): the Golden Cup relic uses it.
 // `sworn` is true if the prisoner carries a dragon token: impaling them counts as impaling an innocent.

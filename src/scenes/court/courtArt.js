@@ -1,7 +1,7 @@
 // The court's art: the throne hall, the hill seen through its window (with a small stake
-// for every stake standing on the hill), the desk top, and Vlad's hands.
-// The pictures come from public/assets (made by `npm run art`, see src/ui/art.js).
-// All of it sits behind the cards, buttons and text, so those stay easy to read.
+// for every stake standing on the hill), the desk (its top, carved front and near part),
+// and Vlad's hands. The pictures come from public/assets (made by `npm run art`, see
+// src/ui/art.js). Cards, buttons and text always sit on top of the art.
 import { addArt, hallWindow } from '../../ui/art.js';
 import { toNumber } from '../../ui/colors.js';
 import palette from '../../data/palette.json';
@@ -12,8 +12,11 @@ export function drawCourtArt (scene)
 {
     drawHallWithWindow(scene);
 
-    // The desk top fills the bottom half. The prisoner stands behind it.
-    addArt(scene, 'desk_top', 0, LAYOUT.stageBottom, DEPTH.desk);
+    // The desk, in three pieces from the top of the desk down to the bottom of the screen.
+    // The prisoner kneels behind it, so it hides his knees.
+    addArt(scene, 'desk_surface', 0, LAYOUT.deskTop, DEPTH.desk);
+    addArt(scene, 'desk_front', 0, LAYOUT.deskFront, DEPTH.desk);
+    addArt(scene, 'desk_near', 0, LAYOUT.deskNear, DEPTH.desk);
 
     drawHands(scene);
 }
@@ -32,22 +35,27 @@ export function drawHallWithWindow (scene)
     return addArt(scene, 'court_hall', 0, 0, DEPTH.hall);
 }
 
-// Vlad's two hands rest at the bottom edge of the screen, either side of the warrant.
-// The right hand is hidden while it holds a seal (see showSealHand).
+// Where the middle of the seal's face is in the hand_seal picture (0..1 across and down).
+const SEAL_FACE = { x: 0.09, y: 0.39 };
+
+// Vlad's two hands rest on the near desk, either side of the wax pots. The left hand is
+// empty; the right hand holds the seal. Both wear his rings: tap a hand to see the relics
+// (see rings.js). While a seal is dragged, the right hand leaves the desk and follows the
+// finger instead (see showSealHand).
 function drawHands (scene)
 {
     const h = LAYOUT.hands;
 
-    scene.leftHand = scene.add.image(h.leftX, h.topY, 'hand_left').setOrigin(0.5, 0).setDepth(DEPTH.hands);
-    scene.rightHand = scene.add.image(h.rightX, h.topY, 'hand_right').setOrigin(0.5, 0).setDepth(DEPTH.hands);
+    scene.leftHand = addArt(scene, 'hand_left', h.left.x, h.left.y, DEPTH.hands);
+    scene.rightHand = addArt(scene, 'hand_seal', h.right.x, h.right.y, DEPTH.hands);
 
-    // The hand holding a seal, shown only while a seal is being dragged. Its origin is the
-    // middle of the seal's face, so the face sits right under the player's finger.
-    scene.sealHand = scene.add.image(0, 0, 'hand_seal').setOrigin(0.09, 0.39).setDepth(DEPTH.seal);
+    // The hand holding a seal while dragging. Its origin is the middle of the seal's face,
+    // so the face sits right under the player's finger.
+    scene.sealHand = scene.add.image(0, 0, 'hand_seal').setOrigin(SEAL_FACE.x, SEAL_FACE.y).setDepth(DEPTH.seal);
     scene.sealHand.setVisible(false);
 
     // A dab of wax on the seal's face in the hand, coloured like the pot it came from.
-    scene.sealHandWax = scene.add.circle(0, 0, 6, 0).setDepth(DEPTH.seal);
+    scene.sealHandWax = scene.add.circle(0, 0, 7, 0).setDepth(DEPTH.seal);
     scene.sealHandWax.setVisible(false);
 }
 
