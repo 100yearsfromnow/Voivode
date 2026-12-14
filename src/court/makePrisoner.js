@@ -27,7 +27,8 @@ function pickPositions (length, count)
     return positions.slice(0, count);
 }
 
-// Chooses the evidence cards.
+// Chooses the evidence cards. Returns { cards: [text...], tellIndex }.
+// tellIndex is the position of the card with the tell, or null for an innocent prisoner.
 // A guilty prisoner gets exactly ONE guilty card (the one with the tell); any other card
 // comes from the innocent list, so the number of cards gives nothing away.
 // Cards use different positions, so the same object never shows up twice
@@ -38,31 +39,35 @@ function pickEvidence (type, guilty, maxCards)
     const positions = pickPositions(type.evidence.innocent.length, cardCount);
 
     const cards = positions.map((position) => type.evidence.innocent[position]);
+    let tellIndex = null;
 
     if (guilty)
     {
         // Swap one random card for its guilty version.
-        const which = Math.floor(Math.random() * cards.length);
-        cards[which] = type.evidence.guilty[positions[which]];
+        tellIndex = Math.floor(Math.random() * cards.length);
+        cards[tellIndex] = type.evidence.guilty[positions[tellIndex]];
     }
 
-    return cards;
+    return { cards, tellIndex };
 }
 
-// Returns a new prisoner: { type, name, chips, plea, evidence: [text...], guilty, secret }.
+// Returns a new prisoner: { type, name, chips, plea, evidence: [text...], tellIndex, guilty, secret }.
+// `tellIndex` is which evidence card has the tell (null if innocent): the Golden Cup relic uses it.
 // `secret` is null when the prisoner has none.
 export function makePrisoner (prisonerData, rules)
 {
     const type = pickOne(prisonerData.types);
     const guilty = Math.random() < rules.guiltyChance;
     const hasSecret = Math.random() < rules.secretChance;
+    const evidence = pickEvidence(type, guilty, rules.maxEvidenceCards);
 
     return {
         type: type.id,       // e.g. 'boyar': combos in combos.json look for these ids
         name: type.name,
         chips: type.chips,
         plea: pickOne(type.pleas),
-        evidence: pickEvidence(type, guilty, rules.maxEvidenceCards),
+        evidence: evidence.cards,
+        tellIndex: evidence.tellIndex,
         guilty: guilty,
         secret: hasSecret ? pickOne(type.secrets) : null
     };

@@ -2,7 +2,8 @@
 // No drawing happens here, only sums.
 //
 // score = total Chips of the standing stakes x Mult
-// Mult starts at siege.json's startMult. Combos apply +Chips first, then +Mult, then xMult.
+// Mult starts at siege.json's startMult. Combos and relics apply +Chips first, then +Mult,
+// then xMult. Within each of those, relics go before combos.
 import { findCombos } from './findCombos.js';
 
 // What a stake scores at this siege: full Chips the first time, then less as it rots.
@@ -11,6 +12,64 @@ export function stakeValue (stake, rot)
 {
     const share = rot[stake.sieges] ?? 0;
     return Math.floor(stake.chips * share);
+}
+
+// The share of Chips a stake scores at each siege, after relics.
+// The Crow Feather ('rotShare') raises every rotting entry (all but the first) to its share.
+//   relicEffects: the effects of the relics Vlad owns (see src/relics/relics.js)
+export function rotWithRelics (rot, relicEffects)
+{
+    const shares = relicEffects.filter((effect) => effect.kind === 'rotShare').map((effect) => effect.share);
+
+    return rot.map((share, index) => (index === 0 ? share : Math.max(share, ...shares)));
+}
+
+// How many impalings in a row ended the day: count back from the last verdict
+// until one that was not an impaling.
+function impalingsAtEndOfDay (verdicts)
+{
+    let count = 0;
+
+    for (let i = verdicts.length - 1; i >= 0 && verdicts[i].verdict === 'impale'; i--)
+    {
+        count += 1;
+    }
+
+    return count;
+}
+
+// Turns the relics that score at the siege into steps shaped like combos
+// ({ name, description, effect, isRelic }), so they are applied and shown the same way.
+// A relic that would add nothing today (no envoys on the hill, say) makes no step.
+function relicSteps (relics, stakes, verdicts)
+{
+    const steps = [];
+
+    relics.forEach((relic) =>
+    {
+        const effect = relic.effect;
+
+        if (effect.kind === 'chipsPerStakeType')
+        {
+            const count = stakes.filter((stake) => stake.type === effect.type).length;
+
+            if (count > 0)
+            {
+                steps.push({ name: relic.name, description: relic.text, effect: { chips: effect.chips * count }, isRelic: true });
+            }
+        }
+        else if (effect.kind === 'multPerImpaleStreak')
+        {
+            const count = impalingsAtEndOfDay(verdicts);
+
+            if (count > 0)
+            {
+                steps.push({ name: relic.name, description: relic.text, effect: { addMult: effect.mult * count }, isRelic: true });
+            }
+        }
+    });
+
+    return steps;
 }
 
 // Which scoring phase a combo belongs to: 0 = +Chips, 1 = +Mult, 2 = xMult, 3 = loyalty only.
@@ -36,26 +95,31 @@ function comboPhase (combo)
 // Returns a plan of the siege:
 // {
 //   stakeSteps: [ { stake, value, chipsAfter } ],   one per stake, in order
-//   comboSteps: [ { combo, chipsAfter, multAfter, gain } ],
+//   comboSteps: [ { combo, chipsAfter, multAfter, gain } ],   relics too (combo.isRelic = true)
 //   chips, mult, score,
-//   loyaltyFromCombos
+//   loyaltyFromCombos,
+//   rot: the share each stake scores at each siege, after relics
 // }
-export function scoreSiege (stakes, verdicts, comboList, siegeRules)
+// `relics` is the list of relic objects Vlad owns (src/data/relics.json), or [] for none.
+export function scoreSiege (stakes, verdicts, comboList, siegeRules, relics = [])
 {
+    const rot = rotWithRelics(siegeRules.rot, relics.map((relic) => relic.effect));
+
     // 1. Every standing stake adds its Chips.
     let chips = 0;
     const stakeSteps = stakes.map((stake) =>
     {
-        const value = stakeValue(stake, siegeRules.rot);
+        const value = stakeValue(stake, rot);
         chips += value;
         return { stake, value, chipsAfter: chips };
     });
 
-    // 2. Combos, sorted so +Chips come first, then +Mult, then xMult.
+    // 2. Relics, then combos, sorted so +Chips come first, then +Mult, then xMult.
+    // (sort keeps the relics ahead of the combos within each phase.)
     let mult = siegeRules.startMult;
     let loyaltyFromCombos = 0;
 
-    const triggered = findCombos(comboList, verdicts, stakes.length);
+    const triggered = relicSteps(relics, stakes, verdicts).concat(findCombos(comboList, verdicts, stakes.length));
     triggered.sort((a, b) => comboPhase(a) - comboPhase(b));
 
     const comboSteps = triggered.map((combo) =>
@@ -80,7 +144,8 @@ export function scoreSiege (stakes, verdicts, comboList, siegeRules)
         chips,
         mult,
         score: Math.floor(chips * mult),
-        loyaltyFromCombos
+        loyaltyFromCombos,
+        rot
     };
 }
 

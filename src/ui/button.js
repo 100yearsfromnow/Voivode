@@ -7,17 +7,18 @@ import palette from '../data/palette.json';
 const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
 // Adds a button centred on (x, y). `onTap` runs when the player lifts their finger on it.
+// `size` is the text size: 2 (the default) for big buttons, 1 for small ones such as in the debug menu.
 // Returns a Container, so the button can be moved or destroyed as one piece.
-export function addButton (scene, x, y, label, onTap)
+export function addButton (scene, x, y, label, onTap, size = 2)
 {
-    // Size the box to fit the label: 12 pixels per letter at text size 2, plus some padding.
-    const width = label.length * 12 + 24;
-    const height = 30;
+    // Size the box to fit the label: 6 pixels per letter at text size 1 (12 at size 2), plus padding.
+    const width = label.length * 6 * size + 12 * size;
+    const height = size === 1 ? 20 : 30;
 
     const box = scene.add.rectangle(0, 0, width, height, toNumber(palette.blood));
     box.setStrokeStyle(2, toNumber(palette.gold));
 
-    const text = addPixelText(scene, 0, 0, label, palette.bone, 2);
+    const text = addPixelText(scene, 0, 0, label, palette.bone, size);
 
     const button = scene.add.container(x, y, [ box, text ]);
 

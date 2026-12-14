@@ -9,6 +9,9 @@
 //   prisoner box: type and plea
 //   evidence cards (tap to enlarge)
 //   red pot (spare)   warrant   black pot (impale)
+//   5 ring slots: the relics Vlad wears (tap one to read it)
+//
+// Triple-tap the top-left corner to open the debug menu (src/debug/debugMenu.js).
 //
 // All numbers that tune the game (timer, chances, loyalty) are in src/data/court.json.
 // All prisoner text is in src/data/prisoners.json, the armies in src/data/armies.json.
@@ -25,6 +28,10 @@ import effects from '../data/effects.json';
 import { spray, drip, splat, pick, hillDrip } from '../effects/blood.js';
 import { playCutaway } from '../effects/cutaway.js';
 import { ditherTexture } from '../effects/redDither.js';
+import { ownedRelics, ownedEffects, sumOfEffects, ringsAreFull } from '../relics/relics.js';
+import { addRelicBox } from '../ui/relicBox.js';
+import relicData from '../data/relics.json';
+import { debugOptions, watchDebugCorner, drawDebugMenu } from '../debug/debugMenu.js';
 
 // Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
 const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -40,7 +47,8 @@ const LAYOUT = {
     cardHeight: 88,
     warrant: { x: 135, y: 392, width: 110, height: 74 },
     redPot: { x: 38, y: 404 },
-    blackPot: { x: 232, y: 404 }
+    blackPot: { x: 232, y: 404 },
+    rings: { y: 463, radius: 12, gap: 32 }
 };
 
 // Draw order: bigger numbers are drawn on top.
@@ -70,6 +78,7 @@ export class CourtScene extends Phaser.Scene
         this.verdicts = [];       // today's verdicts in order, for the combos at the siege
         this.prisoner = null;     // the prisoner being judged right now
         this.timeLeft = 0;        // seconds left on the hourglass
+        this.debugMenu = null;    // the debug menu, while it is open (it pauses the hourglass)
 
         // What the player can do right now:
         //   'judging' = timer running, seals can be stamped
@@ -90,17 +99,20 @@ export class CourtScene extends Phaser.Scene
         this.createPot(LAYOUT.redPot, 'spare', palette.red, 'SPARE');
         this.createPot(LAYOUT.blackPot, 'impale', palette.iron, 'IMPALE');
 
-        addPixelText(this, 135, 470, 'Drag a seal onto the warrant', palette.brass, 1);
+        this.drawRings();
 
         this.nextPrisoner();
 
         this.createBloodLayers();
+
+        watchDebugCorner(this, () => this.openDebugMenu());
     }
 
     // Runs every frame. `delta` is how many milliseconds passed since the last frame.
     update (time, delta)
     {
-        if (this.state !== 'judging')
+        // The clock only runs while judging, and stops while the debug menu is open.
+        if (this.state !== 'judging' || this.debugMenu)
         {
             return;
         }
@@ -216,7 +228,7 @@ export class CourtScene extends Phaser.Scene
 
     drawHourglass ()
     {
-        const fraction = Math.max(0, this.timeLeft / rules.secondsPerPrisoner);
+        const fraction = Math.max(0, this.timeLeft / this.secondsPerPrisoner);
 
         // Whole pixels only, to keep the pixel-art look.
         this.hourglassBar.setSize(Math.round(250 * fraction), 6);
@@ -255,8 +267,11 @@ export class CourtScene extends Phaser.Scene
         this.drawPrisoner(this.prisoner);
         this.drawEvidence(this.prisoner.evidence);
         this.drawDayCounter();
+        this.drawDebugGuilt();
 
-        this.timeLeft = rules.secondsPerPrisoner;
+        // The Sand of Wallachia relic adds seconds to every prisoner's hourglass.
+        this.secondsPerPrisoner = rules.secondsPerPrisoner + sumOfEffects(this.run, 'extraSeconds', 'seconds');
+        this.timeLeft = this.secondsPerPrisoner;
         this.drawHourglass();
         this.state = 'judging';
     }
@@ -283,6 +298,9 @@ export class CourtScene extends Phaser.Scene
     // The evidence cards: one or two boxes side by side. Tap one to read it bigger.
     drawEvidence (evidence)
     {
+        this.evidenceCards = [];
+        this.tellFrame = null; // the old one went with the last prisoner's things
+
         const cardWidth = evidence.length === 1 ? 160 : 125;
         const gap = 8;
         const totalWidth = evidence.length * cardWidth + (evidence.length - 1) * gap;
@@ -293,6 +311,34 @@ export class CourtScene extends Phaser.Scene
             const x = left + cardWidth / 2 + index * (cardWidth + gap);
             this.drawCard(x, LAYOUT.cardsY, cardWidth, text);
         });
+
+        this.drawTellBorders();
+    }
+
+    // The Golden Cup relic: the evidence card with a tell gets a faint gold border.
+    // The border is a thin gold frame just outside the card, where it shows against the dark desk.
+    // Called again when relics change (debug menu), so it first removes any old frame.
+    drawTellBorders ()
+    {
+        if (this.tellFrame)
+        {
+            this.tellFrame.destroy();
+            this.tellFrame = null;
+        }
+
+        const cup = ownedEffects(this.run, 'tellBorder')[0];
+        const card = this.evidenceCards[this.prisoner.tellIndex];
+
+        if (!cup || !card)
+        {
+            return;
+        }
+
+        const thickness = cup.width;
+        this.tellFrame = this.add.rectangle(card.x, card.y, card.width + thickness * 2, card.height + thickness * 2, toNumber(palette[cup.color]));
+
+        // Put it at the very back of this prisoner's things, so the card is drawn over it.
+        this.prisonerParts.addAt(this.tellFrame, 0);
     }
 
     // One small evidence card.
@@ -308,6 +354,7 @@ export class CourtScene extends Phaser.Scene
 
         card.setInteractive();
         card.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.openCard(text));
+        this.evidenceCards.push(card);
 
         this.prisonerParts.add([ card, label, words ]);
     }
@@ -361,6 +408,9 @@ export class CourtScene extends Phaser.Scene
         this.warrant.setStrokeStyle(1, toNumber(palette.brass));
 
         addPixelText(this, w.x, w.y - w.height / 2 + 10, 'WARRANT', palette.earth, 1);
+
+        // A hint in the middle of the paper. The wax mark covers it once a seal is pressed.
+        addPixelText(this, w.x, w.y + 6, 'Drag a seal here', palette.brass, 1);
     }
 
     // A wax pot with a seal sitting on top. The seal can be dragged onto the warrant.
@@ -426,7 +476,13 @@ export class CourtScene extends Phaser.Scene
         // Part of this prisoner's things, so it is cleared with them.
         this.prisonerParts.add([ mark, text ]);
 
-        if (verdict === 'impale')
+        if (verdict === 'impale' && debugOptions.cutawayOff)
+        {
+            // Debug menu: cutaway off. The court still reddens, the verdict comes at once.
+            this.reddenCourt();
+            this.giveVerdict('impale');
+        }
+        else if (verdict === 'impale')
         {
             this.impale();
         }
@@ -558,6 +614,139 @@ export class CourtScene extends Phaser.Scene
 
         this.stainLevel = Math.min(this.stainLevel + buildUp.redStepPerImpaling, buildUp.redMaxStep);
         this.stain.setTexture(ditherTexture(this, this.stainLevel, buildUp.redTint));
+    }
+
+    // ---------------------------------------------------------------- Relic rings
+
+    // 5 ring slots along the bottom. A worn relic shows as a gold ring with its short name;
+    // an empty slot is a dark ring. Tap a worn ring to read what it does.
+    drawRings ()
+    {
+        if (this.rings)
+        {
+            this.rings.destroy();
+        }
+
+        const r = LAYOUT.rings;
+        const owned = ownedRelics(this.run);
+        const firstX = 135 - (relicData.slots - 1) * r.gap / 2;
+
+        this.rings = this.add.container(0, 0);
+
+        for (let i = 0; i < relicData.slots; i++)
+        {
+            const x = firstX + i * r.gap;
+            const relic = owned[i];
+            const ring = this.add.circle(x, r.y, r.radius, toNumber(palette.earth));
+
+            if (relic)
+            {
+                ring.setStrokeStyle(2, toNumber(palette.gold));
+                ring.setInteractive();
+                ring.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.openRelic(relic));
+                this.rings.add([ ring, addPixelText(this, x, r.y, relic.short, palette.gold, 1) ]);
+            }
+            else
+            {
+                ring.setStrokeStyle(1, toNumber(palette.wood));
+                this.rings.add(ring);
+            }
+        }
+    }
+
+    // Shows one relic's box in the middle of the screen. Tap anywhere to close it.
+    // Uses the same spot as the big evidence card, so only one can be open at a time.
+    openRelic (relic)
+    {
+        if (this.bigCard)
+        {
+            return;
+        }
+
+        const shade = this.add.rectangle(135, 240, 270, 480, toNumber(palette.night), 0.85);
+        const box = addRelicBox(this, 135, 240, 240, relic);
+        const hint = addPixelText(this, 135, 276, 'Tap to close', palette.bone, 1);
+
+        this.bigCard = this.add.container(0, 0, [ shade, box, hint ]);
+        this.bigCard.setDepth(DEPTH.overlay);
+
+        shade.setInteractive();
+        shade.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.closeCard());
+    }
+
+    // ---------------------------------------------------------------- Debug menu
+    // The menu itself is drawn in src/debug/debugMenu.js; these are the court's side of it.
+
+    // Opens the menu, or draws it again with the latest values if it is already open.
+    openDebugMenu ()
+    {
+        if (this.debugMenu)
+        {
+            this.debugMenu.destroy();
+        }
+
+        this.debugMenu = drawDebugMenu(this);
+    }
+
+    closeDebugMenu ()
+    {
+        if (this.debugMenu)
+        {
+            this.debugMenu.destroy();
+            this.debugMenu = null;
+        }
+    }
+
+    // Starts the court again on another day. The hill, relics and loyalty carry over;
+    // today's verdicts so far are dropped.
+    jumpToDay (day)
+    {
+        this.run.day = day;
+        this.run.loyalty = this.loyalty;
+        this.scene.start('Court', { run: this.run });
+    }
+
+    // Gives Vlad a relic he doesn't have, or takes away one he does. With all rings full,
+    // a new relic is not given (take one away first).
+    toggleRelic (id)
+    {
+        const index = this.run.relics.indexOf(id);
+
+        if (index >= 0)
+        {
+            this.run.relics.splice(index, 1);
+        }
+        else if (!ringsAreFull(this.run))
+        {
+            this.run.relics.push(id);
+        }
+
+        // Show the change: the rings, and the Golden Cup's border on today's cards.
+        // (The Sand of Wallachia's extra time starts with the next prisoner.)
+        this.drawRings();
+        this.drawTellBorders();
+    }
+
+    // With SHOW GUILT on, a small GUILTY or INNOCENT label sits at the top of the prisoner box.
+    drawDebugGuilt ()
+    {
+        if (this.debugGuilt)
+        {
+            this.debugGuilt.destroy();
+            this.debugGuilt = null;
+        }
+
+        if (!debugOptions.showGuilt || !this.prisoner)
+        {
+            return;
+        }
+
+        const box = LAYOUT.prisonerBox;
+        const word = this.prisoner.guilty ? 'GUILTY' : 'INNOCENT';
+        const color = this.prisoner.guilty ? palette.red : palette.bone;
+
+        this.debugGuilt = addPixelText(this, box.x + box.width / 2 - 4, box.y - box.height / 2 + 8, word, color, 1);
+        this.debugGuilt.setOrigin(1, 0.5);
     }
 
     // ---------------------------------------------------------------- Verdicts
