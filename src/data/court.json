@@ -5,7 +5,23 @@
   "verdictSeconds": 1,
   "guiltyChance": 0.6,
   "secretChance": 0.2,
-  "maxEvidenceCards": 2,
+  "_evidenceCards": "How many evidence cards a prisoner can carry (at least 1, at most 'max'). The last row whose 'fromDay' has come is used.",
+  "evidenceCards": [
+    {
+      "fromDay": 1,
+      "max": 2
+    },
+    {
+      "fromDay": 4,
+      "max": 3
+    }
+  ],
+  "_decreeCardChance": "For a card that is not the guilty one: the chance it comes from a decree (a letter, seal, coin or pass that obeys the rules) instead of plain everyday evidence. Higher = more cards to check.",
+  "decreeCardChance": 0.6,
+  "_oddCardChance": "When a decree card is picked for an innocent card, the chance it is one of the 'odd' lines: suspicious-looking but within the rules.",
+  "oddCardChance": 0.4,
+  "_swornChance": "Once the dragon token decree is active: the chance any prisoner carries a dragon token.",
+  "swornChance": 0.15,
   "loyalty": {
     "start": 6,
     "max": 10,

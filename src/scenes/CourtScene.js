@@ -7,7 +7,8 @@
 //   tonight's army and its Resolve (the score needed to beat it)
 //   hourglass bar (time left for this prisoner)
 //   prisoner box: type and plea
-//   evidence cards (tap to enlarge)
+//   evidence cards (tap to enlarge): up to 2, or up to 3 from day 4
+//   RULEBOOK (the decrees in force)
 //   red pot (spare)   warrant   black pot (impale)
 //   5 ring slots: the relics Vlad wears (tap one to read it)
 //
@@ -17,11 +18,14 @@
 // Triple-tap the top-left corner to open the debug menu (src/debug/debugMenu.js).
 //
 // All numbers that tune the game (timer, chances, loyalty) are in src/data/court.json.
-// All prisoner text is in src/data/prisoners.json, the armies in src/data/armies.json.
+// All prisoner text is in src/data/prisoners.json, the armies in src/data/armies.json,
+// the decrees (the rules of evidence) in src/data/decrees.json.
 import Phaser from 'phaser';
 import { addPixelText, addPixelParagraph } from '../ui/pixelFont.js';
 import { addButton } from '../ui/button.js';
-import { makePrisoner } from '../court/makePrisoner.js';
+import { makePrisoner, countsAsInnocent } from '../court/makePrisoner.js';
+import { activeDecrees, newDecreeOn, decreeDay } from '../court/decrees.js';
+import decreeData from '../data/decrees.json';
 import { newRun, makeStake } from '../court/newRun.js';
 import palette from '../data/palette.json';
 import prisonerData from '../data/prisoners.json';
@@ -49,6 +53,8 @@ const LAYOUT = {
     prisonerBox: { x: 135, y: 140, width: 250, height: 180 },
     cardsY: 284,
     cardHeight: 88,
+    cardHeightForThree: 96, // three cards are narrower, so they get a little taller
+    rulebook: { x: 38, y: 352, width: 56, height: 22 },
     warrant: { x: 135, y: 392, width: 110, height: 74 },
     redPot: { x: 38, y: 404 },
     blackPot: { x: 232, y: 404 },
@@ -88,6 +94,25 @@ export class CourtScene extends Phaser.Scene
         //   'judging' = timer running, seals can be stamped
         //   'waiting' = showing a verdict or the revolt screen, so nothing can be stamped
         this.state = 'waiting';
+
+        this.announceNewDecree();
+    }
+
+    // At dawn on day 2 and after, a new decree comes into force: put its card in the
+    // queue of dawn cards shown before the first prisoner. `decreeCardDay` remembers which
+    // day was already announced, so the card is not queued twice for the same day.
+    announceNewDecree ()
+    {
+        const decree = newDecreeOn(this.day);
+
+        if (!decree || this.run.decreeCardDay === this.day)
+        {
+            return;
+        }
+
+        this.run.decreeCardDay = this.day;
+        const card = decreeData.dawnCard;
+        this.run.dawnCards.push({ kind: 'decree', title: card.title, text: decree.text, effect: card.note });
     }
 
     create ()
@@ -104,6 +129,7 @@ export class CourtScene extends Phaser.Scene
         this.createPot(LAYOUT.blackPot, 'impale', palette.iron, 'IMPALE');
 
         this.drawRings();
+        this.createRulebookButton();
 
         this.createBloodLayers();
 
@@ -286,7 +312,7 @@ export class CourtScene extends Phaser.Scene
         }
 
         // A spared Saxon merchant's betrayal can hide evidence cards today.
-        this.prisoner = makePrisoner(prisonerData, rules, hiddenCardsToday(this.run));
+        this.prisoner = makePrisoner(prisonerData, rules, this.day, hiddenCardsToday(this.run));
 
         // Everything about this prisoner goes in one Container, so it can be removed in one go.
         this.prisonerParts = this.add.container(0, 0);
@@ -343,21 +369,24 @@ export class CourtScene extends Phaser.Scene
         this.prisonerParts.add([ glow, word ]);
     }
 
-    // The evidence cards: one or two boxes side by side. Tap one to read it bigger.
+    // The evidence cards: one, two or three boxes side by side. Tap one to read it bigger.
     drawEvidence (evidence)
     {
         this.evidenceCards = [];
         this.tellFrame = null; // the old one went with the last prisoner's things
 
-        const cardWidth = evidence.length === 1 ? 160 : 125;
-        const gap = 8;
+        // Card widths for 1, 2 and 3 cards. Three cards are narrow, so they are a bit taller.
+        const widths = { 1: 160, 2: 125, 3: 82 };
+        const cardWidth = widths[evidence.length] ?? 82;
+        const cardHeight = evidence.length >= 3 ? LAYOUT.cardHeightForThree : LAYOUT.cardHeight;
+        const gap = evidence.length >= 3 ? 6 : 8;
         const totalWidth = evidence.length * cardWidth + (evidence.length - 1) * gap;
         const left = 135 - totalWidth / 2;
 
         evidence.forEach((text, index) =>
         {
             const x = left + cardWidth / 2 + index * (cardWidth + gap);
-            this.drawCard(x, LAYOUT.cardsY, cardWidth, text);
+            this.drawCard(x, LAYOUT.cardsY, cardWidth, cardHeight, text);
         });
 
         this.drawTellBorders();
@@ -390,11 +419,11 @@ export class CourtScene extends Phaser.Scene
     }
 
     // One small evidence card.
-    drawCard (x, y, width, text)
+    drawCard (x, y, width, height, text)
     {
-        const top = y - LAYOUT.cardHeight / 2;
+        const top = y - height / 2;
 
-        const card = this.add.rectangle(x, y, width, LAYOUT.cardHeight, toNumber(palette.bone));
+        const card = this.add.rectangle(x, y, width, height, toNumber(palette.bone));
         card.setStrokeStyle(1, toNumber(palette.brass));
 
         const label = addPixelText(this, x, top + 9, 'EVIDENCE', palette.blood, 1);
@@ -671,6 +700,98 @@ export class CourtScene extends Phaser.Scene
         this.stain.setTexture(ditherTexture(this, this.stainLevel, buildUp.redTint));
     }
 
+    // ---------------------------------------------------------------- Rulebook
+    // The decrees in force (src/data/decrees.json), newest first. The hourglass keeps
+    // running while the book is open, so reading costs time.
+
+    // A small book on the desk, above the red pot.
+    createRulebookButton ()
+    {
+        const b = LAYOUT.rulebook;
+
+        const book = this.add.rectangle(b.x, b.y, b.width, b.height, toNumber(palette.dusk));
+        book.setStrokeStyle(1, toNumber(palette.gold));
+
+        // The spine: a darker strip down the left edge, so it reads as a book.
+        const spine = this.add.rectangle(b.x - b.width / 2 + 2, b.y, 3, b.height - 2, toNumber(palette.sky));
+
+        const top = addPixelText(this, b.x + 1, b.y - 4, 'RULE', palette.bone, 1);
+        const bottom = addPixelText(this, b.x + 1, b.y + 5, 'BOOK', palette.bone, 1);
+
+        book.setInteractive();
+        book.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.openRulebook());
+
+        // The words go in last, so they are drawn on top of the book.
+        this.rulebookButton = this.add.container(0, 0, [ book, spine, top, bottom ]);
+    }
+
+    // Opens the rulebook over the court. Tap anywhere to close it.
+    openRulebook ()
+    {
+        if (this.rulebook || this.bigCard || this.debugMenu || this.dawnCard)
+        {
+            return;
+        }
+
+        const parts = [];
+
+        // A dark sheet over everything. It catches taps, so the seals can't be used while reading.
+        const shade = this.add.rectangle(135, 240, 270, 480, toNumber(palette.night), 0.9);
+        parts.push(shade);
+
+        // Newest first: the decree that came in today is at the top.
+        const decrees = activeDecrees(this.day).slice().reverse();
+
+        // Lay out the entries from the top, then size the page to fit them.
+        const entries = [];
+        let y = 0;
+
+        decrees.forEach((decree) =>
+        {
+            const isNew = decreeDay(decree) === this.day && this.day > 1;
+            const label = isNew ? `DAY ${decreeDay(decree)}  NEW` : `DAY ${decreeDay(decree)}`;
+            const labelText = addPixelText(this, 135, y, label, isNew ? palette.red : palette.wood, 1);
+            const words = addPixelParagraph(this, 135, y + 10, decree.text, palette.earth, 1, 216);
+
+            entries.push({ labelText, words, y });
+            y += 10 + words.height + 10;
+        });
+
+        const pageHeight = y + 40;
+        const pageTop = 240 - pageHeight / 2;
+
+        const page = this.add.rectangle(135, 240, 236, pageHeight, toNumber(palette.bone));
+        page.setStrokeStyle(2, toNumber(palette.brass));
+        parts.push(page);
+
+        parts.push(addPixelText(this, 135, pageTop + 14, 'RULEBOOK', palette.blood, 2));
+
+        // Move each entry down onto the page, below the title.
+        entries.forEach((entry) =>
+        {
+            entry.labelText.setY(pageTop + 34 + entry.y);
+            entry.words.setY(pageTop + 44 + entry.y);
+            parts.push(entry.labelText, entry.words);
+        });
+
+        parts.push(addPixelText(this, 135, pageTop + pageHeight + 10, 'Tap to close', palette.bone, 1));
+
+        this.rulebook = this.add.container(0, 0, parts);
+        this.rulebook.setDepth(DEPTH.overlay);
+
+        shade.setInteractive();
+        shade.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.closeRulebook());
+    }
+
+    closeRulebook ()
+    {
+        if (this.rulebook)
+        {
+            this.rulebook.destroy();
+            this.rulebook = null;
+        }
+    }
+
     // ---------------------------------------------------------------- Relic rings
 
     // 5 ring slots along the bottom. A worn relic shows as a gold ring with its short name;
@@ -828,8 +949,13 @@ export class CourtScene extends Phaser.Scene
         }
 
         const box = LAYOUT.prisonerBox;
-        const word = this.prisoner.guilty ? 'GUILTY' : 'INNOCENT';
+        let word = this.prisoner.guilty ? 'GUILTY' : 'INNOCENT';
         const color = this.prisoner.guilty ? palette.red : palette.bone;
+
+        if (this.prisoner.sworn)
+        {
+            word += ' SWORN';
+        }
 
         this.debugGuilt = addPixelText(this, box.x + box.width / 2 - 4, box.y - box.height / 2 + 8, word, color, 1);
         this.debugGuilt.setOrigin(1, 0.5);
@@ -843,11 +969,14 @@ export class CourtScene extends Phaser.Scene
     {
         this.state = 'waiting';
         this.closeCard();
+        this.closeRulebook();
 
         const prisoner = this.prisoner;
 
         // Remember the verdict, in order: combos at the siege look at this list.
-        this.verdicts.push({ verdict: verdict, type: prisoner.type, guilty: prisoner.guilty });
+        // A sworn man (dragon token) counts as innocent, here and below.
+        const innocent = countsAsInnocent(prisoner);
+        this.verdicts.push({ verdict: verdict, type: prisoner.type, guilty: !innocent });
 
         if (verdict === 'spare')
         {
@@ -869,7 +998,7 @@ export class CourtScene extends Phaser.Scene
             this.drawHill();
             this.dripOnNewStake();
 
-            if (!prisoner.guilty)
+            if (innocent)
             {
                 this.run.stats.innocentsImpaled += 1;
                 this.changeLoyalty(rules.loyalty.impaleInnocent);
@@ -891,7 +1020,7 @@ export class CourtScene extends Phaser.Scene
             secretText = addPixelParagraph(this, 135, 0, prisoner.secret, palette.gold, 1, 210);
         }
 
-        const height = 70 + (timeRanOut ? 14 : 0) + (secretText ? secretText.height + 22 : 0);
+        const height = 70 + (timeRanOut ? 14 : 0) + (prisoner.sworn ? 14 : 0) + (secretText ? secretText.height + 22 : 0);
         const top = 240 - height / 2;
 
         const panel = this.add.rectangle(135, 240, 240, height, toNumber(palette.night));
@@ -910,6 +1039,13 @@ export class CourtScene extends Phaser.Scene
         const color = prisoner.guilty ? palette.red : palette.bone;
         parts.push(addPixelText(this, 135, y + 22, word, color, 4));
         y += 54;
+
+        // The dragon token: whatever else they carried, this was your sworn man.
+        if (prisoner.sworn)
+        {
+            parts.push(addPixelText(this, 135, y - 4, 'YOUR SWORN MAN', palette.gold, 1));
+            y += 14;
+        }
 
         if (secretText)
         {
@@ -985,8 +1121,6 @@ export class CourtScene extends Phaser.Scene
     {
         const shade = this.add.rectangle(135, 240, 270, 480, toNumber(palette.night));
 
-        const heading = addPixelText(this, 135, 90, `DAWN  DAY ${this.day}`, palette.gold, 2);
-
         // The news and its effect, measured first so the paper can be made to fit them.
         const mainColor = card.good ? palette.sky : palette.blood;
         const words = addPixelParagraph(this, 135, 0, card.text, palette.earth, 2, 220);
@@ -994,6 +1128,9 @@ export class CourtScene extends Phaser.Scene
         const effectHeight = effect ? effect.height + 14 : 0;
         const paperHeight = words.height + effectHeight + 64;
         const top = 230 - paperHeight / 2;
+
+        // DAWN and the day sit above the paper, moved up if the paper is tall (a long decree).
+        const heading = addPixelText(this, 135, Math.min(90, top - 16), `DAWN  DAY ${this.day}`, palette.gold, 2);
 
         const paper = this.add.rectangle(135, 230, 240, paperHeight, toNumber(palette.bone));
         paper.setStrokeStyle(2, toNumber(card.good ? palette.gold : palette.red));
