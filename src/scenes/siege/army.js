@@ -1,6 +1,8 @@
-// The army on the hill: a crowd of little soldiers, more of them for a stronger army
-// (soldiersFor in src/ui/showCounts.js). At the siege, the stakes and combos scare them:
-// soldiers turn round and run off up the hill, banner carriers dropping their banners.
+// The army on the hill: a crowd of soldiers, more of them for a stronger army
+// (soldiersFor in src/ui/showCounts.js), of the types that army is made of (armies.json
+// 'soldiers': raiders, Turkish horsemen, Janissaries, Saxon mercenaries, rebels; pictures
+// from soldiers_march.png and soldiers_flee.png). At the siege, the stakes and combos scare
+// them: soldiers turn round and run off up the hill, dropping their weapons.
 // If the army is not beaten, the soldiers still standing charge down at the gate.
 // The dawn card of tonight's army draws the same crowd (src/scenes/court/dawnCards.js).
 // Numbers are in src/data/show.json "army" and src/data/effects.json "flee".
@@ -44,42 +46,55 @@ export function soldierSpots (count, middleX, bottom)
 }
 
 // Puts `count` soldiers on the hill (see soldierSpots), at draw depth `depth`.
+//   kinds: the soldier types in this army (armies.json 'soldiers'), mixed evenly
 // Returns them as a list, in a random order: the order they will run away in.
-export function addArmy (scene, count, middleX, bottom, depth)
+// While they stand, they march on the spot.
+export function addArmy (scene, count, middleX, bottom, depth, kinds)
 {
-    const soldiers = soldierSpots(count, middleX, bottom).map((spot, index) =>
-    {
-        const soldier = makeSoldier(scene, spot.x, spot.y, index % show.army.bannerEvery === 0);
-        return soldier.setDepth(depth);
-    });
+    const spots = soldierSpots(count, middleX, bottom);
+    const mix = Phaser.Utils.Array.Shuffle(spots.map((spot, index) => kinds[index % kinds.length]));
+    const soldiers = spots.map((spot, index) => makeSoldier(scene, spot.x, spot.y, mix[index]).setDepth(depth));
+
+    marchOnTheSpot(scene, soldiers);
 
     return Phaser.Utils.Array.Shuffle(soldiers);
 }
 
-// One little soldier, about 5 x 11 pixels drawn at twice the size: a pale face and a dark
-// body, with legs. (0, 0) is between their feet. A banner carrier holds a pole with a red flag.
-export function makeSoldier (scene, x, y, hasBanner)
+// One soldier of type `kind` ('raider', 'horseman', 'janissary', 'saxon' or 'rebel'),
+// from soldiers_march.png. (x, y) is between their feet. The pictures face left; those on
+// the left half of the hill are flipped, so the whole army faces the middle (the gate).
+export function makeSoldier (scene, x, y, kind)
 {
-    const body = toNumber(settings.bodyColor);
-    const parts = [
-        scene.add.rectangle(0, -10, 3, 3, toNumber(settings.headColor)).setOrigin(0.5, 0), // head
-        scene.add.rectangle(0, -7, 5, 5, body).setOrigin(0.5, 0),                          // body
-        scene.add.rectangle(-1, -2, 1, 2, body).setOrigin(0.5, 0),                         // left leg
-        scene.add.rectangle(1, -2, 1, 2, body).setOrigin(0.5, 0)                           // right leg
-    ];
-
-    const soldier = scene.add.container(x, y, parts).setScale(2);
-
-    if (hasBanner)
-    {
-        const pole = scene.add.rectangle(3, -17, 1, 15, toNumber(settings.poleColor)).setOrigin(0.5, 0);
-        const flag = scene.add.rectangle(4, -17, 5, 4, toNumber(settings.flagColor)).setOrigin(0, 0);
-        const banner = scene.add.container(0, 0, [ pole, flag ]);
-        soldier.add(banner);
-        soldier.setData('banner', banner);
-    }
+    const soldier = scene.add.image(x, y, `march_${kind}_a`).setOrigin(0.5, 1);
+    soldier.setFlipX(x < 180);
+    soldier.setData({ kind, step: 'a' });
 
     return soldier;
+}
+
+// Every soldier still standing swaps between his two marching pictures, all on one timer.
+// The dawn card uses it too.
+export function marchOnTheSpot (scene, soldiers)
+{
+    scene.time.addEvent({
+        delay: settings.marchStepMs,
+        loop: true,
+        callback: () => soldiers.forEach((soldier) =>
+        {
+            if (soldier.scene && !soldier.getData('fled'))
+            {
+                nextStep(soldier, 'march');
+            }
+        })
+    });
+}
+
+// Shows a soldier's other picture: `look` is 'march' or 'flee'.
+function nextStep (soldier, look)
+{
+    const step = soldier.getData('step') === 'a' ? 'b' : 'a';
+    soldier.setData('step', step);
+    soldier.setTexture(`${look}_${soldier.getData('kind')}_${step}`);
 }
 
 // ---------------------------------------------------------------- Running away
@@ -109,13 +124,17 @@ export function standing (soldiers)
     return soldiers.filter((soldier) => !soldier.getData('fled')).length;
 }
 
-// The soldier turns round (his face is replaced by the back of his head), hops in panic
-// for a moment, drops his banner and runs up and off the nearest side of the hill.
+// The soldier turns round to run (soldiers_flee.png), hops in panic for a moment,
+// drops his weapon (it stays on the ground) and runs up and off the nearest side of the hill.
 function turnAndRun (scene, soldier, delay)
 {
     scene.time.delayedCall(delay, () =>
     {
-        soldier.list[0].setFillStyle(toNumber(settings.backColor));
+        const goLeft = soldier.x < 180;
+
+        // The running pictures face right: flip them to run left.
+        soldier.setTexture(`flee_${soldier.getData('kind')}_a`).setFlipX(goLeft);
+        soldier.setData('step', 'a');
 
         const hop = scene.tweens.add({
             targets: soldier,
@@ -129,25 +148,24 @@ function turnAndRun (scene, soldier, delay)
         scene.time.delayedCall(settings.panicMs, () =>
         {
             hop.stop();
-            runAway(scene, soldier);
+            runAway(scene, soldier, goLeft);
         });
     });
 }
 
-// Running off the nearest side of the screen, and up the hill, legs swapping as he goes.
-function runAway (scene, soldier)
+// Running off the nearest side of the screen, and up the hill, his two running pictures
+// swapping as he goes.
+function runAway (scene, soldier, goLeft)
 {
-    const goLeft = soldier.x < 180;
     const endX = goLeft ? -20 : 380;
     const endY = soldier.y - Phaser.Math.Between(20, 60);
 
-    dropBanner(scene, soldier);
+    dropWeapon(scene, soldier, goLeft);
 
-    const legs = [ soldier.list[2], soldier.list[3] ];
     const stride = scene.time.addEvent({
-        delay: 70,
+        delay: settings.runStepMs,
         loop: true,
-        callback: () => legs.forEach((leg) => leg.setY(leg.y === -2 ? -3 : -2))
+        callback: () => nextStep(soldier, 'flee')
     });
 
     scene.tweens.add({
@@ -165,31 +183,13 @@ function runAway (scene, soldier)
     });
 }
 
-// The banner leaves the soldier's hands and falls flat (turned a quarter) on the ground,
-// where it stays.
-function dropBanner (scene, soldier)
+// His weapon (axe, sword, spear, halberd or the rebels' black banner) falls where he
+// stood, behind him, and stays on the ground.
+function dropWeapon (scene, soldier, goLeft)
 {
-    const banner = soldier.getData('banner');
-
-    if (!banner)
-    {
-        return;
-    }
-
-    soldier.remove(banner);
-    banner.setPosition(soldier.x, soldier.y - 4);
-    banner.setScale(2);
-    banner.setDepth(soldier.depth);
-    scene.add.existing(banner);
-
-    // It falls, and halfway down tips flat in one go: a quarter turn keeps the pixels square.
-    scene.tweens.add({
-        targets: banner,
-        y: Math.round(soldier.y + 6),
-        duration: 220,
-        ease: 'Quad.easeIn'
-    });
-    scene.time.delayedCall(110, () => banner.setAngle(soldier.x < 180 ? 90 : -90));
+    const frame = Phaser.Math.Between(0, 1) === 0 ? 'a' : 'b';
+    const weapon = scene.add.image(Math.round(soldier.x + (goLeft ? 6 : -6)), Math.round(soldier.y), `drop_${soldier.getData('kind')}_${frame}`);
+    weapon.setOrigin(0.5, 1).setFlipX(goLeft).setDepth(soldier.depth - 0.1);
 }
 
 // A line from armies.json "fleeShouts" above a soldier for a moment, on a dark backing.
@@ -207,7 +207,7 @@ function shoutFrom (scene, soldier)
 // ---------------------------------------------------------------- The charge
 
 // The army was not beaten: every soldier still standing charges down the hill at the gate
-// (gateX, gateY). Returns a promise that ends as the first ones reach it.
+// (gateX, gateY), marching fast. Returns a promise that ends as the first ones reach it.
 export function chargeGate (scene, soldiers, gateX, gateY)
 {
     const left = soldiers.filter((soldier) => !soldier.getData('fled'));
@@ -216,16 +216,18 @@ export function chargeGate (scene, soldiers, gateX, gateY)
     {
         left.forEach((soldier, index) =>
         {
-            const legs = [ soldier.list[2], soldier.list[3] ];
+            const targetX = gateX + Phaser.Math.Between(-40, 40);
+            soldier.setFlipX(targetX > soldier.x); // the pictures face left
+
             scene.time.addEvent({
-                delay: 60,
+                delay: settings.chargeStepMs,
                 loop: true,
-                callback: () => legs.forEach((leg) => leg.setY(leg.y === -2 ? -3 : -2))
+                callback: () => { if (soldier.scene) nextStep(soldier, 'march'); }
             });
 
             scene.tweens.add({
                 targets: soldier,
-                x: gateX + Phaser.Math.Between(-40, 40),
+                x: targetX,
                 y: gateY + Phaser.Math.Between(-6, 6),
                 duration: settings.chargeMs + Phaser.Math.Between(0, 200),
                 delay: (index % 6) * 30,

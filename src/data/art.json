@@ -54,27 +54,39 @@
             "height": 74
         },
         "hand_left": {
-            "width": 133,
+            "width": 126,
             "height": 143
         },
         "hand_right": {
-            "width": 141,
-            "height": 142
+            "width": 123,
+            "height": 143
         },
-        "hand_seal": {
-            "width": 191,
-            "height": 161
+        "hand_reach": {
+            "width": 150,
+            "height": 150
+        },
+        "hand_hold": {
+            "width": 147,
+            "height": 156
+        },
+        "hand_press": {
+            "width": 151,
+            "height": 137
+        },
+        "hand_letter": {
+            "width": 174,
+            "height": 149
         },
         "boyar_kneel": {
             "width": 146,
             "height": 188
         },
         "boyar_jolt": {
-            "width": 189,
+            "width": 185,
             "height": 207
         },
         "boyar_slump": {
-            "width": 159,
+            "width": 155,
             "height": 163
         },
         "boyar_walk": {
@@ -141,9 +153,461 @@
             "width": 40,
             "height": 45
         },
+        "beggar_kneel": {
+            "width": 127,
+            "height": 179
+        },
+        "beggar_jolt": {
+            "width": 182,
+            "height": 198
+        },
+        "beggar_slump": {
+            "width": 138,
+            "height": 166
+        },
+        "beggar_walk": {
+            "width": 127,
+            "height": 202
+        },
+        "thief_kneel": {
+            "width": 131,
+            "height": 176
+        },
+        "thief_jolt": {
+            "width": 198,
+            "height": 203
+        },
+        "thief_slump": {
+            "width": 143,
+            "height": 163
+        },
+        "thief_walk": {
+            "width": 140,
+            "height": 208
+        },
+        "merchant_kneel": {
+            "width": 148,
+            "height": 173
+        },
+        "merchant_jolt": {
+            "width": 194,
+            "height": 197
+        },
+        "merchant_slump": {
+            "width": 166,
+            "height": 175
+        },
+        "merchant_walk": {
+            "width": 150,
+            "height": 208
+        },
+        "spy_kneel": {
+            "width": 143,
+            "height": 157
+        },
+        "spy_jolt": {
+            "width": 190,
+            "height": 190
+        },
+        "spy_slump": {
+            "width": 154,
+            "height": 154
+        },
+        "spy_walk": {
+            "width": 140,
+            "height": 203
+        },
+        "envoy_kneel": {
+            "width": 140,
+            "height": 182
+        },
+        "envoy_jolt": {
+            "width": 198,
+            "height": 202
+        },
+        "envoy_slump": {
+            "width": 160,
+            "height": 175
+        },
+        "envoy_walk": {
+            "width": 152,
+            "height": 206
+        },
+        "priest_kneel": {
+            "width": 133,
+            "height": 188
+        },
+        "priest_jolt": {
+            "width": 202,
+            "height": 205
+        },
+        "priest_slump": {
+            "width": 156,
+            "height": 176
+        },
+        "priest_walk": {
+            "width": 148,
+            "height": 208
+        },
+        "soldier_kneel": {
+            "width": 136,
+            "height": 185
+        },
+        "soldier_jolt": {
+            "width": 198,
+            "height": 205
+        },
+        "soldier_slump": {
+            "width": 152,
+            "height": 168
+        },
+        "soldier_walk": {
+            "width": 138,
+            "height": 204
+        },
+        "peasant_woman_kneel": {
+            "width": 137,
+            "height": 181
+        },
+        "peasant_woman_jolt": {
+            "width": 197,
+            "height": 204
+        },
+        "peasant_woman_slump": {
+            "width": 159,
+            "height": 168
+        },
+        "peasant_woman_walk": {
+            "width": 131,
+            "height": 207
+        },
+        "noblewoman_kneel": {
+            "width": 132,
+            "height": 190
+        },
+        "noblewoman_jolt": {
+            "width": 208,
+            "height": 205
+        },
+        "noblewoman_slump": {
+            "width": 152,
+            "height": 167
+        },
+        "noblewoman_walk": {
+            "width": 157,
+            "height": 207
+        },
+        "boyar_walk_a": {
+            "width": 149,
+            "height": 206
+        },
+        "boyar_walk_b": {
+            "width": 144,
+            "height": 205
+        },
+        "boyar_fear": {
+            "width": 149,
+            "height": 186
+        },
+        "boyar_cower": {
+            "width": 150,
+            "height": 134
+        },
+        "seal_lying": {
+            "width": 35,
+            "height": 33
+        },
+        "seal_upright": {
+            "width": 21,
+            "height": 40
+        },
+        "seal_tilted": {
+            "width": 32,
+            "height": 42
+        },
+        "ring_ruby": {
+            "width": 51,
+            "height": 33
+        },
+        "ring_onyx": {
+            "width": 51,
+            "height": 36
+        },
+        "ring_emerald": {
+            "width": 54,
+            "height": 34
+        },
+        "ring_sapphire": {
+            "width": 52,
+            "height": 36
+        },
+        "ring_iron": {
+            "width": 48,
+            "height": 26
+        },
+        "ring_bone": {
+            "width": 48,
+            "height": 26
+        },
+        "ring_dragon": {
+            "width": 51,
+            "height": 38
+        },
+        "ring_crown": {
+            "width": 52,
+            "height": 32
+        },
+        "ring_skull": {
+            "width": 51,
+            "height": 34
+        },
+        "ring_blood": {
+            "width": 50,
+            "height": 36
+        },
+        "ring_wolf": {
+            "width": 52,
+            "height": 36
+        },
+        "ring_eagle": {
+            "width": 53,
+            "height": 35
+        },
+        "ring_thorn": {
+            "width": 51,
+            "height": 30
+        },
+        "ring_pearl": {
+            "width": 51,
+            "height": 34
+        },
+        "ring_amber": {
+            "width": 52,
+            "height": 36
+        },
+        "ring_serpent": {
+            "width": 52,
+            "height": 36
+        },
+        "ring_ruby_small": {
+            "width": 10,
+            "height": 7
+        },
+        "ring_onyx_small": {
+            "width": 10,
+            "height": 7
+        },
+        "ring_emerald_small": {
+            "width": 11,
+            "height": 7
+        },
+        "ring_sapphire_small": {
+            "width": 11,
+            "height": 7
+        },
+        "ring_iron_small": {
+            "width": 11,
+            "height": 6
+        },
+        "ring_bone_small": {
+            "width": 11,
+            "height": 6
+        },
+        "ring_dragon_small": {
+            "width": 10,
+            "height": 8
+        },
+        "ring_crown_small": {
+            "width": 11,
+            "height": 6
+        },
+        "ring_skull_small": {
+            "width": 10,
+            "height": 7
+        },
+        "ring_blood_small": {
+            "width": 11,
+            "height": 7
+        },
+        "ring_wolf_small": {
+            "width": 11,
+            "height": 7
+        },
+        "ring_eagle_small": {
+            "width": 11,
+            "height": 7
+        },
+        "ring_thorn_small": {
+            "width": 10,
+            "height": 5
+        },
+        "ring_pearl_small": {
+            "width": 11,
+            "height": 7
+        },
+        "ring_amber_small": {
+            "width": 10,
+            "height": 8
+        },
+        "ring_serpent_small": {
+            "width": 10,
+            "height": 8
+        },
+        "crow_fly_1": {
+            "width": 12,
+            "height": 11
+        },
+        "crow_fly_2": {
+            "width": 16,
+            "height": 7
+        },
+        "crow_fly_3": {
+            "width": 12,
+            "height": 8
+        },
+        "crow_perch": {
+            "width": 8,
+            "height": 8
+        },
+        "crow_big_fly_1": {
+            "width": 22,
+            "height": 21
+        },
+        "crow_big_fly_2": {
+            "width": 30,
+            "height": 12
+        },
+        "crow_big_fly_3": {
+            "width": 22,
+            "height": 14
+        },
+        "crow_big_perch": {
+            "width": 16,
+            "height": 13
+        },
+        "march_raider_a": {
+            "width": 22,
+            "height": 23
+        },
+        "march_horseman_a": {
+            "width": 28,
+            "height": 28
+        },
+        "march_janissary_a": {
+            "width": 17,
+            "height": 27
+        },
+        "march_saxon_a": {
+            "width": 19,
+            "height": 26
+        },
+        "march_rebel_a": {
+            "width": 25,
+            "height": 28
+        },
+        "march_raider_b": {
+            "width": 22,
+            "height": 23
+        },
+        "march_horseman_b": {
+            "width": 27,
+            "height": 28
+        },
+        "march_janissary_b": {
+            "width": 17,
+            "height": 27
+        },
+        "march_saxon_b": {
+            "width": 19,
+            "height": 27
+        },
+        "march_rebel_b": {
+            "width": 25,
+            "height": 28
+        },
         "title_logo": {
             "width": 300,
             "height": 131
+        },
+        "flee_raider_a": {
+            "width": 22,
+            "height": 23
+        },
+        "flee_horseman_a": {
+            "width": 20,
+            "height": 25
+        },
+        "flee_janissary_a": {
+            "width": 17,
+            "height": 25
+        },
+        "flee_saxon_a": {
+            "width": 19,
+            "height": 25
+        },
+        "flee_rebel_a": {
+            "width": 23,
+            "height": 21
+        },
+        "flee_raider_b": {
+            "width": 23,
+            "height": 23
+        },
+        "flee_horseman_b": {
+            "width": 20,
+            "height": 23
+        },
+        "flee_janissary_b": {
+            "width": 20,
+            "height": 23
+        },
+        "flee_saxon_b": {
+            "width": 23,
+            "height": 22
+        },
+        "flee_rebel_b": {
+            "width": 25,
+            "height": 23
+        },
+        "drop_raider_a": {
+            "width": 7,
+            "height": 5
+        },
+        "drop_horseman_a": {
+            "width": 9,
+            "height": 3
+        },
+        "drop_janissary_a": {
+            "width": 10,
+            "height": 2
+        },
+        "drop_saxon_a": {
+            "width": 10,
+            "height": 3
+        },
+        "drop_rebel_a": {
+            "width": 22,
+            "height": 6
+        },
+        "drop_raider_b": {
+            "width": 4,
+            "height": 5
+        },
+        "drop_horseman_b": {
+            "width": 8,
+            "height": 3
+        },
+        "drop_janissary_b": {
+            "width": 12,
+            "height": 3
+        },
+        "drop_saxon_b": {
+            "width": 10,
+            "height": 3
+        },
+        "drop_rebel_b": {
+            "width": 19,
+            "height": 7
         },
         "pot_gold": {
             "width": 47,

@@ -65,7 +65,13 @@ export const LAYOUT = {
 
     // The near desk: the wax pots in a row, their labels, and Vlad's hands.
     pots: { y: 572, labelY: 601, xs: { spare: 102, fine: 154, jail: 206, impale: 258 } },
-    hands: { left: { x: -52, y: 497 }, right: { x: 222, y: 480 } }
+    hands: { left: { x: -30, y: 497 }, right: { x: 266, y: 497 } },
+    // Where Vlad's rings sit on his left hand (from the hand picture's top-left corner),
+    // in the order he puts them on: ring finger, middle, index, little finger, thumb.
+    ringSpots: [ { x: 64, y: 26 }, { x: 78, y: 24 }, { x: 92, y: 28 }, { x: 47, y: 33 }, { x: 109, y: 51 } ],
+    // The small seal lying on each wax pot (from the pot's middle), and standing in it
+    // while a finger is on the pot.
+    potSeal: { x: 9, y: -14 }
 };
 
 // Draw order: bigger numbers are drawn on top.

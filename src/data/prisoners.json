@@ -29,7 +29,13 @@
         "Once fought in your father's army.",
         "Begged at the same church for twenty years.",
         "Hears every rumour in the market."
-      ]
+      ],
+      "art": {
+        "waiting": "beggar_kneel",
+        "walking": "beggar_walk",
+        "impaled": "beggar_jolt",
+        "jailed": "beggar_slump"
+      }
     },
     {
       "id": "thief",
@@ -54,7 +60,13 @@
         "Stole to pay his sister's debts.",
         "Grew up with your guard captain.",
         "His brother is in the city guard."
-      ]
+      ],
+      "art": {
+        "waiting": "thief_kneel",
+        "walking": "thief_walk",
+        "impaled": "thief_jolt",
+        "jailed": "thief_slump"
+      }
     },
     {
       "id": "saxon_merchant",
@@ -79,7 +91,13 @@
         "Lends money to half your nobles.",
         "Writes home to Brasov every week.",
         "Paid for the new church bell."
-      ]
+      ],
+      "art": {
+        "waiting": "merchant_kneel",
+        "walking": "merchant_walk",
+        "impaled": "merchant_jolt",
+        "jailed": "merchant_slump"
+      }
     },
     {
       "id": "boyar",
@@ -90,7 +108,10 @@
         "waiting": "boyar_kneel",
         "walking": "boyar_walk",
         "impaled": "boyar_jolt",
-        "jailed": "boyar_slump"
+        "jailed": "boyar_slump",
+        "steps": [ "boyar_walk_a", "boyar_walk_b" ],
+        "fear": "boyar_fear",
+        "cower": "boyar_cower"
       },
       "pleas": [
         "My family served your father! Mostly.",
@@ -135,7 +156,13 @@
         "Speaks four languages.",
         "Has walked from Venice to the Sultan's city.",
         "Was seen at the Hungarian court last spring."
-      ]
+      ],
+      "art": {
+        "waiting": "spy_kneel",
+        "walking": "spy_walk",
+        "impaled": "spy_jolt",
+        "jailed": "spy_slump"
+      }
     },
     {
       "id": "ottoman_envoy",
@@ -160,7 +187,13 @@
         "Was taken from Wallachia as a boy.",
         "Knew you at the Sultan's court as a child.",
         "Has a wife waiting at home."
-      ]
+      ],
+      "art": {
+        "waiting": "envoy_kneel",
+        "walking": "envoy_walk",
+        "impaled": "envoy_jolt",
+        "jailed": "envoy_slump"
+      }
     },
     {
       "id": "priest",
@@ -185,7 +218,13 @@
         "Your brother told him all his sins.",
         "Hides a fortune under his church.",
         "Baptised half the nobles in this hall."
-      ]
+      ],
+      "art": {
+        "waiting": "priest_kneel",
+        "walking": "priest_walk",
+        "impaled": "priest_jolt",
+        "jailed": "priest_slump"
+      }
     },
     {
       "id": "pretenders_man",
@@ -210,6 +249,74 @@
         "Rode with the rebel Dan last winter.",
         "His cousin sits on your council.",
         "Knows where the rebel Dan sleeps."
+      ],
+      "art": {
+        "waiting": "soldier_kneel",
+        "walking": "soldier_walk",
+        "impaled": "soldier_jolt",
+        "jailed": "soldier_slump"
+      }
+    },
+    {
+      "id": "peasant_woman",
+      "name": "Peasant woman",
+      "chips": 8,
+      "fine": 1,
+      "art": {
+        "waiting": "peasant_woman_kneel",
+        "walking": "peasant_woman_walk",
+        "impaled": "peasant_woman_jolt",
+        "jailed": "peasant_woman_slump"
+      },
+      "pleas": [
+        "I have six children, lord! Five. One ran off with a goat.",
+        "I only sold eggs! Small eggs. Honest eggs.",
+        "Stake me and who milks the cow? You?"
+      ],
+      "plainEvidence": [
+        { "text": "A basket of eggs. Two are cracked.", "object": "sack" },
+        { "text": "A wooden spoon, well chewed.", "object": "stick" },
+        { "text": "A headscarf with red flowers.", "object": "cloth" }
+      ],
+      "answers": {
+        "guilty": "The coin? A Turkish man paid for eggs... I mean, a hen laid it.",
+        "innocent": "Eggs, lord. Only eggs. The hens can vouch for me."
+      },
+      "secrets": [
+        "Was wet nurse to a noble's son.",
+        "Her husband died in your father's war.",
+        "Hears every secret at the village well."
+      ]
+    },
+    {
+      "id": "noblewoman",
+      "name": "Noblewoman",
+      "chips": 70,
+      "fine": 7,
+      "art": {
+        "waiting": "noblewoman_kneel",
+        "walking": "noblewoman_walk",
+        "impaled": "noblewoman_jolt",
+        "jailed": "noblewoman_slump"
+      },
+      "pleas": [
+        "My husband will pay! He's been hoping for this.",
+        "This dress cost more than your castle, lord!",
+        "A stake? It would clash with my pearls."
+      ],
+      "plainEvidence": [
+        { "text": "A silver mirror. She checks it often.", "object": "cup" },
+        { "text": "A fur hat with a long feather.", "object": "hat" },
+        { "text": "A bottle of rose perfume.", "object": "flask" }
+      ],
+      "answers": {
+        "guilty": "That crest is mine... well, my sister's. She was ugly anyway.",
+        "innocent": "My ring has my own crest. My husband hates it."
+      },
+      "secrets": [
+        "Her brother sits on your council.",
+        "Was once promised to your brother Radu.",
+        "Writes letters to a Hungarian lord."
       ]
     }
   ],

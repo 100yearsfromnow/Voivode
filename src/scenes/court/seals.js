@@ -7,6 +7,7 @@
 import Phaser from 'phaser';
 import { debugOptions } from '../../debug/debugMenu.js';
 import { playSpare, playImpale, playJail } from '../../effects/verdictAnimations.js';
+import { startFear, stopFear } from '../../effects/prisonerFigure.js';
 import { toNumber } from '../../ui/colors.js';
 import { hideHint } from '../../ui/hints.js';
 import { addPixelText } from '../../ui/pixelFont.js';
@@ -14,7 +15,7 @@ import { showNumbers } from '../../settings.js';
 import rules from '../../data/court.json';
 import palette from '../../data/palette.json';
 import { impale } from './courtBlood.js';
-import { showSealHand, hideSealHand } from './courtArt.js';
+import { showSealHand, hideSealHand, reachForPot, stopReaching, pressSeal } from './courtArt.js';
 import { closeCard } from './evidenceCards.js';
 import { LAYOUT, DEPTH } from './layout.js';
 import { drawQuestionButton } from './question.js';
@@ -46,9 +47,32 @@ export function createPot (scene, verdict, potImage, waxColor, label)
 
     pot.setInteractive({ draggable: true });
 
-    // A finger (or the mouse) on the pot shows its name.
-    pot.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => showPotName(scene, verdict, true));
-    pot.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => showPotName(scene, verdict, false));
+    // The seal lies in the pot (seal_angles.png, lying).
+    const seal = scene.add.image(x + LAYOUT.potSeal.x, LAYOUT.pots.y + LAYOUT.potSeal.y, 'seal_lying').setDepth(DEPTH.pots + 0.1);
+    scene.potSeals = scene.potSeals ?? {};
+    scene.potSeals[verdict] = seal;
+    pot.setData('seal', seal);
+
+    // A finger (or the mouse) on the pot shows its name, stands its seal upright and makes
+    // Vlad's right hand reach for it.
+    pot.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () =>
+    {
+        showPotName(scene, verdict, true);
+        if (!scene.heldSeal)
+        {
+            seal.setTexture('seal_upright');
+            reachForPot(scene, x, LAYOUT.pots.y);
+        }
+    });
+    pot.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () =>
+    {
+        showPotName(scene, verdict, false);
+        if (scene.heldSeal !== verdict)
+        {
+            seal.setTexture('seal_lying');
+            stopReaching(scene);
+        }
+    });
 
     // Picking the seal up: the resting right hand leaves the desk, and the hand holding
     // the seal follows the finger instead. The pot's name shows while its seal is held.
@@ -56,13 +80,21 @@ export function createPot (scene, verdict, potImage, waxColor, label)
     {
         showPotName(scene, verdict, true);
         scene.heldSeal = verdict;
+        seal.setVisible(false); // the seal is in Vlad's hand now
         showSealHand(scene, pointer.x, pointer.y, waxColor);
     });
 
     // The pot itself stays put; only the hand moves.
+    // Held over the prisoner, the seal frightens him (the IMPALE seal most of all).
     pot.on(Phaser.Input.Events.GAMEOBJECT_DRAG, (pointer) =>
     {
         showSealHand(scene, pointer.x, pointer.y, waxColor);
+
+        if (scene.state === 'judging' && scene.figure)
+        {
+            if (isOverPrisoner(pointer.x, pointer.y)) startFear(scene, scene.figure, verdict === 'impale');
+            else stopFear(scene.figure);
+        }
     });
 
     // When let go: if the seal (under the finger) is over the prisoner, press it on him.
@@ -72,9 +104,16 @@ export function createPot (scene, verdict, potImage, waxColor, label)
         hideSealHand(scene);
         scene.heldSeal = null;
         showPotName(scene, verdict, false);
+        seal.setTexture('seal_lying').setVisible(true);
 
-        if (isOverPrisoner(pointer.x, pointer.y))
+        if (scene.figure)
         {
+            stopFear(scene.figure);
+        }
+
+        if (isOverPrisoner(pointer.x, pointer.y) && scene.state === 'judging')
+        {
+            pressSeal(scene, pointer.x, pointer.y);
             stamp(scene, verdict, waxColor, pointer.x, pointer.y);
         }
     });
@@ -161,11 +200,13 @@ export function lockPot (pot, locked)
     {
         pot.disableInteractive();
         pot.setTint(toNumber(palette.dusk));
+        pot.getData('seal')?.setTint(toNumber(palette.dusk));
     }
     else
     {
         pot.setInteractive({ draggable: true });
         pot.clearTint();
+        pot.getData('seal')?.clearTint();
     }
 }
 

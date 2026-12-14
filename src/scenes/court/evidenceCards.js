@@ -135,7 +135,10 @@ export function openCard (scene, card)
     const thing = makeObject(scene, card.object, 180, Math.round(top + 52 + words.height + 8 + (objectHeight * scale) / 2), scale);
     const hint = addPixelText(scene, 180, top + cardHeight - 14, 'TAP TO PUT DOWN', palette.earth, 1);
 
-    scene.bigCard = scene.add.container(0, 0, [ shade, outline, paper, label, words, thing, hint ]);
+    // Vlad's right hand holds the letter up while he reads, in the bottom right corner.
+    const hand = scene.add.image(360, 640, 'hand_letter').setOrigin(1, 1);
+
+    scene.bigCard = scene.add.container(0, 0, [ shade, hand, outline, paper, label, words, thing, hint ]);
     scene.bigCard.setDepth(DEPTH.overlay);
 
     shade.setInteractive();

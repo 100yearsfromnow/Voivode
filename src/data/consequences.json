@@ -51,7 +51,9 @@
     "thief":          { "text": "You spared a thief on day {day}. He robbed the hill.", "effect": { "kind": "stakeFalls" } },
     "saxon_merchant": { "text": "You spared a Saxon merchant on day {day}. He stole papers from your court.", "effect": { "kind": "hideEvidence", "cards": 1 } },
     "ottoman_envoy":  { "text": "You spared an envoy on day {day}. He told the Sultan everything.", "effect": { "kind": "resolvePercent", "percent": 30 } },
-    "priest":         { "text": "You spared a priest on day {day}. He spoke against you in church." }
+    "priest":         { "text": "You spared a priest on day {day}. He spoke against you in church." },
+    "peasant_woman":  { "text": "You spared a peasant woman on day {day}. She fed the enemy's scouts.", "effect": { "kind": "resolvePercent", "percent": 15 } },
+    "noblewoman":     { "text": "You spared a noblewoman on day {day}. She paid the rebels.", "effect": { "kind": "resolvePercent", "percent": 20 } }
   },
 
   "repayments": {
@@ -62,6 +64,8 @@
     "pretenders_man": { "text": "You spared a rebel's man on day {day}. He sends his men to help.", "effect": { "kind": "resolvePercent", "percent": -15 } },
     "spy":            { "text": "You spared a spy on day {day}. Now he spies for you.", "effect": { "kind": "resolvePercent", "percent": -20 } },
     "ottoman_envoy":  { "text": "You spared an envoy on day {day}. He brings a true peace offer.", "effect": { "kind": "resolvePercent", "percent": -25 } },
-    "priest":         { "text": "You spared a priest on day {day}. He praises you in church.", "effect": { "kind": "grip", "amount": 1 } }
+    "priest":         { "text": "You spared a priest on day {day}. He praises you in church.", "effect": { "kind": "grip", "amount": 1 } },
+    "peasant_woman":  { "text": "You spared a peasant woman on day {day}. She brings you a rumour.", "effect": { "kind": "rumour", "prisoners": 1 } },
+    "noblewoman":     { "text": "You spared a noblewoman on day {day}. She sends her guards to help.", "effect": { "kind": "resolvePercent", "percent": -15 } }
   }
 }

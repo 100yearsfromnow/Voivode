@@ -29,7 +29,7 @@ const CLUES = {
     red_wax: { obey: [ 'red wax' ], break: [ 'wax' ], breakNot: [ 'red wax' ] },
     sultan_monogram: { obey: [], break: [ "sultan's mark" ], obeyNot: [ "sultan's mark" ] },
     saxon_toll: { obey: [ 'brasov toll mark' ], break: [ 'toll mark' ], breakNot: [ 'with the brasov toll mark' ] },
-    boyar_ring: { obey: [ 'his own' ], break: [ 'another family' ] },
+    boyar_ring: { obey: [ 'own' ], break: [ 'another family' ] },
     priest_gold: { obey: [], obeyNot: [ 'gold' ], break: [ 'gold' ] },
     second_hand: { obey: [ 'one handwriting' ], break: [ 'two handwritings' ] },
     southern_pass: { obey: [ 'signed by you' ], break: [], breakNot: [ 'signed by you' ] },

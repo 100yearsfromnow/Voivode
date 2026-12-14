@@ -1,21 +1,22 @@
 {
   "_about": "One army attacks at the end of each day. 'resolve' is the score you need to beat it (the player sees it as STRENGTH). 'about' is the one short line on the army's card at dawn, saying who they are. After the last army is beaten, the reign is won. Boss special rules come later.",
+  "_soldiers": "'soldiers': the soldier types in the army, mixed evenly on the hill (pictures from soldiers_march.png and soldiers_flee.png): raider, horseman (Turkish horsemen), janissary, saxon (Saxon mercenaries), rebel (with the black banner).",
   "_dawnCard": "The card shown at dawn before the first prisoner: 'title' on top, the army's name and 'about' line, then its strength.",
   "dawnCard": { "title": "TONIGHT'S ARMY" },
   "_fleeShouts": "What the beaten army shouts as it runs away (a few soldiers, picked at random).",
   "fleeShouts": [ "RUN!", "MOTHER!", "NOT THE STAKES!", "I QUIT!", "WRONG CASTLE!", "TELL THE SULTAN NOTHING!", "MY BANNER! FORGET IT!", "HE IS SMILING!" ],
   "armies": [
-    { "day": 1, "name": "Border raiders", "about": "Raiders from across the river.", "resolve": 95 },
-    { "day": 2, "name": "Danesti rebels", "about": "A rival family that wants your throne.", "resolve": 180 },
-    { "day": 3, "name": "Pasha of the Fog", "about": "A Turkish lord who strikes from the mist.", "resolve": 240 },
-    { "day": 4, "name": "Saxon soldiers", "about": "Soldiers paid by the rich Saxon towns.", "resolve": 290 },
-    { "day": 5, "name": "Turkish horsemen", "about": "Fast riders who burn the farms.", "resolve": 330 },
-    { "day": 6, "name": "Basarab the rival", "about": "A cousin who says the throne is his.", "resolve": 420 },
-    { "day": 7, "name": "Nobles' revolt", "about": "Your own nobles take up arms.", "resolve": 500 },
-    { "day": 8, "name": "Hired army", "about": "Fighters who serve whoever pays most.", "resolve": 620 },
-    { "day": 9, "name": "Grand Vizier's army", "about": "The Sultan's right-hand man and his troops.", "resolve": 780 },
-    { "day": 10, "name": "Janissaries", "about": "The Sultan's best soldiers lead the way.", "resolve": 980 },
-    { "day": 11, "name": "The Sultan's great army", "about": "The whole Turkish army is here.", "resolve": 1250 },
-    { "day": 12, "name": "Sultan Mehmed II", "about": "The Sultan himself comes for you.", "resolve": 1600 }
+    { "day": 1, "name": "Border raiders", "about": "Raiders from across the river.", "resolve": 90, "soldiers": [ "raider" ] },
+    { "day": 2, "name": "Danesti rebels", "about": "A rival family that wants your throne.", "resolve": 170, "soldiers": [ "rebel" ] },
+    { "day": 3, "name": "Pasha of the Fog", "about": "A Turkish lord who strikes from the mist.", "resolve": 230, "soldiers": [ "horseman", "raider" ] },
+    { "day": 4, "name": "Saxon soldiers", "about": "Soldiers paid by the rich Saxon towns.", "resolve": 280, "soldiers": [ "saxon" ] },
+    { "day": 5, "name": "Turkish horsemen", "about": "Fast riders who burn the farms.", "resolve": 320, "soldiers": [ "horseman" ] },
+    { "day": 6, "name": "Basarab the rival", "about": "A cousin who says the throne is his.", "resolve": 405, "soldiers": [ "rebel", "raider" ] },
+    { "day": 7, "name": "Nobles' revolt", "about": "Your own nobles take up arms.", "resolve": 500, "soldiers": [ "rebel", "saxon" ] },
+    { "day": 8, "name": "Hired army", "about": "Fighters who serve whoever pays most.", "resolve": 620, "soldiers": [ "saxon", "raider", "rebel" ] },
+    { "day": 9, "name": "Grand Vizier's army", "about": "The Sultan's right-hand man and his troops.", "resolve": 780, "soldiers": [ "janissary", "horseman", "raider" ] },
+    { "day": 10, "name": "Janissaries", "about": "The Sultan's best soldiers lead the way.", "resolve": 980, "soldiers": [ "janissary", "horseman" ] },
+    { "day": 11, "name": "The Sultan's great army", "about": "The whole Turkish army is here.", "resolve": 1250, "soldiers": [ "janissary", "horseman", "raider", "saxon" ] },
+    { "day": 12, "name": "Sultan Mehmed II", "about": "The Sultan himself comes for you.", "resolve": 1600, "soldiers": [ "janissary", "horseman", "raider", "saxon", "rebel" ] }
   ]
 }

@@ -6,8 +6,10 @@
 import Phaser from 'phaser';
 import { hiddenCardsToday, useRumour } from '../../consequences/consequences.js';
 import { makePrisoner } from '../../court/makePrisoner.js';
+import { chooseLook } from '../../court/prisonerLook.js';
 import { debugOptions } from '../../debug/debugMenu.js';
 import { makeFigure } from '../../effects/prisonerFigure.js';
+import { makeLookTextures, removeLookTextures } from '../../effects/prisonerLooks.js';
 import { makeStage, walkIn } from '../../effects/verdictAnimations.js';
 import { toNumber } from '../../ui/colors.js';
 import { addIconRow } from '../../ui/pixelIcons.js';
@@ -33,6 +35,9 @@ export function nextPrisoner (scene)
         scene.stage.destroy(); // the stage is kept apart from prisonerParts: see drawPrisoner
     }
 
+    // The last prisoner's recoloured pictures are no longer needed.
+    removeLookTextures(scene, scene.lookTextures ?? []);
+
     hideSpeech(scene);
 
     scene.prisonerNumber += 1;
@@ -40,6 +45,11 @@ export function nextPrisoner (scene)
 
     // A spared Saxon merchant's betrayal can hide evidence cards today.
     scene.prisoner = makePrisoner(prisonerData, rules, scene.day, hiddenCardsToday(scene.run));
+
+    // How this prisoner looks (clothes, hair, skin, marks) and his own name: never the
+    // same as anyone else's today (src/data/variants.json).
+    scene.looksToday = scene.looksToday ?? { keys: [], names: [] };
+    scene.prisoner.look = chooseLook(scene.prisoner.type, scene.looksToday);
 
     // Everything about this prisoner goes in one Container, so it can be removed in one go.
     // It sits with the objects on the desk.
@@ -108,21 +118,18 @@ export function drawPrisoner (scene, prisoner)
     scene.stage = makeStage(scene, { ...LAYOUT.stage });
     scene.stage.setDepth(DEPTH.stage);
 
-    // The prisoner's picture if their type has art (prisoners.json "art"), or else a
-    // plain box figure. (x, y) is the point between their feet (or knees).
-    scene.figure = makeFigure(scene, LAYOUT.prisonerX, LAYOUT.feetY, artFor(prisoner));
+    // The prisoner's pictures (prisoners.json "art"), recoloured for his look.
+    // (x, y) is the point between his knees.
+    const type = prisonerData.types.find((t) => t.id === prisoner.type);
+    const made = makeLookTextures(scene, prisoner.type, type.art, prisoner.look);
+    scene.lookTextures = made.keys;
+
+    scene.figure = makeFigure(scene, LAYOUT.prisonerX, LAYOUT.feetY, made.art, prisoner.look.mirrored);
     scene.stage.add(scene.figure);
 }
 
-// The poses of this prisoner's type, from prisoners.json, or null if it has no art yet.
-function artFor (prisoner)
-{
-    const type = prisonerData.types.find((t) => t.id === prisoner.type);
-
-    return type && type.art ? type.art : null;
-}
-
-// The brass plate on the desk front: the prisoner's name, big, and under it what their
+// The brass plate on the desk front: the prisoner's own name, what he is (Noble, Thief...)
+// under it in small letters, and under that what their
 // stake is worth at the siege (1 to 5 skulls for WORTH, their Chips) and the gold a FINE
 // brings (1 to 5 coins). With SHOW NUMBERS ON the numbers sit beside them.
 function drawNamePlate (scene, prisoner)
@@ -134,12 +141,13 @@ function drawNamePlate (scene, prisoner)
     const plate = scene.add.rectangle(p.x, p.y, p.width, p.height, toNumber(palette.brass));
     plate.setStrokeStyle(2, toNumber(palette.gold));
 
-    const name = addPixelText(scene, p.x, p.y - 9, prisoner.name, palette.night, prisoner.name.length > 10 ? 2 : 3);
-    scene.prisonerParts.add([ edge, plate, name ]);
+    const name = addPixelText(scene, p.x, p.y - 15, prisoner.look.name, palette.night, 2);
+    const kind = addPixelText(scene, p.x, p.y - 4, prisoner.name.toUpperCase(), palette.earth, 1);
+    scene.prisonerParts.add([ edge, plate, name, kind ]);
 
     // Skulls on the left half of the plate, coins on the right half.
     // The icons are drawn twice the size, so they can be counted at a glance on a phone.
-    const rowY = p.y + 12;
+    const rowY = p.y + 14;
     const skullsX = p.x - p.width / 4;
     const coinsX = p.x + p.width / 4;
     const numbers = showNumbers();

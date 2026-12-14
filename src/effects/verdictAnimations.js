@@ -8,7 +8,7 @@
 //
 // And one for the next prisoner arriving: they walk in from the side.
 //
-// The prisoner figure itself (art pictures or a plain box figure) is in prisonerFigure.js.
+// The prisoner figure itself (his pictures, poses and fear) is in prisonerFigure.js.
 // All timings are in src/data/effects.json, under "verdicts".
 import { toNumber } from '../ui/colors.js';
 import effects from '../data/effects.json';
@@ -245,6 +245,3 @@ function makeBarsDoor (scene, height, width)
 
     return scene.add.container(0, 0, parts);
 }
-
-// The prisoner sags: head drops, arms hang lower, the whole body sinks a little.
-// An art figure changes to its slumped picture instead.
