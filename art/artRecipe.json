@@ -1,0 +1,56 @@
+{
+    "about": "How npm run art turns each picture in art/raw into game art in public/assets. shrink = how many source pixels become one game pixel (bigger shrink = smaller art). fit 'cover' = shrink until the picture just covers width x height, then cut off what sticks out (focusX 0..1 says where to keep, 0.5 = the middle). Sheets are split into one image per drawing, named in reading order: top row left to right, then the next row.",
+
+    "paletteShades": 20,
+
+    "pictures": [
+        {
+            "source": "hall.png",
+            "name": "court_hall",
+            "fit": "cover", "width": 360, "height": 640, "focusX": 0.5,
+            "seeThroughMask": "hall_window_mask.png"
+        },
+        {
+            "source": "hill_panorama.png",
+            "name": "siege_hill",
+            "fit": "cover", "width": 360, "height": 640, "focusX": 0.6
+        },
+        {
+            "source": "hill_panorama.png",
+            "name": "window_hill",
+            "fit": "cover", "width": 96, "height": 194, "focusX": 0.55
+        },
+        {
+            "source": "desk_top.png",
+            "name": "desk_top",
+            "cropTop": 213,
+            "fit": "cover", "width": 360, "height": 320, "focusX": 0.5
+        }
+    ],
+
+    "sheets": [
+        {
+            "source": "props_sheet.png",
+            "shrink": 7,
+            "rows": [
+                ["pot_red", "pot_black", "pot_grey"],
+                ["seal_stamp", "paper", "rulebook", "cup"]
+            ],
+            "shrinkFor": { "seal_stamp": 8, "paper": 4, "rulebook": 7, "cup": 6 }
+        },
+        {
+            "source": "hands_sheet.png",
+            "shrink": 6,
+            "rows": [
+                ["hand_left", "hand_right", "hand_seal"]
+            ]
+        },
+        {
+            "source": "boyar_sheet.png",
+            "shrink": 4.6,
+            "rows": [
+                ["boyar_kneel", "boyar_jolt", "boyar_slump", "boyar_walk"]
+            ]
+        }
+    ]
+}

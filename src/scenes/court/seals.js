@@ -6,106 +6,116 @@ import { debugOptions } from '../../debug/debugMenu.js';
 import { playSpare, playImpale, playJail } from '../../effects/verdictAnimations.js';
 import { toNumber } from '../../ui/colors.js';
 import { hideHint } from '../../ui/hints.js';
-import { addPixelText } from '../../ui/pixelFont.js';
+import { addPixelText, addPixelParagraph } from '../../ui/pixelFont.js';
 import rules from '../../data/court.json';
 import palette from '../../data/palette.json';
 import { impale } from './courtBlood.js';
+import { showSealHand, hideSealHand } from './courtArt.js';
 import { closeCard } from './evidenceCards.js';
 import { LAYOUT, DEPTH } from './layout.js';
 import { giveVerdict } from './verdicts.js';
 
-// The warrant: the paper the seal is pressed onto.
+// The warrant: the sheet of paper the seal is pressed onto.
 export function createWarrant (scene)
 {
     const w = LAYOUT.warrant;
 
-    scene.warrant = scene.add.rectangle(w.x, w.y, w.width, w.height, toNumber(palette.bone));
-    scene.warrant.setStrokeStyle(1, toNumber(palette.brass));
+    scene.warrant = scene.add.image(w.x, w.y, 'paper');
 
-    addPixelText(scene, w.x, w.y - w.height / 2 + 13, 'WARRANT', palette.earth, 1);
+    addPixelText(scene, w.x, w.y - w.height / 2 + 16, 'WARRANT', palette.earth, 1);
 
     // A hint in the middle of the paper. The wax mark covers it once a seal is pressed.
-    addPixelText(scene, w.x, w.y + 8, 'Drag a seal here', palette.brass, 1);
+    addPixelParagraph(scene, w.x, w.y + 4, 'Drag a seal here', palette.wood, 1, w.width - 24);
 }
 
-// A wax pot with a seal sitting on top. The seal can be dragged onto the warrant.
-//   verdict: 'spare', 'impale' or 'jail'
-//   label: the word under the pot, or null to draw only the seal (the jail pot draws its own)
-// Returns the seal.
-export function createPot (scene, spot, verdict, waxColor, label)
+// A word on a small dark strip, so it can be read over the desk art.
+function addLabel (scene, x, y, text, color)
 {
-    // The pot.
+    const width = text.length * 6 + 7;
+    const back = scene.add.rectangle(x, y, width, 11, toNumber(palette.night));
+    const words = addPixelText(scene, x, y, text, color, 1);
+
+    return scene.add.container(0, 0, [ back, words ]);
+}
+
+// Where the middle of the seal's face is, measured from the middle of the seal picture.
+const SEAL_FACE = { x: -10, y: 5 };
+
+// A wax pot with a seal resting on its rim. The seal can be dragged onto the warrant.
+//   potImage: the pot picture ('pot_red', 'pot_black' or 'pot_grey')
+//   verdict: 'spare', 'impale' or 'jail'
+//   waxColor: the colour of the wax on the seal's face
+//   label: the word under the pot
+// Returns the seal.
+export function createPot (scene, spot, potImage, verdict, waxColor, label)
+{
+    scene.add.image(spot.x, spot.y, potImage);
+
     if (label)
     {
-        const pot = scene.add.rectangle(spot.x, spot.y + 19, 64, 48, toNumber(palette.wood));
-        pot.setStrokeStyle(1, toNumber(palette.brass));
-        addPixelText(scene, spot.x, spot.y + 59, label, palette.bone, 1);
+        addLabel(scene, spot.x, spot.y + LAYOUT.potLabelBelow, label, palette.bone);
     }
 
-    // The seal: a round blob of wax, sitting in the mouth of the pot.
-    const seal = scene.add.circle(spot.x, spot.y - 8, 20, toNumber(waxColor));
-    seal.setStrokeStyle(3, toNumber(palette.brass));
+    // The seal: the seal picture with a dab of the pot's wax on its face, resting on the rim.
+    const home = { x: spot.x, y: spot.y - 18 };
+    const picture = scene.add.image(0, 0, 'seal_stamp');
+    const wax = scene.add.circle(SEAL_FACE.x, SEAL_FACE.y, 6, toNumber(waxColor));
+    const seal = scene.add.container(home.x, home.y, [ picture, wax ]);
     seal.setDepth(DEPTH.seal);
+    seal.setData('wax', wax);
 
+    // A Container needs a size before it can be touched or dragged.
+    seal.setSize(picture.width, picture.height);
     seal.setInteractive({ draggable: true });
 
-    // While dragging, the seal follows the finger.
+    // Picking the seal up: Vlad's right hand takes it. The seal on the rim is hidden,
+    // and the hand holding a seal follows the finger instead.
+    seal.on(Phaser.Input.Events.GAMEOBJECT_DRAG_START, (pointer) =>
+    {
+        seal.setAlpha(0);
+        showSealHand(scene, pointer.x, pointer.y, waxColor);
+    });
+
     seal.on(Phaser.Input.Events.GAMEOBJECT_DRAG, (pointer, dragX, dragY) =>
     {
         seal.setPosition(dragX, dragY);
+        showSealHand(scene, pointer.x, pointer.y, waxColor);
     });
 
-    // When let go: if it is over the warrant, stamp it. Either way, send the seal home.
-    seal.on(Phaser.Input.Events.GAMEOBJECT_DRAG_END, () =>
+    // When let go: if the seal's face (under the finger) is over the warrant, stamp it.
+    // Either way, the seal goes back on its pot and the hand back on the desk.
+    seal.on(Phaser.Input.Events.GAMEOBJECT_DRAG_END, (pointer) =>
     {
-        if (isOverWarrant(scene, seal.x, seal.y))
+        hideSealHand(scene);
+        seal.setPosition(home.x, home.y);
+        seal.setAlpha(1);
+
+        if (isOverWarrant(scene, pointer.x, pointer.y))
         {
             stamp(scene, verdict, waxColor);
         }
-
-        seal.setPosition(spot.x, spot.y - 8);
     });
 
     return seal;
 }
 
-// The JAIL pot: a grey seal (the greyest colour in the palette, with iron bars) in a
-// charcoal pot. Jailing gives no stake and no loyalty change, and the prisoner never comes
-// back. Only jailCellsPerDay prisoners (court.json) can be jailed each day; then the seal is
+// The JAIL pot: grey wax, with iron bars on the seal's face so it reads as a cell door.
+// Jailing gives no stake and no loyalty change, and the prisoner never comes back.
+// Only jailCellsPerDay prisoners (court.json) can be jailed each day; then the seal is
 // locked until the next day. The court scene starts afresh each day, so the cells empty at dawn.
 export function createJailPot (scene)
 {
-    const spot = LAYOUT.jailPot;
+    scene.jailSeal = createPot(scene, LAYOUT.jailPot, 'pot_grey', 'jail', palette.dusk, null);
 
-    // A smaller pot than the other two: it sits higher on the desk, above the black pot.
-    const pot = scene.add.rectangle(spot.x, spot.y + 19, 59, 29, toNumber(palette.iron));
-    pot.setStrokeStyle(1, toNumber(palette.brass));
-
-    scene.jailSeal = createPot(scene, { x: spot.x, y: spot.y + 8 }, 'jail', palette.dusk, null);
-    scene.jailSeal.setRadius(17);
-
-    // Three iron bars across the grey wax, so it reads as a cell door. They are drawn
-    // on top of the seal and follow it while it is dragged (see drawJailBars).
-    scene.jailBars = scene.add.container(0, 0);
-    scene.jailBars.setDepth(DEPTH.seal);
-    scene.jailSeal.on(Phaser.Input.Events.GAMEOBJECT_DRAG, () => drawJailBars(scene));
-    scene.jailSeal.on(Phaser.Input.Events.GAMEOBJECT_DRAG_END, () => drawJailBars(scene));
+    // Three iron bars across the wax on the seal's face. They are part of the seal,
+    // so they move with it.
+    [ -3, 0, 3 ].forEach((offset) =>
+    {
+        const bar = scene.add.rectangle(SEAL_FACE.x + offset, SEAL_FACE.y, 1, 10, toNumber(palette.iron));
+        scene.jailSeal.add(bar);
+    });
 
     drawJailPot(scene);
-}
-
-// The bars on the jail seal, wherever the seal is right now.
-export function drawJailBars (scene)
-{
-    scene.jailBars.removeAll(true);
-
-    const x = Math.round(scene.jailSeal.x);
-    const y = Math.round(scene.jailSeal.y);
-
-    [ -8, 0, 8 ].forEach((offset) =>
-    {
-        scene.jailBars.add(scene.add.rectangle(x + offset, y, 3, 24, toNumber(palette.iron)));
-    });
 }
 
 // The label under the jail pot ("JAIL 2/2" = 2 of 2 cells free), and the locked look
@@ -123,16 +133,13 @@ export function drawJailPot (scene)
     }
 
     const label = locked ? 'JAIL FULL' : `JAIL ${free}/${cells}`;
-    scene.jailLabel = addPixelText(scene, spot.x, spot.y + 45, label, locked ? palette.red : palette.bone, 1);
+    scene.jailLabel = addLabel(scene, spot.x, spot.y + LAYOUT.potLabelBelow, label, locked ? palette.red : palette.bone);
 
     if (locked)
     {
         scene.jailSeal.disableInteractive();
-        scene.jailSeal.setFillStyle(toNumber(palette.earth));
-        scene.jailSeal.setStrokeStyle(3, toNumber(palette.wood));
+        scene.jailSeal.getData('wax').setFillStyle(toNumber(palette.earth));
     }
-
-    drawJailBars(scene);
 }
 
 // True if the point (x, y) is inside the warrant.

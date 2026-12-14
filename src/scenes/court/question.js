@@ -3,11 +3,12 @@
 // a guilty prisoner's answer has a small slip in it, an innocent one's is plain.
 import Phaser from 'phaser';
 import { toNumber } from '../../ui/colors.js';
-import { addPixelText, addPixelParagraph } from '../../ui/pixelFont.js';
+import { addPixelText } from '../../ui/pixelFont.js';
 import rules from '../../data/court.json';
 import palette from '../../data/palette.json';
 import { spendDaylight } from './dayClock.js';
 import { LAYOUT } from './layout.js';
+import { drawPrisonerText } from './prisonerPanel.js';
 
 // A small button on the desk, under the rulebook. drawQuestionButton colours it.
 export function createQuestionButton (scene)
@@ -58,12 +59,10 @@ export function askQuestion (scene)
     drawQuestionButton(scene);
 }
 
-// The prisoner's answer, in gold at the bottom of the prisoner box. It belongs to this
-// prisoner's things, so it is cleared when the next prisoner comes in.
+// The prisoner's answer, in gold under their plea. The name and plea panel is drawn
+// again with the answer in it; it is cleared when the next prisoner comes in.
 export function showAnswer (scene)
 {
-    const box = LAYOUT.prisonerBox;
-    const top = box.y - box.height / 2;
-    const words = addPixelParagraph(scene, box.x, top + LAYOUT.stageHeight + 78, scene.prisoner.answer, palette.gold, 1, box.width - 27);
-    scene.prisonerParts.add(words);
+    scene.prisonerAnswer = scene.prisoner.answer;
+    drawPrisonerText(scene);
 }

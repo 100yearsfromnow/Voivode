@@ -1,4 +1,4 @@
-// Short animations on the prisoner in the top half of the court, one per verdict:
+// Short animations on the prisoner standing in the court, one per verdict:
 //
 //   IMPALE: the screen shakes, a stake shoots up through the prisoner, they jerk upwards,
 //           blood bursts from the top (dark dust in REDUCED gore), then it all slides down.
@@ -8,12 +8,12 @@
 //
 // And one for the next prisoner arriving: they walk in from the side.
 //
-// Everything is greybox rectangles for now. All timings are in src/data/effects.json,
-// under "verdicts".
+// The prisoner figure itself (art pictures or a plain box figure) is in prisonerFigure.js.
+// All timings are in src/data/effects.json, under "verdicts".
 import { toNumber } from '../ui/colors.js';
 import effects from '../data/effects.json';
-import palette from '../data/palette.json';
 import { spray } from './blood.js';
+import { setPose, figureHeight, figureWidth, impaledHeight, offstageX, setFacing, startWalking, stopWalking, slump } from './prisonerFigure.js';
 
 const settings = effects.verdicts;
 
@@ -23,7 +23,7 @@ const settings = effects.verdicts;
 // Anything that moves outside this window is cut off (clipped), so the prisoner can slide
 // "out of view" without drawing over the name, the plea or the rest of the court.
 //   area: { x, y, width, height } of the window, in screen pixels
-// Returns the stage. Add it to the prisoner's other parts so it is removed with them.
+// Returns the stage. The court removes it when the next prisoner comes in.
 export function makeStage (scene, area)
 {
     // A CustomContext is a Container that can change how its children are drawn.
@@ -39,103 +39,6 @@ export function makeStage (scene, area)
     return stage;
 }
 
-// ---------------------------------------------------------------- The prisoner figure
-
-// How tall the figure is, in pixels, from its feet to the top of its head.
-const FIGURE_HEIGHT = 77;
-
-// Where the eyes sit, and where the top of each leg is (measured up from the feet).
-const EYE_Y = -71;
-const LEG_TOP = -24;
-
-// A simple standing figure: head, body, arms and legs, with eyes to show which way they face.
-// (x, y) is the point between the prisoner's feet.
-export function makeFigure (scene, x, y)
-{
-    const body = toNumber(palette.wood);
-    const dark = toNumber(palette.iron);
-
-    // Helper: a rectangle placed by its top-left corner, measured from the feet.
-    const box = (left, top, width, height, color) =>
-    {
-        return scene.add.rectangle(left, top, width, height, color).setOrigin(0, 0);
-    };
-
-    const leftLeg = box(-13, LEG_TOP, 11, 24, body);
-    const rightLeg = box(2, LEG_TOP, 11, 24, body);
-    const torso = box(-16, -61, 32, 37, body);
-    const leftArm = box(-24, -60, 7, 32, body);
-    const rightArm = box(17, -60, 7, 32, body);
-    const head = box(-9, -FIGURE_HEIGHT, 18, 16, body);
-
-    // Two eyes when facing the player; one, on the near side, when facing left or right.
-    const leftEye = box(-5, EYE_Y, 3, 3, dark);
-    const rightEye = box(2, EYE_Y, 3, 3, dark);
-
-    const figure = scene.add.container(x, y, [ leftLeg, rightLeg, torso, leftArm, rightArm, head, leftEye, rightEye ]);
-    figure.setData({ head, leftEye, rightEye, leftLeg, rightLeg, leftArm, rightArm });
-
-    return figure;
-}
-
-// Turns the figure to face 'front', 'left' or 'right'.
-export function setFacing (figure, facing)
-{
-    const leftEye = figure.getData('leftEye');
-    const rightEye = figure.getData('rightEye');
-
-    if (facing === 'front')
-    {
-        leftEye.setPosition(-5, EYE_Y).setVisible(true);
-        rightEye.setPosition(2, EYE_Y).setVisible(true);
-    }
-    else
-    {
-        // Side view: one eye, near the edge of the head the figure is looking towards.
-        leftEye.setPosition(facing === 'left' ? -8 : 5, EYE_Y).setVisible(true);
-        rightEye.setVisible(false);
-    }
-}
-
-// Makes the figure walk on the spot: the legs take turns to lift, and the body bobs.
-// Returns the timer, so the caller can stop it with timer.remove().
-function startWalking (scene, figure)
-{
-    const leftLeg = figure.getData('leftLeg');
-    const rightLeg = figure.getData('rightLeg');
-    let step = 0;
-
-    return scene.time.addEvent({
-        delay: settings.walk.stepMs,
-        loop: true,
-        callback: () =>
-        {
-            if (!figure.scene)
-            {
-                return; // the figure has been removed
-            }
-
-            step += 1;
-            const leftUp = step % 2 === 0;
-
-            leftLeg.setY(leftUp ? LEG_TOP - 2 : LEG_TOP);
-            rightLeg.setY(leftUp ? LEG_TOP : LEG_TOP - 3);
-        }
-    });
-}
-
-// Puts both legs back down after walking.
-function stopWalking (figure, timer)
-{
-    timer.remove();
-
-    if (figure.scene)
-    {
-        figure.getData('leftLeg').setY(LEG_TOP);
-        figure.getData('rightLeg').setY(LEG_TOP);
-    }
-}
-
 // ---------------------------------------------------------------- Arriving
 
 // The next prisoner walks in from one side to the middle of the stage, then faces you.
@@ -146,7 +49,7 @@ export function walkIn (scene, stage, figure, fromSide, onDone)
     const homeX = figure.x;
 
     // Start just outside the stage, on the given side, facing the middle.
-    figure.setX(fromSide === 'left' ? area.x - 40 : area.x + area.width + 40);
+    figure.setX(offstageX(area, fromSide, figure));
     setFacing(figure, fromSide === 'left' ? 'right' : 'left');
 
     const walking = startWalking(scene, figure);
@@ -180,7 +83,7 @@ export function playSpare (scene, stage, figure, toSide, onDone)
     scene.time.delayedCall(timing.turnMs, () =>
     {
         const walking = startWalking(scene, figure);
-        const offX = toSide === 'left' ? area.x - 40 : area.x + area.width + 40;
+        const offX = offstageX(area, toSide, figure);
 
         scene.tweens.add({
             targets: figure,
@@ -218,8 +121,12 @@ export function playImpale (scene, stage, figure, onDone)
     // the head, so it looks as if it passes right through.
     stage.addAt(stake, stage.getIndex(figure));
 
+    // An art figure is jolted upwards: its picture changes as the stake hits.
+    const art = figure.getData('art');
+    const height = impaledHeight(scene, figure);
+
     // Where the tip ends up: a little above the prisoner's head.
-    const tipY = feetY - FIGURE_HEIGHT - timing.tipAboveHead - timing.jerk;
+    const tipY = feetY - height - timing.tipAboveHead - timing.jerk;
 
     scene.tweens.add({
         targets: stake,
@@ -231,6 +138,11 @@ export function playImpale (scene, stage, figure, onDone)
     // As the stake hits, the prisoner jerks upwards with it.
     scene.time.delayedCall(timing.jerkDelayMs, () =>
     {
+        if (art && figure.scene)
+        {
+            setPose(figure, 'impaled');
+        }
+
         scene.tweens.add({
             targets: figure,
             y: feetY - timing.jerk,
@@ -272,7 +184,8 @@ export function playJail (scene, stage, figure, onDone)
     const area = stage.getData('area');
     const timing = settings.jail;
 
-    const door = makeBarsDoor(scene, area.height - 8);
+    // The door is a little taller and wider than the prisoner.
+    const door = makeBarsDoor(scene, figureHeight(figure) + 20, figureWidth(figure) + 14);
     const doorBottom = figure.y + 1;
 
     // Start above the stage, hidden, and drop down in front of the prisoner.
@@ -307,11 +220,10 @@ export function playJail (scene, stage, figure, onDone)
 
 // The door: a frame with upright iron bars. (0, 0) is the middle of its bottom edge,
 // so it can be placed level with the prisoner's feet.
-//   height: how tall the door is, in pixels
-function makeBarsDoor (scene, height)
+//   height, width: the size of the door, in pixels
+function makeBarsDoor (scene, height, width)
 {
     const iron = toNumber(settings.jail.barColor);
-    const width = 67;
     const parts = [];
 
     // Helper: a rectangle placed by its top-left corner, measured from the door's bottom middle.
@@ -332,23 +244,4 @@ function makeBarsDoor (scene, height)
 }
 
 // The prisoner sags: head drops, arms hang lower, the whole body sinks a little.
-function slump (scene, figure, ms)
-{
-    const head = figure.getData('head');
-    const leftEye = figure.getData('leftEye');
-    const rightEye = figure.getData('rightEye');
-
-    scene.tweens.add({
-        targets: [ head, leftEye, rightEye ],
-        y: '+=5',
-        duration: ms,
-        ease: 'Quad.easeOut'
-    });
-
-    scene.tweens.add({
-        targets: figure,
-        y: '+=4',
-        duration: ms,
-        ease: 'Quad.easeOut'
-    });
-}
+// An art figure changes to its slumped picture instead.

@@ -25,5 +25,11 @@ export const LAYOUT = {
     buttonY: 608
 };
 
+// How dark the sheet over the hill picture is: 0 = not at all, 1 = the hill is hidden.
+export const SHADE = 0.55;
+
 // Draw order: bigger numbers are drawn on top.
-export const DEPTH = { banner: 40, relicOffer: 50, ending: 60 };
+//   hill:  the hill picture at the back
+//   shade: the dark sheet over it
+//   (0)    the words, boxes and bar
+export const DEPTH = { hill: -2, shade: -1, banner: 40, relicOffer: 50, ending: 60 };

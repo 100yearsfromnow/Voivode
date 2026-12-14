@@ -4,7 +4,8 @@
 import { hiddenCardsToday, useRumour } from '../../consequences/consequences.js';
 import { makePrisoner } from '../../court/makePrisoner.js';
 import { debugOptions } from '../../debug/debugMenu.js';
-import { makeStage, makeFigure, walkIn } from '../../effects/verdictAnimations.js';
+import { makeFigure } from '../../effects/prisonerFigure.js';
+import { makeStage, walkIn } from '../../effects/verdictAnimations.js';
 import { toNumber } from '../../ui/colors.js';
 import { showFirstHint } from '../../ui/hints.js';
 import { addPixelText, addPixelParagraph } from '../../ui/pixelFont.js';
@@ -13,7 +14,7 @@ import palette from '../../data/palette.json';
 import prisonerData from '../../data/prisoners.json';
 import { drawEvidence } from './evidenceCards.js';
 import { drawDayCounter } from './hillStrip.js';
-import { LAYOUT } from './layout.js';
+import { LAYOUT, DEPTH } from './layout.js';
 import { drawQuestionButton } from './question.js';
 
 // Brings in the next prisoner. Prisoners keep coming until the sun sets.
@@ -23,6 +24,7 @@ export function nextPrisoner (scene)
     if (scene.prisonerParts)
     {
         scene.prisonerParts.destroy();
+        scene.stage.destroy(); // the stage is kept apart from prisonerParts: see drawPrisoner
     }
 
     scene.prisonerNumber += 1;
@@ -81,30 +83,76 @@ export function showPrisonerHint (scene)
     showFirstHint(scene, [ 'seal', 'rulebook', lastVerdict, 'question', 'jail' ]);
 }
 
-// The top half: a box with a stand-in figure, the prisoner's type and their plea.
-// The bottom of the box is left free for their answer to a QUESTION (see showAnswer).
+// The prisoner stands in the hall, behind the desk, with their name and plea in a dark
+// panel just above the evidence cards (see drawPrisonerText).
 export function drawPrisoner (scene, prisoner)
 {
     const box = LAYOUT.prisonerBox;
-    const top = box.y - box.height / 2;
+    const left = box.x - box.width / 2;
+    const top = LAYOUT.topBar.height;
 
-    const frame = scene.add.rectangle(box.x, box.y, box.width, box.height, toNumber(palette.earth));
-    frame.setStrokeStyle(1, toNumber(palette.wood));
+    // The stage: the part of the hall where the prisoner stands, down to the top edge of
+    // the desk. The verdict animations happen in here, and anything outside it is cut off.
+    // It is drawn between the hall and the desk, so the desk hides the prisoner's feet.
+    // (Its depth only works outside a Container, so it is not one of prisonerParts.)
+    scene.stage = makeStage(scene, { x: left, y: top, width: box.width, height: LAYOUT.stageBottom - top });
+    scene.stage.setDepth(DEPTH.stage);
 
-    // The stage: the window above the name where the prisoner stands. The verdict
-    // animations happen in here, and anything outside it is cut off.
-    scene.stage = makeStage(scene, { x: box.x - box.width / 2 + 1, y: top + 1, width: box.width - 2, height: LAYOUT.stageHeight });
-
-    // A plain greybox figure where the prisoner's portrait will go later.
-    // (x, y) is the point between its feet.
-    scene.figure = makeFigure(scene, box.x, top + LAYOUT.stageHeight - 2);
+    // The prisoner's picture if their type has art (prisoners.json "art"), or else a
+    // plain box figure. (x, y) is the point between their feet.
+    scene.figure = makeFigure(scene, box.x, LAYOUT.feetY, artFor(prisoner));
     scene.stage.add(scene.figure);
 
-    const name = addPixelText(scene, box.x, top + LAYOUT.stageHeight + 12, prisoner.name, palette.gold, 3);
+    scene.prisonerAnswer = null;
+    drawPrisonerText(scene);
+}
 
-    const plea = addPixelParagraph(scene, box.x, top + LAYOUT.stageHeight + 33, prisoner.plea, palette.bone, 1, box.width - 27);
+// The poses of this prisoner's type, from prisoners.json, or null if it has no art yet.
+function artFor (prisoner)
+{
+    const type = prisonerData.types.find((t) => t.id === prisoner.type);
 
-    scene.prisonerParts.add([ frame, scene.stage, name, plea ]);
+    return type && type.art ? type.art : null;
+}
+
+// The prisoner's name and plea (and their answer, once Vlad has asked a QUESTION) on a
+// dark panel, so the words are easy to read over the art. The panel sits just above the
+// evidence cards and grows upwards to fit the words.
+export function drawPrisonerText (scene)
+{
+    if (scene.prisonerText)
+    {
+        scene.prisonerText.destroy();
+    }
+
+    const box = LAYOUT.prisonerBox;
+    const textWidth = box.width - 27;
+    const pad = 7;
+
+    // Make the words first (at y 0), to find out how tall the panel must be.
+    const name = addPixelText(scene, box.x, 0, scene.prisoner.name, palette.gold, 3);
+    const plea = addPixelParagraph(scene, box.x, 0, scene.prisoner.plea, palette.bone, 1, textWidth);
+    const answer = scene.prisonerAnswer
+        ? addPixelParagraph(scene, box.x, 0, scene.prisonerAnswer, palette.gold, 1, textWidth)
+        : null;
+
+    const answerHeight = answer ? answer.height + 8 : 0;
+    const height = pad + name.height * 3 + 6 + plea.height + answerHeight + pad;
+    const top = LAYOUT.textBottom - height;
+
+    // Now put each line in its place, top to bottom.
+    name.setY(top + pad + name.height * 3 / 2);
+    plea.setY(top + pad + name.height * 3 + 6);
+
+    if (answer)
+    {
+        answer.setY(plea.y + plea.height + 8);
+    }
+
+    const panel = scene.add.rectangle(box.x, top + height / 2, box.width, height, toNumber(palette.night));
+    panel.setStrokeStyle(1, toNumber(palette.wood));
+
+    scene.prisonerText = scene.add.container(0, 0, [ panel, name, plea, answer ].filter(Boolean));
 }
 
 // The Beggar's rumour: a gold frame around the prisoner box, 2 pixels thick, and a word
