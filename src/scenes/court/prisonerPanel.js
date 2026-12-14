@@ -93,16 +93,16 @@ export function drawPrisoner (scene, prisoner)
 
     // The stage: the window above the name where the prisoner stands. The verdict
     // animations happen in here, and anything outside it is cut off.
-    scene.stage = makeStage(scene, { x: box.x - box.width / 2 + 1, y: top + 1, width: box.width - 2, height: 77 });
+    scene.stage = makeStage(scene, { x: box.x - box.width / 2 + 1, y: top + 1, width: box.width - 2, height: LAYOUT.stageHeight });
 
     // A plain greybox figure where the prisoner's portrait will go later.
     // (x, y) is the point between its feet.
-    scene.figure = makeFigure(scene, box.x, top + 76);
+    scene.figure = makeFigure(scene, box.x, top + LAYOUT.stageHeight - 2);
     scene.stage.add(scene.figure);
 
-    const name = addPixelText(scene, box.x, top + 86, prisoner.name, palette.gold, 2);
+    const name = addPixelText(scene, box.x, top + LAYOUT.stageHeight + 12, prisoner.name, palette.gold, 3);
 
-    const plea = addPixelParagraph(scene, box.x, top + 102, prisoner.plea, palette.bone, 1, box.width - 20);
+    const plea = addPixelParagraph(scene, box.x, top + LAYOUT.stageHeight + 33, prisoner.plea, palette.bone, 1, box.width - 27);
 
     scene.prisonerParts.add([ frame, scene.stage, name, plea ]);
 }
@@ -113,10 +113,10 @@ export function drawRumourGlow (scene)
 {
     const box = LAYOUT.prisonerBox;
 
-    const glow = scene.add.rectangle(box.x, box.y, box.width + 4, box.height + 4);
-    glow.setStrokeStyle(2, toNumber(palette.gold));
+    const glow = scene.add.rectangle(box.x, box.y, box.width + 5, box.height + 5);
+    glow.setStrokeStyle(3, toNumber(palette.gold));
 
-    const word = addPixelText(scene, box.x - box.width / 2 + 6, box.y - box.height / 2 + 8, 'RUMOUR', palette.gold, 1);
+    const word = addPixelText(scene, box.x - box.width / 2 + 8, box.y - box.height / 2 + 11, 'RUMOUR', palette.gold, 1);
     word.setOrigin(0, 0.5);
 
     scene.prisonerParts.add([ glow, word ]);

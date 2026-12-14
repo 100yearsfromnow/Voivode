@@ -42,11 +42,11 @@ export function makeStage (scene, area)
 // ---------------------------------------------------------------- The prisoner figure
 
 // How tall the figure is, in pixels, from its feet to the top of its head.
-const FIGURE_HEIGHT = 58;
+const FIGURE_HEIGHT = 77;
 
 // Where the eyes sit, and where the top of each leg is (measured up from the feet).
-const EYE_Y = -53;
-const LEG_TOP = -18;
+const EYE_Y = -71;
+const LEG_TOP = -24;
 
 // A simple standing figure: head, body, arms and legs, with eyes to show which way they face.
 // (x, y) is the point between the prisoner's feet.
@@ -61,16 +61,16 @@ export function makeFigure (scene, x, y)
         return scene.add.rectangle(left, top, width, height, color).setOrigin(0, 0);
     };
 
-    const leftLeg = box(-10, LEG_TOP, 8, 18, body);
-    const rightLeg = box(2, LEG_TOP, 8, 18, body);
-    const torso = box(-12, -46, 24, 28, body);
-    const leftArm = box(-18, -45, 5, 24, body);
-    const rightArm = box(13, -45, 5, 24, body);
-    const head = box(-7, -FIGURE_HEIGHT, 14, 12, body);
+    const leftLeg = box(-13, LEG_TOP, 11, 24, body);
+    const rightLeg = box(2, LEG_TOP, 11, 24, body);
+    const torso = box(-16, -61, 32, 37, body);
+    const leftArm = box(-24, -60, 7, 32, body);
+    const rightArm = box(17, -60, 7, 32, body);
+    const head = box(-9, -FIGURE_HEIGHT, 18, 16, body);
 
     // Two eyes when facing the player; one, on the near side, when facing left or right.
-    const leftEye = box(-4, EYE_Y, 2, 2, dark);
-    const rightEye = box(2, EYE_Y, 2, 2, dark);
+    const leftEye = box(-5, EYE_Y, 3, 3, dark);
+    const rightEye = box(2, EYE_Y, 3, 3, dark);
 
     const figure = scene.add.container(x, y, [ leftLeg, rightLeg, torso, leftArm, rightArm, head, leftEye, rightEye ]);
     figure.setData({ head, leftEye, rightEye, leftLeg, rightLeg, leftArm, rightArm });
@@ -86,13 +86,13 @@ export function setFacing (figure, facing)
 
     if (facing === 'front')
     {
-        leftEye.setPosition(-4, EYE_Y).setVisible(true);
+        leftEye.setPosition(-5, EYE_Y).setVisible(true);
         rightEye.setPosition(2, EYE_Y).setVisible(true);
     }
     else
     {
         // Side view: one eye, near the edge of the head the figure is looking towards.
-        leftEye.setPosition(facing === 'left' ? -6 : 4, EYE_Y).setVisible(true);
+        leftEye.setPosition(facing === 'left' ? -8 : 5, EYE_Y).setVisible(true);
         rightEye.setVisible(false);
     }
 }
@@ -119,7 +119,7 @@ function startWalking (scene, figure)
             const leftUp = step % 2 === 0;
 
             leftLeg.setY(leftUp ? LEG_TOP - 2 : LEG_TOP);
-            rightLeg.setY(leftUp ? LEG_TOP : LEG_TOP - 2);
+            rightLeg.setY(leftUp ? LEG_TOP : LEG_TOP - 3);
         }
     });
 }
@@ -146,7 +146,7 @@ export function walkIn (scene, stage, figure, fromSide, onDone)
     const homeX = figure.x;
 
     // Start just outside the stage, on the given side, facing the middle.
-    figure.setX(fromSide === 'left' ? area.x - 30 : area.x + area.width + 30);
+    figure.setX(fromSide === 'left' ? area.x - 40 : area.x + area.width + 40);
     setFacing(figure, fromSide === 'left' ? 'right' : 'left');
 
     const walking = startWalking(scene, figure);
@@ -180,7 +180,7 @@ export function playSpare (scene, stage, figure, toSide, onDone)
     scene.time.delayedCall(timing.turnMs, () =>
     {
         const walking = startWalking(scene, figure);
-        const offX = toSide === 'left' ? area.x - 30 : area.x + area.width + 30;
+        const offX = toSide === 'left' ? area.x - 40 : area.x + area.width + 40;
 
         scene.tweens.add({
             targets: figure,
@@ -210,9 +210,9 @@ export function playImpale (scene, stage, figure, onDone)
 
     // The stake: a pale pole with a thin point, starting below the stage (so it's hidden).
     const stakeColor = toNumber(timing.stakeColor);
-    const pole = scene.add.rectangle(0, 4, 4, 200, stakeColor).setOrigin(0.5, 0);
-    const tip = scene.add.rectangle(0, 0, 2, 4, stakeColor).setOrigin(0.5, 0);
-    const stake = scene.add.container(figure.x, stageBottom + 10, [ pole, tip ]);
+    const pole = scene.add.rectangle(0, 5, 5, 267, stakeColor).setOrigin(0.5, 0);
+    const tip = scene.add.rectangle(0, 0, 3, 5, stakeColor).setOrigin(0.5, 0);
+    const stake = scene.add.container(figure.x, stageBottom + 13, [ pole, tip ]);
 
     // The stake goes behind the figure: you see it below the feet and poking out above
     // the head, so it looks as if it passes right through.
@@ -242,7 +242,7 @@ export function playImpale (scene, stage, figure, onDone)
     // Blood bursts from the top of the stake (dust in REDUCED gore).
     scene.time.delayedCall(timing.stakeMs, () =>
     {
-        spray(scene, figure.x, tipY + 2, {
+        spray(scene, figure.x, tipY + 3, {
             count: timing.burstCount,
             distance: timing.burstDistance,
             ms: timing.burstMs,
@@ -255,7 +255,7 @@ export function playImpale (scene, stage, figure, onDone)
     {
         scene.tweens.add({
             targets: [ figure, stake ],
-            y: `+=${area.height + 110}`,
+            y: `+=${area.height + 147}`,
             duration: timing.slideMs,
             ease: 'Quad.easeIn',
             onComplete: onDone
@@ -272,11 +272,11 @@ export function playJail (scene, stage, figure, onDone)
     const area = stage.getData('area');
     const timing = settings.jail;
 
-    const door = makeBarsDoor(scene, area.height - 6);
+    const door = makeBarsDoor(scene, area.height - 8);
     const doorBottom = figure.y + 1;
 
     // Start above the stage, hidden, and drop down in front of the prisoner.
-    door.setPosition(figure.x, area.y - 4);
+    door.setPosition(figure.x, area.y - 5);
     stage.add(door);
 
     scene.tweens.add({
@@ -311,21 +311,21 @@ export function playJail (scene, stage, figure, onDone)
 function makeBarsDoor (scene, height)
 {
     const iron = toNumber(settings.jail.barColor);
-    const width = 50;
+    const width = 67;
     const parts = [];
 
     // Helper: a rectangle placed by its top-left corner, measured from the door's bottom middle.
     const box = (left, top, w, h) => scene.add.rectangle(left, top, w, h, iron).setOrigin(0, 0);
 
     // Top and bottom rails, and one across the middle.
-    parts.push(box(-width / 2, -height, width, 4));
-    parts.push(box(-width / 2, -height / 2, width, 3));
-    parts.push(box(-width / 2, -4, width, 4));
+    parts.push(box(-width / 2, -height, width, 5));
+    parts.push(box(-width / 2, -height / 2, width, 4));
+    parts.push(box(-width / 2, -5, width, 5));
 
     // Upright bars, evenly spaced.
-    for (let x = -width / 2; x <= width / 2 - 2; x += 8)
+    for (let x = -width / 2; x <= width / 2 - 3; x += 11)
     {
-        parts.push(box(x, -height, 2, height));
+        parts.push(box(x, -height, 3, height));
     }
 
     return scene.add.container(0, 0, parts);
@@ -340,14 +340,14 @@ function slump (scene, figure, ms)
 
     scene.tweens.add({
         targets: [ head, leftEye, rightEye ],
-        y: '+=4',
+        y: '+=5',
         duration: ms,
         ease: 'Quad.easeOut'
     });
 
     scene.tweens.add({
         targets: figure,
-        y: '+=3',
+        y: '+=4',
         duration: ms,
         ease: 'Quad.easeOut'
     });

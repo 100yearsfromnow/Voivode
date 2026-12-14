@@ -17,7 +17,7 @@ import { giveVerdict } from './verdicts.js';
 export function createBloodLayers (scene)
 {
     // The red speckle over the background. Invisible until the first impaling.
-    scene.stain = scene.add.tileSprite(135, 240, 270, 480, ditherTexture(scene, 0, effects.buildUp.redTint));
+    scene.stain = scene.add.tileSprite(180, 320, 360, 640, ditherTexture(scene, 0, effects.buildUp.redTint));
     scene.stain.setDepth(DEPTH.background);
     scene.stainLevel = 0;
 
@@ -37,7 +37,7 @@ export function dripOnNewStake (scene)
 {
     const index = scene.run.stakes.length - 1;
     const x = stakeMarkX(scene, index);
-    const markBottom = LAYOUT.hillY + 4;
+    const markBottom = LAYOUT.hillY + 5;
 
     hillDrip(scene, x, markBottom - 1, scene.hillDrips);
 }
@@ -50,7 +50,7 @@ export function impale (scene)
     const stampSettings = effects.stamp;
 
     // Blood sprays out from the seal. Wherever a drop lands on the desk, it leaves a splat.
-    spray(scene, w.x, w.y + 6, {
+    spray(scene, w.x, w.y + 8, {
         count: stampSettings.sprayCount,
         distance: stampSettings.sprayDistance,
         ms: stampSettings.sprayMs,
@@ -87,15 +87,15 @@ export function impale (scene)
 export function dripDownWarrant (scene)
 {
     const w = LAYOUT.warrant;
-    const sealRadius = 23;
-    const centreY = w.y + 6;
-    const warrantBottom = w.y + w.height / 2 - 2;
+    const sealRadius = 31;
+    const centreY = w.y + 8;
+    const warrantBottom = w.y + w.height / 2 - 3;
     const drips = pick(effects.stamp.drips);
 
     for (let i = 0; i < drips; i++)
     {
         // Pick a spot along the bottom edge of the round seal...
-        const offset = Phaser.Math.Between(-18, 18);
+        const offset = Phaser.Math.Between(-24, 24);
         const x = w.x + offset;
         const y = Math.round(centreY + Math.sqrt(sealRadius * sealRadius - offset * offset)) - 1;
 

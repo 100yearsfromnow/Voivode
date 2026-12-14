@@ -80,39 +80,39 @@ export function showDawnCards (scene, cards, onDone, index = 0)
 // Returns the Container. Its first part is the dark sheet, which catches the taps.
 export function drawDawnCard (scene, card, number, total)
 {
-    const shade = scene.add.rectangle(135, 240, 270, 480, toNumber(palette.night));
+    const shade = scene.add.rectangle(180, 320, 360, 640, toNumber(palette.night));
 
     // The news and its effect, measured first so the paper can be made to fit them.
     const mainColor = card.good ? palette.sky : palette.blood;
-    const words = addPixelParagraph(scene, 135, 0, card.text, palette.earth, 2, 220);
-    const effect = card.effect ? addPixelParagraph(scene, 135, 0, card.effect, mainColor, 2, 220) : null;
+    const words = addPixelParagraph(scene, 180, 0, card.text, palette.earth, 3, 293);
+    const effect = card.effect ? addPixelParagraph(scene, 180, 0, card.effect, mainColor, 3, 293) : null;
     const effectHeight = effect ? effect.height + 14 : 0;
-    const paperHeight = words.height + effectHeight + 64;
-    const top = 230 - paperHeight / 2;
+    const paperHeight = words.height + effectHeight + 85;
+    const top = 307 - paperHeight / 2;
 
     // DAWN and the day sit above the paper, moved up if the paper is tall (a long decree).
-    const heading = addPixelText(scene, 135, Math.min(90, top - 16), `DAWN  DAY ${scene.day}`, palette.gold, 2);
+    const heading = addPixelText(scene, 180, Math.min(120, top - 21), `DAWN  DAY ${scene.day}`, palette.gold, 3);
 
-    const paper = scene.add.rectangle(135, 230, 240, paperHeight, toNumber(palette.bone));
-    paper.setStrokeStyle(2, toNumber(card.good ? palette.gold : palette.red));
+    const paper = scene.add.rectangle(180, 307, 320, paperHeight, toNumber(palette.bone));
+    paper.setStrokeStyle(3, toNumber(card.good ? palette.gold : palette.red));
 
-    const title = addPixelText(scene, 135, top + 18, card.title, mainColor, 2);
-    words.setY(top + 40);
+    const title = addPixelText(scene, 180, top + 24, card.title, mainColor, 3);
+    words.setY(top + 53);
 
     const parts = [ shade, heading, paper, title, words ];
 
     if (effect)
     {
-        effect.setY(top + 40 + words.height + 14);
+        effect.setY(top + 53 + words.height + 19);
         parts.push(effect);
     }
 
     if (total > 1)
     {
-        parts.push(addPixelText(scene, 135, top + paperHeight + 14, `${number} / ${total}`, palette.brass, 1));
+        parts.push(addPixelText(scene, 180, top + paperHeight + 19, `${number} / ${total}`, palette.brass, 1));
     }
 
-    parts.push(addPixelText(scene, 135, 420, 'Tap to continue', palette.bone, 1));
+    parts.push(addPixelText(scene, 180, 560, 'Tap to continue', palette.bone, 1));
 
     const container = scene.add.container(0, 0, parts);
     container.setDepth(DEPTH.overlay);

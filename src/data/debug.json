@@ -1,7 +1,7 @@
 {
   "_about": "The debug menu, for testing only. Triple-tap the top-left corner of the court to open it. Set 'enabled' to false to switch it off for players.",
   "enabled": true,
-  "cornerSize": 40,
+  "cornerSize": 53,
   "tapsToOpen": 3,
   "tapWindowMs": 600
 }

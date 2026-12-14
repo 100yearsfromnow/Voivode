@@ -24,17 +24,17 @@ export function drawHill (scene)
     const y = LAYOUT.hillY;
     const parts = [];
 
-    parts.push(scene.add.rectangle(135, y, 270, 12, toNumber(palette.earth)));
-    parts.push(addPixelText(scene, 14, y, 'HILL', palette.brass, 1));
+    parts.push(scene.add.rectangle(180, y, 360, 16, toNumber(palette.earth)));
+    parts.push(addPixelText(scene, 19, y, 'HILL', palette.brass, 1));
 
     scene.run.stakes.forEach((stake, index) =>
     {
         const color = stake.sieges === 0 ? palette.bone : palette.wood;
-        parts.push(scene.add.rectangle(stakeMarkX(scene, index), y, 2, 8, toNumber(color)));
+        parts.push(scene.add.rectangle(stakeMarkX(scene, index), y, 3, 11, toNumber(color)));
     });
 
     const count = String(scene.run.stakes.length);
-    parts.push(addPixelText(scene, 262, y, count, palette.bone, 1).setOrigin(1, 0.5));
+    parts.push(addPixelText(scene, 349, y, count, palette.bone, 1).setOrigin(1, 0.5));
 
     scene.hill = scene.add.container(0, 0, parts);
 }
@@ -43,10 +43,10 @@ export function drawHill (scene)
 // or closer (down to 3) when there are many stakes, so they all fit before the count.
 export function stakeMarkX (scene, index)
 {
-    const room = 220; // pixels between the word HILL and the count at the right
-    const gap = Phaser.Math.Clamp(Math.floor(room / Math.max(1, scene.run.stakes.length)), 3, 5);
+    const room = 293; // pixels between the word HILL and the count at the right
+    const gap = Phaser.Math.Clamp(Math.floor(room / Math.max(1, scene.run.stakes.length)), 4, 7);
 
-    return 34 + index * gap;
+    return 45 + index * gap;
 }
 
 // One line saying who attacks tonight and how much score it takes to beat them.
@@ -62,19 +62,19 @@ export function drawArmy (scene)
     const army = armyData.armies[scene.day - 1];
     const label = `${army.name}  ${resolveLabel(scene.run, army)}`;
 
-    scene.armyText = addPixelText(scene, 135, LAYOUT.armyY, label, palette.fire, 1);
+    scene.armyText = addPixelText(scene, 180, LAYOUT.armyY, label, palette.fire, 1);
 }
 
 // Ten small squares at the top. Lit (gold) squares are loyalty points.
 export function createLoyaltyPips (scene)
 {
-    addPixelText(scene, 30, LAYOUT.pipsY, 'LOYALTY', palette.bone, 1);
+    addPixelText(scene, 40, LAYOUT.pipsY, 'LOYALTY', palette.bone, 1);
 
     scene.pips = [];
 
     for (let i = 0; i < rules.loyalty.max; i++)
     {
-        const pip = scene.add.rectangle(68 + i * 11, LAYOUT.pipsY, 8, 8, toNumber(palette.gold));
+        const pip = scene.add.rectangle(91 + i * 15, LAYOUT.pipsY, 11, 11, toNumber(palette.gold));
         scene.pips.push(pip);
     }
 
@@ -100,5 +100,5 @@ export function drawDayCounter (scene)
     }
 
     const label = `DAY ${scene.day}  NO.${scene.prisonerNumber}`;
-    scene.dayCounter = addPixelText(scene, 228, LAYOUT.pipsY, label, palette.bone, 1);
+    scene.dayCounter = addPixelText(scene, 304, LAYOUT.pipsY, label, palette.bone, 1);
 }

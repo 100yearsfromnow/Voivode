@@ -7,14 +7,14 @@ import palette from '../data/palette.json';
 // Adds a button centred on (x, y). `onTap` runs when the player lifts their finger on it.
 // `size` is the text size: 2 (the default) for big buttons, 1 for small ones such as in the debug menu.
 // Returns a Container, so the button can be moved or destroyed as one piece.
-export function addButton (scene, x, y, label, onTap, size = 2)
+export function addButton (scene, x, y, label, onTap, size = 3)
 {
     // Size the box to fit the label: 6 pixels per letter at text size 1 (12 at size 2), plus padding.
     const width = label.length * 6 * size + 12 * size;
-    const height = size === 1 ? 20 : 30;
+    const height = size === 1 ? 27 : 40;
 
     const box = scene.add.rectangle(0, 0, width, height, toNumber(palette.blood));
-    box.setStrokeStyle(2, toNumber(palette.gold));
+    box.setStrokeStyle(3, toNumber(palette.gold));
 
     const text = addPixelText(scene, 0, 0, label, palette.bone, size);
 

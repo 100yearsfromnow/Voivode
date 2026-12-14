@@ -19,10 +19,10 @@ export class TitleScene extends Phaser.Scene
         this.cameras.main.setBackgroundColor(palette.night);
 
         // The game's name, big and gold.
-        addPixelText(this, width / 2, height / 2 - 40, 'VOIVODE', palette.gold, 5);
+        addPixelText(this, width / 2, height / 2 - 53, 'VOIVODE', palette.gold, 7);
 
         // The hint below it, smaller, gently blinking.
-        const hint = addPixelText(this, width / 2, height / 2 + 30, 'Tap to begin', palette.bone, 2);
+        const hint = addPixelText(this, width / 2, height / 2 + 40, 'Tap to begin', palette.bone, 3);
 
         this.tweens.add({
             targets: hint,
@@ -54,7 +54,7 @@ export class TitleScene extends Phaser.Scene
             this.goreButton.destroy();
         }
 
-        this.goreButton = addButton(this, this.scale.width / 2, 420, `GORE: ${getGore()}`, () =>
+        this.goreButton = addButton(this, this.scale.width / 2, 560, `GORE: ${getGore()}`, () =>
         {
             setGore(getGore() === 'FULL' ? 'REDUCED' : 'FULL');
             this.drawGoreButton();
