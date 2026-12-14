@@ -6,7 +6,8 @@
 //   2. each combo the day's verdicts triggered shows as a banner and changes Chips or Mult
 //   3. the Mult slams on with a screen shake: score = Chips x Mult
 //   4. the score fills a bar against the army's Resolve
-//   5. win: the army flees and the next day starts. Lose: the run ends with a summary card.
+//   5. win: the army flees, 3 relics are offered, and the next day starts.
+//      Lose: the run ends with a summary card.
 //
 // Screen layout (270 x 480), top to bottom:
 //   title, army and Resolve
@@ -22,6 +23,8 @@ import Phaser from 'phaser';
 import { addPixelText, addPixelParagraph } from '../ui/pixelFont.js';
 import { addButton } from '../ui/button.js';
 import { scoreSiege, rotStakes } from '../siege/scoreSiege.js';
+import { ownedRelics, sumOfEffects, pickOffer, ringsAreFull } from '../relics/relics.js';
+import { addRelicBox, RELIC_BOX_HEIGHT } from '../ui/relicBox.js';
 import palette from '../data/palette.json';
 import comboData from '../data/combos.json';
 import armyData from '../data/armies.json';
@@ -49,7 +52,7 @@ const LAYOUT = {
 };
 
 // Draw order: bigger numbers are drawn on top.
-const DEPTH = { banner: 40, ending: 60 };
+const DEPTH = { banner: 40, relicOffer: 50, ending: 60 };
 
 export class SiegeScene extends Phaser.Scene
 {
@@ -81,7 +84,8 @@ export class SiegeScene extends Phaser.Scene
         this.createBar();
 
         // Work out the whole siege first, then play it back step by step.
-        this.plan = scoreSiege(this.run.stakes, this.verdicts, comboData.combos, siegeRules);
+        // Relics Vlad owns can add Chips or Mult, or change how rotting stakes score.
+        this.plan = scoreSiege(this.run.stakes, this.verdicts, comboData.combos, siegeRules, ownedRelics(this.run));
         this.playSiege();
     }
 
@@ -254,7 +258,7 @@ export class SiegeScene extends Phaser.Scene
         const y = LAYOUT.listTop + index * rowHeight;
         const fresh = step.stake.sieges === 0;
         const color = fresh ? palette.bone : palette.wood;
-        const share = Math.round((siegeRules.rot[step.stake.sieges] ?? 0) * 100);
+        const share = Math.round((this.plan.rot[step.stake.sieges] ?? 0) * 100);
 
         addPixelText(this, 20, y, step.stake.name, color, 1).setOrigin(0, 0.5);
         addPixelText(this, 150, y, `DAY ${step.stake.day}`, color, 1);
@@ -262,12 +266,14 @@ export class SiegeScene extends Phaser.Scene
         addPixelText(this, 250, y, `+${step.value}`, palette.gold, 1).setOrigin(1, 0.5);
     }
 
-    // Step 2: one combo as a banner across the middle, then its effect on Chips and Mult.
+    // Step 2: one combo (or scoring relic) as a banner across the middle, then its effect on
+    // Chips and Mult. Combos get a gold banner, relics a bone-coloured one.
     async showCombo (step)
     {
         const combo = step.combo;
+        const color = combo.isRelic ? palette.bone : palette.gold;
 
-        const box = this.add.rectangle(135, LAYOUT.bannerY, 254, 56, toNumber(palette.gold));
+        const box = this.add.rectangle(135, LAYOUT.bannerY, 254, 56, toNumber(color));
         box.setStrokeStyle(2, toNumber(palette.blood));
 
         const name = addPixelText(this, 135, LAYOUT.bannerY - 13, combo.name, palette.night, 2);
@@ -279,7 +285,10 @@ export class SiegeScene extends Phaser.Scene
 
         this.showChips(step.chipsAfter);
         this.showMult(step.multAfter);
-        this.rememberBestCombo(combo, step.gain);
+        if (!combo.isRelic)
+        {
+            this.rememberBestCombo(combo, step.gain);
+        }
 
         await this.wait(siegeRules.timing.comboBanner);
         banner.destroy();
@@ -370,6 +379,9 @@ export class SiegeScene extends Phaser.Scene
             loyaltyChange += siegeRules.bonusLoyalty;
         }
 
+        // The Wallachian Banner relic: loyalty after every siege won.
+        loyaltyChange += sumOfEffects(this.run, 'loyaltyAfterWin', 'loyalty');
+
         this.run.loyalty = Phaser.Math.Clamp(this.run.loyalty + loyaltyChange, 0, courtRules.loyalty.max);
 
         // The hill rots: every stake has stood one more siege, and the oldest fall.
@@ -413,12 +425,116 @@ export class SiegeScene extends Phaser.Scene
             addPixelText(this, 135, LAYOUT.resultY + 18, lines.join('  '), palette.bone, 1);
         }
 
-        // Next day: same run, one day later.
+        // A short pause to enjoy the win, then the relic offer. The NEXT DAY button
+        // only appears once the offer is dealt with.
+        this.time.delayedCall(siegeRules.timing.pause * 2, () => this.offerRelics(() => this.addNextDayButton()));
+    }
+
+    // Next day: same run, one day later.
+    addNextDayButton ()
+    {
         addButton(this, 135, LAYOUT.buttonY, 'NEXT DAY', () =>
         {
             this.run.day += 1;
             this.scene.start('Court', { run: this.run });
         });
+    }
+
+    // ---------------------------------------------------------------- Relic offer
+
+    // Offers up to 3 random relics Vlad doesn't own yet. Tap one to take it, or SKIP.
+    // With all 5 rings full, taking one first asks which ring to give up.
+    // `onDone` runs once the offer is closed, whatever was chosen.
+    offerRelics (onDone)
+    {
+        const offer = pickOffer(this.run);
+
+        if (offer.length === 0)
+        {
+            onDone();
+            return;
+        }
+
+        this.showOffer(offer, onDone);
+    }
+
+    // Shows the offered relics as boxes, one under another.
+    showOffer (offer, onDone)
+    {
+        this.openRelicPanel('CHOOSE A RELIC');
+
+        offer.forEach((relic, index) =>
+        {
+            const y = 130 + index * (RELIC_BOX_HEIGHT + 10);
+            this.relicPanel.add(addRelicBox(this, 135, y, 240, relic, () => this.takeRelic(relic, offer, onDone)));
+        });
+
+        this.relicPanel.add(addButton(this, 135, 330, 'SKIP', () => this.closeRelicPanel(onDone), 1));
+    }
+
+    // Opens a dark panel over the siege with a title. Parts are added to this.relicPanel.
+    openRelicPanel (title)
+    {
+        this.closeRelicPanel();
+
+        // A dark sheet over everything. It also catches taps, so nothing behind it can be touched.
+        const shade = this.add.rectangle(135, 240, 270, 480, toNumber(palette.night));
+        shade.setInteractive();
+
+        const heading = addPixelText(this, 135, 80, title, palette.gold, 2);
+
+        this.relicPanel = this.add.container(0, 0, [ shade, heading ]);
+        this.relicPanel.setDepth(DEPTH.relicOffer);
+    }
+
+    // Removes the relic panel (if any), then runs `onDone` (if given).
+    closeRelicPanel (onDone)
+    {
+        if (this.relicPanel)
+        {
+            this.relicPanel.destroy();
+            this.relicPanel = null;
+        }
+
+        if (onDone)
+        {
+            onDone();
+        }
+    }
+
+    // The player tapped a relic: wear it in a free ring, or pick a ring to replace.
+    takeRelic (relic, offer, onDone)
+    {
+        if (ringsAreFull(this.run))
+        {
+            this.chooseRingToReplace(relic, offer, onDone);
+            return;
+        }
+
+        this.run.relics.push(relic.id);
+        this.closeRelicPanel(onDone);
+    }
+
+    // All rings are full: show the 5 owned relics. Tapping one swaps it for the new relic.
+    // BACK goes back to the same offer, in case the player changes their mind.
+    chooseRingToReplace (relic, offer, onDone)
+    {
+        this.openRelicPanel('REPLACE A RING');
+
+        this.relicPanel.add(addPixelText(this, 135, 98, `FOR: ${relic.name}`, palette.bone, 1));
+
+        ownedRelics(this.run).forEach((owned, index) =>
+        {
+            const y = 136 + index * (RELIC_BOX_HEIGHT + 6);
+
+            this.relicPanel.add(addRelicBox(this, 135, y, 240, owned, () =>
+            {
+                this.run.relics[index] = relic.id;
+                this.closeRelicPanel(onDone);
+            }));
+        });
+
+        this.relicPanel.add(addButton(this, 135, 412, 'BACK', () => this.showOffer(offer, onDone), 1));
     }
 
     // The end of a run: a big title, then a summary card and a RESTART button.

@@ -13,6 +13,9 @@ export function newRun ()
         // The hill: one entry per standing stake (see makeStake below).
         stakes: [],
 
+        // Relics Vlad wears, as ids from src/data/relics.json, in ring order (at most 5).
+        relics: [],
+
         // Numbers for the summary card at the end of the run.
         stats: {
             impaled: 0,          // prisoners impaled in total
