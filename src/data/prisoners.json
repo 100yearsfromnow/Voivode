@@ -1,0 +1,222 @@
+{
+  "_about": "Prisoner types for the court. 'evidence.innocent' and 'evidence.guilty' are matched by position: line 1 of each describes the same object, so they never appear together. Every guilty line has one readable tell (a wrong-coloured seal, a second hand, the Sultan's monogram). Rule of the court: honest Wallachian seals are RED wax; green wax is Ottoman, black wax belongs to the Danesti pretender.",
+  "_secretsNote": "The secrets are a first guess written by Claude; the spec did not define them. Rewrite freely.",
+  "types": [
+    {
+      "id": "beggar",
+      "name": "Beggar",
+      "chips": 5,
+      "pleas": [
+        "Mercy, Voivode! I only begged for bread.",
+        "I have not eaten in three days, lord.",
+        "Every child at the city gate knows my face."
+      ],
+      "evidence": {
+        "innocent": [
+          "A wooden bowl holding two copper coins.",
+          "A ragged cloak, patched with sackcloth.",
+          "A crust of bread wrapped in a dirty cloth."
+        ],
+        "guilty": [
+          "A wooden bowl hiding a gold coin with the Sultan's monogram.",
+          "A ragged cloak with a letter sewn inside, written in a second hand.",
+          "A crust of bread wrapped around a note sealed in green wax."
+        ]
+      },
+      "secrets": [
+        "Once a soldier in your father's army.",
+        "Begged outside the same church for twenty years.",
+        "Knows every rumour in the market."
+      ]
+    },
+    {
+      "id": "thief",
+      "name": "Thief",
+      "chips": 10,
+      "pleas": [
+        "I found the purse in the road, I swear it!",
+        "The merchant lies. He owes me money.",
+        "One loaf, lord. Only one loaf."
+      ],
+      "evidence": {
+        "innocent": [
+          "A purse with his own name stitched on it.",
+          "A baker's receipt, paid in full, in the baker's hand.",
+          "A key to his own door, nothing more."
+        ],
+        "guilty": [
+          "A purse with his name stitched over another, in a second hand.",
+          "A baker's receipt paid with a coin with the Sultan's monogram.",
+          "A key to the treasury, its tag sealed in black wax."
+        ]
+      },
+      "secrets": [
+        "Stole only to pay a sister's debts.",
+        "Grew up in the same village as your guard captain.",
+        "Has a brother in the city watch."
+      ]
+    },
+    {
+      "id": "saxon_merchant",
+      "name": "Saxon merchant",
+      "chips": 15,
+      "pleas": [
+        "I pay my tolls to Wallachia, lord.",
+        "Brasov and Targoviste are friends. Let me go home.",
+        "My wagons carry salt, nothing more."
+      ],
+      "evidence": {
+        "innocent": [
+          "Toll receipts, each sealed in red wax.",
+          "A ledger of salt, every line in one hand.",
+          "Salt sacks, tied with Brasov guild cord."
+        ],
+        "guilty": [
+          "Toll receipts, each sealed in green wax.",
+          "A ledger of salt, with prices added in a second hand.",
+          "Salt sacks, with coins bearing the Sultan's monogram sewn in."
+        ]
+      },
+      "secrets": [
+        "Lends money to half the boyars in the council.",
+        "Writes home to Brasov every week.",
+        "Paid for the new bell in the market church."
+      ]
+    },
+    {
+      "id": "boyar",
+      "name": "Boyar",
+      "chips": 25,
+      "pleas": [
+        "My family served your father, Voivode.",
+        "I have lands, gold and men. I am useful to you.",
+        "Ask the council. They will vouch for me."
+      ],
+      "evidence": {
+        "innocent": [
+          "A deed to his lands, sealed in red wax.",
+          "A letter to his wife, all in his own hand.",
+          "A silver cup with his family crest."
+        ],
+        "guilty": [
+          "A deed to his lands, sealed in black wax.",
+          "A letter to the council, signed in a second hand.",
+          "A silver cup engraved with the Sultan's monogram."
+        ]
+      },
+      "secrets": [
+        "Was at the feast where your father was betrayed.",
+        "Owes a fortune to a Saxon merchant.",
+        "His son serves in your guard."
+      ]
+    },
+    {
+      "id": "spy",
+      "name": "Spy",
+      "chips": 30,
+      "pleas": [
+        "I am a pilgrim, lord, nothing more.",
+        "I only counted the walls because I was afraid.",
+        "I came to sell maps, not to steal them."
+      ],
+      "evidence": {
+        "innocent": [
+          "A pilgrim's map, marked with churches in one hand.",
+          "A worn prayer book with a plain cover.",
+          "A note asking the road to the monastery, sealed in red."
+        ],
+        "guilty": [
+          "A pilgrim's map, the gates marked in a second hand.",
+          "A worn prayer book with the Sultan's monogram inside the cover.",
+          "A note asking the road to the monastery, sealed in green."
+        ]
+      },
+      "secrets": [
+        "Speaks four languages.",
+        "Has walked from Venice to Edirne.",
+        "Was seen at the Hungarian court last spring."
+      ]
+    },
+    {
+      "id": "ottoman_envoy",
+      "name": "Ottoman envoy",
+      "chips": 40,
+      "pleas": [
+        "Harm an envoy and the Sultan will answer.",
+        "I bring peace from Edirne, nothing else.",
+        "I keep my turban on by my own custom, lord."
+      ],
+      "evidence": {
+        "innocent": [
+          "A peace letter, all in one clerk's hand.",
+          "A safe-conduct sealed in your own red wax.",
+          "Gifts of silk, listed and counted."
+        ],
+        "guilty": [
+          "A peace letter, with notes in a second hand in the margin.",
+          "A safe-conduct sealed in green wax.",
+          "Gifts of silk, with purses bearing the Sultan's monogram for your boyars."
+        ]
+      },
+      "secrets": [
+        "Once a Wallachian boy, taken as tribute.",
+        "Knew you at the Sultan's court as a child.",
+        "Has a wife waiting in Edirne."
+      ]
+    },
+    {
+      "id": "priest",
+      "name": "Priest",
+      "chips": 50,
+      "pleas": [
+        "God sees what you do here, Voivode.",
+        "I hear confessions. I keep no other secrets.",
+        "My church needs me before Sunday mass."
+      ],
+      "evidence": {
+        "innocent": [
+          "A psalter, worn from years of use.",
+          "Letters from the Metropolitan, sealed in red wax.",
+          "Alms for the poor, counted to the coin."
+        ],
+        "guilty": [
+          "A psalter hiding a letter in a second hand.",
+          "Letters from the Metropolitan, sealed in black wax.",
+          "Alms for the poor, paid in coins with the Sultan's monogram."
+        ]
+      },
+      "secrets": [
+        "Heard the confession of your brother.",
+        "Hides a fortune in the church crypt.",
+        "Christened half the boyars in this hall."
+      ]
+    },
+    {
+      "id": "pretenders_man",
+      "name": "Pretender's man",
+      "chips": 60,
+      "pleas": [
+        "I serve no one but you, Voivode.",
+        "Dan's men burned my farm. Why would I serve him?",
+        "I only carried letters. I cannot even read."
+      ],
+      "evidence": {
+        "innocent": [
+          "Letters for the market, sealed in red wax.",
+          "A soldier's pay slip, in your treasurer's hand.",
+          "A purse of plain Wallachian coins."
+        ],
+        "guilty": [
+          "Letters for the market, sealed in black wax.",
+          "A soldier's pay slip, in a second hand, paid after you fall.",
+          "A purse of coins with the Sultan's monogram."
+        ]
+      },
+      "secrets": [
+        "Rode with the pretender Dan last winter.",
+        "His cousin sits on your council.",
+        "Knows where the pretender sleeps."
+      ]
+    }
+  ]
+}

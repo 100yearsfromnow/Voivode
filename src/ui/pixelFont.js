@@ -45,6 +45,10 @@ const GLYPHS = {
     ',': [ '.....', '.....', '.....', '.....', '.....', '..#..', '.#...' ],
     ':': [ '.....', '..#..', '.....', '.....', '.....', '..#..', '.....' ],
     '-': [ '.....', '.....', '.....', '.###.', '.....', '.....', '.....' ],
+    "'": [ '..#..', '..#..', '.#...', '.....', '.....', '.....', '.....' ],
+    '/': [ '....#', '....#', '...#.', '..#..', '.#...', '#....', '#....' ],
+    '(': [ '...#.', '..#..', '.#...', '.#...', '.#...', '..#..', '...#.' ],
+    ')': [ '.#...', '..#..', '...#.', '...#.', '...#.', '..#..', '.#...' ],
     ' ': [ '.....', '.....', '.....', '.....', '.....', '.....', '.....' ]
 };
 
@@ -95,4 +99,60 @@ export function addPixelText (scene, x, y, text, color, size = 1)
     }
 
     return scene.add.image(x, y, key).setScale(size);
+}
+
+// How many letters fit across `maxWidth` screen pixels at this text size.
+function lettersPerLine (maxWidth, size)
+{
+    return Math.floor((maxWidth / size + GAP) / (LETTER_WIDTH + GAP));
+}
+
+// Splits text into lines of whole words, so no line is longer than `maxLetters`.
+function wrapWords (text, maxLetters)
+{
+    const lines = [];
+    let line = '';
+
+    text.split(' ').forEach((word) =>
+    {
+        const tryLine = line === '' ? word : line + ' ' + word;
+
+        if (tryLine.length <= maxLetters || line === '')
+        {
+            line = tryLine;
+        }
+        else
+        {
+            lines.push(line);
+            line = word;
+        }
+    });
+
+    lines.push(line);
+    return lines;
+}
+
+// Draws a longer piece of text over several lines, breaking between words.
+//   x, y:     the centre of the TOP line (lines go downwards from here)
+//   maxWidth: how wide the text may be, in screen pixels
+// Returns a Container holding one image per line. Its height (container.height)
+// tells you how much room the text took, so you can place things below it.
+export function addPixelParagraph (scene, x, y, text, color, size, maxWidth)
+{
+    const lines = wrapWords(text, lettersPerLine(maxWidth, size));
+    const lineHeight = (LETTER_HEIGHT + 3) * size;
+    const container = scene.add.container(x, y);
+
+    lines.forEach((line, index) =>
+    {
+        const image = addPixelText(scene, 0, index * lineHeight, line, color, size);
+
+        image.setOrigin(0.5, 0);
+        container.add(image);
+    });
+
+    // Remember the size, so the code that made the paragraph can lay things out around it.
+    container.setSize(maxWidth, lines.length * lineHeight - 3 * size);
+
+    return container;
 }

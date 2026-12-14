@@ -1,7 +1,8 @@
 // The starting point of the game. It creates the Phaser game and lists the scenes.
 import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene.js';
-import { TestScene } from './scenes/TestScene.js';
+import { CourtScene } from './scenes/CourtScene.js';
+import { SiegeScene } from './scenes/SiegeScene.js';
 import palette from './data/palette.json';
 
 const game = new Phaser.Game({
@@ -21,7 +22,7 @@ const game = new Phaser.Game({
     },
 
     // The first scene in the list starts first.
-    scene: [ TitleScene, TestScene ]
+    scene: [ TitleScene, CourtScene, SiegeScene ]
 });
 
 // Register the service worker (src/pwa/sw.js) so the game works offline.

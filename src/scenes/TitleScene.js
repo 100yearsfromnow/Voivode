@@ -30,10 +30,10 @@ export class TitleScene extends Phaser.Scene
             repeat: -1
         });
 
-        // A tap (or click) anywhere starts the test scene.
+        // A tap (or click) anywhere starts the court.
         this.input.once(Phaser.Input.Events.POINTER_UP, () =>
         {
-            this.scene.start('Test');
+            this.scene.start('Court');
         });
     }
 }

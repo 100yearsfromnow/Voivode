@@ -14,10 +14,13 @@ Open that link on your phone. Every change merged into `main` is published there
 
 ## What's in it right now
 
-This is a starter with placeholder screens, no art yet:
+A greybox (plain boxes and pixel text, no art yet):
 
 1. **Title screen:** tap anywhere to begin.
-2. **Test scene:** tap the red box to *spare* or the black box to *impale*. It only tests touch and feel.
+2. **Court:** five prisoners a day. Read the plea and the evidence (tap a card to enlarge it), then drag the red seal (spare) or the black seal (impale) onto the warrant before the hourglass runs out. Watch for tells in guilty evidence: a seal in the wrong colour (honest seals are red), a letter in a second hand, or the Sultan's monogram. Loyalty drops if you impale an innocent or run out of time; at 0 the boyars revolt.
+3. **Siege (placeholder):** lists the prisoners you impaled today and their Chips.
+
+Prisoner text lives in `src/data/prisoners.json` and the court's numbers (timer, chances, loyalty) in `src/data/court.json`.
 
 ## Run it on your own computer
 
