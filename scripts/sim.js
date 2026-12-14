@@ -38,6 +38,7 @@ const load = (path) => vite.ssrLoadModule(path);
 const { newRun, makeStake } = await load('/src/court/newRun.js');
 const { makePrisoner, countsAsInnocent } = await load('/src/court/makePrisoner.js');
 const { gripForVerdict, changeGripBy } = await load('/src/court/grip.js');
+const { bloodlustAfterVerdict, bannerAt, rememberBanner, bloodlustSteps } = await load('/src/court/bloodlust.js');
 const { fineFor, goldAfterSiege } = await load('/src/gold/gold.js');
 const { newFeast, priceOf, canAfford, buy } = await load('/src/feast/feast.js');
 const { readDawnNews, recordSpare, tonightsResolve, siegeStepsToday, hiddenCardsToday } = await load('/src/consequences/consequences.js');
@@ -50,19 +51,6 @@ const armies = (await load('/src/data/armies.json')).default.armies;
 const comboData = (await load('/src/data/combos.json')).default;
 const siegeRules = (await load('/src/data/siege.json')).default;
 await vite.close();
-
-// The Bloodlust streak after a verdict: an impaling adds 1; a spare, fine or jail ends it;
-// the prisoner sent away at sunset leaves it as it was. (A stand-in until the Bloodlust
-// code is merged; then this calls src/court/bloodlust.js.)
-function bloodlustAfter (streak, verdict)
-{
-    if (verdict === 'impale')
-    {
-        return (streak ?? 0) + 1;
-    }
-
-    return verdict === 'sunset' ? (streak ?? 0) : 0;
-}
 
 // A random number between low and high.
 function between (low, high)
@@ -130,10 +118,17 @@ function playCourt (run, day)
         const innocent = countsAsInnocent(prisoner);
         day.verdicts.push({ verdict: verdict, type: prisoner.type, guilty: !innocent });
 
+        // Bloodlust: impalings in a row (carries over between days). Banners give siege bonuses.
+        run.bloodlust = bloodlustAfterVerdict(run.bloodlust, verdict);
+        const banner = verdict === 'impale' ? bannerAt(run.bloodlust) : null;
+        if (banner)
+        {
+            rememberBanner(run, banner);
+        }
+
         const grip = gripForVerdict(day.spareRun, verdict, innocent);
         day.spareRun = grip.spareRun;
         run.grip = changeGripBy(run, run.grip, grip.change);
-        run.bloodlust = bloodlustAfter(run.bloodlust, verdict);
 
         if (verdict === 'spare' || verdict === 'sunset')
         {
@@ -169,7 +164,8 @@ function playSiege (run, day)
 {
     const army = armies[run.day - 1];
     const resolve = tonightsResolve(run, army);
-    const plan = scoreSiege(run.stakes, day.verdicts, comboData.combos, siegeRules, ownedRelics(run), siegeStepsToday(run), run.bloodlust);
+    const bonusSteps = siegeStepsToday(run).concat(bloodlustSteps(run));
+    const plan = scoreSiege(run.stakes, day.verdicts, comboData.combos, siegeRules, ownedRelics(run), bonusSteps, run.bloodlust);
 
     if (plan.score < resolve)
     {
@@ -217,6 +213,7 @@ function playReign ()
         ringsAtDawn[run.day] += run.relics.length;
 
         const day = { verdicts: [], spareRun: 0, cellsUsed: 0 };
+        run.bloodlustBanners = []; // banners reached today (the streak itself carries over)
 
         if (!playCourt(run, day))
         {

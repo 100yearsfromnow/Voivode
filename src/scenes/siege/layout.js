@@ -32,4 +32,6 @@ export const SHADE = 0.55;
 //   hill:  the hill picture at the back
 //   shade: the dark sheet over it
 //   (0)    the words, boxes and bar
-export const DEPTH = { hill: -2, shade: -1, banner: 40, ending: 60 };
+//   flood: the crimson flood on the last day, behind the words
+//   flee:  the beaten army running away, over the score board
+export const DEPTH = { hill: -2, shade: -1, flood: -0.5, flee: 30, banner: 40, ending: 60 };

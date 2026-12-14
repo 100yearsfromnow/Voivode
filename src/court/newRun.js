@@ -32,6 +32,12 @@ export function newRun ()
         // Other parts of the game can push cards here; the court shows them after the NEWS.
         dawnCards: [],
 
+        // BLOODLUST (src/court/bloodlust.js): prisoners impaled in a row. It carries over
+        // from day to day. bloodlustBanners: banners reached today (BLOODBATH...), as ids
+        // from src/data/streaks.json; each gives a bonus at tonight's siege.
+        bloodlust: 0,
+        bloodlustBanners: [],
+
         // First-day hints already shown this reign (ids from src/data/hints.json).
         hintsSeen: [],
 

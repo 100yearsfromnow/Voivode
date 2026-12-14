@@ -4,7 +4,7 @@
   "_chips": "'chips' is what the prisoner is worth: the Chips their stake scores at the siege (guilty or innocent). Higher rank, higher worth. The player sees it as WORTH on the prisoner's panel.",
   "_fine": "'fine' is the gold the prisoner pays when Vlad presses the FINE seal (gold wax) instead of impaling them. A fined prisoner walks free: no stake, and they go in the ledger like a spared one.",
   "_art": "Optional 'art' on a type: the pictures (from public/assets, made by npm run art) used for each pose. 'waiting' while being judged, 'walking' when coming in or spared, 'impaled' when the stake hits, 'jailed' behind the bars. Types without 'art' are drawn as a plain box figure.",
-  "_answers": "What the prisoner says when Vlad asks a QUESTION (one answer each). A guilty prisoner gives the 'guilty' answer, which has a small slip that hints at the crime. An innocent prisoner gives the plain 'innocent' answer.",
+  "_answers": "What the prisoner says when Vlad asks a QUESTION (one answer each). A guilty prisoner gives the 'guilty' answer, which has a small slip that hints at the crime. An innocent prisoner gives the plain 'innocent' answer. The slip in each guilty answer is the clue: keep those words when rewriting; the rest is there to be funny.",
   "types": [
     {
       "id": "beggar",
@@ -12,9 +12,9 @@
       "chips": 5,
       "fine": 1,
       "pleas": [
-        "Mercy, lord! I only begged for bread.",
-        "I have not eaten in three days.",
-        "All the children at the gate know me."
+        "I'm too skinny for a stake, lord! It would fall out.",
+        "I only begged for bread. And wine. And your horse.",
+        "Spare me! I'll go beg in Hungary instead."
       ],
       "plainEvidence": [
         "A ragged cloak with patches.",
@@ -22,8 +22,8 @@
         "A worn wooden crutch."
       ],
       "answers": {
-        "guilty": "Coins? Only our coins... I mean, no coins.",
-        "innocent": "Only bread, lord. Nothing else."
+        "guilty": "Coins? Only our coins... I mean, no coins. What are coins?",
+        "innocent": "Only bread, lord. Very old bread. It fought back."
       },
       "secrets": [
         "Once fought in your father's army.",
@@ -37,9 +37,9 @@
       "chips": 10,
       "fine": 2,
       "pleas": [
-        "I found the purse on the road! I swear!",
-        "The merchant lies. He owes me money.",
-        "One loaf, lord. Only one loaf."
+        "I only stole the bread. And the horse.",
+        "I'm too handsome for a stake!",
+        "The purse jumped into my hand, lord! Bad purse!"
       ],
       "plainEvidence": [
         "A purse with his own name on it.",
@@ -47,8 +47,8 @@
         "A paid bill from the baker."
       ],
       "answers": {
-        "guilty": "I never touched green wax... I mean, any wax.",
-        "innocent": "I took the bread. Nothing more."
+        "guilty": "I never touched green wax... I mean, any wax. What is wax?",
+        "innocent": "I took the bread. Then I ate the evidence."
       },
       "secrets": [
         "Stole to pay his sister's debts.",
@@ -62,9 +62,9 @@
       "chips": 25,
       "fine": 6,
       "pleas": [
-        "I pay all my tolls, lord.",
-        "Brasov is your friend. Let me go home.",
-        "My wagons carry salt. Nothing more."
+        "I pay all my tolls! Ask my accountant. He is also me.",
+        "Brasov loves you, lord! From very far away.",
+        "Salt, lord! Only salt. Want some? It's free! Very free!"
       ],
       "plainEvidence": [
         "A book of salt prices.",
@@ -72,8 +72,8 @@
         "A merchant's scales and weights."
       ],
       "answers": {
-        "guilty": "The toll mark rubbed off... I mean, what mark?",
-        "innocent": "I paid my toll in Brasov."
+        "guilty": "The toll mark rubbed off... I mean, what mark? Nice weather.",
+        "innocent": "I paid my toll in Brasov. Twice. By mistake."
       },
       "secrets": [
         "Lends money to half your nobles.",
@@ -88,9 +88,9 @@
       "fine": 5,
       "art": { "waiting": "boyar_kneel", "walking": "boyar_walk", "impaled": "boyar_jolt", "jailed": "boyar_slump" },
       "pleas": [
-        "My family served your father, lord.",
-        "I have land, gold and men. Use me.",
-        "Ask the council. They will speak for me."
+        "My family served your father! Mostly.",
+        "Take my land, my gold, my wife! Just not me.",
+        "The council will speak for me. Probably. Maybe."
       ],
       "plainEvidence": [
         "A silver cup with his family crest.",
@@ -98,8 +98,8 @@
         "A fur hat, fit for the council."
       ],
       "answers": {
-        "guilty": "That crest is mine... well, my cousin's.",
-        "innocent": "My ring has my own crest."
+        "guilty": "That crest is mine... well, my cousin's. He won't miss it.",
+        "innocent": "My ring has my own crest. See? Ugly, like me."
       },
       "secrets": [
         "Was at the feast where your father was betrayed.",
@@ -113,9 +113,9 @@
       "chips": 30,
       "fine": 3,
       "pleas": [
-        "I am a pilgrim, lord. Nothing more.",
-        "I counted the walls because I was scared.",
-        "I came to sell maps, not steal them."
+        "I'm a pilgrim, lord! I pray very... quietly.",
+        "I counted your walls because I was bored.",
+        "A spy? Me? I can't keep a secret! Ask anyone!"
       ],
       "plainEvidence": [
         "A worn prayer book with a plain cover.",
@@ -123,8 +123,8 @@
         "A phrase book in three languages."
       ],
       "answers": {
-        "guilty": "I wrote only prayers... and some notes.",
-        "innocent": "I came to pray in your churches."
+        "guilty": "I wrote only prayers... and some notes. Prayer notes.",
+        "innocent": "I came to pray in your churches. All of them. Slowly."
       },
       "secrets": [
         "Speaks four languages.",
@@ -138,9 +138,9 @@
       "chips": 80,
       "fine": 8,
       "pleas": [
-        "Hurt me and the Sultan will strike back.",
-        "I bring peace from the Sultan. Nothing else.",
-        "I keep my turban on. It is my custom."
+        "Hurt me and the Sultan will be cross. Very cross!",
+        "I bring peace! Look how peaceful my face is.",
+        "I keep my turban on. My head is shy."
       ],
       "plainEvidence": [
         "Gifts of silk, all counted.",
@@ -148,8 +148,8 @@
         "A shiny brass turban pin."
       ],
       "answers": {
-        "guilty": "A Turkish lord signed it... I mean, you did.",
-        "innocent": "The Sultan wants peace. That is all."
+        "guilty": "A Turkish lord signed it... I mean, you did. Nice signature.",
+        "innocent": "The Sultan wants peace. And a nice hat. That is all."
       },
       "secrets": [
         "Was taken from Wallachia as a boy.",
@@ -163,9 +163,9 @@
       "chips": 100,
       "fine": 5,
       "pleas": [
-        "God sees what you do here, lord.",
-        "I hear sins. I keep no other secrets.",
-        "My church needs me by Sunday."
+        "God is watching, lord. He looks upset.",
+        "Kill a priest? That's a lot of praying for you.",
+        "I hear sins all day. Yours would take a week."
       ],
       "plainEvidence": [
         "A knotted prayer rope of black wool.",
@@ -173,8 +173,8 @@
         "A flask of holy oil."
       ],
       "answers": {
-        "guilty": "Gold? God's gold... I mean, no gold.",
-        "innocent": "I carry only my prayers."
+        "guilty": "Gold? God's gold... I mean, no gold. God is very poor.",
+        "innocent": "I carry only my prayers. They weigh nothing. Like my sermons."
       },
       "secrets": [
         "Your brother told him all his sins.",
@@ -188,9 +188,9 @@
       "chips": 60,
       "fine": 4,
       "pleas": [
-        "I serve no one but you, lord.",
-        "Dan's men burned my farm. Why serve him?",
-        "I only carried letters. I cannot read."
+        "Dan? Never heard of him. Who is Dan?",
+        "I only carried letters. I can't read! Or run fast.",
+        "I serve you, lord! I just look like a traitor."
       ],
       "plainEvidence": [
         "A soldier's knife, worn from use.",
@@ -198,8 +198,8 @@
         "Boots worn through at the heel."
       ],
       "answers": {
-        "guilty": "Dan is my friend... I mean, my enemy.",
-        "innocent": "I serve you, lord. Only you."
+        "guilty": "Dan is my friend... I mean, my enemy. My very bad friend.",
+        "innocent": "I serve you, lord. Only you. Please stop smiling."
       },
       "secrets": [
         "Rode with the rebel Dan last winter.",
@@ -207,5 +207,6 @@
         "Knows where the rebel Dan sleeps."
       ]
     }
-  ]
+  ],
+  "_pleas": "Pleas are dark comedy: desperate, funny, short, plain words. They are picked at random and give no clue."
 }
