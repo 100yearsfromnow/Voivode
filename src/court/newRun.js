@@ -13,15 +13,20 @@ export function newRun ()
         // The hill: one entry per standing stake (see makeStake below).
         stakes: [],
 
-        // Cards shown one at a time at dawn, before the first prisoner (news, new decrees).
-        // Each is { title, text }. The court empties the list once they are shown.
-        dawnCards: [],
-
         // The last day whose new decree was put in dawnCards, so it is announced only once.
         decreeCardDay: 1,
 
         // Relics Vlad wears, as ids from src/data/relics.json, in ring order (at most 5).
         relics: [],
+
+        // Consequences (src/consequences/consequences.js):
+        ledger: [],        // every spared prisoner: type, guilty or innocent, day spared, when they return
+        today: null,       // what today's news changed (Resolve, hidden cards, rumours, siege bonuses)
+        laterLoyalty: [],  // loyalty changes still to come at later dawns
+
+        // Cards shown at dawn before the first prisoner: { title, text }.
+        // Other parts of the game can push cards here; the court shows them after the NEWS.
+        dawnCards: [],
 
         // Numbers for the summary card at the end of the run.
         stats: {

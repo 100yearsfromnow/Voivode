@@ -101,7 +101,9 @@ function comboPhase (combo)
 //   rot: the share each stake scores at each siege, after relics
 // }
 // `relics` is the list of relic objects Vlad owns (src/data/relics.json), or [] for none.
-export function scoreSiege (stakes, verdicts, comboList, siegeRules, relics = [])
+// `newsSteps` are bonuses from today's news, already shaped like combos
+// ({ name, description, effect, isNews }); they go first within their phase.
+export function scoreSiege (stakes, verdicts, comboList, siegeRules, relics = [], newsSteps = [])
 {
     const rot = rotWithRelics(siegeRules.rot, relics.map((relic) => relic.effect));
 
@@ -114,12 +116,12 @@ export function scoreSiege (stakes, verdicts, comboList, siegeRules, relics = []
         return { stake, value, chipsAfter: chips };
     });
 
-    // 2. Relics, then combos, sorted so +Chips come first, then +Mult, then xMult.
-    // (sort keeps the relics ahead of the combos within each phase.)
+    // 2. News bonuses, relics, then combos, sorted so +Chips come first, then +Mult, then xMult.
+    // (sort keeps that order within each phase.)
     let mult = siegeRules.startMult;
     let loyaltyFromCombos = 0;
 
-    const triggered = relicSteps(relics, stakes, verdicts).concat(findCombos(comboList, verdicts, stakes.length));
+    const triggered = newsSteps.concat(relicSteps(relics, stakes, verdicts), findCombos(comboList, verdicts, stakes.length));
     triggered.sort((a, b) => comboPhase(a) - comboPhase(b));
 
     const comboSteps = triggered.map((combo) =>

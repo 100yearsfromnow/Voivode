@@ -20,21 +20,52 @@
   },
 
   "cutaway": {
-    "_about": "The short scene of the stake rising. totalMs is how long it lasts before cutting back to court (tap skips it).",
-    "totalMs": 1200,
-    "skyBands": [
-      { "color": "#4A3A6A", "height": 150 },
-      { "color": "#8C1C1C", "height": 26 },
-      { "color": "#4A3A6A", "height": 14 },
-      { "color": "#8C1C1C", "height": 60 },
-      { "color": "#4A3A6A", "height": 8 },
-      { "color": "#8C1C1C", "height": 140 }
+    "_about": "The short scene of the stake rising. The day's first impaling plays 'full'; later ones that day play 'short'. A tap skips either. Each time, one of the 'variations' is picked at random. stakeX is where the stake stands across the screen (0 to 270).",
+    "full": { "totalMs": 1200, "riseMs": 380, "crows": true, "stakeDrips": true },
+    "short": { "totalMs": 500, "riseMs": 130, "crows": false, "stakeDrips": false },
+    "variations": [
+      {
+        "name": "dusk",
+        "stakeX": 135,
+        "crows": 3,
+        "skyBands": [
+          { "color": "#4A3A6A", "height": 150 },
+          { "color": "#8C1C1C", "height": 26 },
+          { "color": "#4A3A6A", "height": 14 },
+          { "color": "#8C1C1C", "height": 60 },
+          { "color": "#4A3A6A", "height": 8 },
+          { "color": "#8C1C1C", "height": 140 }
+        ]
+      },
+      {
+        "name": "blood sky",
+        "stakeX": 96,
+        "crows": 5,
+        "skyBands": [
+          { "color": "#4A3A6A", "height": 70 },
+          { "color": "#8C1C1C", "height": 12 },
+          { "color": "#4A3A6A", "height": 30 },
+          { "color": "#8C1C1C", "height": 266 }
+        ]
+      },
+      {
+        "name": "late dusk",
+        "stakeX": 176,
+        "crows": 2,
+        "skyBands": [
+          { "color": "#4A3A6A", "height": 220 },
+          { "color": "#8C1C1C", "height": 10 },
+          { "color": "#4A3A6A", "height": 22 },
+          { "color": "#8C1C1C", "height": 18 },
+          { "color": "#4A3A6A", "height": 10 },
+          { "color": "#8C1C1C", "height": 98 }
+        ]
+      }
     ],
     "groundColor": "#140C0C",
     "groundTop": 380,
     "stakeColor": "#6B3E26",
     "silhouetteColor": "#1A1A1F",
-    "riseMs": 380,
     "shakeMs": 220,
     "shakeIntensity": 0.015,
     "burstCount": 34,
@@ -43,7 +74,6 @@
     "stakeDrips": [2, 3],
     "stakeDripLength": [14, 40],
     "stakeDripMs": [400, 700],
-    "crows": 3,
     "crowColor": "#140C0C",
     "crowFlyMs": [500, 750],
     "crowFlapMs": 90

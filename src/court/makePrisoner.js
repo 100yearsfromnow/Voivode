@@ -111,9 +111,9 @@ function pickInnocentCard (type, rules, usedDecrees, usedPlain)
     return null;
 }
 
-// Chooses the evidence cards. Returns { cards: [text...], tellIndex, sworn }.
+// Chooses the evidence cards. Returns { cards: [text...], tellIndex, tokenCard }.
 // tellIndex is the position of the card that breaks a decree, or null for an innocent prisoner.
-// sworn is true if one of the cards is a dragon token.
+// tokenCard is the text of the dragon token card, or null if there is none.
 function pickEvidence (type, guilty, day, rules)
 {
     const decrees = activeDecrees(day);
@@ -173,7 +173,33 @@ function pickEvidence (type, guilty, day, rules)
         cards.splice(tellIndex, 0, guiltyCard);
     }
 
-    return { cards, tellIndex, sworn: tokenCard !== null };
+    return { cards, tellIndex, tokenCard };
+}
+
+// Hides `count` random cards (a spared Saxon merchant smuggled the letters away),
+// but always leaves at least 1 card. A hidden card can be the one with the tell.
+// Returns { cards, tellIndex } with tellIndex moved to match, or null if the tell was hidden.
+function hideSomeCards (evidence, count)
+{
+    const cards = evidence.cards.slice();
+    let tellIndex = evidence.tellIndex;
+
+    for (let i = 0; i < count && cards.length > 1; i++)
+    {
+        const hidden = Math.floor(Math.random() * cards.length);
+        cards.splice(hidden, 1);
+
+        if (tellIndex === hidden)
+        {
+            tellIndex = null;        // the tell was taken away
+        }
+        else if (tellIndex !== null && tellIndex > hidden)
+        {
+            tellIndex -= 1;          // the tell card moved one place to the left
+        }
+    }
+
+    return { cards, tellIndex };
 }
 
 // Returns a new prisoner for `day`:
@@ -181,12 +207,17 @@ function pickEvidence (type, guilty, day, rules)
 // `tellIndex` is which evidence card breaks a decree (null if innocent): the Golden Cup relic uses it.
 // `sworn` is true if the prisoner carries a dragon token: impaling them counts as impaling an innocent.
 // `secret` is null when the prisoner has none.
-export function makePrisoner (prisonerData, rules, day)
+// `hideCards` is how many evidence cards to take away (see hideSomeCards above); 0 = none.
+export function makePrisoner (prisonerData, rules, day, hideCards = 0)
 {
     const type = pickOne(prisonerData.types);
     const guilty = Math.random() < rules.guiltyChance;
     const hasSecret = Math.random() < rules.secretChance;
-    const evidence = pickEvidence(type, guilty, day, rules);
+    const picked = pickEvidence(type, guilty, day, rules);
+    const evidence = hideSomeCards(picked, hideCards);
+
+    // If the dragon token was one of the hidden cards, the prisoner no longer carries it.
+    const sworn = picked.tokenCard !== null && evidence.cards.includes(picked.tokenCard);
 
     return {
         type: type.id,       // e.g. 'boyar': combos in combos.json look for these ids
@@ -196,7 +227,7 @@ export function makePrisoner (prisonerData, rules, day)
         evidence: evidence.cards,
         tellIndex: evidence.tellIndex,
         guilty: guilty,
-        sworn: evidence.sworn,
+        sworn: sworn,
         secret: hasSecret ? pickOne(type.secrets) : null
     };
 }

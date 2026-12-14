@@ -6,6 +6,8 @@
     "sworn": "The dragon token. It has no break version. While this decree is active, any prisoner (guilty or not) may carry a token card ('swornChance' in court.json). Impaling a token carrier counts as impaling an innocent: lost Loyalty, and an innocent at the siege."
   },
   "startCount": 2,
+  "_dawnCard": "The card shown at dawn when a decree comes into force: 'title' on top, the decree's text, then 'note' underneath.",
+  "dawnCard": { "title": "NEW DECREE", "note": "It stays in the RULEBOOK for the rest of your reign." },
   "decrees": [
     {
       "id": "red_wax",
