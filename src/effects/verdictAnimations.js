@@ -44,6 +44,13 @@ export function makeStage (scene, area)
 
 // ---------------------------------------------------------------- The prisoner figure
 
+// How tall the figure is, in pixels, from its feet to the top of its head.
+const FIGURE_HEIGHT = 58;
+
+// Where the eyes sit, and where the top of each leg is (measured up from the feet).
+const EYE_Y = -53;
+const LEG_TOP = -18;
+
 // A simple standing figure: head, body, arms and legs, with eyes to show which way they face.
 // (x, y) is the point between the prisoner's feet.
 export function makeFigure (scene, x, y)
@@ -57,16 +64,16 @@ export function makeFigure (scene, x, y)
         return scene.add.rectangle(left, top, width, height, color).setOrigin(0, 0);
     };
 
-    const leftLeg = box(-14, -26, 12, 26, body);
-    const rightLeg = box(2, -26, 12, 26, body);
-    const torso = box(-17, -66, 34, 40, body);
-    const leftArm = box(-25, -64, 7, 34, body);
-    const rightArm = box(18, -64, 7, 34, body);
-    const head = box(-10, -84, 20, 18, body);
+    const leftLeg = box(-10, LEG_TOP, 8, 18, body);
+    const rightLeg = box(2, LEG_TOP, 8, 18, body);
+    const torso = box(-12, -46, 24, 28, body);
+    const leftArm = box(-18, -45, 5, 24, body);
+    const rightArm = box(13, -45, 5, 24, body);
+    const head = box(-7, -FIGURE_HEIGHT, 14, 12, body);
 
     // Two eyes when facing the player; one, on the near side, when facing left or right.
-    const leftEye = box(-6, -78, 3, 3, dark);
-    const rightEye = box(3, -78, 3, 3, dark);
+    const leftEye = box(-4, EYE_Y, 2, 2, dark);
+    const rightEye = box(2, EYE_Y, 2, 2, dark);
 
     const figure = scene.add.container(x, y, [ leftLeg, rightLeg, torso, leftArm, rightArm, head, leftEye, rightEye ]);
     figure.setData({ head, leftEye, rightEye, leftLeg, rightLeg, leftArm, rightArm });
@@ -82,13 +89,13 @@ export function setFacing (figure, facing)
 
     if (facing === 'front')
     {
-        leftEye.setPosition(-6, -78).setVisible(true);
-        rightEye.setPosition(3, -78).setVisible(true);
+        leftEye.setPosition(-4, EYE_Y).setVisible(true);
+        rightEye.setPosition(2, EYE_Y).setVisible(true);
     }
     else
     {
         // Side view: one eye, near the edge of the head the figure is looking towards.
-        leftEye.setPosition(facing === 'left' ? -9 : 6, -78).setVisible(true);
+        leftEye.setPosition(facing === 'left' ? -6 : 4, EYE_Y).setVisible(true);
         rightEye.setVisible(false);
     }
 }
@@ -114,8 +121,8 @@ function startWalking (scene, figure)
             step += 1;
             const leftUp = step % 2 === 0;
 
-            leftLeg.setY(leftUp ? -28 : -26);
-            rightLeg.setY(leftUp ? -26 : -28);
+            leftLeg.setY(leftUp ? LEG_TOP - 2 : LEG_TOP);
+            rightLeg.setY(leftUp ? LEG_TOP : LEG_TOP - 2);
         }
     });
 }
@@ -127,8 +134,8 @@ function stopWalking (figure, timer)
 
     if (figure.scene)
     {
-        figure.getData('leftLeg').setY(-26);
-        figure.getData('rightLeg').setY(-26);
+        figure.getData('leftLeg').setY(LEG_TOP);
+        figure.getData('rightLeg').setY(LEG_TOP);
     }
 }
 
@@ -206,7 +213,7 @@ export function playImpale (scene, stage, figure, onDone)
 
     // The stake: a pale pole with a thin point, starting below the stage (so it's hidden).
     const stakeColor = toNumber(timing.stakeColor);
-    const pole = scene.add.rectangle(0, 4, 6, 200, stakeColor).setOrigin(0.5, 0);
+    const pole = scene.add.rectangle(0, 4, 4, 200, stakeColor).setOrigin(0.5, 0);
     const tip = scene.add.rectangle(0, 0, 2, 4, stakeColor).setOrigin(0.5, 0);
     const stake = scene.add.container(figure.x, stageBottom + 10, [ pole, tip ]);
 
@@ -215,7 +222,7 @@ export function playImpale (scene, stage, figure, onDone)
     stage.addAt(stake, stage.getIndex(figure));
 
     // Where the tip ends up: a little above the prisoner's head.
-    const tipY = feetY - 84 - timing.tipAboveHead - timing.jerk;
+    const tipY = feetY - FIGURE_HEIGHT - timing.tipAboveHead - timing.jerk;
 
     scene.tweens.add({
         targets: stake,
@@ -268,8 +275,8 @@ export function playJail (scene, stage, figure, onDone)
     const area = stage.getData('area');
     const timing = settings.jail;
 
-    const door = makeBarsDoor(scene);
-    const doorBottom = figure.y + 4;
+    const door = makeBarsDoor(scene, area.height - 6);
+    const doorBottom = figure.y + 1;
 
     // Start above the stage, hidden, and drop down in front of the prisoner.
     door.setPosition(figure.x, area.y - 4);
@@ -303,11 +310,11 @@ export function playJail (scene, stage, figure, onDone)
 
 // The door: a frame with upright iron bars. (0, 0) is the middle of its bottom edge,
 // so it can be placed level with the prisoner's feet.
-function makeBarsDoor (scene)
+//   height: how tall the door is, in pixels
+function makeBarsDoor (scene, height)
 {
     const iron = toNumber(settings.jail.barColor);
-    const width = 64;
-    const height = 100;
+    const width = 50;
     const parts = [];
 
     // Helper: a rectangle placed by its top-left corner, measured from the door's bottom middle.
@@ -319,9 +326,9 @@ function makeBarsDoor (scene)
     parts.push(box(-width / 2, -4, width, 4));
 
     // Upright bars, evenly spaced.
-    for (let x = -width / 2; x <= width / 2 - 3; x += 9)
+    for (let x = -width / 2; x <= width / 2 - 2; x += 8)
     {
-        parts.push(box(x, -height, 3, height));
+        parts.push(box(x, -height, 2, height));
     }
 
     return scene.add.container(0, 0, parts);
@@ -336,14 +343,14 @@ function slump (scene, figure, ms)
 
     scene.tweens.add({
         targets: [ head, leftEye, rightEye ],
-        y: '+=6',
+        y: '+=4',
         duration: ms,
         ease: 'Quad.easeOut'
     });
 
     scene.tweens.add({
         targets: figure,
-        y: '+=4',
+        y: '+=3',
         duration: ms,
         ease: 'Quad.easeOut'
     });
