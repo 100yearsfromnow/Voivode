@@ -173,11 +173,13 @@ export function drawDebugMenu (court)
         }));
     });
 
-    parts.push(addPixelText(scene, 180, 461, `RINGS ${court.run.relics.length}/${relicData.slots}`, palette.bone, 1));
+    // Under the last row of relics (7 rows with 13 relics).
+    const ringsY = 265 + perColumn * 31 - 8;
+    parts.push(addPixelText(scene, 180, ringsY, `RINGS ${court.run.relics.length}/${relicData.slots}`, palette.bone, 1));
 
     if (court.run.relics.length >= relicData.slots)
     {
-        parts.push(addPixelText(scene, 180, 480, 'Rings full: take one away first', palette.fire, 1));
+        parts.push(addPixelText(scene, 180, ringsY + 16, 'Rings full: take one away first', palette.fire, 1));
     }
 
     // The sun sets as soon as the menu closes: the prisoner at the desk is sent away

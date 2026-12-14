@@ -5,8 +5,8 @@ import { sumOfEffects } from '../relics/relics.js';
 import siegeRules from '../data/siege.json';
 
 // Returns { change, crushing }:
-//   change:   how much Grip changes: the combos' Grip (from scoreSiege), the bonus for a
-//             crushing win, and the Wallachian Banner relic
+//   change:   how much Grip changes: the combos' Grip (from scoreSiege) and the bonus for a
+//             crushing win, together at most maxGripGain (+1), then the Wallachian Banner relic
 //   crushing: true if the score was at least bonusAt times the army's Resolve
 //   plan:     what scoreSiege returned; resolve: tonight's Resolve; run: the run
 export function gripAfterSiege (plan, resolve, run)
@@ -18,6 +18,10 @@ export function gripAfterSiege (plan, resolve, run)
     {
         change += siegeRules.bonusGrip;
     }
+
+    // However many combos fired, one night wins at most maxGripGain Grip (siege.json):
+    // a crushing night with 3 combos is +1, not +4. A combo's own Grip loss still counts.
+    change = Math.min(change, siegeRules.maxGripGain);
 
     // The Wallachian Banner relic: Grip after every siege won.
     change += sumOfEffects(run, 'gripAfterWin', 'grip');

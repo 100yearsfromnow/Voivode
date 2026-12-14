@@ -1,6 +1,7 @@
 // A "run" is one whole reign, from day 1 until Vlad wins or falls.
 // Everything that must carry over from one day to the next lives in this one object,
 // which the court and the siege hand back and forth.
+import { countsAsInnocent } from './makePrisoner.js';
 import goldRules from '../data/gold.json';
 import rules from '../data/court.json';
 
@@ -16,6 +17,11 @@ export function newRun ()
 
         // The last day whose new decree was put in dawnCards, so it is announced only once.
         decreeCardDay: 1,
+
+        // STAKES (src/court/stakes.js): the day's own stakes still left (filled up at dawn
+        // from court.json 'stakesPerDay'), and extra stakes bought at THE FEAST (kept until used).
+        stakesToday: rules.stakesPerDay,
+        boughtStakes: 0,
 
         // GOLD: paid by fined prisoners and as interest; spent at THE FEAST (src/gold/gold.js).
         gold: goldRules.start,
@@ -53,12 +59,16 @@ export function newRun ()
 // Turns an impaled prisoner into a stake for the hill.
 // `day` is the day it went up. `sieges` counts how many sieges it has stood through
 // (0 = brand new); src/data/siege.json says how much it scores at each one.
+// An innocent (or a man with a dragon token) is worth less on a stake: only
+// court.json 'innocentChipsShare' of their Chips (half), rounded down.
 export function makeStake (prisoner, day)
 {
+    const share = countsAsInnocent(prisoner) ? rules.innocentChipsShare : 1;
+
     return {
         type: prisoner.type,
         name: prisoner.name,
-        chips: prisoner.chips,
+        chips: Math.floor(prisoner.chips * share),
         day: day,
         sieges: 0
     };

@@ -19,6 +19,7 @@
 //   rulebook.js       the RULEBOOK of decrees
 //   question.js       the QUESTION button and the prisoner's answer
 //   rings.js          the relic rings beside the warrant
+//   stakePile.js      the stakes left today on the desk, and locking IMPALE when they run out
 //   verdicts.js       what a verdict does, the GUILTY/INNOCENT stamp, and the revolt
 //   bloodlust.js      the BLOODLUST streak: its counter, crows, red light, edge pulse, banners
 //   dawnCards.js      the cards shown at dawn (new decree, news, tonight's army)
@@ -40,6 +41,7 @@ import Phaser from 'phaser';
 import { readDawnNews, returnNow } from '../consequences/consequences.js';
 import { changeGripBy } from '../court/grip.js';
 import { newRun } from '../court/newRun.js';
+import { fillStakes, stakesPerDay } from '../court/stakes.js';
 import { debugOptions, watchDebugCorner, drawDebugMenu } from '../debug/debugMenu.js';
 import { ringsAreFull } from '../relics/relics.js';
 import { addPixelText } from '../ui/pixelFont.js';
@@ -57,6 +59,7 @@ import { drawRings } from './court/rings.js';
 import { createRulebookButton } from './court/rulebook.js';
 import { drawQueue } from './court/queue.js';
 import { createWarrant, createPot, createJailPot, createFinePot } from './court/seals.js';
+import { drawStakePile } from './court/stakePile.js';
 import { afterVerdict, showRevolt } from './court/verdicts.js';
 
 export class CourtScene extends Phaser.Scene
@@ -99,6 +102,10 @@ export class CourtScene extends Phaser.Scene
         this.asked = false;       // true once Vlad has asked this prisoner a QUESTION
         this.cellsUsed = 0;       // jail cells filled today (see jailCellsPerDay in court.json)
 
+        // Dawn: the day's stakes (court.json stakesPerDay, plus the Forest Axe). Each
+        // impaling uses one; with none left the IMPALE seal locks (src/court/stakes.js).
+        fillStakes(this.run);
+
         // What the player can do right now:
         //   'judging' = a prisoner is at the desk: seals can be stamped
         //   'waiting' = a prisoner walking in, a verdict playing out, a card or the revolt screen
@@ -126,7 +133,8 @@ export class CourtScene extends Phaser.Scene
         createPot(this, LAYOUT.redPot, 'pot_red', 'spare', palette.red, 'SPARE');
         createFinePot(this);
         createJailPot(this);
-        createPot(this, LAYOUT.blackPot, 'pot_black', 'impale', palette.iron, 'IMPALE');
+        this.impaleSeal = createPot(this, LAYOUT.blackPot, 'pot_black', 'impale', palette.iron, 'IMPALE');
+        drawStakePile(this); // the stakes left today; with none, the IMPALE seal is locked
 
         drawQueue(this);
         drawRings(this);
@@ -249,6 +257,7 @@ export class CourtScene extends Phaser.Scene
     toggleRelic (id)
     {
         const index = this.run.relics.indexOf(id);
+        const stakesBefore = stakesPerDay(this.run); // the Forest Axe changes this
 
         if (index >= 0)
         {
@@ -264,6 +273,10 @@ export class CourtScene extends Phaser.Scene
         drawRings(this);
         drawTellBorders(this);
         drawArmy(this);
+
+        // The Forest Axe changes how many stakes Vlad has today. Those already used stay used.
+        this.run.stakesToday = Math.max(0, this.run.stakesToday + stakesPerDay(this.run) - stakesBefore);
+        drawStakePile(this);
 
         // The Sand of Wallachia changes how long today is. The time already gone stays gone.
         const timeGone = this.dayLength - this.timeLeft;

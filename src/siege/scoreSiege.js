@@ -91,7 +91,7 @@ function relicSteps (relics, stakes, verdicts, bloodlust)
         }
         else if (effect.kind === 'timesMultPerStakes')
         {
-            // x1.5 for every full 10 stakes: 25 stakes = x1.5 x1.5 = x2.25.
+            // x1.5 for every full 'stakes' stakes (relics.json): with 5, 12 stakes = x1.5 x1.5 = x2.25.
             const times = Math.floor(stakes.length / effect.stakes);
 
             if (times > 0)

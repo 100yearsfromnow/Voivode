@@ -5,7 +5,8 @@
 //   THE FEAST, and Vlad's gold
 //   the table among the stakes at dusk (greybox: plain shapes, no art yet)
 //   4 relics for sale, each with its price
-//   REROLL (with its price)   LEAVE
+//   REROLL (with its price)   STAKE (with its price)   LEAVE
+//   extra stakes bought so far
 //   the rings Vlad wears
 
 export const LAYOUT = {
@@ -17,9 +18,11 @@ export const LAYOUT = {
     boxWidth: 320,
     messageY: 520,    // "NOT ENOUGH GOLD" and the like
     buttonsY: 556,
-    rerollX: 110,
-    leaveX: 270,
-    ringsY: 604
+    rerollX: 66,
+    stakeX: 190,      // BUY STAKE: an extra stake for the court (gold.json 'stakes')
+    leaveX: 296,
+    stakesY: 586,     // "EXTRA STAKES 1": stakes bought and not used yet
+    ringsY: 606
 };
 
 // How dark the sheet over the hill picture is: 0 = not at all, 1 = the hill is hidden.

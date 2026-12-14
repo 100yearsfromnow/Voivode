@@ -61,7 +61,8 @@ export function bloodlustSteps (run)
         .map((banner) => ({
             name: bannerName(banner),
             description: `${banner.at} impaled in a row`,
-            effect: banner.effect,
+            // Banners give +Chips only, never Mult (streaks.json), so a long streak can't snowball the Mult.
+            effect: { chips: banner.effect.chips ?? 0 },
             isStreak: true
         }));
 }

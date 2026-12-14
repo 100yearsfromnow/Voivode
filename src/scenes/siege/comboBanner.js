@@ -22,10 +22,11 @@ export async function showCombo (scene, step)
     // Long names (FOREST OF THE DAMNED) are written a size smaller, so they fit the banner.
     const nameSize = combo.name.length * 6 * 3 > 330 ? 2 : 3;
     const name = addPixelText(scene, 180, LAYOUT.bannerY - 17, combo.name, colors.name, nameSize);
-    // A real combo is a spectacle: it also gives Grip (gripPerCombo in siege.json).
+    // A real combo also wins Grip (gripPerCombo in siege.json), but a whole night wins at
+    // most maxGripGain, so the banner leaves it out: the Grip won is shown once, at the end.
+    // A combo's own Grip (Clean Streets: -1) is still shown.
     const isCombo = isRealCombo(combo);
-    const gripGain = isCombo ? siegeRules.gripPerCombo : 0;
-    const words = describeEffect(scene, combo.effect, gripGain);
+    const words = describeEffect(scene, combo.effect);
     const effect = addPixelText(scene, 180, LAYOUT.bannerY + 8, words, colors.effect, 1);
     const note = addPixelText(scene, 180, LAYOUT.bannerY + 24, combo.description, colors.note, 1);
 

@@ -2,11 +2,11 @@
   "_about": "BLOODLUST: how many prisoners Vlad has impaled in a row. It shows under the top bar of the court. A SPARE, a FINE or a JAIL resets it to 0 (the kinds of verdict listed in 'resetOn'). The prisoner sent away at sunset does not change it. It carries over from one day to the next: bloodlust lasts the night.",
   "resetOn": [ "spare", "fine", "jail" ],
 
-  "_banners": "When the streak reaches 'at', the banner's words are slammed onto the screen. Each banner reached today also gives its 'effect' at tonight's siege, once (even if it is reached twice in a day). Effects work like combos: 'chips' adds Chips, 'addMult' adds to the Mult. Banners give no Grip. 'lines' are the big words, one entry per line, so long names fit the screen.",
+  "_banners": "When the streak reaches 'at', the banner's words are slammed onto the screen. Each banner reached today also gives its 'effect' at tonight's siege, once (even if it is reached twice in a day). Banners give +Chips only ('chips'), never Mult and never Grip: impaling everyone should not snowball the Mult. 'lines' are the big words, one entry per line, so long names fit the screen.",
   "banners": [
     { "id": "bloodbath", "at": 3, "lines": [ "BLOODBATH" ], "effect": { "chips": 30 } },
-    { "id": "forest_of_the_damned", "at": 5, "lines": [ "FOREST OF", "THE DAMNED" ], "effect": { "addMult": 1 } },
-    { "id": "the_sultan_weeps", "at": 8, "lines": [ "THE SULTAN", "WEEPS" ], "effect": { "addMult": 2 } },
-    { "id": "dracula", "at": 12, "lines": [ "DRACULA" ], "effect": { "addMult": 3 } }
+    { "id": "forest_of_the_damned", "at": 5, "lines": [ "FOREST OF", "THE DAMNED" ], "effect": { "chips": 60 } },
+    { "id": "the_sultan_weeps", "at": 8, "lines": [ "THE SULTAN", "WEEPS" ], "effect": { "chips": 100 } },
+    { "id": "dracula", "at": 12, "lines": [ "DRACULA" ], "effect": { "chips": 150 } }
   ]
 }

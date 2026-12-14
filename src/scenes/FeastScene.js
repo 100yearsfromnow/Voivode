@@ -5,12 +5,14 @@
 //   - tap one of the 4 relics for sale to buy it (its price is on its tag). With all 5
 //     rings full, first choose which ring to give up.
 //   - REROLL: new relics on the table. It costs 2 gold, then 1 more each time.
+//   - STAKE: an extra stake for the court (3 gold, at most 2 at each Feast). Bought stakes
+//     are kept until used, once the day's own stakes run out (src/court/stakes.js).
 //   - LEAVE: on to the next day in court.
 //
 // This file connects the pieces. They live in src/scenes/feast/:
 //   layout.js   where everything sits on the screen, and draw order
 //   table.js    the greybox picture of the table among the stakes
-//   wares.js    the relics for sale, buying, REROLL, and replacing a ring
+//   wares.js    the relics for sale, buying, REROLL, extra stakes, and replacing a ring
 //
 // The shop's rules (prices, rerolls) are in src/feast/feast.js, and the numbers in
 // src/data/gold.json. Each relic's 'rarity' (src/data/relics.json) sets its price.

@@ -7,12 +7,13 @@
     "extraDaySeconds": "Each day in court lasts 'seconds' seconds longer.",
     "multPerImpaleStreak": "At the siege: +'mult' Mult for each impaling in the unbroken run of impalings that ends the day (the last verdicts, counted back to the first one that was not an impaling). Jailed prisoners and the prisoner sent away at sunset are skipped. Applied with the other +Mult, before any xMult.",
     "gripAfterWin": "+'grip' Grip after every siege won.",
-    "timesMultPerStakes": "At the siege: x'timesMult' Mult for every 'stakes' stakes standing on the hill (20 stakes = x1.5 twice). Applied with the other xMult, at the end.",
+    "timesMultPerStakes": "At the siege: x'timesMult' Mult for every 'stakes' stakes standing on the hill (with 'stakes' 5, 10 stakes = x1.5 twice). Applied with the other xMult, at the end.",
     "multPerBloodlust": "At the siege: +'mult' Mult for each impaling in the current Bloodlust streak (run.bloodlust: impalings in a row, carried over from day to day; a spare, fine or jail ends it). Applied with the other +Mult.",
     "chipsTimesForTypes": "Stakes of the prisoner types in 'types' score 'times' their Chips at the siege (after rot).",
     "goldPerStake": "After each siege won: +'gold' gold for every stake still standing once the oldest have fallen (the stakes that will stand at dawn).",
     "gripFloor": "While 'stakes' or more stakes stand on the hill, Grip can't fall below 'grip' (if it is already lower, it can't fall further).",
-    "armyStrengthPercent": "Every army's STRENGTH changes by 'percent' percent (-20 = 20% weaker). Adds to any change from today's news."
+    "armyStrengthPercent": "Every army's STRENGTH changes by 'percent' percent (-20 = 20% weaker). Adds to any change from today's news.",
+    "extraStakesPerDay": "Vlad gets 'stakes' more stakes each day in court (on top of court.json 'stakesPerDay')."
   },
   "slots": 5,
   "relics": [
@@ -89,10 +90,10 @@
       "name": "Iron Crown",
       "short": "CRN",
       "rarity": "legendary",
-      "text": "x1.5 Mult for every 10 stakes on the hill.",
+      "text": "x1.5 Mult for every 5 stakes on the hill.",
       "effect": {
         "kind": "timesMultPerStakes",
-        "stakes": 10,
+        "stakes": 5,
         "timesMult": 1.5
       }
     },
@@ -138,11 +139,11 @@
       "name": "Dread Banner",
       "short": "DRD",
       "rarity": "rare",
-      "text": "15+ stakes: Grip can't fall below 2.",
+      "text": "8+ stakes: Grip can't fall below 2.",
       "effect": {
         "kind": "gripFloor",
         "grip": 2,
-        "stakes": 15
+        "stakes": 8
       }
     },
     {
@@ -154,6 +155,17 @@
       "effect": {
         "kind": "armyStrengthPercent",
         "percent": -20
+      }
+    },
+    {
+      "id": "forest_axe",
+      "name": "Forest Axe",
+      "short": "AXE",
+      "rarity": "uncommon",
+      "text": "+2 stakes every day.",
+      "effect": {
+        "kind": "extraStakesPerDay",
+        "stakes": 2
       }
     }
   ]

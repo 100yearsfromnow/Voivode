@@ -23,7 +23,7 @@
       "name": "Message to the Sultan",
       "description": "An envoy impaled right after a spy",
       "rule": { "kind": "impaledInARow", "types": [ "spy", "ottoman_envoy" ] },
-      "effect": { "timesMult": 2 }
+      "effect": { "timesMult": 1.5 }
     },
     {
       "id": "merchants_toll",
@@ -37,13 +37,13 @@
       "name": "Clean Streets",
       "description": "A thief and a beggar impaled in one day",
       "rule": { "kind": "impaledSameDay", "types": [ "thief", "beggar" ] },
-      "effect": { "addMult": 2, "grip": -1 }
+      "effect": { "chips": 20, "grip": -1 }
     },
     {
       "id": "iron_justice",
       "name": "Iron Justice",
-      "description": "5 or more impaled in a day, all guilty",
-      "rule": { "kind": "impaledAllGuilty", "count": 5 },
+      "description": "4 or more impaled in a day, all guilty",
+      "rule": { "kind": "impaledAllGuilty", "count": 4 },
       "effect": { "timesMult": 1.5 }
     },
     {
@@ -51,14 +51,14 @@
       "name": "Show of Strength",
       "description": "3 impaled in a row",
       "rule": { "kind": "impaledAnyInARow", "count": 3 },
-      "effect": { "addMult": 2 }
+      "effect": { "chips": 40 }
     },
     {
       "id": "holy_wrath",
       "name": "Holy Wrath",
       "description": "A priest impaled",
       "rule": { "kind": "impaledCount", "type": "priest", "count": 1 },
-      "effect": { "timesMult": 3 }
+      "effect": { "timesMult": 2 }
     },
     {
       "id": "forest_of_the_impaled",
