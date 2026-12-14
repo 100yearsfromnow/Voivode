@@ -1,11 +1,9 @@
 // Greybox relic card: a plain box with the relic's name and what it does. No art yet.
 // Used by the relic offer after a siege, the ring list in the court, and the debug menu.
 import Phaser from 'phaser';
+import { toNumber } from './colors.js';
 import { addPixelText, addPixelParagraph } from './pixelFont.js';
 import palette from '../data/palette.json';
-
-// Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
-const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
 // How tall one relic box is, so callers can stack them.
 export const RELIC_BOX_HEIGHT = 46;

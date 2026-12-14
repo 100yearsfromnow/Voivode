@@ -4,11 +4,9 @@
 // The numbers (how many pixels, how far, how long) come from src/data/effects.json.
 // The colours come from there too: effects.colors.blood or effects.colors.dust.
 import Phaser from 'phaser';
+import { toNumber } from '../ui/colors.js';
 import effects from '../data/effects.json';
 import { showBlood } from '../settings.js';
-
-// Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
-const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
 // effects.json writes ranges as [smallest, biggest]. This picks a whole number in that range.
 // A plain number is returned as it is.

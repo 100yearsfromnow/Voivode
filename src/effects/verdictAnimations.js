@@ -10,13 +10,10 @@
 //
 // Everything is greybox rectangles for now. All timings are in src/data/effects.json,
 // under "verdicts".
-import Phaser from 'phaser';
+import { toNumber } from '../ui/colors.js';
 import effects from '../data/effects.json';
 import palette from '../data/palette.json';
 import { spray } from './blood.js';
-
-// Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
-const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
 const settings = effects.verdicts;
 

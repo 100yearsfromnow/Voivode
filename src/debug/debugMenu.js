@@ -11,6 +11,7 @@
 //
 // Switch it off for players by setting "enabled" to false in src/data/debug.json.
 import Phaser from 'phaser';
+import { toNumber } from '../ui/colors.js';
 import { addPixelText } from '../ui/pixelFont.js';
 import { addButton } from '../ui/button.js';
 import palette from '../data/palette.json';
@@ -20,9 +21,6 @@ import armyData from '../data/armies.json';
 import courtRules from '../data/court.json';
 import prisonerData from '../data/prisoners.json';
 import { eventTypes, ledgerSummary } from '../consequences/consequences.js';
-
-// Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
-const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
 // Drawn above everything else in the court.
 const MENU_DEPTH = 100;

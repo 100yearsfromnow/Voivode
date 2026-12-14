@@ -2,13 +2,11 @@
 // and how the game works. Tap anywhere to go to the next card. SKIP goes straight
 // to the court. The words live in src/data/story.json.
 import Phaser from 'phaser';
+import { toNumber } from '../ui/colors.js';
 import { addPixelText, addPixelParagraph } from '../ui/pixelFont.js';
 import { addButton } from '../ui/button.js';
 import storyData from '../data/story.json';
 import palette from '../data/palette.json';
-
-// Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
-const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
 export class StoryScene extends Phaser.Scene
 {

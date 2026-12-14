@@ -1,13 +1,10 @@
 // First-day hints: a small note that tells a new player what to do, shown the first
 // time each thing happens. Only on day 1, and each hint only once per reign.
 // The words and positions live in src/data/hints.json.
-import Phaser from 'phaser';
+import { toNumber } from './colors.js';
 import { addPixelParagraph } from './pixelFont.js';
 import hintData from '../data/hints.json';
 import palette from '../data/palette.json';
-
-// Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
-const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
 // Hints sit above the desk but below full-screen cards (which use depth 50 and up).
 const HINT_DEPTH = 45;
