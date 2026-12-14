@@ -36,9 +36,17 @@
     "dripMs": [500, 900]
   },
 
+  "_seal": "The seal landing on the prisoner: it shows tilted for tiltMs, then the hand presses it down for pressMs.",
+  "seal": { "tiltMs": 90, "pressMs": 260 },
+
+  "_ring": "A new ring sliding onto Vlad's finger: it starts slideFrom pixels higher, slides for slideMs (after firstDelayMs; several new rings go one after another), then glints 'glints' times (glintMs each way).",
+  "ring": { "firstDelayMs": 600, "slideFrom": 20, "slideMs": 500, "glintMs": 120, "glints": 3 },
+
   "verdicts": {
     "_about": "The short animations on the prisoner after each verdict (about 0.8 seconds each), and the next prisoner walking in. All times are in milliseconds. The day clock keeps moving while they play, so slow animations cost daylight.",
     "walk": { "inMs": 450, "stepMs": 90 },
+    "_fear": "While a seal is held over the prisoner he trembles: a 1-pixel shake every shakeMs (types without fear pictures).",
+    "fear": { "shakeMs": 45 },
     "spare": { "turnMs": 150, "walkMs": 650 },
     "impale": {
       "shakeMs": 200,
@@ -91,7 +99,7 @@
     "redPerStreak": 0.5,
     "redMax": 7,
     "_crows": "Crows circling the hill in the hall window (in front of the red light, so they stay easy to see): 'perStreak' crows for each impaling in the streak (rounded down), at most 'max'. Each flies across the window at a speed from 'speed' (pixels a second), flapping every 'flapMs'.",
-    "crows": { "perStreak": 1, "max": 12, "speed": [ 10, 22 ], "flapMs": [ 160, 260 ], "color": "#1A1A1F" },
+    "crows": { "perStreak": 1, "max": 12, "speed": [ 10, 22 ], "flapMs": [ 110, 170 ] },
     "_edgePulse": "From a streak of 'fromStreak', the edges of the screen pulse red: a band 'width' pixels wide that steps through 'levels' (red pixels out of 16), one step every 'stepMs'.",
     "edgePulse": { "fromStreak": 5, "width": 14, "levels": [ 2, 4, 6, 8, 6, 4 ], "stepMs": 120, "color": "#C0281E" },
     "_banner": "The streak banner (BLOODBATH and the rest): the words start 'startExtraSize' sizes too big and slam down one size every 'slamStepMs', then the screen shakes and the banner stays for 'holdMs'. 'maxSize' is the biggest letter size; long words get a smaller size so they fit.",
@@ -124,18 +132,19 @@
     "dust": "#3B2418"
   },
 
+  "_siegeCrows": "Big crows at the siege: 'flying' circle over the hill in 'area' (plus one per BLOODLUST impaling, the same as the court window, at most 'mostFlying'), and 'perched' sit on the tops of random stakes ('perchDrop' pixels down from the top).",
+  "siegeCrows": { "flying": 1, "mostFlying": 5, "perched": 2, "perchDrop": 3, "area": { "x": 0, "y": 110, "width": 360, "height": 120 } },
+
   "flee": {
-    "_about": "The army on the hill (src/scenes/siege/army.js). How many soldiers and how they stand is in show.json 'army'. When the stakes and combos scare them, soldiers turn round (their heads go 'backColor'), hop in panic for 'panicMs' ('hop' pixels, every 'hopMs'), then run up and off the hill in 'runMs', banner carriers dropping their banners. A combo scaring off a big group makes one of them shout a line from 'fleeShouts' in armies.json, shown for 'shoutMs'. If the army is not beaten, the soldiers still standing charge down to the gate in 'chargeMs'.",
+    "_about": "The army on the hill (src/scenes/siege/army.js). How many soldiers and how they stand is in show.json 'army'; which types an army has is armies.json 'soldiers'. Standing, they march on the spot (a new picture every 'marchStepMs'). When the stakes and combos scare them, soldiers turn round, hop in panic for 'panicMs' ('hop' pixels, every 'hopMs'), drop their weapons and run up and off the hill in 'runMs' (a new running picture every 'runStepMs'). A combo scaring off a big group makes one of them shout a line from 'fleeShouts' in armies.json, shown for 'shoutMs'. If the army is not beaten, the soldiers still standing charge down to the gate in 'chargeMs' (a new picture every 'chargeStepMs').",
+    "marchStepMs": 380,
     "panicMs": 250,
     "hop": 3,
     "hopMs": 90,
     "runMs": [ 700, 1200 ],
+    "runStepMs": 110,
     "shoutMs": 1100,
     "chargeMs": 900,
-    "bodyColor": "#4A3A6A",
-    "headColor": "#E8D9B5",
-    "backColor": "#3B2418",
-    "poleColor": "#6B3E26",
-    "flagColor": "#C0281E"
+    "chargeStepMs": 120
   }
 }

@@ -22,7 +22,8 @@
         { "types": [ "boyar" ], "obey": "A royal paper for his lands. Red wax.", "break": "A royal paper for his lands. Black wax.", "object": "letter", "breakObject": "letter_black" },
         { "types": [ "priest" ], "obey": "A royal gift to his church. Red wax.", "break": "A royal gift to his church. Black wax.", "object": "letter", "breakObject": "letter_black" },
         { "types": [ "pretenders_man" ], "odd": true, "obey": "A royal letter: Dan is a traitor. Red wax.", "break": "A royal letter: Dan is a friend. Black wax.", "object": "letter", "breakObject": "letter_black" },
-        { "types": [ "ottoman_envoy" ], "obey": "A royal letter of safe travel. Red wax.", "break": "A royal letter of safe travel. Green wax.", "object": "letter", "breakObject": "letter_green" }
+        { "types": [ "ottoman_envoy" ], "obey": "A royal letter of safe travel. Red wax.", "break": "A royal letter of safe travel. Green wax.", "object": "letter", "breakObject": "letter_green" },
+        { "types": [ "noblewoman" ], "obey": "A royal paper for her dowry lands. Red wax.", "break": "A royal paper for her dowry lands. Black wax.", "object": "letter", "breakObject": "letter_black" }
       ]
     },
     {
@@ -36,7 +37,8 @@
         { "types": "all", "except": [ "priest" ], "odd": true, "obey": "A big purse of Hungarian gold. Too much!", "break": "A big purse of gold with the Sultan's mark.", "object": "purse", "breakObject": "sultan_coin" },
         { "types": [ "beggar" ], "obey": "A bowl with two copper coins.", "break": "A bowl hiding a coin with the Sultan's mark.", "object": "coin_copper", "breakObject": "sultan_coin" },
         { "types": [ "ottoman_envoy" ], "odd": true, "obey": "A Turkish purse full of local silver.", "break": "A Turkish purse of coins with the Sultan's mark.", "object": "purse", "breakObject": "sultan_coin" },
-        { "types": [ "thief" ], "obey": "A stolen loaf. A copper coin.", "break": "A stolen loaf. A coin with the Sultan's mark.", "object": "coin_copper", "breakObject": "sultan_coin" }
+        { "types": [ "thief" ], "obey": "A stolen loaf. A copper coin.", "break": "A stolen loaf. A coin with the Sultan's mark.", "object": "coin_copper", "breakObject": "sultan_coin" },
+        { "types": [ "peasant_woman" ], "obey": "Egg money: two copper coins.", "break": "Egg money: a coin with the Sultan's mark.", "object": "coin_copper", "breakObject": "sultan_coin" }
       ]
     },
     {
@@ -59,7 +61,8 @@
       "picture": { "right": "ring", "wrong": "ring_other" },
       "lines": [
         { "types": [ "boyar" ], "obey": "A gold ring with his own family crest.", "break": "A gold ring with another family's crest.", "object": "ring", "breakObject": "ring_other" },
-        { "types": [ "boyar" ], "odd": true, "obey": "A ring with his own crest. Covered in blood.", "break": "A ring with another family's crest. Covered in blood.", "object": "ring", "breakObject": "ring_other" }
+        { "types": [ "boyar" ], "odd": true, "obey": "A ring with his own crest. Covered in blood.", "break": "A ring with another family's crest. Covered in blood.", "object": "ring", "breakObject": "ring_other" },
+        { "types": [ "noblewoman" ], "obey": "A gold ring with her own family crest.", "break": "A gold ring with another family's crest.", "object": "ring", "breakObject": "ring_other" }
       ]
     },
     {
@@ -85,7 +88,8 @@
         { "types": [ "spy" ], "odd": true, "obey": "Notes on the city walls. One handwriting.", "break": "Notes on the city walls. Two handwritings.", "object": "scroll" },
         { "types": [ "ottoman_envoy" ], "obey": "A peace letter from the Sultan. One handwriting.", "break": "A peace letter from the Sultan. Two handwritings.", "object": "scroll" },
         { "types": [ "boyar" ], "obey": "A letter to the council. One handwriting.", "break": "A letter to the council. Two handwritings.", "object": "letter" },
-        { "types": [ "thief" ], "odd": true, "obey": "A money note for 100 gold. One handwriting.", "break": "A money note for 100 gold. Two handwritings.", "object": "scroll" }
+        { "types": [ "thief" ], "odd": true, "obey": "A money note for 100 gold. One handwriting.", "break": "A money note for 100 gold. Two handwritings.", "object": "scroll" },
+        { "types": [ "noblewoman" ], "odd": true, "obey": "A love letter, not from her husband. One handwriting.", "break": "A love letter, not from her husband. Two handwritings.", "object": "letter" }
       ]
     },
     {
@@ -96,7 +100,7 @@
       "picture": { "right": "pass", "wrong": "pass_unsigned" },
       "lines": [
         { "types": [ "ottoman_envoy" ], "obey": "A river pass, signed by you.", "break": "A river pass, signed by a Turkish lord.", "object": "pass", "breakObject": "pass_forged" },
-        { "types": [ "spy", "beggar", "thief", "pretenders_man" ], "odd": true, "obey": "Dusty boots from the south. A pass signed by you.", "break": "Dusty boots from the south. No pass.", "object": "pass", "breakObject": "boots" },
+        { "types": [ "spy", "beggar", "thief", "pretenders_man", "peasant_woman" ], "odd": true, "obey": "Dusty boots from the south. A pass signed by you.", "break": "Dusty boots from the south. No pass.", "object": "pass", "breakObject": "boots" },
         { "types": [ "spy" ], "obey": "A southern pilgrim pass, signed by you.", "break": "A southern pilgrim pass, not signed.", "object": "pass", "breakObject": "pass_unsigned" }
       ]
     },

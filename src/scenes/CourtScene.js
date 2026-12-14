@@ -49,11 +49,12 @@ import { newRun } from '../court/newRun.js';
 import { fillStakes, stakesPerDay } from '../court/stakes.js';
 import { debugOptions, watchDebugCorner, drawDebugMenu } from '../debug/debugMenu.js';
 import { ringsAreFull } from '../relics/relics.js';
+import { removeLookTextures } from '../effects/prisonerLooks.js';
 import { addPixelText } from '../ui/pixelFont.js';
 import palette from '../data/palette.json';
 import { refreshBloodlust } from './court/bloodlust.js';
 import { createBloodLayers } from './court/courtBlood.js';
-import { drawCourtArt } from './court/courtArt.js';
+import { drawCourtArt, drawRingsOnHand } from './court/courtArt.js';
 import { announceNewDecree, armyCard, showDawnCards } from './court/dawnCards.js';
 import { dayLengthToday, createSunBar, drawSun, sunset } from './court/dayClock.js';
 import { drawTellBorders } from './court/evidenceCards.js';
@@ -86,6 +87,8 @@ export class CourtScene extends Phaser.Scene
         this.grip = this.run.grip;
 
         this.prisonerNumber = 0;  // which prisoner of the day (1, 2, 3... up to prisonersPerDay)
+        this.looksToday = null;   // the looks and names already seen today (src/court/prisonerLook.js)
+        this.lookTextures = null; // the current prisoner's recoloured pictures (src/effects/prisonerLooks.js)
         this.verdicts = [];       // today's verdicts in order, for the combos at the siege
         this.spareRun = 0;        // prisoners spared in a row today: every 2 cost Grip (src/court/grip.js)
         this.impaledToday = 0;    // prisoners impaled today: the court's red light grows with it
@@ -103,8 +106,9 @@ export class CourtScene extends Phaser.Scene
         [ 'topBar', 'stakePile', 'impaleLabel', 'jailLabel', 'tip',
             'prisonerText', 'speechTimer', 'truthStamp', 'armyText', 'dayText', 'queueCount',
             'debugGuilt', 'bigCard', 'rulebook', 'dawnCard', 'prisonerParts', 'stage', 'candles',
-            'goldPile', 'coinTap', 'potLabels', 'heldSeal' ]
+            'goldPile', 'coinTap', 'potLabels', 'heldSeal', 'handRings', 'potSeals' ]
             .forEach((name) => { this[name] = null; });
+        this.pressing = false;    // true while the hand presses the seal down (courtArt.js)
         this.handsTappable = false; // the new day's hands are not tappable yet (see rings.js)
         this.debugMenu = null;    // the debug menu, while it is open (it stops the sun)
 
@@ -133,6 +137,9 @@ export class CourtScene extends Phaser.Scene
     create ()
     {
         this.cameras.main.setBackgroundColor(palette.night);
+
+        // When the day ends, the last prisoner's recoloured pictures are thrown away.
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => removeLookTextures(this, this.lookTextures ?? []));
 
         // The hall, the hill in its window, the desk and Vlad's hands, behind everything else.
         drawCourtArt(this);
@@ -298,6 +305,7 @@ export class CourtScene extends Phaser.Scene
         // Show the change: the rings, the Golden Cup's frame on today's evidence, and the
         // army's STRENGTH (the Sultan's Nightmare lowers it).
         drawRings(this);
+        drawRingsOnHand(this);
         drawTellBorders(this);
         drawArmy(this);
 

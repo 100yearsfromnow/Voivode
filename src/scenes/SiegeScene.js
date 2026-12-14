@@ -44,8 +44,10 @@ import { addPixelText } from '../ui/pixelFont.js';
 import { addIconRow } from '../ui/pixelIcons.js';
 import { soldiersFor, soldiersFled } from '../ui/showCounts.js';
 import { spray } from '../effects/blood.js';
+import { addSiegeCrows, crowsForStreak } from '../effects/crows.js';
 import armyData from '../data/armies.json';
 import comboData from '../data/combos.json';
+import effects from '../data/effects.json';
 import palette from '../data/palette.json';
 import siegeRules from '../data/siege.json';
 import { addArmy, scareOff, standing, chargeGate } from './siege/army.js';
@@ -103,9 +105,10 @@ export class SiegeScene extends Phaser.Scene
 
         // The army on the hill, Vlad's stakes on the near slope, and the castle wall.
         this.soldierCount = soldiersFor(this.resolve);
-        this.soldiers = addArmy(this, this.soldierCount, 180, LAYOUT.armyBottom, DEPTH.army);
+        this.soldiers = addArmy(this, this.soldierCount, 180, LAYOUT.armyBottom, DEPTH.army, this.army.soldiers);
         this.stakes = drawSiegeStakes(this, this.plan.stakeSteps);
         drawWall(this);
+        drawSiegeCrows(this);
 
         // Day 1 only: a short hint saying what the siege is about.
         showHint(this, 'siege');
@@ -312,4 +315,18 @@ export class SiegeScene extends Phaser.Scene
             this.scene.start('Feast', { run: this.run });
         });
     }
+}
+
+// Crows over the siege (crows.png, big): a few circling above the hill (more with a bigger
+// BLOODLUST streak) and some perched on the tops of Vlad's stakes. Numbers in
+// src/data/effects.json "siegeCrows".
+function drawSiegeCrows (scene)
+{
+    const c = effects.siegeCrows;
+    const layer = scene.add.container(0, 0).setDepth(DEPTH.army + 0.5);
+    const flying = Math.min(c.mostFlying, c.flying + crowsForStreak(scene.run.bloodlust ?? 0));
+    const tops = Phaser.Utils.Array.Shuffle(scene.stakes.slice()).slice(0, c.perched)
+        .map((stake) => ({ x: stake.x, y: stake.y - LAYOUT.stakes.height * LAYOUT.stakes.scale + c.perchDrop }));
+
+    addSiegeCrows(scene, layer, c.area, flying, tops);
 }

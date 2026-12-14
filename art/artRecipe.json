@@ -96,13 +96,19 @@
             }
         },
         {
-            "source": "hands_sheet.png",
-            "shrink": 4,
+            "source": "hands_bare.png",
+            "about": "Vlad's bare hands (the rings are drawn on by the game, one per relic): left resting, right resting, right reaching for a pot; right holding the seal, pressing it down, holding a letter.",
+            "shrink": 3,
             "rows": [
                 [
                     "hand_left",
                     "hand_right",
-                    "hand_seal"
+                    "hand_reach"
+                ],
+                [
+                    "hand_hold",
+                    "hand_press",
+                    "hand_letter"
                 ]
             ]
         },
@@ -116,7 +122,8 @@
                     "boyar_slump",
                     "boyar_walk"
                 ]
-            ]
+            ],
+            "dropEdgeBits": true
         },
         {
             "source": "objects_sheet.png",
@@ -178,6 +185,271 @@
                 "clue_pass": 12,
                 "clue_toll_tag": 11
             }
+        },
+        {
+            "source": "beggar_sheet.png",
+            "about": "Prisoner poses, left to right: kneeling (waiting), jolted (impaled), slumped (jailed), walking.",
+            "shrink": 3.2,
+            "rows": [
+                [
+                    "beggar_kneel",
+                    "beggar_jolt",
+                    "beggar_slump",
+                    "beggar_walk"
+                ]
+            ],
+            "dropEdgeBits": true
+        },
+        {
+            "source": "thief_sheet.png",
+            "about": "Prisoner poses, left to right: kneeling (waiting), jolted (impaled), slumped (jailed), walking.",
+            "shrink": 3.2,
+            "rows": [
+                [
+                    "thief_kneel",
+                    "thief_jolt",
+                    "thief_slump",
+                    "thief_walk"
+                ]
+            ],
+            "dropEdgeBits": true
+        },
+        {
+            "source": "merchant_sheet.png",
+            "about": "Prisoner poses, left to right: kneeling (waiting), jolted (impaled), slumped (jailed), walking.",
+            "shrink": 3.2,
+            "rows": [
+                [
+                    "merchant_kneel",
+                    "merchant_jolt",
+                    "merchant_slump",
+                    "merchant_walk"
+                ]
+            ],
+            "dropEdgeBits": true
+        },
+        {
+            "source": "spy_sheet.png",
+            "about": "Prisoner poses, left to right: kneeling (waiting), jolted (impaled), slumped (jailed), walking.",
+            "shrink": 3.2,
+            "rows": [
+                [
+                    "spy_kneel",
+                    "spy_jolt",
+                    "spy_slump",
+                    "spy_walk"
+                ]
+            ],
+            "dropEdgeBits": true
+        },
+        {
+            "source": "envoy_sheet.png",
+            "about": "Prisoner poses, left to right: kneeling (waiting), jolted (impaled), slumped (jailed), walking.",
+            "shrink": 3.2,
+            "rows": [
+                [
+                    "envoy_kneel",
+                    "envoy_jolt",
+                    "envoy_slump",
+                    "envoy_walk"
+                ]
+            ],
+            "dropEdgeBits": true
+        },
+        {
+            "source": "priest_sheet.png",
+            "about": "Prisoner poses, left to right: kneeling (waiting), jolted (impaled), slumped (jailed), walking.",
+            "shrink": 3.2,
+            "rows": [
+                [
+                    "priest_kneel",
+                    "priest_jolt",
+                    "priest_slump",
+                    "priest_walk"
+                ]
+            ],
+            "dropEdgeBits": true
+        },
+        {
+            "source": "soldier_sheet.png",
+            "about": "Prisoner poses, left to right: kneeling (waiting), jolted (impaled), slumped (jailed), walking.",
+            "shrink": 3.2,
+            "rows": [
+                [
+                    "soldier_kneel",
+                    "soldier_jolt",
+                    "soldier_slump",
+                    "soldier_walk"
+                ]
+            ],
+            "dropEdgeBits": true
+        },
+        {
+            "source": "peasant_woman_sheet.png",
+            "about": "Prisoner poses, left to right: kneeling (waiting), jolted (impaled), slumped (jailed), walking.",
+            "shrink": 3.2,
+            "rows": [
+                [
+                    "peasant_woman_kneel",
+                    "peasant_woman_jolt",
+                    "peasant_woman_slump",
+                    "peasant_woman_walk"
+                ]
+            ],
+            "dropEdgeBits": true
+        },
+        {
+            "source": "noblewoman_sheet.png",
+            "about": "Prisoner poses, left to right: kneeling (waiting), jolted (impaled), slumped (jailed), walking.",
+            "shrink": 3.2,
+            "rows": [
+                [
+                    "noblewoman_kneel",
+                    "noblewoman_jolt",
+                    "noblewoman_slump",
+                    "noblewoman_walk"
+                ]
+            ],
+            "dropEdgeBits": true
+        },
+        {
+            "source": "boyar_sheet_b.png",
+            "about": "More Noble poses: walking (left foot, right foot), fear, cowering.",
+            "shrink": 3.2,
+            "rows": [
+                [
+                    "boyar_walk_a",
+                    "boyar_walk_b",
+                    "boyar_fear",
+                    "boyar_cower"
+                ]
+            ],
+            "dropEdgeBits": true
+        },
+        {
+            "source": "seal_angles.png",
+            "about": "Vlad's seal: lying in a pot, upright, tilted as it lands.",
+            "shrink": 15,
+            "rows": [
+                [
+                    "seal_lying",
+                    "seal_upright",
+                    "seal_tilted"
+                ]
+            ]
+        },
+        {
+            "source": "rings_sheet.png",
+            "about": "The 16 rings, big, for the rings card (tap a hand).",
+            "shrink": 5,
+            "rows": [
+                [
+                    "ring_ruby",
+                    "ring_onyx",
+                    "ring_emerald",
+                    "ring_sapphire"
+                ],
+                [
+                    "ring_iron",
+                    "ring_bone",
+                    "ring_dragon",
+                    "ring_crown"
+                ],
+                [
+                    "ring_skull",
+                    "ring_blood",
+                    "ring_wolf",
+                    "ring_eagle"
+                ],
+                [
+                    "ring_thorn",
+                    "ring_pearl",
+                    "ring_amber",
+                    "ring_serpent"
+                ]
+            ]
+        },
+        {
+            "source": "rings_sheet.png",
+            "about": "The same rings, tiny, as worn on Vlad's fingers.",
+            "shrink": 24,
+            "rows": [
+                [
+                    "ring_ruby_small",
+                    "ring_onyx_small",
+                    "ring_emerald_small",
+                    "ring_sapphire_small"
+                ],
+                [
+                    "ring_iron_small",
+                    "ring_bone_small",
+                    "ring_dragon_small",
+                    "ring_crown_small"
+                ],
+                [
+                    "ring_skull_small",
+                    "ring_blood_small",
+                    "ring_wolf_small",
+                    "ring_eagle_small"
+                ],
+                [
+                    "ring_thorn_small",
+                    "ring_pearl_small",
+                    "ring_amber_small",
+                    "ring_serpent_small"
+                ]
+            ]
+        },
+        {
+            "source": "crows.png",
+            "about": "A crow: three flying frames and one perched. Small, for the hall window and the title.",
+            "shrink": 36,
+            "rows": [
+                [
+                    "crow_fly_1",
+                    "crow_fly_2",
+                    "crow_fly_3",
+                    "crow_perch"
+                ]
+            ]
+        },
+        {
+            "source": "crows.png",
+            "about": "The same crow, bigger, for the siege.",
+            "shrink": 20,
+            "rows": [
+                [
+                    "crow_big_fly_1",
+                    "crow_big_fly_2",
+                    "crow_big_fly_3",
+                    "crow_big_perch"
+                ]
+            ]
+        },
+        {
+            "source": "soldiers_march.png",
+            "about": "The 5 army soldier types marching, 2 frames (top row a, bottom row b): raider, Turkish horseman, Janissary, Saxon mercenary, rebel.",
+            "shrink": 12,
+            "rows": [
+                [
+                    "march_raider_a",
+                    "march_horseman_a",
+                    "march_janissary_a",
+                    "march_saxon_a",
+                    "march_rebel_a"
+                ],
+                [
+                    "march_raider_b",
+                    "march_horseman_b",
+                    "march_janissary_b",
+                    "march_saxon_b",
+                    "march_rebel_b"
+                ]
+            ],
+            "grid": [
+                5,
+                2
+            ]
         }
     ],
     "recolours": [
@@ -398,6 +670,78 @@
                 "brass",
                 "gold"
             ]
+        },
+        {
+            "about": "The rebels' banner painted black, so it doesn't look like Vlad's red one (only the top of the picture, where the flag is; the coat stays red). Same name: it replaces the picture.",
+            "from": "march_rebel_a",
+            "name": "march_rebel_a",
+            "area": [
+                0,
+                0,
+                1,
+                0.32
+            ],
+            "hue": [
+                330,
+                20
+            ],
+            "minSaturation": 0.35,
+            "ramp": [
+                "night",
+                "iron",
+                "dusk"
+            ]
+        },
+        {
+            "about": "The rebels' banner painted black, so it doesn't look like Vlad's red one (only the top of the picture, where the flag is; the coat stays red). Same name: it replaces the picture.",
+            "from": "march_rebel_b",
+            "name": "march_rebel_b",
+            "area": [
+                0,
+                0,
+                1,
+                0.32
+            ],
+            "hue": [
+                330,
+                20
+            ],
+            "minSaturation": 0.35,
+            "ramp": [
+                "night",
+                "iron",
+                "dusk"
+            ]
+        },
+        {
+            "about": "The rebels' dropped banner, painted black too.",
+            "from": "drop_rebel_a",
+            "name": "drop_rebel_a",
+            "hue": [
+                330,
+                20
+            ],
+            "minSaturation": 0.35,
+            "ramp": [
+                "night",
+                "iron",
+                "dusk"
+            ]
+        },
+        {
+            "about": "The rebels' dropped banner, painted black too.",
+            "from": "drop_rebel_b",
+            "name": "drop_rebel_b",
+            "hue": [
+                330,
+                20
+            ],
+            "minSaturation": 0.35,
+            "ramp": [
+                "night",
+                "iron",
+                "dusk"
+            ]
         }
     ],
     "pastes": [
@@ -415,6 +759,140 @@
             "at": [
                 0.737,
                 0.53
+            ]
+        }
+    ],
+    "runnerSheets": [
+        {
+            "source": "soldiers_flee.png",
+            "about": "The soldiers running away, 2 frames (top row a, bottom row b), each with the weapon he dropped lying beside him. weaponAreas (one list of boxes per runner, in reading order, in sheet pixels) mark where each weapon lies; those are cut out as their own pieces ('drop_...'), which stay on the ground.",
+            "shrink": 12,
+            "minRunner": 15000,
+            "rows": [
+                [
+                    "flee_raider_a",
+                    "flee_horseman_a",
+                    "flee_janissary_a",
+                    "flee_saxon_a",
+                    "flee_rebel_a"
+                ],
+                [
+                    "flee_raider_b",
+                    "flee_horseman_b",
+                    "flee_janissary_b",
+                    "flee_saxon_b",
+                    "flee_rebel_b"
+                ]
+            ],
+            "pieceRows": [
+                [
+                    "drop_raider_a",
+                    "drop_horseman_a",
+                    "drop_janissary_a",
+                    "drop_saxon_a",
+                    "drop_rebel_a"
+                ],
+                [
+                    "drop_raider_b",
+                    "drop_horseman_b",
+                    "drop_janissary_b",
+                    "drop_saxon_b",
+                    "drop_rebel_b"
+                ]
+            ],
+            "weaponAreas": [
+                [
+                    [
+                        15,
+                        265,
+                        120,
+                        70
+                    ]
+                ],
+                [
+                    [
+                        425,
+                        280,
+                        128,
+                        55
+                    ]
+                ],
+                [
+                    [
+                        830,
+                        295,
+                        175,
+                        45
+                    ]
+                ],
+                [
+                    [
+                        1260,
+                        295,
+                        145,
+                        45
+                    ]
+                ],
+                [
+                    [
+                        1655,
+                        250,
+                        240,
+                        90
+                    ],
+                    [
+                        1895,
+                        303,
+                        50,
+                        14
+                    ]
+                ],
+                [
+                    [
+                        15,
+                        615,
+                        120,
+                        65
+                    ]
+                ],
+                [
+                    [
+                        425,
+                        635,
+                        135,
+                        45
+                    ]
+                ],
+                [
+                    [
+                        830,
+                        645,
+                        170,
+                        40
+                    ]
+                ],
+                [
+                    [
+                        1260,
+                        645,
+                        155,
+                        40
+                    ]
+                ],
+                [
+                    [
+                        1660,
+                        600,
+                        215,
+                        90
+                    ],
+                    [
+                        1875,
+                        638,
+                        50,
+                        20
+                    ]
+                ]
             ]
         }
     ]

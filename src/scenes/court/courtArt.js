@@ -1,9 +1,11 @@
 // The court's art: the throne hall, the hill seen through its window (with a small stake
 // for every stake standing on the hill), the desk (its top, carved front and near part),
-// and Vlad's hands. The pictures come from public/assets (made by `npm run art`, see
+// and Vlad's hands with his rings. The pictures come from public/assets (made by `npm run art`, see
 // src/ui/art.js). Cards, buttons and text always sit on top of the art.
 import { addArt, hallWindow } from '../../ui/art.js';
+import { ownedRelics } from '../../relics/relics.js';
 import { toNumber } from '../../ui/colors.js';
+import effects from '../../data/effects.json';
 import palette from '../../data/palette.json';
 import { LAYOUT, DEPTH } from './layout.js';
 
@@ -19,6 +21,7 @@ export function drawCourtArt (scene)
     addArt(scene, 'desk_near', 0, LAYOUT.deskNear, DEPTH.desk);
 
     drawHands(scene);
+    drawRingsOnHand(scene);
 }
 
 // Draws the throne hall with the dusk hill showing through its window.
@@ -35,35 +38,74 @@ export function drawHallWithWindow (scene)
     return addArt(scene, 'court_hall', 0, 0, DEPTH.hall);
 }
 
-// Where the middle of the seal's face is in the hand_seal picture (0..1 across and down).
-const SEAL_FACE = { x: 0.09, y: 0.39 };
+// Vlad's hands (hands_bare.png, made by npm run art). Each right-hand picture has a spot
+// that sits on the point that matters (0..1 across and down the picture):
+//   hand_reach  the fingertips, put just over the pot being touched
+//   hand_hold   the middle of the seal's face, under the player's finger while dragging
+//   hand_press  the middle of the seal's base, where it lands on the prisoner
+const HAND_SPOT = {
+    hand_reach: { x: 0.12, y: 0.25 },
+    hand_hold: { x: 0.136, y: 0.78 },
+    hand_press: { x: 0.166, y: 0.75 }
+};
 
-// Vlad's two hands rest on the near desk, either side of the wax pots. The left hand is
-// empty; the right hand holds the seal. Both wear his rings: tap a hand to see the relics
-// (see rings.js). While a seal is dragged, the right hand leaves the desk and follows the
-// finger instead (see showSealHand).
+// Vlad's two bare hands rest on the near desk, either side of the wax pots. His rings
+// (the relics) are drawn on the left hand's fingers (drawRingsOnHand). Tap a hand to see
+// the rings large (rings.js). The right hand moves: it reaches for a pot you touch, holds
+// the seal while you drag (showSealHand), and presses it down as it lands (pressSeal).
 function drawHands (scene)
 {
     const h = LAYOUT.hands;
 
     scene.leftHand = addArt(scene, 'hand_left', h.left.x, h.left.y, DEPTH.hands);
-    scene.rightHand = addArt(scene, 'hand_seal', h.right.x, h.right.y, DEPTH.hands);
+    scene.rightHand = addArt(scene, 'hand_right', h.right.x, h.right.y, DEPTH.hands);
 
-    // The hand holding a seal while dragging. Its origin is the middle of the seal's face,
-    // so the face sits right under the player's finger.
-    scene.sealHand = scene.add.image(0, 0, 'hand_seal').setOrigin(SEAL_FACE.x, SEAL_FACE.y).setDepth(DEPTH.seal);
-    scene.sealHand.setVisible(false);
+    // The moving right hand: one picture, changed to reach, hold or press.
+    scene.movingHand = scene.add.image(0, 0, 'hand_hold').setDepth(DEPTH.seal).setVisible(false);
 
     // A dab of wax on the seal's face in the hand, coloured like the pot it came from.
-    scene.sealHandWax = scene.add.circle(0, 0, 7, 0).setDepth(DEPTH.seal);
+    scene.sealHandWax = scene.add.circle(0, 0, 5, 0).setDepth(DEPTH.seal);
     scene.sealHandWax.setVisible(false);
 }
 
-// While dragging a seal: the right hand leaves the desk and holds the seal under the finger.
+// Shows the moving right hand as `picture` with its spot at (x, y), and hides the
+// resting one.
+function showMovingHand (scene, picture, x, y, depth)
+{
+    const spot = HAND_SPOT[picture];
+
+    scene.rightHand.setVisible(false);
+    scene.movingHand.setTexture(picture).setOrigin(spot.x, spot.y).setDepth(depth);
+    scene.movingHand.setPosition(Math.round(x), Math.round(y)).setVisible(true);
+}
+
+// A finger on a pot: the right hand reaches for it (its fingertips just over the pot).
+// It stays behind the pots, so the pot is not hidden.
+export function reachForPot (scene, potX, potY)
+{
+    if (scene.heldSeal || scene.pressing)
+    {
+        return;
+    }
+
+    showMovingHand(scene, 'hand_reach', potX, potY - 18, DEPTH.hands);
+}
+
+// The finger left the pot without dragging: the hand rests again.
+export function stopReaching (scene)
+{
+    if (scene.heldSeal || scene.pressing)
+    {
+        return;
+    }
+
+    restRightHand(scene);
+}
+
+// While dragging a seal: the right hand holds it upright, its face under the finger.
 export function showSealHand (scene, x, y, waxColor)
 {
-    scene.rightHand.setVisible(false);
-    scene.sealHand.setPosition(Math.round(x), Math.round(y)).setVisible(true);
+    showMovingHand(scene, 'hand_hold', x, y, DEPTH.seal);
     scene.sealHandWax.setFillStyle(toNumber(waxColor));
     scene.sealHandWax.setPosition(Math.round(x), Math.round(y)).setVisible(true);
 }
@@ -71,9 +113,118 @@ export function showSealHand (scene, x, y, waxColor)
 // The seal is let go: the hand goes back to resting on the desk.
 export function hideSealHand (scene)
 {
-    scene.sealHand.setVisible(false);
     scene.sealHandWax.setVisible(false);
+    restRightHand(scene);
+}
+
+function restRightHand (scene)
+{
+    scene.movingHand.setVisible(false);
     scene.rightHand.setVisible(true);
+}
+
+// The seal lands on the prisoner at (x, y): it tips onto him (the tilted seal), then the
+// hand presses it down, then lifts it away and rests again. Times in effects.json "seal".
+export function pressSeal (scene, x, y)
+{
+    const timing = effects.seal;
+    scene.pressing = true;
+
+    const tilted = scene.add.image(Math.round(x), Math.round(y), 'seal_tilted').setOrigin(0.3, 0.85).setDepth(DEPTH.seal);
+    scene.rightHand.setVisible(false);
+
+    scene.time.delayedCall(timing.tiltMs, () =>
+    {
+        tilted.destroy();
+        showMovingHand(scene, 'hand_press', x, y, DEPTH.seal);
+    });
+
+    scene.time.delayedCall(timing.tiltMs + timing.pressMs, () =>
+    {
+        scene.pressing = false;
+        restRightHand(scene);
+    });
+}
+
+// ---------------------------------------------------------------- Rings on the fingers
+
+// The relics Vlad wears, as small rings on his left hand's fingers, in ring order
+// (run.relics; LAYOUT.ringSpots says where each finger is). A ring he has not seen on
+// his hand yet (just won at the Feast, or given in the debug menu) slides down onto its
+// finger with a glint. Call it again whenever the relics change.
+export function drawRingsOnHand (scene)
+{
+    if (scene.handRings)
+    {
+        scene.handRings.destroy();
+    }
+
+    scene.handRings = scene.add.container(0, 0).setDepth(DEPTH.hands + 0.1);
+    scene.run.ringsSeen = scene.run.ringsSeen ?? [];
+
+    const h = LAYOUT.hands.left;
+    let newOnes = 0;
+
+    ownedRelics(scene.run).forEach((relic, slot) =>
+    {
+        const spot = LAYOUT.ringSpots[slot];
+        const x = h.x + spot.x;
+        const y = h.y + spot.y;
+        const ring = scene.add.image(x, y, `${relic.ring}_small`);
+        scene.handRings.add(ring);
+
+        // The same relic in the same finger as before: already on.
+        const seenKey = `${slot}:${relic.id}`;
+
+        if (scene.run.ringsSeen.includes(seenKey))
+        {
+            return;
+        }
+
+        scene.run.ringsSeen.push(seenKey);
+        slideRingOn(scene, ring, x, y, newOnes * effects.ring.slideMs);
+        newOnes += 1;
+    });
+}
+
+// A ring slides down its finger from above the fingertip, then glints.
+function slideRingOn (scene, ring, x, y, delay)
+{
+    const timing = effects.ring;
+
+    ring.setPosition(x, y - timing.slideFrom).setAlpha(0);
+
+    scene.tweens.add({
+        targets: ring,
+        y,
+        alpha: 1,
+        delay: timing.firstDelayMs + delay,
+        duration: timing.slideMs,
+        ease: 'Quad.easeOut',
+        onUpdate: () => ring.setY(Math.round(ring.y)),
+        onComplete: () => glint(scene, x, y)
+    });
+}
+
+// A glint: a small cross of light that blinks a few times on the ring.
+function glint (scene, x, y)
+{
+    const timing = effects.ring;
+    const color = toNumber(palette.bone);
+    const sparkle = scene.add.container(x + 2, y - 2, [
+        scene.add.rectangle(0, 0, 1, 7, color),
+        scene.add.rectangle(0, 0, 7, 1, color),
+        scene.add.rectangle(0, 0, 3, 3, toNumber(palette.gold))
+    ]).setDepth(DEPTH.hands + 0.2);
+
+    scene.tweens.add({
+        targets: sparkle,
+        alpha: 0,
+        duration: timing.glintMs,
+        yoyo: true,
+        repeat: timing.glints - 1,
+        onComplete: () => sparkle.destroy()
+    });
 }
 
 // ---------------------------------------------------------------- Stakes in the window

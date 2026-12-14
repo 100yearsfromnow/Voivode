@@ -28,6 +28,7 @@ export function newRun ()
 
         // Relics Vlad wears, as ids from src/data/relics.json, in ring order (at most 5).
         relics: [],
+        ringsSeen: [],        // which rings Vlad has already seen on his hand ('slot:relic id'); a new one slides on with a glint
 
         // Consequences (src/consequences/consequences.js):
         ledger: [],        // every spared prisoner: type, guilty or innocent, day spared, when they return

@@ -1,5 +1,5 @@
-// The relics Vlad wears, as rings on his hands. Tap a hand to see them all; tap a ring
-// to read what it does.
+// The relics Vlad wears, as rings on his left hand (drawn by drawRingsOnHand in
+// courtArt.js). Tap a hand to see them all large; tap a ring to read what it does.
 import Phaser from 'phaser';
 import { ownedRelics } from '../../relics/relics.js';
 import { toNumber } from '../../ui/colors.js';
@@ -11,10 +11,8 @@ import relicData from '../../data/relics.json';
 import { closeCard } from './evidenceCards.js';
 import { DEPTH } from './layout.js';
 
-// Vlad's rings are his relics. Tapping either hand opens the rings card: the 5 ring
-// slots, worn ones gold with their short name, empty ones dark. Tap a worn ring there to
-// read what it does. (drawRings is called again when relics change; the card reads the
-// relics each time it opens, so there is nothing to redraw on the desk.)
+// Vlad's rings are his relics. Tapping either hand opens the rings card. (drawRings is
+// called again when relics change; the card reads the relics each time it opens.)
 export function drawRings (scene)
 {
     if (scene.handsTappable)
@@ -31,8 +29,9 @@ export function drawRings (scene)
     });
 }
 
-// The rings card: a dark sheet, RINGS, and the 5 slots in a row. Tap a worn ring to
-// read it; tap anywhere else to close.
+// The rings card: a dark sheet, YOUR RINGS, and one row per ring Vlad wears: the ring,
+// large, with the relic's name and one plain line saying what it does. Tap a ring's row to
+// read it on its own (with SHOW NUMBERS ON, with the numbers); tap anywhere else to close.
 export function openRings (scene)
 {
     if (scene.bigCard || scene.rulebook || scene.dawnCard || scene.debugMenu)
@@ -41,41 +40,48 @@ export function openRings (scene)
     }
 
     const owned = ownedRelics(scene.run);
-    const shade = scene.add.rectangle(180, 320, 360, 640, toNumber(palette.night), 0.85);
+    const shade = scene.add.rectangle(180, 320, 360, 640, toNumber(palette.night), 0.88);
     const parts = [ shade ];
+    const rowHeight = 74;
+    const listHeight = Math.max(1, owned.length) * rowHeight;
+    const top = Math.round(320 - listHeight / 2);
 
-    parts.push(addPixelText(scene, 180, 250, 'YOUR RINGS', palette.gold, 3));
+    parts.push(addPixelText(scene, 180, top - 34, 'YOUR RINGS', palette.gold, 3));
     if (showNumbers())
     {
-        parts.push(addPixelText(scene, 180, 274, `${owned.length} of ${relicData.slots} worn`, palette.bone, 1));
+        parts.push(addPixelText(scene, 180, top - 14, `${owned.length} of ${relicData.slots} worn`, palette.bone, 1));
     }
 
-    for (let i = 0; i < relicData.slots; i++)
+    if (owned.length === 0)
     {
-        const x = 180 + (i - (relicData.slots - 1) / 2) * 60;
-        const y = 320;
-        const relic = owned[i];
-        const ring = scene.add.circle(x, y, 24, toNumber(palette.earth));
-        parts.push(ring);
-
-        if (relic)
-        {
-            ring.setStrokeStyle(4, toNumber(palette.gold));
-            ring.setInteractive();
-            ring.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
-            {
-                closeCard(scene);
-                openRelic(scene, relic);
-            });
-            parts.push(addPixelText(scene, x, y, relic.short, palette.gold, 1));
-        }
-        else
-        {
-            ring.setStrokeStyle(1, toNumber(palette.wood));
-        }
+        parts.push(addPixelParagraph(scene, 180, top + 10, 'Bare hands. Win a siege and buy a ring at the Feast.', palette.bone, 2, 280));
     }
 
-    parts.push(addPixelText(scene, 180, 372, 'Tap a ring to read it', palette.bone, 1));
+    owned.forEach((relic, i) =>
+    {
+        const y = top + i * rowHeight + rowHeight / 2;
+
+        // The row: a dark box with a gold edge. Tap it to read this ring alone.
+        const box = scene.add.rectangle(180, y, 330, rowHeight - 6, toNumber(palette.earth));
+        box.setStrokeStyle(2, toNumber(palette.brass));
+        box.setInteractive();
+        box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
+        {
+            closeCard(scene);
+            openRelic(scene, relic);
+        });
+
+        const ring = scene.add.image(50, y, relic.ring);
+        const name = addPixelParagraph(scene, 220, 0, relic.name, palette.gold, 2, 240);
+        const words = addPixelParagraph(scene, 220, 0, relic.plain, palette.bone, 1, 240);
+        const textTop = Math.round(y - (name.height + 5 + words.height) / 2);
+        name.setY(textTop);
+        words.setY(textTop + name.height + 5);
+
+        parts.push(box, ring, name, words);
+    });
+
+    parts.push(addPixelText(scene, 180, top + listHeight + 16, 'Tap a ring to read it', palette.bone, 1));
 
     scene.bigCard = scene.add.container(0, 0, parts).setDepth(DEPTH.overlay);
 
@@ -94,19 +100,21 @@ export function openRelic (scene, relic)
     }
 
     const shade = scene.add.rectangle(180, 320, 360, 640, toNumber(palette.night), 0.85);
+    const ringHeight = scene.textures.get(relic.ring).getSourceImage().height;
     const name = addPixelParagraph(scene, 180, 0, relic.name, palette.gold, 3, 300);
     const words = addPixelParagraph(scene, 180, 0, relicWords(relic), palette.bone, 2, 290);
-    const height = name.height + words.height + 40;
+    const height = ringHeight + name.height + words.height + 52;
     const top = Math.round(320 - height / 2);
 
     const box = scene.add.rectangle(180, 320, 320, height, toNumber(palette.earth));
     box.setStrokeStyle(2, toNumber(palette.gold));
-    name.setY(top + 14);
-    words.setY(top + 14 + name.height + 12);
+    const ring = scene.add.image(180, top + 12, relic.ring).setOrigin(0.5, 0);
+    name.setY(top + 12 + ringHeight + 12);
+    words.setY(top + 12 + ringHeight + 12 + name.height + 12);
 
     const hint = addPixelText(scene, 180, top + height + 18, 'Tap to close', palette.bone, 2);
 
-    scene.bigCard = scene.add.container(0, 0, [ shade, box, name, words, hint ]);
+    scene.bigCard = scene.add.container(0, 0, [ shade, box, ring, name, words, hint ]);
     scene.bigCard.setDepth(DEPTH.overlay);
 
     shade.setInteractive();

@@ -1,17 +1,16 @@
 // Crows circling the hill in the hall window. The bigger the BLOODLUST streak, the more
-// crows come. Each crow is a few dark pixels that flap (two pictures: wings up, wings down)
-// and fly across the window, then come back in from the other side.
+// crows come. Each crow is a picture from crows.png (made by npm run art): three flying
+// pictures that take turns as it flaps, and one perched. It flies across the window, then
+// comes back in from the other side. The siege has bigger crows (addSiegeCrows).
 // Numbers are in src/data/effects.json under "bloodlust" > "crows".
 import Phaser from 'phaser';
 import { pick } from './blood.js';
-import { toNumber } from '../ui/colors.js';
 import effects from '../data/effects.json';
 
 const settings = effects.bloodlust.crows;
 
-// The two pictures of a crow, 7 pixels wide. '#' is a dark pixel.
-const WINGS_UP = [ '#.....#', '.#...#.', '..###..' ];
-const WINGS_DOWN = [ '..###..', '.#...#.', '#.....#' ];
+// The flying pictures in the order they are shown: wings up, level, down, level, again.
+const FLAP = [ 1, 2, 3, 2 ];
 
 // How many crows a streak brings.
 export function crowsForStreak (streak)
@@ -59,6 +58,7 @@ export function flyPast (scene, parent, area, speed)
     const y = Phaser.Math.Between(area.y + 4, area.y + Math.floor(area.height * 0.6));
 
     crow.setPosition(goRight ? left : right, y);
+    crow.setFlipX(!goRight);
 
     scene.tweens.add({
         targets: crow,
@@ -74,23 +74,23 @@ export function flyPast (scene, parent, area, speed)
     });
 }
 
-// Draws a crow (wings up and wings down) in `parent` and starts it flapping.
-function makeCrow (scene, parent)
+// Adds a crow picture to `parent` and starts it flapping. `big` crows are for the siege.
+// The pictures face right; flip it (setFlipX) to fly left.
+function makeCrow (scene, parent, big = false)
 {
-    const color = toNumber(settings.color);
-    const up = drawShape(scene, WINGS_UP, color);
-    const down = drawShape(scene, WINGS_DOWN, color).setVisible(false);
-    const crow = scene.add.container(0, 0, [ up, down ]);
+    const name = big ? 'crow_big_fly_' : 'crow_fly_';
+    const crow = scene.add.image(0, 0, name + FLAP[0]);
     parent.add(crow);
 
-    // Flap: swap the two pictures every so often.
+    // Flap: show the next flying picture every so often.
+    let frame = 0;
     const flap = scene.time.addEvent({
         delay: pick(settings.flapMs),
         loop: true,
         callback: () =>
         {
-            up.setVisible(!up.visible);
-            down.setVisible(!down.visible);
+            frame = (frame + 1) % FLAP.length;
+            crow.setTexture(name + FLAP[frame]);
         }
     });
 
@@ -116,6 +116,7 @@ function flyAcross (scene, crow, area, firstTime)
     const speed = pick(settings.speed);
 
     crow.setPosition(startX, y);
+    crow.setFlipX(!goRight);
 
     // A gentle up-and-down bob while it flies, in whole pixels.
     const tween = scene.tweens.add({
@@ -142,22 +143,23 @@ function removeCrow (crow)
     crow.destroy();
 }
 
-// Draws a small shape from rows of '#' and '.', centred on (0, 0).
-function drawShape (scene, rows, color)
+// ---------------------------------------------------------------- At the siege
+
+// Big crows over the siege hill: `flying` of them circling across `area`, and one perched
+// on each spot in `perches` ([{ x, y }], the tops of stakes), facing a random way.
+// They live in `parent`.
+export function addSiegeCrows (scene, parent, area, flying, perches)
 {
-    const pixels = [];
-    const width = rows[0].length;
-
-    rows.forEach((row, y) =>
+    for (let i = 0; i < flying; i++)
     {
-        for (let x = 0; x < width; x++)
-        {
-            if (row[x] === '#')
-            {
-                pixels.push(scene.add.rectangle(x - Math.floor(width / 2), y - 1, 1, 1, color));
-            }
-        }
-    });
+        const crow = makeCrow(scene, parent, true);
+        flyAcross(scene, crow, area, true);
+    }
 
-    return scene.add.container(0, 0, pixels);
+    perches.forEach((spot) =>
+    {
+        const crow = scene.add.image(spot.x, spot.y, 'crow_big_perch').setOrigin(0.5, 1);
+        crow.setFlipX(Phaser.Math.Between(0, 1) === 0);
+        parent.add(crow);
+    });
 }

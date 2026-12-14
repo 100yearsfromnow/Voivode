@@ -111,11 +111,11 @@ function crop (picture, x, y, width, height)
 // touch belong to the same drawing (so a drip of wax stays with its pot).
 const CELL = 16;
 
-function findDrawings (sheet)
+function findDrawings (sheet, cellSize = CELL)
 {
-    const cols = Math.ceil(sheet.width / CELL);
-    const rows = Math.ceil(sheet.height / CELL);
-    const used = markUsedCells(sheet, cols, rows);
+    const cols = Math.ceil(sheet.width / cellSize);
+    const rows = Math.ceil(sheet.height / cellSize);
+    const used = markUsedCells(sheet, cols, rows, cellSize);
     const seen = new Uint8Array(cols * rows);
     const boxes = [];
 
@@ -129,11 +129,11 @@ function findDrawings (sheet)
 
     // Tiny specks (fewer than 6 squares) are leftover paint, not drawings.
     return boxes
-        .filter(box => box.cells >= 6)
-        .map(box => clampBox(box, sheet));
+        .filter(box => box.cells * cellSize * cellSize >= 6 * CELL * CELL)
+        .map(box => clampBox(box, sheet, cellSize));
 }
 
-function markUsedCells (sheet, cols, rows)
+function markUsedCells (sheet, cols, rows, cellSize)
 {
     const used = new Uint8Array(cols * rows);
 
@@ -143,7 +143,7 @@ function markUsedCells (sheet, cols, rows)
         {
             if (sheet.data[(y * sheet.width + x) * 4 + 3] > 0)
             {
-                used[Math.floor(y / CELL) * cols + Math.floor(x / CELL)] = 1;
+                used[Math.floor(y / cellSize) * cols + Math.floor(x / cellSize)] = 1;
             }
         }
     }
@@ -192,15 +192,15 @@ function floodBox (used, seen, start, cols, rows)
 }
 
 // Turns a box of squares into a box of pixels that stays inside the sheet.
-function clampBox (box, sheet)
+function clampBox (box, sheet, cellSize)
 {
-    const x = box.left * CELL;
-    const y = box.top * CELL;
+    const x = box.left * cellSize;
+    const y = box.top * cellSize;
 
     return {
         x, y,
-        width: Math.min(sheet.width, (box.right + 1) * CELL) - x,
-        height: Math.min(sheet.height, (box.bottom + 1) * CELL) - y
+        width: Math.min(sheet.width, (box.right + 1) * cellSize) - x,
+        height: Math.min(sheet.height, (box.bottom + 1) * cellSize) - y
     };
 }
 
@@ -473,13 +473,170 @@ function makePicture (entry)
     return { name: entry.name, picture: small };
 }
 
+// grid: [columns, rows]. For a sheet whose drawings are too close to find one by one (a
+// spear tip touching the row above): the sheet is cut into equal cells, one drawing each,
+// named by 'rows' in reading order. In each cell the biggest drawing is the one named;
+// with 'pieceRows', everything else in the cell (a weapon dropped beside a running soldier)
+// becomes a second image, named by 'pieceRows'. findCell: the size of the squares used to
+// tell drawings apart (16 if left out); smaller tells apart drawings that nearly touch.
+function cutGrid (sheet, entry)
+{
+    const [ columns, rows ] = entry.grid;
+    const cellWidth = Math.floor(sheet.width / columns);
+    const cellHeight = Math.floor(sheet.height / rows);
+    const named = [];
+
+    for (let row = 0; row < rows; row++)
+    {
+        for (let column = 0; column < columns; column++)
+        {
+            const x = column * cellWidth;
+            const y = row * cellHeight;
+            const cell = crop(sheet, x, y, cellWidth, cellHeight);
+            const pieces = findDrawings(cell, entry.findCell ?? CELL).sort((a, b) => b.width * b.height - a.width * a.height);
+
+            if (pieces.length === 0)
+            {
+                throw new Error(`${entry.source}: cell ${column + 1}, ${row + 1} is empty`);
+            }
+
+            const shift = (box) => ({ ...box, x: box.x + x, y: box.y + y });
+            named.push({ name: entry.rows[row][column], box: shift(pieces[0]) });
+
+            if (entry.pieceRows)
+            {
+                if (pieces.length < 2)
+                {
+                    throw new Error(`${entry.source}: cell ${column + 1}, ${row + 1} has no second piece`);
+                }
+
+                named.push({ name: entry.pieceRows[row][column], box: shift(joinBoxes(pieces.slice(1))) });
+            }
+        }
+    }
+
+    return named;
+}
+
+// The smallest box round several boxes.
+function joinBoxes (boxes)
+{
+    const left = Math.min(...boxes.map(b => b.x));
+    const top = Math.min(...boxes.map(b => b.y));
+    const right = Math.max(...boxes.map(b => b.x + b.width));
+    const bottom = Math.max(...boxes.map(b => b.y + b.height));
+
+    return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+// A sheet of runners, each with a dropped weapon lying beside him, like the fleeing
+// soldiers. The weapons touch the runners' feet and shadows in places, so where each one
+// lies is given by hand: 'weaponAreas' holds, for each runner in reading order, one or
+// more boxes [x, y, width, height] in sheet pixels; every solid pixel in them is the
+// weapon, named by 'pieceRows'. Of the rest, the big drawings (at least 'minRunner'
+// pixels) are the runners, named by 'rows' in reading order; leftover bits (painted
+// shadows lying apart) are dropped.
+function makeRunnerSheet (entry)
+{
+    const sheet = loadPicture(entry.source);
+    removeMagenta(sheet);
+
+    const areas = entry.weaponAreas;
+    const label = new Int32Array(sheet.width * sheet.height);
+    const inCut = (x, y) => areas.findIndex(boxes => boxes.some(([ ax, ay, aw, ah ]) => x >= ax && y >= ay && x < ax + aw && y < ay + ah));
+    const pieces = [];
+
+    for (let start = 0; start < label.length; start++)
+    {
+        if (label[start] || sheet.data[start * 4 + 3] === 0) continue;
+
+        pieces.push(fillPiece(sheet, label, start, pieces.length + 1, inCut));
+    }
+
+    const runners = pieces.filter(p => p.cut === -1 && p.count >= entry.minRunner);
+    const named = nameDrawings(runners, entry.rows, entry.source);
+    const weaponNames = entry.pieceRows.flat();
+    const images = named.map(({ name, box }) => ({ name, picture: pieceImage(sheet, label, [ box.id ], box, entry.shrink) }));
+
+    areas.forEach((boxes, index) =>
+    {
+        const weapon = pieces.filter(p => p.cut === index);
+        images.push({ name: weaponNames[index], picture: pieceImage(sheet, label, weapon.map(p => p.id), joinBoxes(weapon), entry.shrink) });
+    });
+
+    return images;
+}
+
+// Walks over every solid pixel touching `start` (and in the same cut area) and marks it
+// with `id`. Returns the box round them and how many there were.
+function fillPiece (sheet, label, start, id, inCut)
+{
+    const w = sheet.width;
+    const area = inCut(start % w, Math.floor(start / w));
+    const piece = { id, count: 0, cut: area };
+    let left = Infinity, top = Infinity, right = -1, bottom = -1;
+    const todo = [ start ];
+    label[start] = id;
+
+    while (todo.length > 0)
+    {
+        const at = todo.pop();
+        const x = at % w;
+        const y = Math.floor(at / w);
+
+        piece.count++;
+        left = Math.min(left, x); right = Math.max(right, x);
+        top = Math.min(top, y); bottom = Math.max(bottom, y);
+
+        for (let dy = -1; dy <= 1; dy++)
+        {
+            for (let dx = -1; dx <= 1; dx++)
+            {
+                const nx = x + dx;
+                const ny = y + dy;
+                const next = ny * w + nx;
+
+                if (nx < 0 || ny < 0 || nx >= w || ny >= sheet.height || label[next] || sheet.data[next * 4 + 3] === 0) continue;
+                if (inCut(nx, ny) !== area) continue;
+
+                label[next] = id;
+                todo.push(next);
+            }
+        }
+    }
+
+    return Object.assign(piece, { x: left, y: top, width: right - left + 1, height: bottom - top + 1 });
+}
+
+// The pixels marked with any of `ids`, inside `box`, shrunk like a sheet drawing.
+function pieceImage (sheet, label, ids, box, shrink)
+{
+    const out = crop(sheet, box.x, box.y, box.width, box.height);
+
+    for (let y = 0; y < box.height; y++)
+    {
+        for (let x = 0; x < box.width; x++)
+        {
+            if (!ids.includes(label[(box.y + y) * sheet.width + box.x + x]))
+            {
+                out.data[(y * box.width + x) * 4 + 3] = 0;
+            }
+        }
+    }
+
+    const small = shrinkPicture(out, shrink);
+    removeLonePixels(small);
+
+    return trimEmptyEdges(small);
+}
+
 // Splits a sheet and makes one game-size image per drawing.
 function makeSheet (entry)
 {
     const sheet = loadPicture(entry.source);
     removeMagenta(sheet);
 
-    const named = nameDrawings(findDrawings(sheet), entry.rows, entry.source);
+    const named = entry.grid ? cutGrid(sheet, entry) : nameDrawings(findDrawings(sheet), entry.rows, entry.source);
 
     return named.map(({ name, box }) =>
     {
@@ -492,6 +649,13 @@ function makeSheet (entry)
 
         const small = shrinkPicture(drawing, shrink);
         removeLonePixels(small);
+
+        // dropEdgeBits: clear small bits at the edge that belong to the next drawing on the
+        // sheet (a fingertip of the prisoner beside this one).
+        if (entry.dropEdgeBits)
+        {
+            dropEdgeBits(small);
+        }
 
         return { name, picture: trimEmptyEdges(small) };
     });
@@ -821,6 +985,55 @@ function findImage (images, name, forName)
     return image.picture;
 }
 
+// Clears every separate bit of a picture that touches its edge and is much smaller (under
+// a tenth) than the biggest bit: a piece of a neighbouring drawing caught in the box.
+function dropEdgeBits (picture)
+{
+    const { width, height, data } = picture;
+    const label = new Int32Array(width * height);
+    const bits = [];
+
+    for (let start = 0; start < label.length; start++)
+    {
+        if (label[start] || data[start * 4 + 3] === 0) continue;
+
+        const bit = { id: bits.length + 1, pixels: [], edge: false };
+        const todo = [ start ];
+        label[start] = bit.id;
+
+        while (todo.length > 0)
+        {
+            const at = todo.pop();
+            const x = at % width;
+            const y = Math.floor(at / width);
+            bit.pixels.push(at);
+            if (x === 0 || y === 0 || x === width - 1 || y === height - 1) bit.edge = true;
+
+            for (let dy = -1; dy <= 1; dy++)
+            {
+                for (let dx = -1; dx <= 1; dx++)
+                {
+                    const nx = x + dx;
+                    const ny = y + dy;
+                    const next = ny * width + nx;
+
+                    if (nx < 0 || ny < 0 || nx >= width || ny >= height || label[next] || data[next * 4 + 3] === 0) continue;
+
+                    label[next] = bit.id;
+                    todo.push(next);
+                }
+            }
+        }
+
+        bits.push(bit);
+    }
+
+    const biggest = Math.max(...bits.map(bit => bit.pixels.length));
+
+    bits.filter(bit => bit.edge && bit.pixels.length < biggest / 10)
+        .forEach(bit => bit.pixels.forEach(at => { data[at * 4 + 3] = 0; }));
+}
+
 // Clears solid pixels that touch at most one other solid pixel: stray specks of
 // paint that would look like dirt next to a drawing.
 function removeLonePixels (picture)
@@ -904,12 +1117,22 @@ function main ()
     const images = [
         ...recipe.pictures.map(makePicture),
         ...recipe.sheets.flatMap(makeSheet),
-        ...(recipe.cutouts ?? []).map(makeCutout)
+        ...(recipe.cutouts ?? []).map(makeCutout),
+        ...(recipe.runnerSheets ?? []).flatMap(makeRunnerSheet)
     ];
 
-    (recipe.recolours ?? []).forEach(entry => images.push(makeRecolour(entry, images)));
-    (recipe.repaints ?? []).forEach(entry => images.push(makeRepaint(entry, images)));
-    (recipe.pastes ?? []).forEach(entry => images.push(makePaste(entry, images)));
+    // A new image with the same name as one already made replaces it (a repaint whose
+    // 'name' is its own 'from', like the rebels' banner painted black).
+    const addImage = (image) =>
+    {
+        const old = images.findIndex(each => each.name === image.name);
+        if (old >= 0) images[old] = image;
+        else images.push(image);
+    };
+
+    (recipe.recolours ?? []).forEach(entry => addImage(makeRecolour(entry, images)));
+    (recipe.repaints ?? []).forEach(entry => addImage(makeRepaint(entry, images)));
+    (recipe.pastes ?? []).forEach(entry => addImage(makePaste(entry, images)));
 
     const palette = buildArtPalette(images.map(image => image.picture));
     const sizes = {};

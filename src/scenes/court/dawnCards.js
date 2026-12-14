@@ -10,7 +10,7 @@ import { toNumber } from '../../ui/colors.js';
 import { addPixelText, addPixelParagraph } from '../../ui/pixelFont.js';
 import { soldiersFor } from '../../ui/showCounts.js';
 import { showNumbers } from '../../settings.js';
-import { soldierSpots, makeSoldier } from '../siege/army.js';
+import { soldierSpots, makeSoldier, marchOnTheSpot } from '../siege/army.js';
 import armyData from '../../data/armies.json';
 import decreeData from '../../data/decrees.json';
 import palette from '../../data/palette.json';
@@ -46,6 +46,7 @@ export function armyCard (scene)
         text: numbers ? `${army.name}: ${army.about}` : army.name,
         effect: numbers ? resolveLabel(scene.run, army) : null,
         soldiers: soldiersFor(tonightsResolve(scene.run, army)),
+        kinds: army.soldiers,
         good: false
     };
 }
@@ -54,7 +55,8 @@ export function armyCard (scene)
 // `onDone` runs after the last card (straight away if there are none).
 //   cards: [ { title, text, effect, plainEffect, soldiers, good } ]
 //   effect (optional) is drawn under the text, or plainEffect (the same without numbers)
-//   with SHOW NUMBERS OFF; soldiers (optional): draw the army on the hill with this many;
+//   with SHOW NUMBERS OFF; soldiers (optional): draw the army on the hill with this many,
+//   of the types in kinds;
 //   good = true for good news (blue), false for bad (red)
 export function showDawnCards (scene, cards, onDone, index = 0)
 {
@@ -116,7 +118,7 @@ export function drawDawnCard (scene, card, number, total)
 
     if (card.soldiers)
     {
-        parts.push(...drawArmyPicture(scene, top + 53 + words.height + 12, card.soldiers));
+        parts.push(...drawArmyPicture(scene, top + 53 + words.height + 12, card.soldiers, card.kinds));
     }
 
     if (effect)
@@ -144,7 +146,7 @@ export function drawDawnCard (scene, card, number, total)
 const ARMY_PICTURE = { width: 300, height: 104, cropX: 30, cropY: 140 };
 
 // Returns the picture's parts, its top edge at `top`.
-function drawArmyPicture (scene, top, soldiers)
+function drawArmyPicture (scene, top, soldiers, kinds)
 {
     const p = ARMY_PICTURE;
     const left = 180 - p.width / 2;
@@ -156,7 +158,9 @@ function drawArmyPicture (scene, top, soldiers)
     const frame = scene.add.rectangle(180, top + p.height / 2, p.width + 4, p.height + 4);
     frame.setStrokeStyle(2, toNumber(palette.earth));
 
-    const crowd = soldierSpots(soldiers, 180, top + p.height - 8).map((spot) => makeSoldier(scene, spot.x, spot.y, false));
+    // The soldiers of tonight's types, mixed evenly, marching on the spot.
+    const crowd = soldierSpots(soldiers, 180, top + p.height - 8).map((spot, i) => makeSoldier(scene, spot.x, spot.y, kinds[i % kinds.length]));
+    marchOnTheSpot(scene, crowd);
 
     return [ hill, frame, ...crowd ];
 }
