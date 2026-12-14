@@ -16,10 +16,10 @@ export function createRulebookButton (scene)
     book.setStrokeStyle(1, toNumber(palette.gold));
 
     // The spine: a darker strip down the left edge, so it reads as a book.
-    const spine = scene.add.rectangle(b.x - b.width / 2 + 2, b.y, 3, b.height - 2, toNumber(palette.sky));
+    const spine = scene.add.rectangle(b.x - b.width / 2 + 3, b.y, 4, b.height - 3, toNumber(palette.sky));
 
-    const top = addPixelText(scene, b.x + 1, b.y - 4, 'RULE', palette.bone, 1);
-    const bottom = addPixelText(scene, b.x + 1, b.y + 5, 'BOOK', palette.bone, 1);
+    const top = addPixelText(scene, b.x + 1, b.y - 5, 'RULE', palette.bone, 1);
+    const bottom = addPixelText(scene, b.x + 1, b.y + 7, 'BOOK', palette.bone, 1);
 
     book.setInteractive();
     book.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => openRulebook(scene));
@@ -39,7 +39,7 @@ export function openRulebook (scene)
     const parts = [];
 
     // A dark sheet over everything. It catches taps, so the seals can't be used while reading.
-    const shade = scene.add.rectangle(135, 240, 270, 480, toNumber(palette.night), 0.9);
+    const shade = scene.add.rectangle(180, 320, 360, 640, toNumber(palette.night), 0.9);
     parts.push(shade);
 
     // Newest first: the decree that came in today is at the top.
@@ -53,31 +53,31 @@ export function openRulebook (scene)
     {
         const isNew = decreeDay(decree) === scene.day && scene.day > 1;
         const label = isNew ? `DAY ${decreeDay(decree)}  NEW` : `DAY ${decreeDay(decree)}`;
-        const labelText = addPixelText(scene, 135, y, label, isNew ? palette.red : palette.wood, 1);
-        const words = addPixelParagraph(scene, 135, y + 10, decree.text, palette.earth, 1, 216);
+        const labelText = addPixelText(scene, 180, y, label, isNew ? palette.red : palette.wood, 1);
+        const words = addPixelParagraph(scene, 180, y + 13, decree.text, palette.earth, 1, 288);
 
         entries.push({ labelText, words, y });
-        y += 10 + words.height + 10;
+        y += 13 + words.height + 13;
     });
 
-    const pageHeight = y + 40;
-    const pageTop = 240 - pageHeight / 2;
+    const pageHeight = y + 53;
+    const pageTop = 320 - pageHeight / 2;
 
-    const page = scene.add.rectangle(135, 240, 236, pageHeight, toNumber(palette.bone));
-    page.setStrokeStyle(2, toNumber(palette.brass));
+    const page = scene.add.rectangle(180, 320, 315, pageHeight, toNumber(palette.bone));
+    page.setStrokeStyle(3, toNumber(palette.brass));
     parts.push(page);
 
-    parts.push(addPixelText(scene, 135, pageTop + 14, 'RULEBOOK', palette.blood, 2));
+    parts.push(addPixelText(scene, 180, pageTop + 19, 'RULEBOOK', palette.blood, 3));
 
     // Move each entry down onto the page, below the title.
     entries.forEach((entry) =>
     {
-        entry.labelText.setY(pageTop + 34 + entry.y);
-        entry.words.setY(pageTop + 44 + entry.y);
+        entry.labelText.setY(pageTop + 45 + entry.y);
+        entry.words.setY(pageTop + 59 + entry.y);
         parts.push(entry.labelText, entry.words);
     });
 
-    parts.push(addPixelText(scene, 135, pageTop + pageHeight + 10, 'Tap to close', palette.bone, 1));
+    parts.push(addPixelText(scene, 180, pageTop + pageHeight + 13, 'Tap to close', palette.bone, 1));
 
     scene.rulebook = scene.add.container(0, 0, parts);
     scene.rulebook.setDepth(DEPTH.overlay);

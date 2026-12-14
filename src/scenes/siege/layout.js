@@ -1,7 +1,7 @@
 // Where things sit on the siege screen, and which parts are drawn on top of which.
 // Kept together in one file so the layout is easy to change.
 //
-// Screen layout (270 x 480), top to bottom:
+// Screen layout (360 x 640), top to bottom:
 //   title, army and STRENGTH
 //   list of stakes as they score
 //   CHIPS box  x  MULT box
@@ -10,19 +10,19 @@
 //   result and button
 
 export const LAYOUT = {
-    titleY: 18,
-    armyY: 40,
-    resolveY: 52,
-    listTop: 72,       // the first stake row
-    listHeight: 150,   // room for the stake rows, before the CHIPS and MULT boxes
-    chipsBox: { x: 72, y: 250 },
-    multBox: { x: 198, y: 250 },
-    bannerY: 306,
-    scoreY: 336,
-    barY: 372,
-    barWidth: 230,
-    resultY: 404,
-    buttonY: 456
+    titleY: 24,
+    armyY: 53,
+    resolveY: 69,
+    listTop: 96,       // the first stake row
+    listHeight: 200,   // room for the stake rows, before the CHIPS and MULT boxes
+    chipsBox: { x: 96, y: 333 },
+    multBox: { x: 264, y: 333 },
+    bannerY: 408,
+    scoreY: 448,
+    barY: 496,
+    barWidth: 307,
+    resultY: 539,
+    buttonY: 608
 };
 
 // Draw order: bigger numbers are drawn on top.

@@ -14,15 +14,15 @@ export async function showEnding (scene, title, subtitle, color, daysSurvived)
     const parts = [];
 
     // A dark sheet over everything. It also catches taps, so nothing behind it can be touched.
-    const shade = scene.add.rectangle(135, 240, 270, 480, toNumber(palette.night));
+    const shade = scene.add.rectangle(180, 320, 360, 640, toNumber(palette.night));
     shade.setInteractive();
     parts.push(shade);
 
-    parts.push(addPixelParagraph(scene, 135, 70, title, color, 2, 250));
+    parts.push(addPixelParagraph(scene, 180, 93, title, color, 3, 333));
 
     if (subtitle)
     {
-        parts.push(addPixelText(scene, 135, 130, subtitle, palette.gold, 3));
+        parts.push(addPixelText(scene, 180, 173, subtitle, palette.gold, 4));
     }
 
     const ending = scene.add.container(0, 0, parts);
@@ -33,21 +33,21 @@ export async function showEnding (scene, title, subtitle, color, daysSurvived)
     ending.add(makeSummaryCard(scene, daysSurvived));
 
     // A fresh run: passing {} means the court starts a new reign from day 1.
-    ending.add(addButton(scene, 135, LAYOUT.buttonY, 'RESTART', () => scene.scene.start('Story')));
+    ending.add(addButton(scene, 180, LAYOUT.buttonY, 'RESTART', () => scene.scene.start('Story')));
 }
 
 // The summary card: how the reign went, one line per number.
 export function makeSummaryCard (scene, daysSurvived)
 {
     const stats = scene.run.stats;
-    const top = 180;
+    const top = 240;
     const parts = [];
 
-    const card = scene.add.rectangle(135, top + 80, 230, 170, toNumber(palette.bone));
-    card.setStrokeStyle(2, toNumber(palette.brass));
+    const card = scene.add.rectangle(180, top + 107, 307, 227, toNumber(palette.bone));
+    card.setStrokeStyle(3, toNumber(palette.brass));
     parts.push(card);
 
-    parts.push(addPixelText(scene, 135, top + 14, 'YOUR REIGN', palette.blood, 2));
+    parts.push(addPixelText(scene, 180, top + 19, 'YOUR REIGN', palette.blood, 3));
 
     const rows = [
         [ 'DAYS SURVIVED', daysSurvived ],
@@ -57,15 +57,15 @@ export function makeSummaryCard (scene, daysSurvived)
 
     rows.forEach(([ label, value ], index) =>
     {
-        const y = top + 42 + index * 18;
-        parts.push(addPixelText(scene, 32, y, label, palette.earth, 1).setOrigin(0, 0.5));
-        parts.push(addPixelText(scene, 238, y, String(value), palette.blood, 2).setOrigin(1, 0.5));
+        const y = top + 56 + index * 28;
+        parts.push(addPixelText(scene, 43, y, label, palette.earth, 1).setOrigin(0, 0.5));
+        parts.push(addPixelText(scene, 317, y, String(value), palette.blood, 3).setOrigin(1, 0.5));
     });
 
     const best = stats.bestCombo ? stats.bestCombo.name : 'None';
-    parts.push(addPixelText(scene, 135, top + 106, 'BEST COMBO', palette.earth, 1));
+    parts.push(addPixelText(scene, 180, top + 141, 'BEST COMBO', palette.earth, 1));
     // A long combo name wraps onto two lines so it stays on the card.
-    parts.push(addPixelParagraph(scene, 135, top + 118, best, palette.blood, 2, 210));
+    parts.push(addPixelParagraph(scene, 180, top + 157, best, palette.blood, 3, 280));
 
     return parts;
 }

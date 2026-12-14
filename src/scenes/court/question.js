@@ -40,7 +40,7 @@ export function drawQuestionButton (scene)
 
     scene.questionWords.removeAll(true);
     const color = ready ? palette.bone : palette.wood;
-    scene.questionWords.add(addPixelText(scene, q.x, q.y - 5, 'QUESTION', color, 1));
+    scene.questionWords.add(addPixelText(scene, q.x, q.y - 7, 'QUESTION', color, 1));
     scene.questionWords.add(addPixelText(scene, q.x, q.y + 5, scene.asked ? 'ASKED' : `-${rules.questionCostSeconds} SEC`, color, 1));
 }
 
@@ -64,6 +64,6 @@ export function showAnswer (scene)
 {
     const box = LAYOUT.prisonerBox;
     const top = box.y - box.height / 2;
-    const words = addPixelParagraph(scene, box.x, top + 136, scene.prisoner.answer, palette.gold, 1, box.width - 20);
+    const words = addPixelParagraph(scene, box.x, top + LAYOUT.stageHeight + 78, scene.prisoner.answer, palette.gold, 1, box.width - 27);
     scene.prisonerParts.add(words);
 }

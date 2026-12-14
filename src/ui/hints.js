@@ -63,11 +63,11 @@ export function showFirstHint (scene, ids)
 // It does not catch taps, so the player can keep playing underneath it.
 function drawHint (scene, hint)
 {
-    const words = addPixelParagraph(scene, 135, 0, hint.text, palette.gold, 2, 236);
-    const height = words.height + 16;
+    const words = addPixelParagraph(scene, 180, 0, hint.text, palette.gold, 3, 315);
+    const height = words.height + 21;
 
-    const box = scene.add.rectangle(135, hint.y, 254, height, toNumber(palette.iron));
-    box.setStrokeStyle(2, toNumber(palette.gold));
+    const box = scene.add.rectangle(180, hint.y, 339, height, toNumber(palette.iron));
+    box.setStrokeStyle(3, toNumber(palette.gold));
 
     words.setY(Math.round(hint.y - words.height / 2));
 

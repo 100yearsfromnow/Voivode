@@ -21,11 +21,11 @@ export class StoryScene extends Phaser.Scene
 
         // An invisible box over the whole screen catches taps to go to the next card.
         // The SKIP button is drawn on top of it, so tapping SKIP doesn't also turn a card.
-        const tapArea = this.add.zone(135, 240, 270, 480);
+        const tapArea = this.add.zone(180, 320, 360, 640);
         tapArea.setInteractive();
         tapArea.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.showCard(this.cardIndex + 1));
 
-        addButton(this, 228, 24, 'SKIP', () => this.startReign(), 1);
+        addButton(this, 304, 32, 'SKIP', () => this.startReign(), 1);
 
         this.cardIndex = -1;
         this.showCard(0);
@@ -53,17 +53,17 @@ export class StoryScene extends Phaser.Scene
     // Returns a Container so the whole card can be removed in one go.
     drawCard (text, number, total)
     {
-        const words = addPixelParagraph(this, 135, 0, text, palette.earth, 2, 220);
-        const paperHeight = words.height + 48;
-        const top = Math.round(220 - paperHeight / 2);
+        const words = addPixelParagraph(this, 180, 0, text, palette.earth, 3, 293);
+        const paperHeight = words.height + 64;
+        const top = Math.round(293 - paperHeight / 2);
 
-        const paper = this.add.rectangle(135, 220, 240, paperHeight, toNumber(palette.bone));
-        paper.setStrokeStyle(2, toNumber(palette.red));
+        const paper = this.add.rectangle(180, 293, 320, paperHeight, toNumber(palette.bone));
+        paper.setStrokeStyle(3, toNumber(palette.red));
 
-        words.setY(top + 24);
+        words.setY(top + 32);
 
-        const counter = addPixelText(this, 135, top + paperHeight + 14, `${number} / ${total}`, palette.brass, 1);
-        const hint = addPixelText(this, 135, 420, 'Tap to continue', palette.bone, 1);
+        const counter = addPixelText(this, 180, top + paperHeight + 19, `${number} / ${total}`, palette.brass, 1);
+        const hint = addPixelText(this, 180, 560, 'Tap to continue', palette.bone, 1);
 
         return this.add.container(0, 0, [ paper, words, counter, hint ]);
     }

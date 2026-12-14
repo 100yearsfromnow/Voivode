@@ -6,7 +6,7 @@ import { addPixelText, addPixelParagraph } from './pixelFont.js';
 import palette from '../data/palette.json';
 
 // How tall one relic box is, so callers can stack them.
-export const RELIC_BOX_HEIGHT = 46;
+export const RELIC_BOX_HEIGHT = 61;
 
 // Adds a relic box centred on (x, y), `width` pixels wide.
 //   relic: one entry from src/data/relics.json
@@ -19,8 +19,8 @@ export function addRelicBox (scene, x, y, width, relic, onTap)
     const box = scene.add.rectangle(0, 0, width, RELIC_BOX_HEIGHT, toNumber(palette.earth));
     box.setStrokeStyle(1, toNumber(palette.brass));
 
-    const name = addPixelText(scene, 0, top + 10, relic.name, palette.gold, 1);
-    const text = addPixelParagraph(scene, 0, top + 20, relic.text, palette.bone, 1, width - 12);
+    const name = addPixelText(scene, 0, top + 13, relic.name, palette.gold, 1);
+    const text = addPixelParagraph(scene, 0, top + 27, relic.text, palette.bone, 1, width - 16);
 
     const container = scene.add.container(x, y, [ box, name, text ]);
 
