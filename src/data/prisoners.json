@@ -1,6 +1,7 @@
 {
   "_about": "Prisoner types for the court. 'plainEvidence' is everyday evidence that touches no decree: it is always innocent. The evidence that matters (seals, coins, letters, passes...) comes from the decrees in decrees.json, which decide what is guilty.",
   "_secretsNote": "The secrets are a first guess written by Claude; the spec did not define them. Rewrite freely.",
+  "_answers": "What the prisoner says when Vlad asks a QUESTION (one answer each). A guilty prisoner gives the 'guilty' answer, which has a small slip that hints at the crime. An innocent prisoner gives the plain 'innocent' answer.",
   "types": [
     {
       "id": "beggar",
@@ -16,6 +17,10 @@
         "A crust of bread in a dirty cloth.",
         "A worn wooden crutch."
       ],
+      "answers": {
+        "guilty": "Coins? Only our coins... I mean, no coins.",
+        "innocent": "Only bread, lord. Nothing else."
+      },
       "secrets": [
         "Once fought in your father's army.",
         "Begged at the same church for twenty years.",
@@ -36,6 +41,10 @@
         "A key to his own door.",
         "A paid bill from the baker."
       ],
+      "answers": {
+        "guilty": "I never touched green wax... I mean, any wax.",
+        "innocent": "I took the bread. Nothing more."
+      },
       "secrets": [
         "Stole to pay his sister's debts.",
         "Grew up with your guard captain.",
@@ -56,6 +65,10 @@
         "Salt sacks tied with Brasov rope.",
         "A merchant's scales and weights."
       ],
+      "answers": {
+        "guilty": "The toll mark rubbed off... I mean, what mark?",
+        "innocent": "I paid my toll in Brasov."
+      },
       "secrets": [
         "Lends money to half your nobles.",
         "Writes home to Brasov every week.",
@@ -76,6 +89,10 @@
         "A hunting horn made of bone.",
         "A fur hat, fit for the council."
       ],
+      "answers": {
+        "guilty": "That crest is mine... well, my cousin's.",
+        "innocent": "My ring has my own crest."
+      },
       "secrets": [
         "Was at the feast where your father was betrayed.",
         "Owes a fortune to a Saxon merchant.",
@@ -96,6 +113,10 @@
         "A walking stick and a water bag.",
         "A phrase book in three languages."
       ],
+      "answers": {
+        "guilty": "I wrote only prayers... and some notes.",
+        "innocent": "I came to pray in your churches."
+      },
       "secrets": [
         "Speaks four languages.",
         "Has walked from Venice to the Sultan's city.",
@@ -116,6 +137,10 @@
         "A rolled-up prayer rug.",
         "A shiny brass turban pin."
       ],
+      "answers": {
+        "guilty": "A Turkish lord signed it... I mean, you did.",
+        "innocent": "The Sultan wants peace. That is all."
+      },
       "secrets": [
         "Was taken from Wallachia as a boy.",
         "Knew you at the Sultan's court as a child.",
@@ -136,6 +161,10 @@
         "A short candle stub.",
         "A flask of holy oil."
       ],
+      "answers": {
+        "guilty": "Gold? God's gold... I mean, no gold.",
+        "innocent": "I carry only my prayers."
+      },
       "secrets": [
         "Your brother told him all his sins.",
         "Hides a fortune under his church.",
@@ -156,6 +185,10 @@
         "A torn map of the river valley.",
         "Boots worn through at the heel."
       ],
+      "answers": {
+        "guilty": "Dan is my friend... I mean, my enemy.",
+        "innocent": "I serve you, lord. Only you."
+      },
       "secrets": [
         "Rode with the rebel Dan last winter.",
         "His cousin sits on your council.",

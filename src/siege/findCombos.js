@@ -1,9 +1,25 @@
 // Works out which combos the day's verdicts triggered. No drawing happens here.
 //
 // `verdicts` is the day's list, in order, one entry per prisoner:
-//   { verdict: 'spare' | 'impale' | 'timeRunsOut', type: 'boyar', guilty: true }
+//   { verdict: 'spare' | 'impale' | 'jail' | 'sunset', type: 'boyar', guilty: true }
+//   'sunset' is the prisoner sent away when the sun set: it counts as a spare.
+//   'jail' is left out of every combo (see withoutJailed below).
 // `stakeCount` is how many stakes stand on the hill at the siege.
 // The combos themselves (and what each 'rule.kind' means) are in src/data/combos.json.
+
+// The day's verdicts with the jailed prisoners taken out. Jail is neither a spare nor an
+// impaling, and it does not break a run either: the combos see the day as if the jailed
+// prisoner never came in.
+export function withoutJailed (verdicts)
+{
+    return verdicts.filter((v) => v.verdict !== 'jail');
+}
+
+// True if this verdict counts as sparing the prisoner (a spare, or sent away at sunset).
+function isSpare (v)
+{
+    return v.verdict === 'spare' || v.verdict === 'sunset';
+}
 
 // Only the impaled prisoners, in order.
 function impaledOnly (verdicts)
@@ -37,7 +53,7 @@ function impaledInARow (verdicts, types)
     return false;
 }
 
-// The longest run of spares one after another.
+// The longest run of spares one after another (sunset counts as a spare).
 function longestSpareRun (verdicts)
 {
     let best = 0;
@@ -45,7 +61,7 @@ function longestSpareRun (verdicts)
 
     verdicts.forEach((v) =>
     {
-        current = v.verdict === 'spare' ? current + 1 : 0;
+        current = isSpare(v) ? current + 1 : 0;
         best = Math.max(best, current);
     });
 
@@ -84,7 +100,10 @@ function ruleIsMet (rule, verdicts, stakeCount)
 }
 
 // Returns the list of combos (from combos.json) that were triggered.
+// Jailed prisoners are taken out first, so they never count for or against a combo.
 export function findCombos (comboList, verdicts, stakeCount)
 {
-    return comboList.filter((combo) => ruleIsMet(combo.rule, verdicts, stakeCount));
+    const judged = withoutJailed(verdicts);
+
+    return comboList.filter((combo) => ruleIsMet(combo.rule, judged, stakeCount));
 }

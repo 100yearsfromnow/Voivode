@@ -68,6 +68,7 @@ export class SiegeScene extends Phaser.Scene
     {
         this.run = data.run;
         this.verdicts = data.verdicts;
+        this.stakeRows = []; // the rows in the stake list, top to bottom (see addStakeRow)
         this.army = armyData.armies[this.run.day - 1];
 
         // The score needed tonight. Today's news (spared prisoners coming back) can raise
@@ -265,15 +266,30 @@ export class SiegeScene extends Phaser.Scene
         // Rows are 13 pixels apart, or closer if there are many stakes, so they all fit.
         const count = this.plan.stakeSteps.length;
         const rowHeight = Math.max(8, Math.min(13, Math.floor(LAYOUT.listHeight / count)));
-        const y = LAYOUT.listTop + index * rowHeight;
+        const maxRows = Math.floor(LAYOUT.listHeight / rowHeight);
+
+        // With more stakes than rows (a long day can put up many), the list scrolls:
+        // the top row goes and every other row moves up one place to make room.
+        if (this.stakeRows.length >= maxRows)
+        {
+            this.stakeRows.shift().destroy();
+            this.stakeRows.forEach((row) => row.setY(row.y - rowHeight));
+        }
+
+        const y = LAYOUT.listTop + this.stakeRows.length * rowHeight;
         const fresh = step.stake.sieges === 0;
         const color = fresh ? palette.bone : palette.wood;
         const share = Math.round((this.plan.rot[step.stake.sieges] ?? 0) * 100);
 
-        addPixelText(this, 20, y, step.stake.name, color, 1).setOrigin(0, 0.5);
-        addPixelText(this, 150, y, `DAY ${step.stake.day}`, color, 1);
-        addPixelText(this, 200, y, `${share}%`, color, 1);
-        addPixelText(this, 250, y, `+${step.value}`, palette.gold, 1).setOrigin(1, 0.5);
+        // The row's parts are placed at y = 0 inside a Container, so the whole row can be moved.
+        const row = this.add.container(0, y, [
+            addPixelText(this, 20, 0, step.stake.name, color, 1).setOrigin(0, 0.5),
+            addPixelText(this, 150, 0, `DAY ${step.stake.day}`, color, 1),
+            addPixelText(this, 200, 0, `${share}%`, color, 1),
+            addPixelText(this, 250, 0, `+${step.value}`, palette.gold, 1).setOrigin(1, 0.5)
+        ]);
+
+        this.stakeRows.push(row);
     }
 
     // Step 2: one combo (or scoring relic, or bonus from today's news) as a banner across the

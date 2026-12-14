@@ -40,7 +40,7 @@ function todayOf (run)
 // Writes a spared prisoner into the ledger, and rolls the dice for their return straight away:
 //   guilty   -> always comes back, 1 or 2 days later
 //   innocent -> comes back only half of the time (innocentRepayChance)
-// `timedOut` is true when the hourglass ran out. Returns the entry, or null if it was not kept.
+// `timedOut` is true when the prisoner was sent away at sunset. Returns the entry, or null if it was not kept.
 export function recordSpare (run, prisoner, day, timedOut)
 {
     if (timedOut && !data.timeoutsJoinLedger)

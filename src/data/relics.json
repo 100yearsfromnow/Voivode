@@ -4,8 +4,8 @@
     "tellBorder": "Evidence cards that contain a tell get a border in 'color' (a palette.json name), 'width' pixels thick.",
     "chipsPerStakeType": "At the siege: +'chips' Chips for each stake of prisoner 'type' standing on the hill (fresh or rotting). Applied with the other +Chips, before any +Mult.",
     "rotShare": "Rotting stakes (their second siege or later) score 'share' of their Chips instead of the share in siege.json. 1 = 100%.",
-    "extraSeconds": "+'seconds' seconds on the hourglass for every prisoner.",
-    "multPerImpaleStreak": "At the siege: +'mult' Mult for each impaling in the unbroken run of impalings that ends the day (the last verdicts, counted back to the first one that was not an impaling). Applied with the other +Mult, before any xMult.",
+    "extraDaySeconds": "Each day in court lasts 'seconds' seconds longer.",
+    "multPerImpaleStreak": "At the siege: +'mult' Mult for each impaling in the unbroken run of impalings that ends the day (the last verdicts, counted back to the first one that was not an impaling). Jailed prisoners and the prisoner sent away at sunset are skipped. Applied with the other +Mult, before any xMult.",
     "loyaltyAfterWin": "+'loyalty' Loyalty after every siege won."
   },
   "slots": 5,
@@ -36,8 +36,8 @@
       "id": "sand_of_wallachia",
       "name": "Sand of Wallachia",
       "short": "SND",
-      "text": "+10 seconds for each prisoner.",
-      "effect": { "kind": "extraSeconds", "seconds": 10 }
+      "text": "Your day lasts 15 seconds longer.",
+      "effect": { "kind": "extraDaySeconds", "seconds": 15 }
     },
     {
       "id": "executioners_hood",

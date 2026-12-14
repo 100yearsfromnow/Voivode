@@ -6,6 +6,7 @@
 //   - show whether the current prisoner is guilty
 //   - set Loyalty
 //   - turn the impaling cutaway off
+//   - make the sun set now (skip to the end of the day)
 //   - make any spared prisoner come back now, as a betrayal or a repayment (EVENTS page)
 //
 // Switch it off for players by setting "enabled" to false in src/data/debug.json.
@@ -167,6 +168,10 @@ export function drawDebugMenu (court)
     {
         parts.push(addPixelText(scene, 135, 366, 'Rings full: take one away first', palette.fire, 1));
     }
+
+    // The sun sets as soon as the menu closes: the prisoner at the desk is sent away
+    // and the siege starts.
+    parts.push(addButton(scene, 135, 396, 'SKIP TO SUNSET', () => court.skipToSunset(), 1));
 
     parts.push(addButton(scene, 135, 440, 'CLOSE', () => court.closeDebugMenu()));
 
