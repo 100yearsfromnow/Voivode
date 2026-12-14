@@ -13,6 +13,13 @@ export function newRun ()
         // The hill: one entry per standing stake (see makeStake below).
         stakes: [],
 
+        // Cards shown one at a time at dawn, before the first prisoner (news, new decrees).
+        // Each is { title, text }. The court empties the list once they are shown.
+        dawnCards: [],
+
+        // The last day whose new decree was put in dawnCards, so it is announced only once.
+        decreeCardDay: 1,
+
         // Relics Vlad wears, as ids from src/data/relics.json, in ring order (at most 5).
         relics: [],
 
