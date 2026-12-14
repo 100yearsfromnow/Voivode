@@ -11,6 +11,9 @@
 //   red pot (spare)   warrant   black pot (impale)
 //   5 ring slots: the relics Vlad wears (tap one to read it)
 //
+// At dawn, before the first prisoner, NEWS cards say which spared prisoners came back
+// and what they did (src/consequences/consequences.js, numbers in src/data/consequences.json).
+//
 // Triple-tap the top-left corner to open the debug menu (src/debug/debugMenu.js).
 //
 // All numbers that tune the game (timer, chances, loyalty) are in src/data/court.json.
@@ -32,6 +35,7 @@ import { ownedRelics, ownedEffects, sumOfEffects, ringsAreFull } from '../relics
 import { addRelicBox } from '../ui/relicBox.js';
 import relicData from '../data/relics.json';
 import { debugOptions, watchDebugCorner, drawDebugMenu } from '../debug/debugMenu.js';
+import { recordSpare, readDawnNews, returnNow, resolveLabel, hiddenCardsToday, useRumour } from '../consequences/consequences.js';
 
 // Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
 const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -101,18 +105,33 @@ export class CourtScene extends Phaser.Scene
 
         this.drawRings();
 
-        this.nextPrisoner();
-
         this.createBloodLayers();
 
         watchDebugCorner(this, () => this.openDebugMenu());
+
+        this.startDay();
+    }
+
+    // Dawn: first the NEWS cards (spared prisoners coming back), then the first prisoner.
+    // News can change loyalty, the hill and tonight's Resolve, so those are drawn again.
+    startDay ()
+    {
+        const cards = readDawnNews(this.run).concat(this.run.dawnCards);
+        this.run.dawnCards = [];
+
+        this.loyalty = this.run.loyalty;
+        this.drawLoyaltyPips();
+        this.drawHill();
+        this.drawArmy();
+
+        this.showDawnCards(cards, () => this.afterVerdict());
     }
 
     // Runs every frame. `delta` is how many milliseconds passed since the last frame.
     update (time, delta)
     {
-        // The clock only runs while judging, and stops while the debug menu is open.
-        if (this.state !== 'judging' || this.debugMenu)
+        // The clock only runs while judging, and stops while the debug menu or a NEWS card is open.
+        if (this.state !== 'judging' || this.debugMenu || this.dawnCard)
         {
             return;
         }
@@ -158,12 +177,19 @@ export class CourtScene extends Phaser.Scene
     }
 
     // One line saying who attacks tonight and how much score it takes to beat them.
+    // If today's news changed the Resolve, it shows the new number and the change,
+    // e.g. "RESOLVE 96 (80 +20%)".
     drawArmy ()
     {
-        const army = armyData.armies[this.day - 1];
-        const label = `${army.name}  RESOLVE ${army.resolve}`;
+        if (this.armyText)
+        {
+            this.armyText.destroy();
+        }
 
-        addPixelText(this, 135, LAYOUT.armyY, label, palette.fire, 1);
+        const army = armyData.armies[this.day - 1];
+        const label = `${army.name}  ${resolveLabel(this.run, army)}`;
+
+        this.armyText = addPixelText(this, 135, LAYOUT.armyY, label, palette.fire, 1);
     }
 
     // ---------------------------------------------------------------- Loyalty
@@ -259,12 +285,19 @@ export class CourtScene extends Phaser.Scene
             return;
         }
 
-        this.prisoner = makePrisoner(prisonerData, rules);
+        // A spared Saxon merchant's betrayal can hide evidence cards today.
+        this.prisoner = makePrisoner(prisonerData, rules, hiddenCardsToday(this.run));
 
         // Everything about this prisoner goes in one Container, so it can be removed in one go.
         this.prisonerParts = this.add.container(0, 0);
 
         this.drawPrisoner(this.prisoner);
+
+        // A spared Beggar's rumour: the first guilty prisoner of the day glows gold.
+        if (useRumour(this.run, this.prisoner))
+        {
+            this.drawRumourGlow();
+        }
         this.drawEvidence(this.prisoner.evidence);
         this.drawDayCounter();
         this.drawDebugGuilt();
@@ -293,6 +326,21 @@ export class CourtScene extends Phaser.Scene
         const plea = addPixelParagraph(this, box.x, top + 138, prisoner.plea, palette.bone, 1, box.width - 20);
 
         this.prisonerParts.add([ frame, figure, name, plea ]);
+    }
+
+    // The Beggar's rumour: a gold frame around the prisoner box, 2 pixels thick, and a word
+    // at the top. Plain pixels, no blur, so it stays sharp.
+    drawRumourGlow ()
+    {
+        const box = LAYOUT.prisonerBox;
+
+        const glow = this.add.rectangle(box.x, box.y, box.width + 4, box.height + 4);
+        glow.setStrokeStyle(2, toNumber(palette.gold));
+
+        const word = addPixelText(this, box.x - box.width / 2 + 6, box.y - box.height / 2 + 8, 'RUMOUR', palette.gold, 1);
+        word.setOrigin(0, 0.5);
+
+        this.prisonerParts.add([ glow, word ]);
     }
 
     // The evidence cards: one or two boxes side by side. Tap one to read it bigger.
@@ -697,6 +745,8 @@ export class CourtScene extends Phaser.Scene
 
     closeDebugMenu ()
     {
+        debugOptions.page = 'main'; // open on the main page next time
+
         if (this.debugMenu)
         {
             this.debugMenu.destroy();
@@ -732,6 +782,35 @@ export class CourtScene extends Phaser.Scene
         // (The Sand of Wallachia's extra time starts with the next prisoner.)
         this.drawRings();
         this.drawTellBorders();
+    }
+
+    // A spared prisoner of `type` comes back right now, as a betrayal (guilty) or a repayment.
+    // The NEWS card shows at once, over the court; the day carries on after it.
+    debugReturn (type, guilty)
+    {
+        this.closeDebugMenu();
+
+        const card = returnNow(this.run, type, guilty);
+        const wasJudging = this.state === 'judging';
+
+        // The news may have changed loyalty, the hill or tonight's Resolve.
+        this.loyalty = this.run.loyalty;
+        this.drawLoyaltyPips();
+        this.drawHill();
+        this.hillDrips.removeAll(true); // the drips belonged to the old stake positions
+        this.drawArmy();
+
+        this.showDawnCards([ card ], () =>
+        {
+            if (this.loyalty <= 0)
+            {
+                this.showRevolt();
+            }
+            else if (wasJudging)
+            {
+                this.state = 'judging';
+            }
+        });
     }
 
     // With SHOW GUILT on, a small GUILTY or INNOCENT label sits at the top of the prisoner box.
@@ -773,10 +852,14 @@ export class CourtScene extends Phaser.Scene
         if (verdict === 'spare')
         {
             this.changeLoyalty(rules.loyalty.spare);
+            recordSpare(this.run, prisoner, this.day, false);
         }
         else if (verdict === 'timeRunsOut')
         {
+            // The prisoner walks free, so they go in the ledger too
+            // (unless timeoutsJoinLedger is false in consequences.json).
             this.changeLoyalty(rules.loyalty.timeRunsOut);
+            recordSpare(this.run, prisoner, this.day, true);
         }
         else if (verdict === 'impale')
         {
@@ -857,6 +940,85 @@ export class CourtScene extends Phaser.Scene
         {
             this.nextPrisoner();
         }
+    }
+
+    // ---------------------------------------------------------------- NEWS cards at dawn
+
+    // Shows the cards one at a time; tapping anywhere goes to the next.
+    // `onDone` runs after the last card (straight away if there are none).
+    //   cards: [ { title, text, effect, good } ]
+    //   effect (optional) is drawn under the text; good = true for good news (blue), false for bad (red)
+    showDawnCards (cards, onDone, index = 0)
+    {
+        if (this.dawnCard)
+        {
+            this.dawnCard.destroy();
+            this.dawnCard = null;
+        }
+
+        if (index >= cards.length)
+        {
+            onDone();
+            return;
+        }
+
+        this.state = 'waiting';
+        this.dawnCard = this.drawDawnCard(cards[index], index + 1, cards.length);
+
+        // Wait a moment before taps count, so a tap meant for the last screen doesn't skip the card.
+        this.time.delayedCall(250, () =>
+        {
+            if (!this.dawnCard)
+            {
+                return;
+            }
+
+            const shade = this.dawnCard.getAt(0);
+            shade.setInteractive();
+            shade.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.showDawnCards(cards, onDone, index + 1));
+        });
+    }
+
+    // One NEWS card: a dark sheet, DAWN and the day, then a paper card with the news on it.
+    // Returns the Container. Its first part is the dark sheet, which catches the taps.
+    drawDawnCard (card, number, total)
+    {
+        const shade = this.add.rectangle(135, 240, 270, 480, toNumber(palette.night));
+
+        const heading = addPixelText(this, 135, 90, `DAWN  DAY ${this.day}`, palette.gold, 2);
+
+        // The news and its effect, measured first so the paper can be made to fit them.
+        const mainColor = card.good ? palette.sky : palette.blood;
+        const words = addPixelParagraph(this, 135, 0, card.text, palette.earth, 2, 220);
+        const effect = card.effect ? addPixelParagraph(this, 135, 0, card.effect, mainColor, 2, 220) : null;
+        const effectHeight = effect ? effect.height + 14 : 0;
+        const paperHeight = words.height + effectHeight + 64;
+        const top = 230 - paperHeight / 2;
+
+        const paper = this.add.rectangle(135, 230, 240, paperHeight, toNumber(palette.bone));
+        paper.setStrokeStyle(2, toNumber(card.good ? palette.gold : palette.red));
+
+        const title = addPixelText(this, 135, top + 18, card.title, mainColor, 2);
+        words.setY(top + 40);
+
+        const parts = [ shade, heading, paper, title, words ];
+
+        if (effect)
+        {
+            effect.setY(top + 40 + words.height + 14);
+            parts.push(effect);
+        }
+
+        if (total > 1)
+        {
+            parts.push(addPixelText(this, 135, top + paperHeight + 14, `${number} / ${total}`, palette.brass, 1));
+        }
+
+        parts.push(addPixelText(this, 135, 420, 'Tap to continue', palette.bone, 1));
+
+        const container = this.add.container(0, 0, parts);
+        container.setDepth(DEPTH.overlay);
+        return container;
     }
 
     // Game over: a dark screen, THE BOYARS REVOLT, and a button to start again.

@@ -1,0 +1,53 @@
+{
+  "_about": "Consequences: spared prisoners come back. Every spared prisoner goes into a ledger (type, guilty or innocent, day spared). A spared GUILTY prisoner always comes back as a betrayal. A spared INNOCENT prisoner comes back to repay you only 'innocentRepayChance' of the time. Either way they come back 'returnAfterDays' days later (one of the numbers in the list, picked at random), at dawn, as a NEWS card before the first prisoner. Prisoner types are the 'id' values in prisoners.json.",
+  "returnAfterDays": [ 1, 2 ],
+  "innocentRepayChance": 0.5,
+  "_timeouts": "true: a prisoner who walks free because the hourglass ran out joins the ledger too (they were spared, after all).",
+  "timeoutsJoinLedger": true,
+
+  "_kinds": {
+    "resolvePercent": "Tonight's army: Resolve changes by 'percent' % of its usual number. Several changes on the same day add together (+20 and -15 make +5).",
+    "loyalty": "Loyalty changes by 'amount' at once. With 'days' above 1, it changes again by 'amount' at each of the following dawns, with the 'laterText' news card.",
+    "stakeFalls": "The stake with the highest Chips falls from the hill (on a tie, the freshest one).",
+    "hideEvidence": "Today's prisoners each show 'cards' fewer evidence cards. A hidden card can be the one with the tell.",
+    "rumour": "The first 'prisoners' guilty prisoners judged today get a gold glow around them.",
+    "siegeChips": "+'chips' Chips at tonight's siege.",
+    "siegeMult": "+'mult' Mult at tonight's siege."
+  },
+
+  "_effectWords": "The second sentence of each news card, made from the effect's numbers. {n} is the number, with + or - in front.",
+  "effectWords": {
+    "resolvePercent": "Tonight's army {n}% Resolve.",
+    "loyalty": "{n} Loyalty.",
+    "loyaltyDays": "{n} Loyalty today and {n} tomorrow.",
+    "stakeFalls": "Your {stake} stake falls.",
+    "stakeFallsEmpty": "But the hill was bare.",
+    "hideEvidence": "Today's prisoners show one fewer evidence card.",
+    "rumour": "One guilty prisoner today will glow gold.",
+    "siegeChips": "{n} Chips at tonight's siege.",
+    "siegeMult": "{n} Mult at tonight's siege."
+  },
+
+  "_text": "{day} is the day the prisoner was spared.",
+  "betrayals": {
+    "beggar":         { "text": "The beggar you spared on day {day} told the enemy your defences.", "effect": { "kind": "resolvePercent", "percent": 20 } },
+    "spy":            { "text": "The spy you spared on day {day} told the enemy your defences.", "effect": { "kind": "resolvePercent", "percent": 20 } },
+    "boyar":          { "text": "The boyar you spared on day {day} has joined the rebels.", "effect": { "kind": "loyalty", "amount": -2 } },
+    "pretenders_man": { "text": "The pretender's man you spared on day {day} has joined the rebels.", "effect": { "kind": "loyalty", "amount": -2 } },
+    "thief":          { "text": "The thief you spared on day {day} stole from the hill.", "effect": { "kind": "stakeFalls" } },
+    "saxon_merchant": { "text": "The Saxon merchant you spared on day {day} smuggled letters out.", "effect": { "kind": "hideEvidence", "cards": 1 } },
+    "ottoman_envoy":  { "text": "The Ottoman envoy you spared on day {day} reported to the Sultan.", "effect": { "kind": "resolvePercent", "percent": 30 } },
+    "priest":         { "text": "The priest you spared on day {day} preached against you.", "effect": { "kind": "loyalty", "amount": -1, "days": 2, "laterText": "The priest's sermons still stir the city." } }
+  },
+
+  "repayments": {
+    "beggar":         { "text": "The beggar you spared on day {day} brings you a rumour.", "effect": { "kind": "rumour", "prisoners": 1 } },
+    "thief":          { "text": "The thief you spared on day {day} steals for you now.", "effect": { "kind": "siegeMult", "mult": 1 } },
+    "saxon_merchant": { "text": "The Saxon merchant you spared on day {day} pays tribute.", "effect": { "kind": "siegeChips", "chips": 30 } },
+    "boyar":          { "text": "The boyar you spared on day {day} sends his men.", "effect": { "kind": "resolvePercent", "percent": -15 } },
+    "pretenders_man": { "text": "The pretender's man you spared on day {day} sends his men.", "effect": { "kind": "resolvePercent", "percent": -15 } },
+    "spy":            { "text": "The spy you spared on day {day} is now your double agent.", "effect": { "kind": "resolvePercent", "percent": -20 } },
+    "ottoman_envoy":  { "text": "The Ottoman envoy you spared on day {day} brings a true peace offer.", "effect": { "kind": "resolvePercent", "percent": -25 } },
+    "priest":         { "text": "The priest you spared on day {day} blesses you from the pulpit.", "effect": { "kind": "loyalty", "amount": 2 } }
+  }
+}

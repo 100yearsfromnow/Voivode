@@ -51,15 +51,42 @@ function pickEvidence (type, guilty, maxCards)
     return { cards, tellIndex };
 }
 
+// Hides `count` random cards (a spared Saxon merchant smuggled the letters away),
+// but always leaves at least 1 card. A hidden card can be the one with the tell.
+// Returns { cards, tellIndex } with tellIndex moved to match, or null if the tell was hidden.
+function hideSomeCards (evidence, count)
+{
+    const cards = evidence.cards.slice();
+    let tellIndex = evidence.tellIndex;
+
+    for (let i = 0; i < count && cards.length > 1; i++)
+    {
+        const hidden = Math.floor(Math.random() * cards.length);
+        cards.splice(hidden, 1);
+
+        if (tellIndex === hidden)
+        {
+            tellIndex = null;        // the tell was taken away
+        }
+        else if (tellIndex !== null && tellIndex > hidden)
+        {
+            tellIndex -= 1;          // the tell card moved one place to the left
+        }
+    }
+
+    return { cards, tellIndex };
+}
+
 // Returns a new prisoner: { type, name, chips, plea, evidence: [text...], tellIndex, guilty, secret }.
 // `tellIndex` is which evidence card has the tell (null if innocent): the Golden Cup relic uses it.
 // `secret` is null when the prisoner has none.
-export function makePrisoner (prisonerData, rules)
+// `hideCards` is how many evidence cards to take away (see hideSomeCards above); 0 = none.
+export function makePrisoner (prisonerData, rules, hideCards = 0)
 {
     const type = pickOne(prisonerData.types);
     const guilty = Math.random() < rules.guiltyChance;
     const hasSecret = Math.random() < rules.secretChance;
-    const evidence = pickEvidence(type, guilty, rules.maxEvidenceCards);
+    const evidence = hideSomeCards(pickEvidence(type, guilty, rules.maxEvidenceCards), hideCards);
 
     return {
         type: type.id,       // e.g. 'boyar': combos in combos.json look for these ids

@@ -6,6 +6,7 @@
 //   - show whether the current prisoner is guilty
 //   - set Loyalty
 //   - turn the impaling cutaway off
+//   - make any spared prisoner come back now, as a betrayal or a repayment (EVENTS page)
 //
 // Switch it off for players by setting "enabled" to false in src/data/debug.json.
 import Phaser from 'phaser';
@@ -16,6 +17,8 @@ import debugConfig from '../data/debug.json';
 import relicData from '../data/relics.json';
 import armyData from '../data/armies.json';
 import courtRules from '../data/court.json';
+import prisonerData from '../data/prisoners.json';
+import { eventTypes, ledgerSummary } from '../consequences/consequences.js';
 
 // Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
 const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -28,7 +31,8 @@ const MENU_DEPTH = 100;
 export const debugOptions = {
     showGuilt: false,   // show GUILTY / INNOCENT on every prisoner
     cutawayOff: false,  // skip the impaling cutaway
-    jumpDay: 1          // the day picked in the menu, used by GO
+    jumpDay: 1,         // the day picked in the menu, used by GO
+    page: 'main'        // which page of the menu is showing: 'main' or 'events'
 };
 
 // Listens for taps in the top-left corner. Three quick taps call `onOpen`.
@@ -78,10 +82,16 @@ export function drawDebugMenu (court)
     shade.setInteractive();
     parts.push(shade);
 
-    parts.push(addPixelText(scene, 135, 24, 'DEBUG MENU', palette.red, 2));
-
     // The redraw after each change: close this menu and open a fresh one.
     const redraw = () => court.openDebugMenu();
+
+    if (debugOptions.page === 'events')
+    {
+        addEventsPage(court, parts, redraw);
+        return finishMenu(scene, parts);
+    }
+
+    parts.push(addPixelText(scene, 135, 24, 'DEBUG MENU', palette.red, 2));
 
     // Day: - and + pick a day, GO starts it.
     const lastDay = armyData.armies.length;
@@ -126,9 +136,15 @@ export function drawDebugMenu (court)
         redraw();
     }, 1));
 
-    parts.push(addButton(scene, 135, 160, `CUTAWAY: ${debugOptions.cutawayOff ? 'OFF' : 'ON'}`, () =>
+    parts.push(addButton(scene, 75, 160, `CUTAWAY: ${debugOptions.cutawayOff ? 'OFF' : 'ON'}`, () =>
     {
         debugOptions.cutawayOff = !debugOptions.cutawayOff;
+        redraw();
+    }, 1));
+
+    parts.push(addButton(scene, 200, 160, 'EVENTS', () =>
+    {
+        debugOptions.page = 'events';
         redraw();
     }, 1));
 
@@ -154,9 +170,45 @@ export function drawDebugMenu (court)
 
     parts.push(addButton(scene, 135, 440, 'CLOSE', () => court.closeDebugMenu()));
 
+    return finishMenu(scene, parts);
+}
+
+// Puts all the parts in one Container, drawn above the court. Returns it.
+function finishMenu (scene, parts)
+{
     const menu = scene.add.container(0, 0, parts);
     menu.setDepth(MENU_DEPTH);
     return menu;
+}
+
+// The EVENTS page: one row per prisoner type. BETRAY makes a guilty one you spared come
+// back now; REPAY makes an innocent one come back now. The NEWS card shows at once and
+// its effect is applied, so each event can be tested without waiting 1-2 days.
+function addEventsPage (court, parts, redraw)
+{
+    const scene = court;
+
+    parts.push(addPixelText(scene, 135, 24, 'EVENTS', palette.red, 2));
+    parts.push(addPixelText(scene, 135, 44, 'A SPARED PRISONER RETURNS NOW', palette.brass, 1));
+
+    eventTypes().forEach((type, index) =>
+    {
+        const y = 70 + index * 26;
+        const prisonerType = prisonerData.types.find((entry) => entry.id === type);
+        const name = prisonerType ? prisonerType.name : type;
+
+        parts.push(addPixelText(scene, 12, y, name, palette.bone, 1).setOrigin(0, 0.5));
+        parts.push(addButton(scene, 170, y, 'BETRAY', () => court.debugReturn(type, true), 1));
+        parts.push(addButton(scene, 234, y, 'REPAY', () => court.debugReturn(type, false), 1));
+    });
+
+    parts.push(addPixelText(scene, 135, 290, ledgerSummary(court.run), palette.gold, 1));
+
+    parts.push(addButton(scene, 135, 440, 'BACK', () =>
+    {
+        debugOptions.page = 'main';
+        redraw();
+    }));
 }
 
 // One tappable relic row in the menu: gold with OWNED if Vlad wears it, plain if not.
