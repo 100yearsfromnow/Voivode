@@ -5,7 +5,7 @@
 //   - give or take away any relic
 //   - show whether the current prisoner is guilty
 //   - set Loyalty
-//   - turn the impaling cutaway off
+//   - turn the verdict animations off
 //   - make any spared prisoner come back now, as a betrayal or a repayment (EVENTS page)
 //
 // Switch it off for players by setting "enabled" to false in src/data/debug.json.
@@ -23,14 +23,14 @@ import { eventTypes, ledgerSummary } from '../consequences/consequences.js';
 // Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
 const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
-// Drawn above everything else in the court, the cutaway included.
+// Drawn above everything else in the court.
 const MENU_DEPTH = 100;
 
 // The debug switches. They live here (not in the scene) so they last from one day to the next.
 // They are not saved: reloading the page turns them all off again.
 export const debugOptions = {
     showGuilt: false,   // show GUILTY / INNOCENT on every prisoner
-    cutawayOff: false,  // skip the impaling cutaway
+    cutawayOff: false,  // skip the verdict animations
     jumpDay: 1,         // the day picked in the menu, used by GO
     page: 'main'        // which page of the menu is showing: 'main' or 'events'
 };
@@ -136,7 +136,7 @@ export function drawDebugMenu (court)
         redraw();
     }, 1));
 
-    parts.push(addButton(scene, 75, 160, `CUTAWAY: ${debugOptions.cutawayOff ? 'OFF' : 'ON'}`, () =>
+    parts.push(addButton(scene, 75, 160, `ANIMS: ${debugOptions.cutawayOff ? 'OFF' : 'ON'}`, () =>
     {
         debugOptions.cutawayOff = !debugOptions.cutawayOff;
         redraw();
