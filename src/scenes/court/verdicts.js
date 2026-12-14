@@ -1,6 +1,6 @@
 // What happens after a seal is pressed (or the sun sets): Grip and the hill change,
-// the truth is shown, and then the next prisoner comes in, the siege starts, or the
-// nobles revolt.
+// the truth is stamped on the warrant, and then the next prisoner comes in, the siege
+// starts (sunset, or the queue is empty), or the nobles revolt.
 import { recordSpare } from '../../consequences/consequences.js';
 import { bloodlustAfterVerdict, bannerAt, rememberBanner } from '../../court/bloodlust.js';
 import { gripForVerdict, gripWords } from '../../court/grip.js';
@@ -9,15 +9,16 @@ import { countsAsInnocent } from '../../court/makePrisoner.js';
 import { makeStake } from '../../court/newRun.js';
 import { addButton } from '../../ui/button.js';
 import { toNumber } from '../../ui/colors.js';
-import { addPixelText, addPixelParagraph } from '../../ui/pixelFont.js';
+import { addPixelText } from '../../ui/pixelFont.js';
 import rules from '../../data/court.json';
 import palette from '../../data/palette.json';
 import { refreshBloodlust, showStreakBanner } from './bloodlust.js';
 import { dripOnNewStake } from './courtBlood.js';
 import { closeCard } from './evidenceCards.js';
 import { drawHill, drawGold } from './hillStrip.js';
-import { DEPTH } from './layout.js';
-import { nextPrisoner } from './prisonerPanel.js';
+import { LAYOUT, DEPTH } from './layout.js';
+import { nextPrisoner, drawSpeechPanel } from './prisonerPanel.js';
+import { queueIsEmpty } from './queue.js';
 import { drawQuestionButton } from './question.js';
 import { closeRulebook } from './rulebook.js';
 import { drawJailPot } from './seals.js';
@@ -108,84 +109,89 @@ export function giveVerdict (scene, verdict)
     }
 }
 
-// Shows GUILTY or INNOCENT (and the secret, if any) for a moment, then moves on.
-// At sunset and after jailing, a line above says what happened to the prisoner.
-// `gripNote` is a red line below, when the verdict cost Grip (e.g. "-1 GRIP. You look weak.").
-// `extraNote` replaces the line above, e.g. "Fined. +5 GOLD." after a fine.
+// After the verdict animation: GUILTY or INNOCENT is stamped in big letters on the warrant,
+// above the wax mark, and the speech panel above the prisoner's spot says what happened.
+// Neither covers the prisoner. After verdictSeconds (court.json) the court moves on.
+// The panel's lines, top to bottom (only those that apply):
+//   a note: 'The sun sets. Sent away.', 'Jailed. Gone for good.', or `extraNote`
+//           (e.g. "Fined. +5 GOLD." after a fine)
+//   YOUR LOYAL MAN, if they carried a dragon token
+//   `gripNote` in red, when the verdict cost Grip (e.g. "-1 GRIP. You look weak.")
+//   their SECRET, if they had one
 export function showTruth (scene, prisoner, verdict, gripNote = null, extraNote = null)
 {
     const notes = { sunset: 'The sun sets. Sent away.', jail: 'Jailed. Gone for good.' };
     const note = extraNote ?? notes[verdict];
 
-    const parts = [];
+    stampTruth(scene, prisoner);
 
-    // Work out how tall the panel must be: taller if there is a secret to show.
-    let secretText = null;
-    if (prisoner.secret)
-    {
-        secretText = addPixelParagraph(scene, 180, 0, prisoner.secret, palette.gold, 1, 280);
-    }
-
-    const height = 93 + (note ? 19 : 0) + (prisoner.sworn ? 19 : 0) + (gripNote ? 19 : 0) + (secretText ? secretText.height + 29 : 0);
-    const top = 320 - height / 2;
-
-    const panel = scene.add.rectangle(180, 320, 320, height, toNumber(palette.night));
-    panel.setStrokeStyle(3, toNumber(palette.brass));
-    parts.push(panel);
-
-    let y = top + 16;
+    const lines = [ { text: prisoner.name, color: palette.gold, size: 3 } ];
 
     if (note)
     {
-        parts.push(addPixelText(scene, 180, y, note, palette.bone, 1));
-        y += 19;
+        lines.push({ text: note, color: palette.bone, size: 2 });
     }
-
-    const word = prisoner.guilty ? 'GUILTY' : 'INNOCENT';
-    const color = prisoner.guilty ? palette.red : palette.bone;
-    parts.push(addPixelText(scene, 180, y + 29, word, color, 5));
-    y += 72;
-
-    // The dragon token: whatever else they carried, this was your sworn man.
     if (prisoner.sworn)
     {
-        parts.push(addPixelText(scene, 180, y - 5, 'YOUR LOYAL MAN', palette.gold, 1));
-        y += 19;
+        lines.push({ text: 'YOUR LOYAL MAN', color: palette.gold, size: 2 });
     }
-
     if (gripNote)
     {
-        parts.push(addPixelText(scene, 180, y - 5, gripNote, palette.red, 1));
-        y += 19;
+        lines.push({ text: gripNote, color: palette.red, size: 2 });
+    }
+    if (prisoner.secret)
+    {
+        lines.push({ text: `SECRET: ${prisoner.secret}`, color: palette.brass, size: 2 });
     }
 
-    if (secretText)
+    // Only redraw the panel if there is something new to say; otherwise the plea stays.
+    if (lines.length > 1)
     {
-        parts.push(addPixelText(scene, 180, y, 'SECRET', palette.brass, 1));
-        secretText.setY(y + 16);
-        parts.push(secretText);
+        drawSpeechPanel(scene, lines);
     }
 
-    const truth = scene.add.container(0, 0, parts);
-    truth.setDepth(DEPTH.verdict);
+    // After a short pause, carry on. The stamp goes with the prisoner's things.
+    scene.time.delayedCall(rules.verdictSeconds * 1000, () => afterVerdict(scene));
+}
 
-    // After a short pause, remove the panel and carry on.
-    scene.time.delayedCall(rules.verdictSeconds * 1000, () =>
+// GUILTY (red) or INNOCENT (dark ink) stamped on the warrant, in a frame like a rubber
+// stamp. It lands big and settles to size 2: whole-number sizes only, so it stays sharp.
+function stampTruth (scene, prisoner)
+{
+    const w = LAYOUT.warrant;
+    const x = w.x;
+    const y = w.y + LAYOUT.stampY;
+    const word = prisoner.guilty ? 'GUILTY' : 'INNOCENT';
+    const color = prisoner.guilty ? palette.red : palette.earth;
+
+    const text = addPixelText(scene, x, y, word, color, 2);
+    const wordWidth = word.length * 12 - 2; // each letter is 6 font pixels wide at size 2
+    const frame = scene.add.rectangle(x, y, wordWidth + 10, 24);
+    frame.setStrokeStyle(2, toNumber(color));
+
+    const stamp = scene.add.container(0, 0, [ frame, text ]);
+    scene.prisonerParts.add(stamp);
+
+    // The slam: the word shows at 3 times size for a moment (centred on the same spot),
+    // then settles to 2 and its frame appears.
+    text.setScale(3);
+    frame.setVisible(false);
+    scene.time.delayedCall(90, () =>
     {
-        truth.destroy();
-        afterVerdict(scene);
+        text.setScale(2);
+        frame.setVisible(true);
     });
 }
 
-// Either the boyars revolt (grip at 0), or the siege starts (the sun has set),
-// or the next prisoner comes in.
+// Either the boyars revolt (grip at 0), or the siege starts (the sun has set, or the
+// queue by the door is empty), or the next prisoner comes in.
 export function afterVerdict (scene)
 {
     if (scene.grip <= 0)
     {
         showRevolt(scene);
     }
-    else if (scene.sunHasSet)
+    else if (scene.sunHasSet || queueIsEmpty(scene))
     {
         goToSiege(scene);
     }

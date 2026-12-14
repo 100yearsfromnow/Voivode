@@ -1,5 +1,5 @@
-// The warrant and the wax pots: SPARE (red), IMPALE (black), JAIL (with iron bars) and
-// FINE (gold: the prisoner pays gold and walks free).
+// The warrant and the wax pots, in one row along the bottom: SPARE (red), FINE (gold: the
+// prisoner pays gold and walks free), JAIL (with iron bars) and IMPALE (black).
 // Drag a seal from its pot onto the warrant to give a verdict; stamp() then plays the
 // verdict animation and calls giveVerdict (src/scenes/court/verdicts.js).
 import Phaser from 'phaser';
@@ -23,20 +23,29 @@ export function createWarrant (scene)
 
     scene.warrant = scene.add.image(w.x, w.y, 'paper');
 
-    addPixelText(scene, w.x, w.y - w.height / 2 + 16, 'WARRANT', palette.earth, 1);
+    addPixelText(scene, w.x, w.y - w.height / 2 + 12, 'WARRANT', palette.earth, 1);
 
-    // A hint in the middle of the paper. The wax mark covers it once a seal is pressed.
-    addPixelParagraph(scene, w.x, w.y + 4, 'Drag a seal here', palette.wood, 1, w.width - 24);
+    // A hint in the middle of the paper. It hides once a seal is pressed (see stamp), so
+    // the wax mark and the GUILTY / INNOCENT stamp are easy to read, and comes back for
+    // the next prisoner (see showWarrantHint).
+    scene.warrantHint = addPixelParagraph(scene, w.x, w.y - 22, 'Drag a seal here', palette.wood, 2, w.width - 12);
 }
 
-// A word on a small dark strip, so it can be read over the desk art.
+// Shows or hides the "Drag a seal here" words on the warrant.
+export function showWarrantHint (scene, show)
+{
+    scene.warrantHint.setVisible(show);
+}
+
+// A word on a small dark strip, so it can be read over the desk art. It is drawn over
+// Vlad's resting hands, so a hand never hides it.
 function addLabel (scene, x, y, text, color)
 {
-    const width = text.length * 6 + 7;
+    const width = text.length * 6 + 5;
     const back = scene.add.rectangle(x, y, width, 11, toNumber(palette.night));
     const words = addPixelText(scene, x, y, text, color, 1);
 
-    return scene.add.container(0, 0, [ back, words ]);
+    return scene.add.container(0, 0, [ back, words ]).setDepth(DEPTH.rings);
 }
 
 // Where the middle of the seal's face is, measured from the middle of the seal picture.
@@ -166,21 +175,24 @@ export function stamp (scene, verdict, waxColor)
         return;
     }
 
-    // Stop the clock and close any open card while the stamp plays out.
+    // No more seals for this prisoner, and close any open card while the stamp plays out.
     // A first-day hint goes too, so it never hides the verdict animation.
     scene.state = 'waiting';
     closeCard(scene);
     hideHint(scene);
+    showWarrantHint(scene, false);
 
+    // The wax mark sits low on the paper, leaving room above it for the GUILTY / INNOCENT
+    // stamp that comes after the verdict animation (see showTruth in verdicts.js).
     const w = LAYOUT.warrant;
-    const mark = scene.add.circle(w.x, w.y + 8, 31, toNumber(waxColor));
+    const mark = scene.add.circle(w.x, w.y + LAYOUT.waxY, 21, toNumber(waxColor));
     mark.setStrokeStyle(1, toNumber(palette.night));
 
     const words = { spare: 'SPARED', impale: 'IMPALED', jail: 'JAILED', fine: 'FINED' };
     const word = words[verdict];
     // Dark letters on the gold wax, light letters on the others, so the word can be read.
     const wordColor = verdict === 'fine' ? palette.night : palette.bone;
-    const text = addPixelText(scene, w.x, w.y + 8, word, wordColor, 1);
+    const text = addPixelText(scene, w.x, w.y + LAYOUT.waxY, word, wordColor, 1);
 
     // Part of this prisoner's things, so it is cleared with them.
     scene.prisonerParts.add([ mark, text ]);
@@ -196,7 +208,8 @@ export function stamp (scene, verdict, waxColor)
 }
 
 // Plays the verdict's animation on the prisoner (see src/effects/verdictAnimations.js),
-// then calls onDone. The clock is already paused: stamp() set the state to 'waiting'.
+// then calls onDone. The sun keeps moving while it plays: stamp() set the state to
+// 'waiting', which only stops more seals being pressed.
 export function animateVerdict (scene, verdict, onDone)
 {
     // Unless a spared prisoner walks off one way, the next one comes in from the left.

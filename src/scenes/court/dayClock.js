@@ -2,6 +2,7 @@
 // A day lasts dayLengthSeconds (src/data/court.json), plus any extra from relics.
 // The sun crosses the bar; when it reaches the right end it sets and the siege begins.
 // scene.timeLeft is the seconds of daylight left; CourtScene.update() counts it down.
+// The sun never stops for animations or cards, so everything that happens costs daylight.
 import Phaser from 'phaser';
 import { sumOfEffects } from '../../relics/relics.js';
 import { toNumber } from '../../ui/colors.js';
@@ -61,14 +62,23 @@ export function drawSun (scene)
     scene.sunTrail.setFillStyle(toNumber(dayGone > 0.75 ? palette.blood : palette.brass));
 }
 
-// The sun has set: the prisoner at the desk is sent away (it counts as sparing them),
-// and after their truth is shown the siege starts (see afterVerdict).
+// The sun has set. Called every frame once the time is up, so it must be safe to call again.
+//   - A prisoner at the desk ('judging') is sent away (it counts as sparing them for combos),
+//     and after their truth is shown the siege starts (see afterVerdict).
+//   - If a verdict is still playing out, nothing more happens here: when it ends,
+//     afterVerdict sees scene.sunHasSet and goes to the siege.
+//   - If a prisoner is still walking in, they reach the desk, are judged 'judging' for a
+//     moment, and the next frame sends them away.
 export function sunset (scene)
 {
     scene.timeLeft = 0;
     scene.sunHasSet = true;
     drawSun(scene);
-    giveVerdict(scene, 'sunset');
+
+    if (scene.state === 'judging')
+    {
+        giveVerdict(scene, 'sunset');
+    }
 }
 
 // Takes `seconds` of daylight away (used by the QUESTION button). Never below 0:

@@ -88,7 +88,7 @@ export function drawGold (scene)
     scene.goldText = addPixelText(scene, LAYOUT.goldX, LAYOUT.pipsY, `GOLD ${scene.run.gold}`, palette.gold, 1).setOrigin(0, 0.5);
 }
 
-// Shows "DAY 1  NO.3" in the top right: the day, and which prisoner of the day this is.
+// Shows "DAY 1  NO.3/8" in the top right: the day, and which prisoner of today's queue this is.
 export function drawDayCounter (scene)
 {
     if (scene.dayCounter)
@@ -96,6 +96,6 @@ export function drawDayCounter (scene)
         scene.dayCounter.destroy();
     }
 
-    const label = `DAY ${scene.day}  NO.${scene.prisonerNumber}`;
-    scene.dayCounter = addPixelText(scene, 304, LAYOUT.pipsY, label, palette.bone, 1);
+    const label = `DAY ${scene.day}  NO.${scene.prisonerNumber}/${rules.prisonersPerDay}`;
+    scene.dayCounter = addPixelText(scene, 346, LAYOUT.pipsY, label, palette.bone, 1).setOrigin(1, 0.5);
 }

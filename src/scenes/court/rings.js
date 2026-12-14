@@ -1,4 +1,5 @@
-// The 5 ring slots along the bottom of the court: the relics Vlad wears.
+// The 5 ring slots beside the warrant (3 on top, 2 below): the relics Vlad wears.
+// They sit clear of Vlad's resting hands, so neither hides the other.
 // Tap a worn ring to read what it does.
 import Phaser from 'phaser';
 import { ownedRelics } from '../../relics/relics.js';
@@ -10,7 +11,7 @@ import relicData from '../../data/relics.json';
 import { closeCard } from './evidenceCards.js';
 import { LAYOUT, DEPTH } from './layout.js';
 
-// 5 ring slots along the bottom. A worn relic shows as a gold ring with its short name;
+// 5 ring slots (LAYOUT.rings.spots). A worn relic shows as a gold ring with its short name;
 // an empty slot is a dark ring. Tap a worn ring to read what it does.
 export function drawRings (scene)
 {
@@ -21,23 +22,22 @@ export function drawRings (scene)
 
     const r = LAYOUT.rings;
     const owned = ownedRelics(scene.run);
-    const firstX = 180 - (relicData.slots - 1) * r.gap / 2;
 
     scene.rings = scene.add.container(0, 0);
-    scene.rings.setDepth(DEPTH.rings); // on top of Vlad's resting hands
+    scene.rings.setDepth(DEPTH.rings);
 
     for (let i = 0; i < relicData.slots; i++)
     {
-        const x = firstX + i * r.gap;
+        const [ x, y ] = r.spots[i];
         const relic = owned[i];
-        const ring = scene.add.circle(x, r.y, r.radius, toNumber(palette.earth));
+        const ring = scene.add.circle(x, y, r.radius, toNumber(palette.earth));
 
         if (relic)
         {
             ring.setStrokeStyle(3, toNumber(palette.gold));
             ring.setInteractive();
             ring.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => openRelic(scene, relic));
-            scene.rings.add([ ring, addPixelText(scene, x, r.y, relic.short, palette.gold, 1) ]);
+            scene.rings.add([ ring, addPixelText(scene, x, y, relic.short, palette.gold, 1) ]);
         }
         else
         {
@@ -58,7 +58,7 @@ export function openRelic (scene, relic)
 
     const shade = scene.add.rectangle(180, 320, 360, 640, toNumber(palette.night), 0.85);
     const box = addRelicBox(scene, 180, 320, 320, relic);
-    const hint = addPixelText(scene, 180, 368, 'Tap to close', palette.bone, 1);
+    const hint = addPixelText(scene, 180, 372, 'Tap to close', palette.bone, 2);
 
     scene.bigCard = scene.add.container(0, 0, [ shade, box, hint ]);
     scene.bigCard.setDepth(DEPTH.overlay);
