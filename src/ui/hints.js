@@ -84,3 +84,21 @@ export function showHint (scene, id)
 {
     showFirstHint(scene, [ id ]);
 }
+
+// Quickly fades away the hint on screen, if there is one (for example when a seal is
+// stamped, so the hint never covers the verdict animation).
+export function hideHint (scene)
+{
+    if (!scene.hintNote || !scene.hintNote.active)
+    {
+        return;
+    }
+
+    scene.tweens.killTweensOf(scene.hintNote);
+    scene.tweens.add({
+        targets: scene.hintNote,
+        alpha: 0,
+        duration: 150,
+        onComplete: (tween, targets) => targets[0].destroy()
+    });
+}
