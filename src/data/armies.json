@@ -1,0 +1,17 @@
+{
+  "_about": "One army attacks at the end of each day. 'resolve' is the score you need to beat it. After the last army is beaten, the reign is won. Boss special rules come later.",
+  "armies": [
+    { "day": 1, "name": "Border raiders", "resolve": 80 },
+    { "day": 2, "name": "Danesti rebels", "resolve": 140 },
+    { "day": 3, "name": "Pasha of the Fog", "resolve": 250 },
+    { "day": 4, "name": "Saxon mercenaries", "resolve": 400 },
+    { "day": 5, "name": "Akinci horsemen", "resolve": 600 },
+    { "day": 6, "name": "Basarab the Pretender", "resolve": 900 },
+    { "day": 7, "name": "Boyar uprising", "resolve": 1300 },
+    { "day": 8, "name": "Mercenary company", "resolve": 1900 },
+    { "day": 9, "name": "Grand Vizier's host", "resolve": 2800 },
+    { "day": 10, "name": "Janissary vanguard", "resolve": 4000 },
+    { "day": 11, "name": "Ottoman main army", "resolve": 5800 },
+    { "day": 12, "name": "Sultan Mehmed II", "resolve": 9000 }
+  ]
+}
