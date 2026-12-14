@@ -27,7 +27,7 @@
   "_swornChance": "Once the dragon token decree is active: the chance any prisoner carries a dragon token.",
   "swornChance": 0.15,
   "loyalty": {
-    "start": 6,
+    "start": 7,
     "max": 10,
     "spare": 1,
     "impaleInnocent": -2,

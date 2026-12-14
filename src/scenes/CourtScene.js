@@ -44,6 +44,7 @@ import { makeStage, makeFigure, walkIn, playSpare, playImpale, playJail } from '
 import { ditherTexture } from '../effects/redDither.js';
 import { ownedRelics, ownedEffects, sumOfEffects, ringsAreFull } from '../relics/relics.js';
 import { addRelicBox } from '../ui/relicBox.js';
+import { showFirstHint } from '../ui/hints.js';
 import relicData from '../data/relics.json';
 import { debugOptions, watchDebugCorner, drawDebugMenu } from '../debug/debugMenu.js';
 import { recordSpare, readDawnNews, returnNow, resolveLabel, hiddenCardsToday, useRumour } from '../consequences/consequences.js';
@@ -162,12 +163,28 @@ export class CourtScene extends Phaser.Scene
         const cards = readDawnNews(this.run).concat(this.run.dawnCards);
         this.run.dawnCards = [];
 
+        // Last card: who attacks tonight. It comes after the news, which can change their strength.
+        cards.push(this.armyCard());
+
         this.loyalty = this.run.loyalty;
         this.drawLoyaltyPips();
         this.drawHill();
         this.drawArmy();
 
         this.showDawnCards(cards, () => this.afterVerdict());
+    }
+
+    // The dawn card for tonight's army: its name, who they are, and how strong they are.
+    armyCard ()
+    {
+        const army = armyData.armies[this.day - 1];
+
+        return {
+            title: armyData.dawnCard.title,
+            text: `${army.name}: ${army.about}`,
+            effect: resolveLabel(this.run, army),
+            good: false
+        };
     }
 
     // Runs every frame. `delta` is how many milliseconds passed since the last frame.
@@ -400,6 +417,12 @@ export class CourtScene extends Phaser.Scene
         this.drawEvidence(this.prisoner.evidence);
         this.drawDayCounter();
         this.drawDebugGuilt();
+
+        // Day 1 only: one hint per prisoner, each shown once. First how to judge, then the
+        // RULEBOOK, then what the last verdict did (stakes scare armies, spared people return),
+        // then the QUESTION button and the JAIL seal.
+        const lastVerdict = this.verdicts.length > 0 ? this.verdicts[this.verdicts.length - 1].verdict : null;
+        showFirstHint(this, [ 'seal', 'rulebook', lastVerdict, 'question', 'jail' ]);
 
         // A new prisoner can be asked a question again.
         this.asked = false;
@@ -1222,7 +1245,7 @@ export class CourtScene extends Phaser.Scene
 
         if (this.prisoner.sworn)
         {
-            word += ' SWORN';
+            word += ' LOYAL';
         }
 
         this.debugGuilt = addPixelText(this, box.x + box.width / 2 - 4, box.y - box.height / 2 + 8, word, color, 1);
@@ -1323,7 +1346,7 @@ export class CourtScene extends Phaser.Scene
         // The dragon token: whatever else they carried, this was your sworn man.
         if (prisoner.sworn)
         {
-            parts.push(addPixelText(this, 135, y - 4, 'YOUR SWORN MAN', palette.gold, 1));
+            parts.push(addPixelText(this, 135, y - 4, 'YOUR LOYAL MAN', palette.gold, 1));
             y += 14;
         }
 
@@ -1443,16 +1466,16 @@ export class CourtScene extends Phaser.Scene
         return container;
     }
 
-    // Game over: a dark screen, THE BOYARS REVOLT, and a button to start again.
+    // Game over: a dark screen, THE NOBLES REVOLT, and a button to start again.
     showRevolt ()
     {
         const shade = this.add.rectangle(135, 240, 270, 480, toNumber(palette.night));
         shade.setInteractive(); // blocks taps on anything behind it
 
-        const title = addPixelText(this, 135, 200, 'THE BOYARS REVOLT', palette.red, 2);
+        const title = addPixelText(this, 135, 200, 'THE NOBLES REVOLT', palette.red, 2);
 
-        // Start a fresh run: day 1, starting loyalty. Passing {} clears the old day's data.
-        const button = addButton(this, 135, 260, 'RESTART', () => this.scene.start('Court', {}));
+        // Start a fresh reign: the story cards, then day 1 with starting loyalty.
+        const button = addButton(this, 135, 260, 'RESTART', () => this.scene.start('Story'));
 
         const revolt = this.add.container(0, 0, [ shade, title, button ]);
         revolt.setDepth(DEPTH.verdict);
