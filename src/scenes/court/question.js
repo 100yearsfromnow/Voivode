@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import { toNumber } from '../../ui/colors.js';
 import { addPixelText } from '../../ui/pixelFont.js';
+import { showNumbers } from '../../settings.js';
 import rules from '../../data/court.json';
 import palette from '../../data/palette.json';
 import { spendDaylight } from './dayClock.js';
@@ -59,7 +60,9 @@ export function drawQuestionButton (scene)
 
     if (shown)
     {
-        const label = scene.asked ? 'ASKED' : `ASK -${rules.questionCostSeconds}S`;
+        // "ASK -8S" (the daylight it costs) with SHOW NUMBERS ON; just "ASK" with it OFF.
+        const cost = showNumbers() ? ` -${rules.questionCostSeconds}S` : '';
+        const label = scene.asked ? 'ASKED' : `ASK${cost}`;
         scene.questionWords.add(addPixelText(scene, a.left + a.width / 2, scene.askTop + a.height / 2, label, ready ? palette.gold : palette.dusk, 2));
     }
 }

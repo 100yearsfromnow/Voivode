@@ -15,6 +15,7 @@ import palette from '../../data/palette.json';
 import { LAYOUT, DEPTH } from './layout.js';
 import { showTip } from './tips.js';
 import { giveVerdict } from './verdicts.js';
+import { showNumbers } from '../../settings.js';
 
 // How long today lasts, in seconds: dayLengthSeconds from court.json, plus the
 // Sand of Wallachia relic's extra seconds.
@@ -60,8 +61,10 @@ export function createSunBar (scene)
     picture.setInteractive();
     picture.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
     {
+        // With SHOW NUMBERS OFF the sand says how long is left; the note only says what it means.
         const seconds = Math.ceil(scene.timeLeft);
-        showTip(scene, spot.x - 60, spot.bottom - 90, seconds > 0 ? `SUNSET IN ${seconds} SEC` : 'THE SUN HAS SET');
+        const before = showNumbers() ? `SUNSET IN ${seconds} SEC` : 'The sun sets when the sand runs out.';
+        showTip(scene, spot.x - 60, spot.bottom - 90, seconds > 0 ? before : 'THE SUN HAS SET');
     });
 
     drawSun(scene);

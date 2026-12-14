@@ -1,15 +1,15 @@
-// The siege's big moments: the splash and shake when the Mult slams in (bigger for a
-// bigger Mult), and the crimson flood on the last day.
+// The siege's big moments: the splash and shake when the last blow lands on the army
+// (bigger for a bigger Mult), and the crimson flood on the last day.
 // Numbers are in src/data/effects.json under "siegeSlam" and "flood".
 // In REDUCED gore the splash and the flood are dark dust instead of blood.
 import { spray } from '../../effects/blood.js';
 import { ditherTexture } from '../../effects/redDither.js';
 import { showBlood } from '../../settings.js';
 import effects from '../../data/effects.json';
-import { LAYOUT, DEPTH } from './layout.js';
+import { DEPTH } from './layout.js';
 
-// Blood splashes out of the MULT box and the screen shakes, both bigger for a bigger Mult.
-export function multSplash (scene, mult)
+// Blood splashes out from (x, y) and the screen shakes, both bigger for a bigger Mult.
+export function multSplash (scene, mult, x, y)
 {
     const s = effects.siegeSlam;
     const count = Math.min(s.maxCount, Math.round(s.baseCount + s.countPerMult * mult));
@@ -17,7 +17,7 @@ export function multSplash (scene, mult)
     const distance = s.distance.map((d) => Math.min(s.maxDistance, d + reach));
     const shake = Math.min(s.maxShake, s.baseShake + s.shakePerMult * (mult - 1));
 
-    spray(scene, LAYOUT.multBox.x, LAYOUT.multBox.y, {
+    spray(scene, x, y, {
         count: count,
         distance: distance,
         ms: s.ms,

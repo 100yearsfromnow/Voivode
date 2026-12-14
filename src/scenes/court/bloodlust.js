@@ -8,6 +8,7 @@ import { setEdgePulse } from '../../effects/edgePulse.js';
 import { hallWindow } from '../../ui/art.js';
 import { toNumber } from '../../ui/colors.js';
 import { addPixelText } from '../../ui/pixelFont.js';
+import { showNumbers } from '../../settings.js';
 import effects from '../../data/effects.json';
 import palette from '../../data/palette.json';
 import { drawRedLight } from './courtBlood.js';
@@ -113,9 +114,15 @@ export function showStreakBanner (scene, banner, onDone)
     });
 }
 
-// A banner's bonus in words, e.g. "+30 CHIPS" or "+2 MULT".
+// A banner's bonus in words, e.g. "+30 CHIPS" or "+2 MULT". With SHOW NUMBERS OFF just
+// "MORE FEAR", as the siege shows it with fleeing soldiers.
 function bonusWords (effect)
 {
+    if (!showNumbers())
+    {
+        return 'MORE FEAR';
+    }
+
     const parts = [];
 
     if (effect.chips)

@@ -82,8 +82,14 @@ export function gripForVerdict (spareRun, verdict, innocent)
 }
 
 // The words for a Grip change, e.g. "-1 GRIP. You look weak." (from court.json gripWords).
-export function gripWords (reason, change)
+// With `plain` true, the words without the number ("You look weak. A candle dies.").
+export function gripWords (reason, change, plain = false)
 {
+    if (plain)
+    {
+        return rules.gripPlainWords[reason];
+    }
+
     const signed = change > 0 ? `+${change}` : String(change);
     return rules.gripWords[reason].split('{n}').join(signed);
 }

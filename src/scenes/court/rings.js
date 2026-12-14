@@ -3,8 +3,9 @@
 import Phaser from 'phaser';
 import { ownedRelics } from '../../relics/relics.js';
 import { toNumber } from '../../ui/colors.js';
-import { addPixelText } from '../../ui/pixelFont.js';
-import { addRelicBox } from '../../ui/relicBox.js';
+import { addPixelText, addPixelParagraph } from '../../ui/pixelFont.js';
+import { relicWords } from '../../ui/relicBox.js';
+import { showNumbers } from '../../settings.js';
 import palette from '../../data/palette.json';
 import relicData from '../../data/relics.json';
 import { closeCard } from './evidenceCards.js';
@@ -44,7 +45,10 @@ export function openRings (scene)
     const parts = [ shade ];
 
     parts.push(addPixelText(scene, 180, 250, 'YOUR RINGS', palette.gold, 3));
-    parts.push(addPixelText(scene, 180, 274, `${owned.length} of ${relicData.slots} worn`, palette.bone, 1));
+    if (showNumbers())
+    {
+        parts.push(addPixelText(scene, 180, 274, `${owned.length} of ${relicData.slots} worn`, palette.bone, 1));
+    }
 
     for (let i = 0; i < relicData.slots; i++)
     {
@@ -79,7 +83,8 @@ export function openRings (scene)
     shade.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => closeCard(scene));
 }
 
-// Shows one relic's box in the middle of the screen. Tap anywhere to close it.
+// Shows one ring: the relic's name, big, and one short plain line saying what it does
+// (with SHOW NUMBERS ON, its line with the numbers). Tap anywhere to close it.
 // Uses the same spot as the big evidence card, so only one can be open at a time.
 export function openRelic (scene, relic)
 {
@@ -89,10 +94,19 @@ export function openRelic (scene, relic)
     }
 
     const shade = scene.add.rectangle(180, 320, 360, 640, toNumber(palette.night), 0.85);
-    const box = addRelicBox(scene, 180, 320, 320, relic);
-    const hint = addPixelText(scene, 180, 372, 'Tap to close', palette.bone, 2);
+    const name = addPixelParagraph(scene, 180, 0, relic.name, palette.gold, 3, 300);
+    const words = addPixelParagraph(scene, 180, 0, relicWords(relic), palette.bone, 2, 290);
+    const height = name.height + words.height + 40;
+    const top = Math.round(320 - height / 2);
 
-    scene.bigCard = scene.add.container(0, 0, [ shade, box, hint ]);
+    const box = scene.add.rectangle(180, 320, 320, height, toNumber(palette.earth));
+    box.setStrokeStyle(2, toNumber(palette.gold));
+    name.setY(top + 14);
+    words.setY(top + 14 + name.height + 12);
+
+    const hint = addPixelText(scene, 180, top + height + 18, 'Tap to close', palette.bone, 2);
+
+    scene.bigCard = scene.add.container(0, 0, [ shade, box, name, words, hint ]);
     scene.bigCard.setDepth(DEPTH.overlay);
 
     shade.setInteractive();

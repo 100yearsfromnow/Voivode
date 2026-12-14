@@ -125,20 +125,16 @@
   },
 
   "flee": {
-    "_about": "A beaten army runs away in a panic across the middle of the siege screen: 'soldiers' little men around 'y', who jump about for 'panicMs', then scatter off the screen in 'runMs'. One in every 'bannerEvery' carries a banner and drops it as he runs. 'shouts' of them shout a line from 'fleeShouts' in armies.json, 'shoutGapMs' apart, each shown for 'shoutMs'.",
-    "soldiers": 14,
-    "y": 392,
-    "spread": [ -70, 70 ],
-    "bannerEvery": 3,
-    "panicMs": 500,
+    "_about": "The army on the hill (src/scenes/siege/army.js). How many soldiers and how they stand is in show.json 'army'. When the stakes and combos scare them, soldiers turn round (their heads go 'backColor'), hop in panic for 'panicMs' ('hop' pixels, every 'hopMs'), then run up and off the hill in 'runMs', banner carriers dropping their banners. A combo scaring off a big group makes one of them shout a line from 'fleeShouts' in armies.json, shown for 'shoutMs'. If the army is not beaten, the soldiers still standing charge down to the gate in 'chargeMs'.",
+    "panicMs": 250,
     "hop": 3,
     "hopMs": 90,
     "runMs": [ 700, 1200 ],
-    "shouts": 3,
     "shoutMs": 1100,
-    "shoutGapMs": 250,
+    "chargeMs": 900,
     "bodyColor": "#4A3A6A",
     "headColor": "#E8D9B5",
+    "backColor": "#3B2418",
     "poleColor": "#6B3E26",
     "flagColor": "#C0281E"
   }

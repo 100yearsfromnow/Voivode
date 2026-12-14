@@ -31,6 +31,17 @@
     "siegeMult": "{n} Mult at tonight's siege."
   },
 
+  "_plainWords": "The same sentences with SHOW NUMBERS OFF (the default): no numbers. Where the news can go either way, 'up' is used for a rise (+) and 'down' for a fall (-).",
+  "plainWords": {
+    "resolvePercent": { "up": "Tonight's army is bigger.", "down": "Tonight's army is smaller." },
+    "grip": { "up": "A candle lights again.", "down": "Your candles burn low." },
+    "gripDays": { "up": "Candles light today and tomorrow.", "down": "Your candles burn low today and tomorrow." },
+    "hideEvidence": "Prisoners show one card less today.",
+    "rumour": "One guilty prisoner today will glow gold.",
+    "siegeChips": "The army will fear you more tonight.",
+    "siegeMult": "The army will fear you more tonight."
+  },
+
   "_text": "{day} is the day the prisoner was spared.",
   "betrayals": {
     "beggar":         { "text": "You spared a beggar on day {day}. He helped the enemy.", "effect": { "kind": "resolvePercent", "percent": 20 } },

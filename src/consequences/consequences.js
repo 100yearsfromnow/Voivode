@@ -101,7 +101,8 @@ export function readDawnNews (run)
         .forEach((later) =>
         {
             changeGrip(run, later.amount);
-            news.push({ title: 'NEWS', text: later.text, effect: fillWords('grip', later.amount), good: later.amount > 0 });
+            const words = bothWords('grip', later.amount);
+            news.push({ title: 'NEWS', text: later.text, effect: words.text, plainEffect: words.plain, good: later.amount > 0 });
         });
 
     run.laterGrip = run.laterGrip.filter((later) => later.day !== run.day);
@@ -143,7 +144,7 @@ function applyReturn (run, entry)
 
     if (!event)
     {
-        return { title: 'NEWS', text: `No event for "${entry.type}" in consequences.json.`, effect: '', good: false };
+        return { title: 'NEWS', text: `No event for "${entry.type}" in consequences.json.`, effect: '', plainEffect: '', good: false };
     }
 
     const story = event.text.replace('{day}', entry.daySpared);
@@ -154,7 +155,7 @@ function applyReturn (run, entry)
     if (entry.guilty)
     {
         changeGrip(run, data.betrayalGrip);
-        words.push(fillWords('grip', data.betrayalGrip));
+        words.push(bothWords('grip', data.betrayalGrip));
     }
 
     // Then the event's own effect, if it has one.
@@ -163,15 +164,18 @@ function applyReturn (run, entry)
         words.push(applyEffect(run, event.effect, who));
     }
 
+    // 'effect' has the numbers (SHOW NUMBERS ON); 'plainEffect' says it without them.
     return {
         title: entry.guilty ? 'BETRAYAL' : 'A DEBT REPAID',
         text: story,
-        effect: words.join(' '),
+        effect: words.map((w) => w.text).join(' '),
+        plainEffect: words.map((w) => w.plain).join(' '),
         good: !entry.guilty
     };
 }
 
-// Applies one effect to the run. Returns the words saying what happened, e.g. "-2 Grip."
+// Applies one effect to the run. Returns the words saying what happened, with and without
+// numbers, e.g. { text: "-2 Grip.", plain: "Your candles burn low." }
 //   who: a short note for the siege banner, e.g. "Saxon merchant spared on day 1"
 function applyEffect (run, effect, who)
 {
@@ -181,32 +185,38 @@ function applyEffect (run, effect, who)
     {
         case 'resolvePercent':
             today.resolvePercent += effect.percent;
-            return fillWords('resolvePercent', effect.percent);
+            return bothWords('resolvePercent', effect.percent);
 
         case 'grip':
             return applyGrip(run, effect);
 
         case 'stakeFalls':
-            return knockDownBestStake(run);
+        {
+            const fell = knockDownBestStake(run); // the same words either way
+            return { text: fell, plain: fell };
+        }
 
         case 'hideEvidence':
             today.hideCards += effect.cards;
-            return fillWords('hideEvidence', effect.cards);
+            return bothWords('hideEvidence', effect.cards);
 
         case 'rumour':
             today.rumours += effect.prisoners;
-            return fillWords('rumour', effect.prisoners);
+            return bothWords('rumour', effect.prisoners);
 
         case 'siegeChips':
             today.siegeSteps.push({ name: 'Tribute', description: who, effect: { chips: effect.chips }, isNews: true });
-            return fillWords('siegeChips', effect.chips);
+            return bothWords('siegeChips', effect.chips);
 
         case 'siegeMult':
             today.siegeSteps.push({ name: 'Stolen gold', description: who, effect: { addMult: effect.mult }, isNews: true });
-            return fillWords('siegeMult', effect.mult);
+            return bothWords('siegeMult', effect.mult);
 
         default:
-            return `(Unknown effect "${effect.kind}".)`;
+        {
+            const unknown = `(Unknown effect "${effect.kind}".)`;
+            return { text: unknown, plain: unknown };
+        }
     }
 }
 
@@ -222,7 +232,7 @@ function applyGrip (run, effect)
         run.laterGrip.push({ day: run.day + extra, amount: effect.amount, text: effect.laterText });
     }
 
-    return days > 1 ? fillWords('gripDays', effect.amount) : fillWords('grip', effect.amount);
+    return days > 1 ? bothWords('gripDays', effect.amount) : bothWords('grip', effect.amount);
 }
 
 // Adds to the run's Grip, kept between 0 and the max in court.json.
@@ -263,6 +273,17 @@ function fillWords (name, number)
 {
     const signed = number > 0 ? `+${number}` : String(number);
     return data.effectWords[name].split('{n}').join(signed);
+}
+
+// The words for an effect both ways: 'text' with the number (effectWords), and 'plain'
+// without it (plainWords, for SHOW NUMBERS OFF). A plain entry with 'up' and 'down' picks
+// one by the number's sign.
+function bothWords (name, number)
+{
+    const plain = data.plainWords[name];
+    const plainText = typeof plain === 'string' ? plain : (number > 0 ? plain.up : plain.down);
+
+    return { text: fillWords(name, number), plain: plainText };
 }
 
 // ---------------------------------------------------------------- Reading today's effects

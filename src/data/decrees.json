@@ -13,6 +13,8 @@
       "id": "red_wax",
       "kind": "tell",
       "text": "Royal letters use red wax. Any other colour is fake.",
+      "short": "Red wax only.",
+      "picture": { "right": "letter", "wrong": "letter_green" },
       "lines": [
         { "types": "all", "obey": "A royal letter with red wax.", "break": "A royal letter with green wax.", "object": "letter", "breakObject": "letter_green" },
         { "types": "all", "odd": true, "obey": "An order to open the gates at night. Red wax.", "break": "An order to open the gates at night. Black wax.", "object": "letter", "breakObject": "letter_black" },
@@ -27,6 +29,8 @@
       "id": "sultan_monogram",
       "kind": "tell",
       "text": "Coins with the Sultan's mark mean treason.",
+      "short": "The Sultan's coin means treason.",
+      "picture": { "right": "coin_copper", "wrong": "sultan_coin" },
       "lines": [
         { "types": "all", "obey": "A purse of plain local coins.", "break": "A purse of coins with the Sultan's mark.", "object": "purse", "breakObject": "sultan_coin" },
         { "types": "all", "except": [ "priest" ], "odd": true, "obey": "A big purse of Hungarian gold. Too much!", "break": "A big purse of gold with the Sultan's mark.", "object": "purse", "breakObject": "sultan_coin" },
@@ -39,6 +43,8 @@
       "id": "saxon_toll",
       "kind": "tell",
       "text": "Saxon goods need a Brasov toll mark. No mark means smuggling.",
+      "short": "Saxon goods need the toll mark.",
+      "picture": { "right": "toll_tag", "wrong": "toll_tag_blank" },
       "lines": [
         { "types": [ "saxon_merchant" ], "obey": "Salt wagons with the Brasov toll mark.", "break": "Salt wagons with no toll mark.", "object": "toll_tag", "breakObject": "toll_tag_blank" },
         { "types": [ "saxon_merchant" ], "odd": true, "obey": "Barrels of gunpowder with the Brasov toll mark.", "break": "Barrels of gunpowder with no toll mark.", "object": "toll_tag", "breakObject": "toll_tag_blank" },
@@ -49,6 +55,8 @@
       "id": "boyar_ring",
       "kind": "tell",
       "text": "Nobles wear rings with their own family crest.",
+      "short": "Nobles wear their own crest.",
+      "picture": { "right": "ring", "wrong": "ring_other" },
       "lines": [
         { "types": [ "boyar" ], "obey": "A gold ring with his own family crest.", "break": "A gold ring with another family's crest.", "object": "ring", "breakObject": "ring_other" },
         { "types": [ "boyar" ], "odd": true, "obey": "A ring with his own crest. Covered in blood.", "break": "A ring with another family's crest. Covered in blood.", "object": "ring", "breakObject": "ring_other" }
@@ -58,6 +66,8 @@
       "id": "priest_gold",
       "kind": "tell",
       "text": "Priests carry no gold.",
+      "short": "Priests carry no gold.",
+      "picture": { "right": "coin_copper", "wrong": "coin" },
       "lines": [
         { "types": [ "priest" ], "obey": "Money for the poor, all copper coins.", "break": "Money for the poor. Some gold coins.", "object": "coin_copper", "breakObject": "coin" },
         { "types": [ "priest" ], "odd": true, "obey": "A heavy silver cross with red stones.", "break": "A heavy gold cross with red stones.", "object": "rosary_silver", "breakObject": "rosary" },
@@ -68,6 +78,8 @@
       "id": "second_hand",
       "kind": "tell",
       "text": "A letter has one handwriting. Two means a fake.",
+      "short": "One handwriting per letter.",
+      "picture": { "right": "page_one_hand", "wrong": "page_two_hands" },
       "lines": [
         { "types": "all", "obey": "A letter home in one handwriting.", "break": "A letter home in two handwritings.", "object": "letter" },
         { "types": [ "spy" ], "odd": true, "obey": "Notes on the city walls. One handwriting.", "break": "Notes on the city walls. Two handwritings.", "object": "scroll" },
@@ -80,6 +92,8 @@
       "id": "southern_pass",
       "kind": "tell",
       "text": "Southerners need a pass signed by you.",
+      "short": "Southerners need your seal.",
+      "picture": { "right": "pass", "wrong": "pass_unsigned" },
       "lines": [
         { "types": [ "ottoman_envoy" ], "obey": "A river pass, signed by you.", "break": "A river pass, signed by a Turkish lord.", "object": "pass", "breakObject": "pass_forged" },
         { "types": [ "spy", "beggar", "thief", "pretenders_man" ], "odd": true, "obey": "Dusty boots from the south. A pass signed by you.", "break": "Dusty boots from the south. No pass.", "object": "pass", "breakObject": "boots" },
@@ -90,11 +104,14 @@
       "id": "dragon_token",
       "kind": "sworn",
       "text": "A dragon token marks your loyal man. Staking him is like killing an innocent.",
+      "short": "A dragon token: your man. Never stake him.",
+      "picture": { "right": "dragon_token", "wrong": "stake_icon" },
       "lines": [
         { "types": "all", "obey": "A dragon token on a leather cord.", "object": "dragon_token" },
         { "types": "all", "obey": "A dragon token sewn in his collar.", "object": "dragon_token" }
       ]
     }
   ],
+  "_short": "'short' is the one short line beside the decree's picture in the RULEBOOK. 'picture' shows the rule: the object that is 'right' (with a tick) and the one that is 'wrong' (with a cross), from evidenceObjects.json.",
   "_object": "Each line names the 'object' that lies on the desk for it (see src/data/evidenceObjects.json). 'breakObject' is the object for the break version when it looks different (a green-wax letter, a Sultan's coin)."
 }
