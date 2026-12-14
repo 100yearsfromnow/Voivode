@@ -30,6 +30,7 @@ import comboData from '../data/combos.json';
 import armyData from '../data/armies.json';
 import siegeRules from '../data/siege.json';
 import courtRules from '../data/court.json';
+import { tonightsResolve, resolveLabel, siegeStepsToday } from '../consequences/consequences.js';
 
 // Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
 const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -68,6 +69,10 @@ export class SiegeScene extends Phaser.Scene
         this.verdicts = data.verdicts;
         this.army = armyData.armies[this.run.day - 1];
 
+        // The score needed tonight. Today's news (spared prisoners coming back) can raise
+        // or lower the army's usual Resolve; see src/consequences/consequences.js.
+        this.resolve = tonightsResolve(this.run, this.army);
+
         // The number images that change during the count-ups, so the old one can be swapped out.
         this.numbers = {};
     }
@@ -78,14 +83,15 @@ export class SiegeScene extends Phaser.Scene
 
         addPixelText(this, 135, LAYOUT.titleY, 'SIEGE', palette.red, 3);
         addPixelText(this, 135, LAYOUT.armyY, `DAY ${this.run.day}: ${this.army.name}`, palette.bone, 1);
-        addPixelText(this, 135, LAYOUT.resolveY, `RESOLVE ${this.army.resolve}`, palette.fire, 1);
+        addPixelText(this, 135, LAYOUT.resolveY, resolveLabel(this.run, this.army), palette.fire, 1);
 
         this.createScoreBoxes();
         this.createBar();
 
         // Work out the whole siege first, then play it back step by step.
         // Relics Vlad owns can add Chips or Mult, or change how rotting stakes score.
-        this.plan = scoreSiege(this.run.stakes, this.verdicts, comboData.combos, siegeRules, ownedRelics(this.run));
+        // Today's news can add Chips or Mult too (a Saxon's tribute, a thief stealing for you).
+        this.plan = scoreSiege(this.run.stakes, this.verdicts, comboData.combos, siegeRules, ownedRelics(this.run), siegeStepsToday(this.run));
         this.playSiege();
     }
 
@@ -184,7 +190,7 @@ export class SiegeScene extends Phaser.Scene
         this.bar.setOrigin(0, 0.5);
 
         addPixelText(this, left, LAYOUT.barY + 13, '0', palette.bone, 1).setOrigin(0, 0.5);
-        addPixelText(this, left + LAYOUT.barWidth, LAYOUT.barY + 13, String(this.army.resolve), palette.bone, 1).setOrigin(1, 0.5);
+        addPixelText(this, left + LAYOUT.barWidth, LAYOUT.barY + 13, String(this.resolve), palette.bone, 1).setOrigin(1, 0.5);
     }
 
     showScore (value)
@@ -195,7 +201,7 @@ export class SiegeScene extends Phaser.Scene
     // Fills the bar to match `score`. It turns gold once the Resolve is beaten.
     drawBar (score)
     {
-        const fraction = Math.min(1, score / this.army.resolve);
+        const fraction = Math.min(1, score / this.resolve);
 
         // Whole pixels only, to keep the pixel-art look.
         this.bar.setSize(Math.round(LAYOUT.barWidth * fraction), 10);
@@ -266,12 +272,23 @@ export class SiegeScene extends Phaser.Scene
         addPixelText(this, 250, y, `+${step.value}`, palette.gold, 1).setOrigin(1, 0.5);
     }
 
-    // Step 2: one combo (or scoring relic) as a banner across the middle, then its effect on
-    // Chips and Mult. Combos get a gold banner, relics a bone-coloured one.
+    // Step 2: one combo (or scoring relic, or bonus from today's news) as a banner across the
+    // middle, then its effect on Chips and Mult. Combos get a gold banner, relics a
+    // bone-coloured one, news bonuses an orange one.
     async showCombo (step)
     {
         const combo = step.combo;
-        const color = combo.isRelic ? palette.bone : palette.gold;
+        let color = palette.gold;
+
+        if (combo.isRelic)
+        {
+            color = palette.bone;
+        }
+        else if (combo.isNews)
+        {
+            color = palette.fire;
+        }
+
 
         const box = this.add.rectangle(135, LAYOUT.bannerY, 254, 56, toNumber(color));
         box.setStrokeStyle(2, toNumber(palette.blood));
@@ -285,7 +302,7 @@ export class SiegeScene extends Phaser.Scene
 
         this.showChips(step.chipsAfter);
         this.showMult(step.multAfter);
-        if (!combo.isRelic)
+        if (!combo.isRelic && !combo.isNews)
         {
             this.rememberBestCombo(combo, step.gain);
         }
@@ -362,7 +379,7 @@ export class SiegeScene extends Phaser.Scene
     // Step 5: win or lose.
     finishSiege ()
     {
-        const won = this.plan.score >= this.army.resolve;
+        const won = this.plan.score >= this.resolve;
 
         if (!won)
         {
@@ -372,7 +389,7 @@ export class SiegeScene extends Phaser.Scene
 
         // Loyalty from combos, plus the bonus for a crushing win.
         let loyaltyChange = this.plan.loyaltyFromCombos;
-        const crushing = this.plan.score >= this.army.resolve * siegeRules.bonusAt;
+        const crushing = this.plan.score >= this.resolve * siegeRules.bonusAt;
 
         if (crushing)
         {

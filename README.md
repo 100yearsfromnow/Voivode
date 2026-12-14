@@ -20,6 +20,7 @@ A greybox (plain boxes and pixel text, no art yet):
 2. **Court:** five prisoners a day. Read the plea and the evidence (tap a card to enlarge it), then drag the red seal (spare) or the black seal (impale) onto the warrant before the hourglass runs out. Watch for tells in guilty evidence: a seal in the wrong colour (honest seals are red), a letter in a second hand, or the Sultan's monogram. Loyalty drops if you impale an innocent or run out of time; at 0 the boyars revolt.
 3. **The hill:** every prisoner you impale becomes a stake. The thin strip at the top of the court shows one mark per standing stake (pale = fresh, brown = rotting). Below the loyalty pips you can see tonight's army and its Resolve, the score you need to beat it.
 4. **Siege:** at the end of each day the stakes score their Chips one by one (100% at their first siege, 50% at their second, then they fall). Combos from the order of the day's verdicts show as banners, the Mult slams on, and the score fills a bar against the army's Resolve. Win and the next day starts (score 2x the Resolve for +1 loyalty). Lose and the run ends with a summary card. Beat all 12 armies to win the reign.
+5. **Consequences:** every prisoner you spare (or let go when time runs out) goes in a ledger. Spared guilty prisoners come back 1 or 2 days later to betray you; spared innocents come back to repay you half of the time. Each return shows as a NEWS card at dawn, before the first prisoner. Changes to tonight's Resolve show next to the army in the court and the siege.
 
 Where to change things (no code needed):
 
@@ -28,6 +29,7 @@ Where to change things (no code needed):
 - `src/data/combos.json`: the combos, what triggers them and what they give
 - `src/data/armies.json`: the 12 armies and their Resolve
 - `src/data/siege.json`: stake rot, starting Mult, the win bonus and animation speed
+- `src/data/consequences.json`: what spared prisoners do when they come back, the chances and the delay
 
 ## Run it on your own computer
 

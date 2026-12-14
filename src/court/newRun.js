@@ -16,6 +16,15 @@ export function newRun ()
         // Relics Vlad wears, as ids from src/data/relics.json, in ring order (at most 5).
         relics: [],
 
+        // Consequences (src/consequences/consequences.js):
+        ledger: [],        // every spared prisoner: type, guilty or innocent, day spared, when they return
+        today: null,       // what today's news changed (Resolve, hidden cards, rumours, siege bonuses)
+        laterLoyalty: [],  // loyalty changes still to come at later dawns
+
+        // Cards shown at dawn before the first prisoner: { title, text }.
+        // Other parts of the game can push cards here; the court shows them after the NEWS.
+        dawnCards: [],
+
         // Numbers for the summary card at the end of the run.
         stats: {
             impaled: 0,          // prisoners impaled in total
