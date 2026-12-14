@@ -8,13 +8,14 @@
 // The pretend player ("a decent player on a first try"):
 //   - takes THINK_SECONDS to judge each prisoner (the sun only moves while judging)
 //   - impales every valuable prisoner (worth VALUABLE or more), guilty or not
-//   - spares the cheap ones, but reads their evidence first: spots a guilty prisoner's
+//   - fines the cheap ones (they pay gold and walk free), but reads their evidence first: spots a guilty prisoner's
 //     broken rule SPOT_CHANCE of the time (always, with the Golden Cup), and wrongly thinks
 //     an innocent is guilty FALSE_ALARM of the time. A cheap one who looks guilty is jailed
 //     while cells last, then impaled.
-//   - never spares 2 in a row (that costs Grip): the second one is impaled instead
-//   - never impales someone carrying a dragon token
-//   - takes the first relic offered while a ring is free
+//   - never fines 2 in a row (a fine counts as a spare, and 2 in a row cost Grip): the
+//     second one is impaled instead
+//   - never impales someone carrying a dragon token (spares them)
+//   - at THE FEAST, buys the dearest relic it can afford while a ring is free; never rerolls
 //
 // It prints, for each day: how many reigns got there, how many beat that night's army,
 // and how the others ended (the army broke through, or the nobles overthrew Vlad).
@@ -36,17 +37,32 @@ const load = (path) => vite.ssrLoadModule(path);
 
 const { newRun, makeStake } = await load('/src/court/newRun.js');
 const { makePrisoner, countsAsInnocent } = await load('/src/court/makePrisoner.js');
-const { gripForVerdict, clampGrip } = await load('/src/court/grip.js');
+const { gripForVerdict, changeGripBy } = await load('/src/court/grip.js');
+const { fineFor, goldAfterSiege } = await load('/src/gold/gold.js');
+const { newFeast, priceOf, canAfford, buy } = await load('/src/feast/feast.js');
 const { readDawnNews, recordSpare, tonightsResolve, siegeStepsToday, hiddenCardsToday } = await load('/src/consequences/consequences.js');
 const { scoreSiege, rotStakes } = await load('/src/siege/scoreSiege.js');
 const { gripAfterSiege } = await load('/src/siege/siegeGrip.js');
-const { ownedRelics, ownedEffects, sumOfEffects, pickOffer, ringsAreFull } = await load('/src/relics/relics.js');
+const { ownedRelics, ownedEffects, sumOfEffects, ringsAreFull } = await load('/src/relics/relics.js');
 const prisonerData = (await load('/src/data/prisoners.json')).default;
 const rules = (await load('/src/data/court.json')).default;
 const armies = (await load('/src/data/armies.json')).default.armies;
 const comboData = (await load('/src/data/combos.json')).default;
 const siegeRules = (await load('/src/data/siege.json')).default;
 await vite.close();
+
+// The Bloodlust streak after a verdict: an impaling adds 1; a spare, fine or jail ends it;
+// the prisoner sent away at sunset leaves it as it was. (A stand-in until the Bloodlust
+// code is merged; then this calls src/court/bloodlust.js.)
+function bloodlustAfter (streak, verdict)
+{
+    if (verdict === 'impale')
+    {
+        return (streak ?? 0) + 1;
+    }
+
+    return verdict === 'sunset' ? (streak ?? 0) : 0;
+}
 
 // A random number between low and high.
 function between (low, high)
@@ -90,9 +106,9 @@ function choose (run, prisoner, day)
         return day.cellsUsed < rules.jailCellsPerDay ? 'jail' : 'impale';
     }
 
-    // Cheap ones who look innocent are spared, but never 2 in a row (Vlad would look weak).
+    // Cheap ones who look innocent are fined, but never 2 in a row (Vlad would look weak).
     const secondSpare = (day.spareRun + 1) % rules.grip.sparedInARow === 0;
-    return secondSpare ? 'impale' : 'spare';
+    return secondSpare ? 'impale' : 'fine';
 }
 
 // ---------------------------------------------------------------- One day
@@ -116,11 +132,17 @@ function playCourt (run, day)
 
         const grip = gripForVerdict(day.spareRun, verdict, innocent);
         day.spareRun = grip.spareRun;
-        run.grip = clampGrip(run.grip + grip.change);
+        run.grip = changeGripBy(run, run.grip, grip.change);
+        run.bloodlust = bloodlustAfter(run.bloodlust, verdict);
 
         if (verdict === 'spare' || verdict === 'sunset')
         {
             recordSpare(run, prisoner, run.day, verdict === 'sunset');
+        }
+        else if (verdict === 'fine')
+        {
+            run.gold += fineFor(prisoner);
+            recordSpare(run, prisoner, run.day, false, true);
         }
         else if (verdict === 'jail')
         {
@@ -147,26 +169,30 @@ function playSiege (run, day)
 {
     const army = armies[run.day - 1];
     const resolve = tonightsResolve(run, army);
-    const plan = scoreSiege(run.stakes, day.verdicts, comboData.combos, siegeRules, ownedRelics(run), siegeStepsToday(run));
+    const plan = scoreSiege(run.stakes, day.verdicts, comboData.combos, siegeRules, ownedRelics(run), siegeStepsToday(run), run.bloodlust);
 
     if (plan.score < resolve)
     {
         return 'army';
     }
 
-    run.grip = clampGrip(run.grip + gripAfterSiege(plan, resolve, run).change);
+    run.grip = changeGripBy(run, run.grip, gripAfterSiege(plan, resolve, run).change);
     run.stakes = rotStakes(run.stakes, siegeRules.rot);
+    goldAfterSiege(run); // interest, and the Tax Collector
 
     if (run.grip <= 0)
     {
         return 'grip';
     }
 
-    // A relic: the first one offered, while a ring is free.
-    const offer = pickOffer(run);
-    if (offer.length > 0 && !ringsAreFull(run))
+    // THE FEAST: the dearest relic on the table that Vlad can afford, while a ring is free.
+    const feast = newFeast(run);
+    const affordable = feast.wares.filter((relic) => canAfford(run, relic));
+    affordable.sort((a, b) => priceOf(b) - priceOf(a));
+
+    if (affordable.length > 0 && !ringsAreFull(run))
     {
-        run.relics.push(offer[0].id);
+        buy(run, feast, affordable[0]);
     }
 
     return 'won';
@@ -185,6 +211,10 @@ function playReign ()
         {
             return { lastDay: run.day, ending: 'grip' };
         }
+
+        // For the GOLD and RINGS columns: what Vlad holds at the start of the day.
+        goldAtDawn[run.day] += run.gold;
+        ringsAtDawn[run.day] += run.relics.length;
 
         const day = { verdicts: [], spareRun: 0, cellsUsed: 0 };
 
@@ -208,6 +238,8 @@ function playReign ()
 const reached = new Array(armies.length + 2).fill(0); // reached[d]: reigns that started day d
 const lostToArmy = new Array(armies.length + 2).fill(0);
 const lostToGrip = new Array(armies.length + 2).fill(0);
+const goldAtDawn = new Array(armies.length + 2).fill(0);  // gold held at dawn, added up over all reigns
+const ringsAtDawn = new Array(armies.length + 2).fill(0); // relics worn at dawn, added up
 
 for (let i = 0; i < REIGNS; i++)
 {
@@ -227,10 +259,11 @@ for (let i = 0; i < REIGNS; i++)
     }
 }
 
+const average = (total, count) => (count === 0 ? '-' : (total / count).toFixed(1));
 const percent = (part, whole) => (whole === 0 ? '   -' : `${Math.round(100 * part / whole)}%`.padStart(4));
 
 console.log(`${REIGNS} reigns. "Won" = beat that night's army, out of the reigns that reached the day.`);
-console.log('DAY  STRENGTH  REACHED  WON   ARMY  OVERTHROWN');
+console.log('DAY  STRENGTH  REACHED  WON   ARMY  OVERTHROWN  GOLD  RINGS   (GOLD, RINGS: average at dawn)');
 
 armies.forEach((army, index) =>
 {
@@ -243,7 +276,9 @@ armies.forEach((army, index) =>
         percent(reached[d], REIGNS).padStart(8),
         percent(won, reached[d]).padStart(5),
         String(lostToArmy[d]).padStart(6),
-        String(lostToGrip[d]).padStart(11)
+        String(lostToGrip[d]).padStart(11),
+        average(goldAtDawn[d], reached[d]).padStart(5),
+        average(ringsAtDawn[d], reached[d]).padStart(6)
     );
 });
 

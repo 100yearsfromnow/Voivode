@@ -1,0 +1,20 @@
+{
+  "_about": "GOLD: Vlad's treasury. Prisoners pay it when fined (each type's 'fine' in prisoners.json), and Vlad spends it at THE FEAST after each siege won. Change the numbers here to tune it; no code changes needed.",
+  "_start": "Gold at the start of a new reign.",
+  "start": 0,
+  "_interest": "After each siege won: +1 gold for every 'per' gold Vlad is holding, at most 'max'. Paid before the Feast, so it can be spent there.",
+  "interest": { "per": 5, "max": 5 },
+  "_feast": "THE FEAST, after each siege won: 'forSale' relics are laid on the table (never one Vlad already wears). REROLL lays out new ones: it costs 'rerollStart' gold the first time at each Feast, then 'rerollStep' more each time after that.",
+  "feast": {
+    "forSale": 4,
+    "rerollStart": 2,
+    "rerollStep": 1
+  },
+  "_rarity": "Each relic in relics.json has a 'rarity'. 'price' is what it costs at the Feast in gold. 'weight' is how often it is laid out: a relic with weight 4 shows up 4 times as often as one with weight 1.",
+  "rarity": {
+    "common": { "price": 4, "weight": 4 },
+    "uncommon": { "price": 6, "weight": 3 },
+    "rare": { "price": 8, "weight": 2 },
+    "legendary": { "price": 10, "weight": 1 }
+  }
+}

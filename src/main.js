@@ -4,6 +4,7 @@ import { TitleScene } from './scenes/TitleScene.js';
 import { StoryScene } from './scenes/StoryScene.js';
 import { CourtScene } from './scenes/CourtScene.js';
 import { SiegeScene } from './scenes/SiegeScene.js';
+import { FeastScene } from './scenes/FeastScene.js';
 import palette from './data/palette.json';
 
 // The size of the game in game pixels. Every scene lays itself out inside this.
@@ -27,7 +28,7 @@ const game = new Phaser.Game({
     },
 
     // The first scene in the list starts first.
-    scene: [ TitleScene, StoryScene, CourtScene, SiegeScene ]
+    scene: [ TitleScene, StoryScene, CourtScene, SiegeScene, FeastScene ]
 });
 
 // Makes every game pixel exactly the same size on screen: a square of 1, 2, 3... real screen

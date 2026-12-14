@@ -3,6 +3,7 @@
 // nobles revolt.
 import { recordSpare } from '../../consequences/consequences.js';
 import { gripForVerdict, gripWords } from '../../court/grip.js';
+import { fineFor } from '../../gold/gold.js';
 import { countsAsInnocent } from '../../court/makePrisoner.js';
 import { makeStake } from '../../court/newRun.js';
 import { addButton } from '../../ui/button.js';
@@ -12,7 +13,7 @@ import rules from '../../data/court.json';
 import palette from '../../data/palette.json';
 import { dripOnNewStake } from './courtBlood.js';
 import { closeCard } from './evidenceCards.js';
-import { drawHill } from './hillStrip.js';
+import { drawHill, drawGold } from './hillStrip.js';
 import { DEPTH } from './layout.js';
 import { nextPrisoner } from './prisonerPanel.js';
 import { drawQuestionButton } from './question.js';
@@ -20,7 +21,7 @@ import { closeRulebook } from './rulebook.js';
 import { drawJailPot } from './seals.js';
 
 // Applies the verdict to grip, then reveals the truth.
-//   verdict: 'spare', 'impale', 'jail' or 'sunset' (sent away when the sun set)
+//   verdict: 'spare', 'fine', 'impale', 'jail' or 'sunset' (sent away when the sun set)
 export function giveVerdict (scene, verdict)
 {
     scene.state = 'waiting';
@@ -35,15 +36,28 @@ export function giveVerdict (scene, verdict)
     const innocent = countsAsInnocent(prisoner);
     scene.verdicts.push({ verdict: verdict, type: prisoner.type, guilty: !innocent });
 
-    // Grip (src/court/grip.js): every 2 spared in a row, or an innocent impaled, costs Grip.
+    // Grip (src/court/grip.js): every 2 spared in a row (a fine counts as a spare), or an
+    // innocent impaled, costs Grip.
     const grip = gripForVerdict(scene.spareRun, verdict, innocent);
     scene.spareRun = grip.spareRun;
     scene.changeGrip(grip.change);
     const gripNote = grip.reason ? gripWords(grip.reason, grip.change) : null;
 
+    let note = null; // an extra line on the GUILTY / INNOCENT panel (see showTruth)
+
     if (verdict === 'spare')
     {
         recordSpare(scene.run, prisoner, scene.day, false);
+    }
+    else if (verdict === 'fine')
+    {
+        // They pay their fine in gold and walk free. They go in the ledger like a spared
+        // prisoner (a guilty one can come back to betray), but are marked as fined.
+        const paid = fineFor(prisoner);
+        scene.run.gold += paid;
+        drawGold(scene);
+        recordSpare(scene.run, prisoner, scene.day, false, true);
+        note = `Fined. +${paid} GOLD.`;
     }
     else if (verdict === 'sunset')
     {
@@ -72,16 +86,17 @@ export function giveVerdict (scene, verdict)
         }
     }
 
-    showTruth(scene, prisoner, verdict, gripNote);
+    showTruth(scene, prisoner, verdict, gripNote, note);
 }
 
 // Shows GUILTY or INNOCENT (and the secret, if any) for a moment, then moves on.
 // At sunset and after jailing, a line above says what happened to the prisoner.
 // `gripNote` is a red line below, when the verdict cost Grip (e.g. "-1 GRIP. You look weak.").
-export function showTruth (scene, prisoner, verdict, gripNote = null)
+// `extraNote` replaces the line above, e.g. "Fined. +5 GOLD." after a fine.
+export function showTruth (scene, prisoner, verdict, gripNote = null, extraNote = null)
 {
     const notes = { sunset: 'The sun sets. Sent away.', jail: 'Jailed. Gone for good.' };
-    const note = notes[verdict];
+    const note = extraNote ?? notes[verdict];
 
     const parts = [];
 

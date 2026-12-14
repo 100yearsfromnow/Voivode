@@ -4,7 +4,7 @@
 //   - jump to any day (the hill, relics and grip carry over)
 //   - give or take away any relic
 //   - show whether the current prisoner is guilty
-//   - set Grip
+//   - set Grip, and add gold
 //   - turn the verdict animations off
 //   - make the sun set now (skip to the end of the day)
 //   - make any spared prisoner come back now, as a betrayal or a repayment (EVENTS page)
@@ -121,7 +121,14 @@ export function drawDebugMenu (court)
         court.changeGrip(1);
         redraw();
     }, 1));
-    parts.push(addPixelText(scene, 267, 112, `MAX ${courtRules.grip.max}`, palette.brass, 1));
+    parts.push(addPixelText(scene, 222, 112, `MAX ${courtRules.grip.max}`, palette.brass, 1));
+
+    // Gold: +5 each tap, for testing fines and THE FEAST.
+    parts.push(addButton(scene, 303, 112, `GOLD ${court.run.gold} +5`, () =>
+    {
+        court.changeGold(5);
+        redraw();
+    }, 1));
 
     // The current prisoner's truth, and a switch to show it on every prisoner.
     const truth = court.prisoner ? (court.prisoner.guilty ? 'GUILTY' : 'INNOCENT') : '-';
@@ -150,21 +157,27 @@ export function drawDebugMenu (court)
     // Relics: tap one to give it, tap an owned one (gold) to take it away.
     parts.push(addPixelText(scene, 180, 243, 'RELICS: TAP TO GIVE OR TAKE', palette.brass, 1));
 
+    // Two columns, so all the relics fit: the first half on the left, the rest on the right.
+    const perColumn = Math.ceil(relicData.relics.length / 2);
+
     relicData.relics.forEach((relic, index) =>
     {
         const owned = court.run.relics.includes(relic.id);
-        parts.push(addRelicRow(scene, 275 + index * 32, relic, owned, () =>
+        const x = index < perColumn ? 98 : 262;
+        const y = 265 + (index % perColumn) * 31;
+
+        parts.push(addRelicRow(scene, x, y, relic, owned, () =>
         {
             court.toggleRelic(relic.id);
             redraw();
         }));
     });
 
-    parts.push(addPixelText(scene, 180, 469, `RINGS ${court.run.relics.length}/${relicData.slots}`, palette.bone, 1));
+    parts.push(addPixelText(scene, 180, 461, `RINGS ${court.run.relics.length}/${relicData.slots}`, palette.bone, 1));
 
     if (court.run.relics.length >= relicData.slots)
     {
-        parts.push(addPixelText(scene, 180, 488, 'Rings full: take one away first', palette.fire, 1));
+        parts.push(addPixelText(scene, 180, 480, 'Rings full: take one away first', palette.fire, 1));
     }
 
     // The sun sets as soon as the menu closes: the prisoner at the desk is sent away
@@ -214,21 +227,16 @@ function addEventsPage (court, parts, redraw)
     }));
 }
 
-// One tappable relic row in the menu: gold with OWNED if Vlad wears it, plain if not.
-function addRelicRow (scene, y, relic, owned, onTap)
+// One tappable relic box in the menu, centred on (x, y): red with gold words if Vlad
+// wears it, plain if not.
+function addRelicRow (scene, x, y, relic, owned, onTap)
 {
-    const box = scene.add.rectangle(180, y, 320, 27, toNumber(owned ? palette.blood : palette.earth));
+    const box = scene.add.rectangle(x, y, 160, 27, toNumber(owned ? palette.blood : palette.earth));
     box.setStrokeStyle(1, toNumber(owned ? palette.gold : palette.brass));
     box.setInteractive();
     box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap);
 
-    const name = addPixelText(scene, 29, y, relic.name, owned ? palette.gold : palette.bone, 1).setOrigin(0, 0.5);
-    const row = scene.add.container(0, 0, [ box, name ]);
+    const name = addPixelText(scene, x, y, relic.name, owned ? palette.gold : palette.bone, 1);
 
-    if (owned)
-    {
-        row.add(addPixelText(scene, 331, y, 'OWNED', palette.gold, 1).setOrigin(1, 0.5));
-    }
-
-    return row;
+    return scene.add.container(0, 0, [ box, name ]);
 }

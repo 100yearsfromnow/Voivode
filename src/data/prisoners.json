@@ -2,6 +2,7 @@
   "_about": "Prisoner types for the court. 'plainEvidence' is everyday evidence that touches no decree: it is always innocent. The evidence that matters (seals, coins, letters, passes...) comes from the decrees in decrees.json, which decide what is guilty.",
   "_secretsNote": "The secrets are a first guess written by Claude; the spec did not define them. Rewrite freely.",
   "_chips": "'chips' is what the prisoner is worth: the Chips their stake scores at the siege (guilty or innocent). Higher rank, higher worth. The player sees it as WORTH on the prisoner's panel.",
+  "_fine": "'fine' is the gold the prisoner pays when Vlad presses the FINE seal (gold wax) instead of impaling them. A fined prisoner walks free: no stake, and they go in the ledger like a spared one.",
   "_art": "Optional 'art' on a type: the pictures (from public/assets, made by npm run art) used for each pose. 'waiting' while being judged, 'walking' when coming in or spared, 'impaled' when the stake hits, 'jailed' behind the bars. Types without 'art' are drawn as a plain box figure.",
   "_answers": "What the prisoner says when Vlad asks a QUESTION (one answer each). A guilty prisoner gives the 'guilty' answer, which has a small slip that hints at the crime. An innocent prisoner gives the plain 'innocent' answer.",
   "types": [
@@ -9,6 +10,7 @@
       "id": "beggar",
       "name": "Beggar",
       "chips": 5,
+      "fine": 1,
       "pleas": [
         "Mercy, lord! I only begged for bread.",
         "I have not eaten in three days.",
@@ -33,6 +35,7 @@
       "id": "thief",
       "name": "Thief",
       "chips": 10,
+      "fine": 2,
       "pleas": [
         "I found the purse on the road! I swear!",
         "The merchant lies. He owes me money.",
@@ -57,6 +60,7 @@
       "id": "saxon_merchant",
       "name": "Saxon merchant",
       "chips": 25,
+      "fine": 6,
       "pleas": [
         "I pay all my tolls, lord.",
         "Brasov is your friend. Let me go home.",
@@ -81,6 +85,7 @@
       "id": "boyar",
       "name": "Noble",
       "chips": 50,
+      "fine": 5,
       "art": { "waiting": "boyar_kneel", "walking": "boyar_walk", "impaled": "boyar_jolt", "jailed": "boyar_slump" },
       "pleas": [
         "My family served your father, lord.",
@@ -106,6 +111,7 @@
       "id": "spy",
       "name": "Spy",
       "chips": 30,
+      "fine": 3,
       "pleas": [
         "I am a pilgrim, lord. Nothing more.",
         "I counted the walls because I was scared.",
@@ -130,6 +136,7 @@
       "id": "ottoman_envoy",
       "name": "Turkish envoy",
       "chips": 80,
+      "fine": 8,
       "pleas": [
         "Hurt me and the Sultan will strike back.",
         "I bring peace from the Sultan. Nothing else.",
@@ -154,6 +161,7 @@
       "id": "priest",
       "name": "Priest",
       "chips": 100,
+      "fine": 5,
       "pleas": [
         "God sees what you do here, lord.",
         "I hear sins. I keep no other secrets.",
@@ -178,6 +186,7 @@
       "id": "pretenders_man",
       "name": "Rebel's man",
       "chips": 60,
+      "fine": 4,
       "pleas": [
         "I serve no one but you, lord.",
         "Dan's men burned my farm. Why serve him?",

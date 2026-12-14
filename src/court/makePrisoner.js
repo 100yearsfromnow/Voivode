@@ -203,7 +203,7 @@ function hideSomeCards (evidence, count)
 }
 
 // Returns a new prisoner for `day`:
-//   { type, name, chips, plea, answer, evidence: [text...], tellIndex, guilty, sworn, secret }
+//   { type, name, chips, fine, plea, answer, evidence: [text...], tellIndex, guilty, sworn, secret }
 // `answer` is what they say if Vlad asks a QUESTION: the guilty or innocent answer from prisoners.json.
 // `tellIndex` is which evidence card breaks a decree (null if innocent): the Golden Cup relic uses it.
 // `sworn` is true if the prisoner carries a dragon token: impaling them counts as impaling an innocent.
@@ -224,6 +224,7 @@ export function makePrisoner (prisonerData, rules, day, hideCards = 0)
         type: type.id,       // e.g. 'boyar': combos in combos.json look for these ids
         name: type.name,
         chips: type.chips,
+        fine: type.fine ?? 0,
         plea: pickOne(type.pleas),
         answer: guilty ? type.answers.guilty : type.answers.innocent,
         evidence: evidence.cards,

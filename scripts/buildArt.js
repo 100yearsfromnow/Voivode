@@ -12,7 +12,9 @@
 //   3. Each image is shrunk to its size in the 360x640 game. Every game pixel is the
 //      average of the square of source pixels it covers, and is either fully solid
 //      or fully see-through, so there are no soft or blurry edges.
-//   4. Every pixel is snapped to the nearest colour of the art palette.
+//   4. Recolours (recipe "recolours") make a new image from one already made, by painting
+//      its grey parts in other colours (the gold wax pot is the grey jail pot, in gold).
+//   5. Every pixel is snapped to the nearest colour of the art palette.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -467,6 +469,47 @@ function makeSheet (entry)
     });
 }
 
+// Makes a recoloured copy of an image: every grey pixel (colour weaker than
+// 'maxSaturation', 0..1) that is not near-black is repainted along 'greyTo', a list of
+// palette.json colour names from dark to light, by how bright it was. The coloured parts
+// (like the pot's wooden body) and the dark outline stay as they were.
+function makeRecolour (entry, images)
+{
+    const source = images.find(image => image.name === entry.from);
+
+    if (!source)
+    {
+        throw new Error(`Recolour "${entry.name}": no image called "${entry.from}"`);
+    }
+
+    const picture = crop(source.picture, 0, 0, source.picture.width, source.picture.height);
+    const ramp = entry.greyTo.map(name => hexToRgb(basePalette[name]));
+    const d = picture.data;
+
+    for (let i = 0; i < d.length; i += 4)
+    {
+        if (d[i + 3] === 0) continue;
+
+        const high = Math.max(d[i], d[i + 1], d[i + 2]);
+        const low = Math.min(d[i], d[i + 1], d[i + 2]);
+        const saturation = high === 0 ? 0 : (high - low) / high;
+
+        if (saturation > entry.maxSaturation || high < entry.keepDarkerThan) continue;
+
+        // Brightness 0..1 picks a spot along the ramp; blend the two nearest colours.
+        const spot = (high / 255) * (ramp.length - 1);
+        const below = Math.min(ramp.length - 2, Math.floor(spot));
+        const mix = spot - below;
+
+        for (let c = 0; c < 3; c++)
+        {
+            d[i + c] = Math.round(ramp[below][c] * (1 - mix) + ramp[below + 1][c] * mix);
+        }
+    }
+
+    return { name: entry.name, picture };
+}
+
 // Clears solid pixels that touch at most one other solid pixel: stray specks of
 // paint that would look like dirt next to a drawing.
 function removeLonePixels (picture)
@@ -550,6 +593,8 @@ function main ()
         ...recipe.pictures.map(makePicture),
         ...recipe.sheets.flatMap(makeSheet)
     ];
+
+    (recipe.recolours ?? []).forEach(entry => images.push(makeRecolour(entry, images)));
 
     const palette = buildArtPalette(images.map(image => image.picture));
     const sizes = {};

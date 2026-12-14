@@ -3,9 +3,10 @@
 // The numbers are in src/data/court.json under "grip".
 //
 // Grip goes down in court when Vlad looks weak:
-//   - every 2 prisoners spared in a row (jail and the prisoner sent away at sunset are
+//   - every 2 prisoners spared in a row (a FINE counts as a spare: they still walk free; jail and the prisoner sent away at sunset are
 //     skipped; an impaling breaks the run; each day starts a new run)
 //   - impaling an innocent ("people whisper")
+import { ownedEffects } from '../relics/relics.js';
 import rules from '../data/court.json';
 
 // Keeps a Grip value between 0 and the max.
@@ -14,9 +15,42 @@ export function clampGrip (grip)
     return Math.min(rules.grip.max, Math.max(0, grip));
 }
 
+// The lowest Grip can fall to right now. Usually 0, but the Dread Banner relic ('gripFloor')
+// holds it up while enough stakes stand on the hill.
+export function gripFloor (run)
+{
+    let floor = 0;
+
+    ownedEffects(run, 'gripFloor').forEach((effect) =>
+    {
+        if (run.stakes.length >= effect.stakes)
+        {
+            floor = Math.max(floor, effect.grip);
+        }
+    });
+
+    return floor;
+}
+
+// Grip after a change of `amount` (it can be negative), kept between 0 and the max, and
+// never pushed below the Dread Banner's floor. If Grip is already under the floor, a
+// loss can't take it lower either. Use this for every Grip change in the game.
+//   run: the run (for the relics and the stakes); grip: Grip before the change
+export function changeGripBy (run, grip, amount)
+{
+    const result = clampGrip(grip + amount);
+
+    if (amount < 0)
+    {
+        return Math.max(result, Math.min(grip, gripFloor(run)));
+    }
+
+    return result;
+}
+
 // What one verdict does to Grip.
 //   spareRun: how many prisoners have been spared in a row today, before this verdict
-//   verdict:  'spare', 'sunset', 'impale' or 'jail'
+//   verdict:  'spare', 'fine', 'sunset', 'impale' or 'jail'
 //   innocent: true if the prisoner counts as innocent (see countsAsInnocent)
 // Returns { change, spareRun, reason }:
 //   change:   how much Grip changes (0, or a negative number)
@@ -26,7 +60,8 @@ export function gripForVerdict (spareRun, verdict, innocent)
 {
     const grip = rules.grip;
 
-    if (verdict === 'spare')
+    // A fine is a spare that pays: the prisoner still walks free, so it counts toward looking weak.
+    if (verdict === 'spare' || verdict === 'fine')
     {
         const run = spareRun + 1;
         const weak = run % grip.sparedInARow === 0;

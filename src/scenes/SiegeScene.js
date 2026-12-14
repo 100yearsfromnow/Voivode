@@ -6,22 +6,22 @@
 //   2. each combo the day's verdicts triggered shows as a banner and changes Chips or Mult
 //   3. the Mult slams on with a screen shake: score = Chips x Mult
 //   4. the score fills a bar against the army's Resolve
-//   5. win: the army flees, 3 relics are offered, and the next day starts.
-//      Lose: the run ends with a summary card.
+//   5. win: the army flees, gold is paid (interest, and the Tax Collector's tax), and
+//      Vlad goes to THE FEAST (FeastScene) to buy relics. Lose: the run ends with a summary card.
 //
 // This file runs the siege step by step. The parts it draws have their own files in
 // src/scenes/siege/:
 //   layout.js       where everything sits on the screen, and draw order
 //   scoreBoard.js   the CHIPS and MULT boxes, the SCORE and the bar
 //   comboBanner.js  the banner shown when a combo or relic fires
-//   relicOffer.js   choosing a relic after a won siege
 //   ending.js       the end of a run and the summary card
 //
 // The sums are done in src/siege/scoreSiege.js; this file only shows them.
 // Tunable numbers (rot, bonus, animation speed) are in src/data/siege.json.
 import Phaser from 'phaser';
 import { resolveLabel, tonightsResolve, siegeStepsToday } from '../consequences/consequences.js';
-import { clampGrip } from '../court/grip.js';
+import { changeGripBy } from '../court/grip.js';
+import { goldAfterSiege } from '../gold/gold.js';
 import { ownedRelics } from '../relics/relics.js';
 import { scoreSiege, rotStakes } from '../siege/scoreSiege.js';
 import { gripAfterSiege } from '../siege/siegeGrip.js';
@@ -37,7 +37,6 @@ import siegeRules from '../data/siege.json';
 import { showCombo } from './siege/comboBanner.js';
 import { showEnding } from './siege/ending.js';
 import { LAYOUT, DEPTH, SHADE } from './siege/layout.js';
-import { offerRelics } from './siege/relicOffer.js';
 import { createScoreBoxes, showChips, showMult, createBar, showScore, drawBar } from './siege/scoreBoard.js';
 
 export class SiegeScene extends Phaser.Scene
@@ -85,7 +84,8 @@ export class SiegeScene extends Phaser.Scene
         // Work out the whole siege first, then play it back step by step.
         // Relics Vlad owns can add Chips or Mult, or change how rotting stakes score.
         // Today's news can add Chips or Mult too (a Saxon's tribute, a thief stealing for you).
-        this.plan = scoreSiege(this.run.stakes, this.verdicts, comboData.combos, siegeRules, ownedRelics(this.run), siegeStepsToday(this.run));
+        // The Blood Chalice relic reads the Bloodlust streak (impalings in a row).
+        this.plan = scoreSiege(this.run.stakes, this.verdicts, comboData.combos, siegeRules, ownedRelics(this.run), siegeStepsToday(this.run), this.run.bloodlust ?? 0);
         this.playSiege();
     }
 
@@ -236,10 +236,13 @@ export class SiegeScene extends Phaser.Scene
 
         // Grip from combos, the bonus for crushing the army, and the Wallachian Banner.
         const { change: gripChange, crushing } = gripAfterSiege(this.plan, this.resolve, this.run);
-        this.run.grip = clampGrip(this.run.grip + gripChange);
+        this.run.grip = changeGripBy(this.run, this.run.grip, gripChange);
 
         // The hill rots: every stake has stood one more siege, and the oldest fall.
         this.run.stakes = rotStakes(this.run.stakes, siegeRules.rot);
+
+        // Gold: interest on what Vlad holds, and the Tax Collector's tax on the stakes left.
+        const earned = goldAfterSiege(this.run);
 
         const isLastArmy = this.run.day >= armyData.armies.length;
 
@@ -254,12 +257,13 @@ export class SiegeScene extends Phaser.Scene
         }
         else
         {
-            this.showVictory(crushing, gripChange);
+            this.showVictory(crushing, gripChange, earned);
         }
     }
 
-    // The army flees: say so, show any Grip change, and offer the next day.
-    showVictory (crushing, gripChange)
+    // The army flees: say so, show any Grip change and the gold earned, then on to THE FEAST.
+    //   earned: { interest, tax } from goldAfterSiege (src/gold/gold.js)
+    showVictory (crushing, gripChange, earned)
     {
         addPixelText(this, 180, LAYOUT.resultY, 'THE ARMY FLEES', palette.gold, 3);
 
@@ -279,18 +283,29 @@ export class SiegeScene extends Phaser.Scene
             addPixelText(this, 180, LAYOUT.resultY + 24, lines.join('  '), palette.bone, 1);
         }
 
-        // A short pause to enjoy the win, then the relic offer. The NEXT DAY button
-        // only appears once the offer is dealt with.
-        this.time.delayedCall(siegeRules.timing.pause * 2, () => offerRelics(this, () => this.addNextDayButton()));
+        // The gold line, e.g. "+2 GOLD INTEREST  +7 GOLD TAX  GOLD 19".
+        const goldParts = [];
+        if (earned.interest > 0)
+        {
+            goldParts.push(`+${earned.interest} INTEREST`);
+        }
+        if (earned.tax > 0)
+        {
+            goldParts.push(`+${earned.tax} TAX`);
+        }
+        goldParts.push(`GOLD ${this.run.gold}`);
+        addPixelText(this, 180, LAYOUT.resultY + 40, goldParts.join('  '), palette.gold, 1);
+
+        // A short pause to enjoy the win, then the button to THE FEAST.
+        this.time.delayedCall(siegeRules.timing.pause * 2, () => this.addFeastButton());
     }
 
-    // Next day: same run, one day later.
-    addNextDayButton ()
+    // To THE FEAST (FeastScene): Vlad buys relics, then the next day starts from there.
+    addFeastButton ()
     {
-        addButton(this, 180, LAYOUT.buttonY, 'NEXT DAY', () =>
+        addButton(this, 180, LAYOUT.buttonY, 'THE FEAST', () =>
         {
-            this.run.day += 1;
-            this.scene.start('Court', { run: this.run });
+            this.scene.start('Feast', { run: this.run });
         });
     }
 }

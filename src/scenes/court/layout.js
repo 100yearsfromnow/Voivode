@@ -4,19 +4,21 @@
 // Screen layout (360 x 640), top to bottom. The art (src/scenes/court/courtArt.js) sits
 // behind everything: the throne hall fills the screen, the hill shows in its window, and
 // the desk top fills the bottom half. Text and buttons always sit on top of the art.
-//   dark top bar: grip pips and day counter, the hill's stake count and tonight's army,
+//   dark top bar: grip pips, gold and day counter, the hill's stake count and tonight's army,
 //                 then the sun bar (the sun moves left to right; at the right end it sets)
 //   the hall window: the hill, with one small stake per standing stake
 //   the prisoner, standing in the hall in front of the desk
 //   name and plea (and their answer if Vlad asked a QUESTION), just above the cards
 //   evidence cards (tap to enlarge): up to 2, or up to 3 from day 4
-//   RULEBOOK (the book)   QUESTION                    JAIL pot (grey wax, 2 cells a day)
+//   RULEBOOK (the book)   QUESTION        FINE pot (gold wax)   JAIL pot (grey wax, 2 cells a day)
 //   red pot (spare)            warrant (the paper)    black pot (impale)
 //   Vlad's resting hands at the bottom edge, with the 5 ring slots (the relics he wears)
 
 export const LAYOUT = {
     topBar: { height: 48 },
     pipsY: 10,
+    gripPips: { labelX: 31, firstX: 64, gap: 11, size: 9 }, // GRIP and its 10 pips
+    goldX: 182,       // where "GOLD 12" starts, after the pips
     armyY: 24,
     hillCountX: 14,
     sunBar: { y: 38, left: 13, width: 333 },
@@ -34,6 +36,7 @@ export const LAYOUT = {
     redPot: { x: 46, y: 574 },
     blackPot: { x: 314, y: 574 },
     jailPot: { x: 314, y: 474 },
+    finePot: { x: 260, y: 474 },
     potLabelBelow: 30, // the word under each pot (SPARE, IMPALE, JAIL 2/2)
     hands: { leftX: 128, rightX: 232, topY: 566 },
     rings: { y: 617, radius: 16, gap: 43 }

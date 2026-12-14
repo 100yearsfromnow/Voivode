@@ -72,6 +72,10 @@
         "boyar_walk": {
             "width": 95,
             "height": 148
+        },
+        "pot_gold": {
+            "width": 47,
+            "height": 44
         }
     },
     "hallWindow": {

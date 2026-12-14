@@ -8,10 +8,21 @@ import { findCombos, withoutJailed } from './findCombos.js';
 
 // What a stake scores at this siege: full Chips the first time, then less as it rots.
 // Returns 0 if the stake has rotted away completely.
-export function stakeValue (stake, rot)
+//   relicEffects: the effects of the relics Vlad owns. The Noble Hunter ('chipsTimesForTypes')
+//   multiplies the Chips of the types it names.
+export function stakeValue (stake, rot, relicEffects = [])
 {
     const share = rot[stake.sieges] ?? 0;
-    return Math.floor(stake.chips * share);
+    let times = 1;
+
+    relicEffects
+        .filter((effect) => effect.kind === 'chipsTimesForTypes' && effect.types.includes(stake.type))
+        .forEach((effect) =>
+        {
+            times *= effect.times;
+        });
+
+    return Math.floor(stake.chips * share) * times;
 }
 
 // The share of Chips a stake scores at each siege, after relics.
@@ -25,7 +36,7 @@ export function rotWithRelics (rot, relicEffects)
 }
 
 // How many impalings in a row ended the day: count back from the last verdict
-// until one that was not an impaling. Jailed prisoners are skipped, as in the combos.
+// until one that was not an impaling (a spare, a fine). Jailed prisoners are skipped, as in the combos.
 // The prisoner sent away at sunset is skipped too: there is one nearly every day, so
 // counting it would end every streak. The count starts from the last prisoner Vlad judged.
 function impalingsAtEndOfDay (allVerdicts)
@@ -44,7 +55,8 @@ function impalingsAtEndOfDay (allVerdicts)
 // Turns the relics that score at the siege into steps shaped like combos
 // ({ name, description, effect, isRelic }), so they are applied and shown the same way.
 // A relic that would add nothing today (no envoys on the hill, say) makes no step.
-function relicSteps (relics, stakes, verdicts)
+//   bloodlust: the current Bloodlust streak (impalings in a row), for the Blood Chalice
+function relicSteps (relics, stakes, verdicts, bloodlust)
 {
     const steps = [];
 
@@ -68,6 +80,23 @@ function relicSteps (relics, stakes, verdicts)
             if (count > 0)
             {
                 steps.push({ name: relic.name, description: relic.text, effect: { addMult: effect.mult * count }, isRelic: true });
+            }
+        }
+        else if (effect.kind === 'multPerBloodlust')
+        {
+            if (bloodlust > 0)
+            {
+                steps.push({ name: relic.name, description: relic.text, effect: { addMult: effect.mult * bloodlust }, isRelic: true });
+            }
+        }
+        else if (effect.kind === 'timesMultPerStakes')
+        {
+            // x1.5 for every full 10 stakes: 25 stakes = x1.5 x1.5 = x2.25.
+            const times = Math.floor(stakes.length / effect.stakes);
+
+            if (times > 0)
+            {
+                steps.push({ name: relic.name, description: relic.text, effect: { timesMult: Math.pow(effect.timesMult, times) }, isRelic: true });
             }
         }
     });
@@ -106,15 +135,17 @@ function comboPhase (combo)
 // `relics` is the list of relic objects Vlad owns (src/data/relics.json), or [] for none.
 // `newsSteps` are bonuses from today's news, already shaped like combos
 // ({ name, description, effect, isNews }); they go first within their phase.
-export function scoreSiege (stakes, verdicts, comboList, siegeRules, relics = [], newsSteps = [])
+// `bloodlust` is the current Bloodlust streak (run.bloodlust), used by the Blood Chalice.
+export function scoreSiege (stakes, verdicts, comboList, siegeRules, relics = [], newsSteps = [], bloodlust = 0)
 {
-    const rot = rotWithRelics(siegeRules.rot, relics.map((relic) => relic.effect));
+    const relicEffects = relics.map((relic) => relic.effect);
+    const rot = rotWithRelics(siegeRules.rot, relicEffects);
 
     // 1. Every standing stake adds its Chips.
     let chips = 0;
     const stakeSteps = stakes.map((stake) =>
     {
-        const value = stakeValue(stake, rot);
+        const value = stakeValue(stake, rot, relicEffects);
         chips += value;
         return { stake, value, chipsAfter: chips };
     });
@@ -124,7 +155,7 @@ export function scoreSiege (stakes, verdicts, comboList, siegeRules, relics = []
     let mult = siegeRules.startMult;
     let gripFromCombos = 0; // Grip after the siege: +gripPerCombo for each real combo, plus any combo's own 'grip'
 
-    const triggered = newsSteps.concat(relicSteps(relics, stakes, verdicts), findCombos(comboList, verdicts, stakes.length));
+    const triggered = newsSteps.concat(relicSteps(relics, stakes, verdicts, bloodlust), findCombos(comboList, verdicts, stakes.length));
     triggered.sort((a, b) => comboPhase(a) - comboPhase(b));
 
     const comboSteps = triggered.map((combo) =>
