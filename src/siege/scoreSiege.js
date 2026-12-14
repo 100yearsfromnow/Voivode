@@ -75,6 +75,13 @@ function relicSteps (relics, stakes, verdicts)
     return steps;
 }
 
+// True for a real combo from combos.json; false for a relic, a news bonus or a
+// bloodlust banner's bonus (those are shown the same way but give no Grip).
+export function isRealCombo (combo)
+{
+    return !combo.isRelic && !combo.isNews && !combo.isStreak;
+}
+
 // Which scoring phase a combo belongs to: 0 = +Chips, 1 = +Mult, 2 = xMult, 3 = Grip only.
 function comboPhase (combo)
 {
@@ -105,7 +112,8 @@ function comboPhase (combo)
 // }
 // `relics` is the list of relic objects Vlad owns (src/data/relics.json), or [] for none.
 // `newsSteps` are bonuses from today's news, already shaped like combos
-// ({ name, description, effect, isNews }); they go first within their phase.
+// ({ name, description, effect, isNews }), and the bonuses from today's bloodlust banners
+// ({ ..., isStreak }, see src/court/bloodlust.js); they go first within their phase.
 export function scoreSiege (stakes, verdicts, comboList, siegeRules, relics = [], newsSteps = [])
 {
     const rot = rotWithRelics(siegeRules.rot, relics.map((relic) => relic.effect));
@@ -137,8 +145,8 @@ export function scoreSiege (stakes, verdicts, comboList, siegeRules, relics = []
         mult *= effect.timesMult ?? 1;
         gripFromCombos += effect.grip ?? 0;
 
-        // Every real combo (not a relic or a news bonus) is a spectacle: +Grip.
-        if (!combo.isRelic && !combo.isNews)
+        // Every real combo (not a relic, a news bonus or a bloodlust banner) is a spectacle: +Grip.
+        if (isRealCombo(combo))
         {
             gripFromCombos += siegeRules.gripPerCombo ?? 0;
         }

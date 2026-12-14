@@ -1,12 +1,14 @@
 // Blood in the court: spray from the IMPALE seal, drips, splats on the desk, and the
 // background getting redder with each impaling. All of it is cleared at dawn, because the
-// court scene starts afresh each day.
+// court scene starts afresh each day. The bigger the BLOODLUST streak, the bigger the
+// spray and the more drips and splats (bloodGrowth in bloodlust.js), and the redder the light.
 // Timings, counts and colours are in src/data/effects.json.
 // In REDUCED gore, the helpers in src/effects/blood.js swap blood for dark dust.
 import Phaser from 'phaser';
 import { spray, drip, splat, pick, hillDrip } from '../../effects/blood.js';
 import { ditherTexture } from '../../effects/redDither.js';
 import effects from '../../data/effects.json';
+import { bloodGrowth } from './bloodlust.js';
 import { stakeSpot } from './courtArt.js';
 import { LAYOUT, DEPTH } from './layout.js';
 import { animateVerdict } from './seals.js';
@@ -19,7 +21,6 @@ export function createBloodLayers (scene)
     // The red speckle over the background. Invisible until the first impaling.
     scene.stain = scene.add.tileSprite(180, 320, 360, 640, ditherTexture(scene, 0, effects.buildUp.redTint));
     scene.stain.setDepth(DEPTH.background);
-    scene.stainLevel = 0;
 
     // Blood splats on the desk. They stay all day.
     scene.splats = scene.add.container(0, 0);
@@ -49,10 +50,17 @@ export function impale (scene)
     const w = LAYOUT.warrant;
     const stampSettings = effects.stamp;
 
+    // This impaling adds 1 to the streak: the blood grows with it. The burst on the
+    // prisoner (playImpale in verdictAnimations.js) reads scene.bloodGrowth too.
+    const streak = scene.run.bloodlust + 1;
+    const growth = bloodGrowth(streak);
+    scene.bloodGrowth = growth;
+
     // Blood sprays out from the seal. Wherever a drop lands on the desk, it leaves a splat.
+    // A bigger streak throws more drops, further.
     spray(scene, w.x, w.y + 8, {
-        count: stampSettings.sprayCount,
-        distance: stampSettings.sprayDistance,
+        count: Math.round(stampSettings.sprayCount * growth),
+        distance: stampSettings.sprayDistance.map((d) => Math.round(d * (1 + (growth - 1) / 2))),
         ms: stampSettings.sprayMs,
         pixelSize: stampSettings.pixelSize
     }, {
@@ -60,10 +68,10 @@ export function impale (scene)
         onLand: (x, y) => addSplat(scene, x, y)
     });
 
-    dripDownWarrant(scene);
+    dripDownWarrant(scene, streak);
 
     // A few more splats around the desk, so the mess grows with each impaling.
-    const extra = pick(effects.buildUp.extraSplatsPerImpaling);
+    const extra = Math.round(pick(effects.buildUp.extraSplatsPerImpaling) * growth);
     const desk = effects.buildUp.deskArea;
 
     for (let i = 0; i < extra; i++)
@@ -73,24 +81,21 @@ export function impale (scene)
         addSplat(scene, x, y);
     }
 
-    // The impaling animation. When it ends, the court is a little redder and the
-    // truth is shown as usual.
-    animateVerdict(scene, 'impale', () =>
-    {
-        reddenCourt(scene);
-        giveVerdict(scene, 'impale');
-    });
+    // The impaling animation. When it ends, the truth is shown as usual (and the court
+    // gets redder: see drawRedLight, called after every verdict).
+    animateVerdict(scene, 'impale', () => giveVerdict(scene, 'impale'));
 }
 
-// 2 or 3 drips run from the bottom of the wax seal down the warrant paper.
-// They belong to this prisoner's warrant, so they are cleared with it.
-export function dripDownWarrant (scene)
+// 2 or 3 drips run from the bottom of the wax seal down the warrant paper, and more as
+// the streak grows. They belong to this prisoner's warrant, so they are cleared with it.
+export function dripDownWarrant (scene, streak)
 {
     const w = LAYOUT.warrant;
     const sealRadius = 31;
     const centreY = w.y + 8;
     const warrantBottom = w.y + w.height / 2 - 3;
-    const drips = pick(effects.stamp.drips);
+    const bloodlust = effects.bloodlust;
+    const drips = Math.min(bloodlust.maxDrips, pick(effects.stamp.drips) + Math.floor(streak * bloodlust.extraDripsPerStreak));
 
     for (let i = 0; i < drips; i++)
     {
@@ -121,11 +126,13 @@ export function addSplat (scene, x, y)
     }
 }
 
-// Each impaling adds a few more red pixels to the background speckle.
-export function reddenCourt (scene)
+// The red light over the court: a few red pixels for each prisoner impaled today, and a
+// few more for each impaling in the current BLOODLUST streak (numbers in effects.json,
+// "bloodlust"). A spare or a jail ends the streak, so the light drops back a little.
+export function drawRedLight (scene)
 {
-    const buildUp = effects.buildUp;
+    const light = effects.bloodlust;
+    const level = scene.impaledToday * light.redPerImpaling + scene.run.bloodlust * light.redPerStreak;
 
-    scene.stainLevel = Math.min(scene.stainLevel + buildUp.redStepPerImpaling, buildUp.redMaxStep);
-    scene.stain.setTexture(ditherTexture(scene, scene.stainLevel, buildUp.redTint));
+    scene.stain.setTexture(ditherTexture(scene, Math.min(Math.floor(level), light.redMax), effects.buildUp.redTint));
 }

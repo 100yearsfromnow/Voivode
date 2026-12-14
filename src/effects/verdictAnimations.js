@@ -151,11 +151,14 @@ export function playImpale (scene, stage, figure, onDone)
         });
     });
 
-    // Blood bursts from the top of the stake (dust in REDUCED gore).
+    // Blood bursts from the top of the stake (dust in REDUCED gore). It is bigger the
+    // higher the BLOODLUST streak (scene.bloodGrowth, set in courtBlood.js: 1 = normal).
+    const growth = scene.bloodGrowth ?? 1;
+
     scene.time.delayedCall(timing.stakeMs, () =>
     {
         spray(scene, figure.x, tipY + 3, {
-            count: timing.burstCount,
+            count: Math.round(timing.burstCount * growth),
             distance: timing.burstDistance,
             ms: timing.burstMs,
             pixelSize: timing.burstPixelSize

@@ -2,6 +2,7 @@
 // the truth is shown, and then the next prisoner comes in, the siege starts, or the
 // nobles revolt.
 import { recordSpare } from '../../consequences/consequences.js';
+import { bloodlustAfterVerdict, bannerAt, rememberBanner } from '../../court/bloodlust.js';
 import { gripForVerdict, gripWords } from '../../court/grip.js';
 import { countsAsInnocent } from '../../court/makePrisoner.js';
 import { makeStake } from '../../court/newRun.js';
@@ -10,6 +11,7 @@ import { toNumber } from '../../ui/colors.js';
 import { addPixelText, addPixelParagraph } from '../../ui/pixelFont.js';
 import rules from '../../data/court.json';
 import palette from '../../data/palette.json';
+import { refreshBloodlust, showStreakBanner } from './bloodlust.js';
 import { dripOnNewStake } from './courtBlood.js';
 import { closeCard } from './evidenceCards.js';
 import { drawHill } from './hillStrip.js';
@@ -63,6 +65,7 @@ export function giveVerdict (scene, verdict)
         // The prisoner becomes a stake on the hill.
         scene.run.stakes.push(makeStake(prisoner, scene.day));
         scene.run.stats.impaled += 1;
+        scene.impaledToday += 1;
         drawHill(scene);
         dripOnNewStake(scene);
 
@@ -72,7 +75,23 @@ export function giveVerdict (scene, verdict)
         }
     }
 
-    showTruth(scene, prisoner, verdict, gripNote);
+    // BLOODLUST (src/court/bloodlust.js): an impaling adds 1 to the streak, a spare or a
+    // jail resets it, sunset leaves it. Reaching 3, 5, 8 or 12 slams a banner on the screen
+    // first, and gives a bonus at tonight's siege.
+    scene.run.bloodlust = bloodlustAfterVerdict(scene.run.bloodlust, verdict);
+    refreshBloodlust(scene);
+
+    const banner = verdict === 'impale' ? bannerAt(scene.run.bloodlust) : null;
+
+    if (banner)
+    {
+        rememberBanner(scene.run, banner);
+        showStreakBanner(scene, banner, () => showTruth(scene, prisoner, verdict, gripNote));
+    }
+    else
+    {
+        showTruth(scene, prisoner, verdict, gripNote);
+    }
 }
 
 // Shows GUILTY or INNOCENT (and the secret, if any) for a moment, then moves on.

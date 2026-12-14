@@ -49,18 +49,79 @@
   },
 
   "buildUp": {
-    "_about": "Blood splats that pile up on the desk during the day, and the court background turning redder. Both reset at dawn (the next court day).",
+    "_about": "Blood splats that pile up on the desk during the day, and the colour of the red light over the court (how red it gets is under 'bloodlust'). Both reset at dawn (the next court day).",
     "deskArea": { "x": 0, "y": 453, "width": 360, "height": 160 },
     "extraSplatsPerImpaling": [3, 5],
     "splatPixels": [5, 12],
-    "redTint": "#8C1C1C",
-    "redStepPerImpaling": 1,
-    "redMaxStep": 6
+    "redTint": "#8C1C1C"
   },
 
   "hillDrip": {
     "_about": "The small drip under each new stake mark on the hill strip.",
     "length": [4, 8],
     "ms": 600
+  },
+
+  "bloodlust": {
+    "_about": "How the court gets wilder as the BLOODLUST streak grows (streaks.json). At a streak of n, each impaling's spray, burst and desk splats are (1 + n x 'growthPerStreak') times bigger, at most 'maxGrowth' times. 'extraDripsPerStreak' adds drips down the warrant (rounded down), at most 'maxDrips'. REDUCED gore gets the same bigger bursts in dust, and no drips.",
+    "growthPerStreak": 0.25,
+    "maxGrowth": 3,
+    "extraDripsPerStreak": 0.5,
+    "maxDrips": 8,
+    "_light": "The court's red light: 'redPerImpaling' red pixels (out of 16 in each 4 x 4 square) for each prisoner impaled today, plus 'redPerStreak' for each impaling in the current streak, rounded down, at most 'redMax'. A spare or a jail takes the streak part away again.",
+    "redPerImpaling": 0.5,
+    "redPerStreak": 0.5,
+    "redMax": 7,
+    "_crows": "Crows circling the hill in the hall window (in front of the red light, so they stay easy to see): 'perStreak' crows for each impaling in the streak (rounded down), at most 'max'. Each flies across the window at a speed from 'speed' (pixels a second), flapping every 'flapMs'.",
+    "crows": { "perStreak": 1, "max": 12, "speed": [ 10, 22 ], "flapMs": [ 160, 260 ], "color": "#1A1A1F" },
+    "_edgePulse": "From a streak of 'fromStreak', the edges of the screen pulse red: a band 'width' pixels wide that steps through 'levels' (red pixels out of 16), one step every 'stepMs'.",
+    "edgePulse": { "fromStreak": 5, "width": 14, "levels": [ 2, 4, 6, 8, 6, 4 ], "stepMs": 120, "color": "#C0281E" },
+    "_banner": "The streak banner (BLOODBATH and the rest): the words start 'startExtraSize' sizes too big and slam down one size every 'slamStepMs', then the screen shakes and the banner stays for 'holdMs'. 'maxSize' is the biggest letter size; long words get a smaller size so they fit.",
+    "banner": { "maxSize": 6, "startExtraSize": 4, "slamStepMs": 45, "shakeMs": 260, "shakeIntensity": 0.025, "holdMs": 900 }
+  },
+
+  "siegeSlam": {
+    "_about": "At the siege, when the Mult slams in: the bigger the Mult, the bigger the splash and the shake. Splash pixels = 'baseCount' + 'countPerMult' x Mult (at most 'maxCount'); they fly 'distance' plus 'distancePerMult' x Mult pixels (at most 'maxDistance'). Shake = 'baseShake' + 'shakePerMult' x (Mult - 1), at most 'maxShake'. REDUCED gore splashes dust.",
+    "baseCount": 10,
+    "countPerMult": 6,
+    "maxCount": 160,
+    "distance": [ 20, 70 ],
+    "distancePerMult": 6,
+    "maxDistance": 180,
+    "ms": [ 300, 600 ],
+    "pixelSize": [ 2, 4 ],
+    "baseShake": 0.01,
+    "shakePerMult": 0.004,
+    "maxShake": 0.05,
+    "shakeMs": 300
+  },
+
+  "flood": {
+    "_about": "On day 'day' (the last army), after the Mult slams in, crimson floods up the siege screen from the bottom, behind the words. It rises in 'steps' steps over 'ms', with 'level' red pixels out of 16, so the numbers stay readable. FULL gore floods 'blood', REDUCED gore floods 'dust'.",
+    "day": 12,
+    "ms": 1200,
+    "steps": 16,
+    "level": 8,
+    "blood": "#8C1C1C",
+    "dust": "#3B2418"
+  },
+
+  "flee": {
+    "_about": "A beaten army runs away in a panic across the middle of the siege screen: 'soldiers' little men around 'y', who jump about for 'panicMs', then scatter off the screen in 'runMs'. One in every 'bannerEvery' carries a banner and drops it as he runs. 'shouts' of them shout a line from 'fleeShouts' in armies.json, 'shoutGapMs' apart, each shown for 'shoutMs'.",
+    "soldiers": 14,
+    "y": 392,
+    "spread": [ -70, 70 ],
+    "bannerEvery": 3,
+    "panicMs": 500,
+    "hop": 3,
+    "hopMs": 90,
+    "runMs": [ 700, 1200 ],
+    "shouts": 3,
+    "shoutMs": 1100,
+    "shoutGapMs": 250,
+    "bodyColor": "#4A3A6A",
+    "headColor": "#E8D9B5",
+    "poleColor": "#6B3E26",
+    "flagColor": "#C0281E"
   }
 }

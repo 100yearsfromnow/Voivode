@@ -17,6 +17,7 @@
 //   question.js       the QUESTION button and the prisoner's answer
 //   rings.js          the relic rings along the bottom
 //   verdicts.js       what a verdict does, the GUILTY/INNOCENT panel, and the revolt
+//   bloodlust.js      the BLOODLUST streak: its counter, crows, red light, edge pulse, banners
 //   dawnCards.js      the cards shown at dawn (new decree, news, tonight's army)
 //
 // Every piece is a set of plain functions that take this scene as `scene`. What they draw
@@ -40,6 +41,7 @@ import { ringsAreFull } from '../relics/relics.js';
 import { addPixelText } from '../ui/pixelFont.js';
 import rules from '../data/court.json';
 import palette from '../data/palette.json';
+import { refreshBloodlust } from './court/bloodlust.js';
 import { createBloodLayers } from './court/courtBlood.js';
 import { drawCourtArt } from './court/courtArt.js';
 import { announceNewDecree, armyCard, showDawnCards } from './court/dawnCards.js';
@@ -72,6 +74,15 @@ export class CourtScene extends Phaser.Scene
         this.prisonerNumber = 0;  // which prisoner of the day (1, 2, 3...)
         this.verdicts = [];       // today's verdicts in order, for the combos at the siege
         this.spareRun = 0;        // prisoners spared in a row today: every 2 cost Grip (src/court/grip.js)
+        this.impaledToday = 0;    // prisoners impaled today: the court's red light grows with it
+        this.crows = null;        // the crows over the hill (src/effects/crows.js); more with a bigger streak
+        this.edgePulse = null;    // the red pulse round the screen edges, at a high streak
+        this.crowLayer = null;    // what the crows fly in (left over from yesterday's court otherwise)
+        this.bloodlustTag = null; // the BLOODLUST counter under the top bar
+
+        // The BLOODLUST streak (run.bloodlust) carries over from yesterday, but the banners
+        // reached (and their siege bonuses) start afresh each day.
+        this.run.bloodlustBanners = [];
         this.prisoner = null;     // the prisoner being judged right now
         this.debugMenu = null;    // the debug menu, while it is open (it stops the sun)
 
@@ -113,6 +124,9 @@ export class CourtScene extends Phaser.Scene
         createQuestionButton(this);
 
         createBloodLayers(this);
+
+        // Yesterday's streak carries over: the counter, crows and red light start where it left off.
+        refreshBloodlust(this);
 
         watchDebugCorner(this, () => this.openDebugMenu());
 

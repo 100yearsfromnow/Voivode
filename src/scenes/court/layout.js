@@ -6,6 +6,7 @@
 // the desk top fills the bottom half. Text and buttons always sit on top of the art.
 //   dark top bar: grip pips and day counter, the hill's stake count and tonight's army,
 //                 then the sun bar (the sun moves left to right; at the right end it sets)
+//   BLOODLUST tag just under the bar, at the left: impalings in a row
 //   the hall window: the hill, with one small stake per standing stake
 //   the prisoner, standing in the hall in front of the desk
 //   name and plea (and their answer if Vlad asked a QUESTION), just above the cards
@@ -19,6 +20,7 @@ export const LAYOUT = {
     pipsY: 10,
     armyY: 24,
     hillCountX: 14,
+    bloodlust: { x: 10, y: 58 }, // the BLOODLUST streak tag, just under the top bar (left edge, middle)
     sunBar: { y: 38, left: 13, width: 333 },
     prisonerBox: { x: 180, y: 180, width: 333, height: 248 }, // the area where the prisoner stands
     feetY: 318,       // where the prisoner's feet are: just behind the front edge of the desk
@@ -44,6 +46,7 @@ export const LAYOUT = {
 //   windowStakes: the stakes on that hill, and their drips of blood
 //   hall:         the throne hall (its window glass is see-through)
 //   background:   the red speckle over the hall (see courtBlood.js)
+//   crows:        the crows flying in the hall window (more with a bigger BLOODLUST streak)
 //   stage:        the prisoner and their verdict animation
 //   desk:         the desk top, in front of the prisoner
 //   splats:       blood stains on the desk, under the warrant and pots
@@ -52,9 +55,10 @@ export const LAYOUT = {
 //   rings:        the relic rings, on Vlad's hands
 //   seal:         the wax seals, and the hand holding a seal while dragging
 //   spray:        blood flying through the air, over everything on the desk
+//   edgePulse:    the red pulse round the screen edges at a high BLOODLUST streak
 //   overlay:      full-screen cards (evidence, rulebook, relics, dawn news)
 //   verdict:      the GUILTY / INNOCENT panel and the revolt screen
 export const DEPTH = {
-    windowHill: -9, windowStakes: -8, hall: -7, background: -6, stage: -5, desk: -4,
-    splats: -1, hands: 2, rings: 3, seal: 10, spray: 20, overlay: 50, verdict: 60
+    windowHill: -9, windowStakes: -8, hall: -7, background: -6, crows: -5.5, stage: -5, desk: -4,
+    splats: -1, hands: 2, rings: 3, seal: 10, spray: 20, edgePulse: 45, overlay: 50, verdict: 60
 };
