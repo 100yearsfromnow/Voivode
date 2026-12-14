@@ -16,6 +16,9 @@
 //    title logo: they keep their own see-through parts and are shrunk to a set width.)
 //   4. Recolours (recipe "recolours") make a new image from one already made, by painting
 //      its grey parts in other colours (the gold wax pot is the grey jail pot, in gold).
+//      Repaints (recipe "repaints") do the same for the parts of one colour (say the red
+//      wax on a letter, which becomes green or black wax), and pastes (recipe "pastes") copy
+//      a round part of one image onto another (the letter's wax seal onto the travel pass).
 //   5. Every pixel is snapped to the nearest colour of the art palette.
 //   6. App icons (recipe "icons"): a drawing shrunk onto a square of one palette colour,
 //      given a dark outline, then blown up by a whole number to each icon size.
@@ -452,7 +455,22 @@ function makePicture (entry)
         picture = crop(picture, 0, entry.cropTop, picture.width, picture.height - entry.cropTop);
     }
 
-    return { name: entry.name, picture: coverPicture(picture, entry.width, entry.height, entry.focusX) };
+    // crop: [x, y, width, height] in source pixels: only this part of the painting is used.
+    if (entry.crop)
+    {
+        picture = crop(picture, ...entry.crop);
+    }
+
+    const small = coverPicture(picture, entry.width, entry.height, entry.focusX ?? 0.5);
+
+    // darken: 0..1, how bright to keep the picture (0.6 = a little darker), for a part
+    // of the scene that should sit back in the shadows.
+    if (entry.darken)
+    {
+        darkenPicture(small, entry.darken);
+    }
+
+    return { name: entry.name, picture: small };
 }
 
 // Splits a sheet and makes one game-size image per drawing.
@@ -466,7 +484,11 @@ function makeSheet (entry)
     return named.map(({ name, box }) =>
     {
         const shrink = (entry.shrinkFor && entry.shrinkFor[name]) || entry.shrink;
-        const drawing = crop(sheet, box.x, box.y, box.width, box.height);
+
+        // trimTopFor: source pixels cut off the top of a drawing (the hourglass's painted
+        // candle flame, which the game draws itself so that it can flicker).
+        const trim = (entry.trimTopFor && entry.trimTopFor[name]) || 0;
+        const drawing = crop(sheet, box.x, box.y + trim, box.width, box.height - trim);
 
         const small = shrinkPicture(drawing, shrink);
         removeLonePixels(small);
@@ -640,6 +662,165 @@ function makeRecolour (entry, images)
     return { name: entry.name, picture };
 }
 
+// Multiplies every colour of a picture by `keep` (0..1): smaller is darker.
+function darkenPicture (picture, keep)
+{
+    for (let i = 0; i < picture.data.length; i += 4)
+    {
+        for (let c = 0; c < 3; c++)
+        {
+            picture.data[i + c] = Math.round(picture.data[i + c] * keep);
+        }
+    }
+}
+
+// The hue (0..360 degrees round the colour wheel: 0 red, 60 yellow, 120 green, 240 blue)
+// and saturation (0 grey .. 1 strong colour) of one pixel.
+function hueOf (r, g, b)
+{
+    const high = Math.max(r, g, b);
+    const low = Math.min(r, g, b);
+    const range = high - low;
+    let hue = 0;
+
+    if (range > 0)
+    {
+        if (high === r) hue = 60 * (((g - b) / range + 6) % 6);
+        else if (high === g) hue = 60 * ((b - r) / range + 2);
+        else hue = 60 * ((r - g) / range + 4);
+    }
+
+    return { hue, saturation: high === 0 ? 0 : range / high };
+}
+
+// True if `hue` is inside [from, to]. A range like [340, 15] wraps round through red (0).
+function hueInRange (hue, [ from, to ])
+{
+    return from <= to ? hue >= from && hue <= to : hue >= from || hue <= to;
+}
+
+// Turns an area given as fractions of a picture ([x, y, width, height], each 0..1)
+// into whole pixels. No area means the whole picture.
+function areaInPixels (picture, area = [ 0, 0, 1, 1 ])
+{
+    return {
+        x: Math.round(area[0] * picture.width),
+        y: Math.round(area[1] * picture.height),
+        width: Math.round(area[2] * picture.width),
+        height: Math.round(area[3] * picture.height)
+    };
+}
+
+// True if pixel (x, y) is inside the oval that just fits in `box`.
+function insideOval (box, x, y)
+{
+    const dx = (x + 0.5 - box.x - box.width / 2) / (box.width / 2);
+    const dy = (y + 0.5 - box.y - box.height / 2) / (box.height / 2);
+
+    return dx * dx + dy * dy <= 1;
+}
+
+// Makes a repainted copy of an image: inside 'area' (fractions of the image; the whole
+// image if left out; with 'oval': true, only the oval that fits in the area), every pixel whose hue is in 'hue' and whose saturation is at least
+// 'minSaturation' is painted along 'ramp' (palette.json colour names, dark to light) by
+// how bright it is compared with the other picked pixels. The red wax on a letter becomes
+// green or black wax this way, and a gold coin becomes copper.
+function makeRepaint (entry, images)
+{
+    const source = findImage(images, entry.from, entry.name);
+    const picture = crop(source, 0, 0, source.width, source.height);
+    const area = areaInPixels(picture, entry.area);
+    const ramp = entry.ramp.map(name => hexToRgb(basePalette[name]));
+    const picked = [];
+
+    for (let y = area.y; y < area.y + area.height; y++)
+    {
+        for (let x = area.x; x < area.x + area.width; x++)
+        {
+            const i = (y * picture.width + x) * 4;
+            const d = picture.data;
+
+            if (d[i + 3] === 0 || (entry.oval && !insideOval(area, x, y))) continue;
+
+            const { hue, saturation } = hueOf(d[i], d[i + 1], d[i + 2]);
+
+            if (hueInRange(hue, entry.hue) && saturation >= entry.minSaturation)
+            {
+                picked.push(i);
+            }
+        }
+    }
+
+    // The darkest and brightest picked pixels go to the two ends of the ramp.
+    const brightness = picked.map(i => Math.max(picture.data[i], picture.data[i + 1], picture.data[i + 2]));
+    const darkest = Math.min(...brightness);
+    const spread = Math.max(1, Math.max(...brightness) - darkest);
+
+    picked.forEach((i, n) =>
+    {
+        const spot = ((brightness[n] - darkest) / spread) * (ramp.length - 1);
+        const below = Math.min(ramp.length - 2, Math.floor(spot));
+        const mix = spot - below;
+
+        for (let c = 0; c < 3; c++)
+        {
+            picture.data[i + c] = Math.round(ramp[below][c] * (1 - mix) + ramp[below + 1][c] * mix);
+        }
+    });
+
+    return { name: entry.name, picture };
+}
+
+// Makes a copy of image 'onto' with a round part of image 'from' pasted over it.
+// 'fromArea' is the box round that part (fractions of 'from'); only the solid pixels
+// inside the circle (or oval) that fits the box are copied. 'at' is where the middle
+// of the part lands (fractions of 'onto'). The real travel pass is the forged one
+// with the letter's wax seal pasted over the Turkish seal.
+function makePaste (entry, images)
+{
+    const base = findImage(images, entry.onto, entry.name);
+    const part = findImage(images, entry.from, entry.name);
+    const picture = crop(base, 0, 0, base.width, base.height);
+    const box = areaInPixels(part, entry.fromArea);
+    const left = Math.round(entry.at[0] * picture.width - box.width / 2);
+    const top = Math.round(entry.at[1] * picture.height - box.height / 2);
+
+    for (let y = 0; y < box.height; y++)
+    {
+        for (let x = 0; x < box.width; x++)
+        {
+            // Inside the oval? (Measured from its middle, in halves of the box.)
+            const dx = (x + 0.5 - box.width / 2) / (box.width / 2);
+            const dy = (y + 0.5 - box.height / 2) / (box.height / 2);
+            const tx = left + x;
+            const ty = top + y;
+
+            if (dx * dx + dy * dy > 1 || tx < 0 || ty < 0 || tx >= picture.width || ty >= picture.height) continue;
+
+            const from = ((box.y + y) * part.width + box.x + x) * 4;
+
+            if (part.data[from + 3] === 0) continue;
+
+            part.data.copy(picture.data, (ty * picture.width + tx) * 4, from, from + 4);
+        }
+    }
+
+    return { name: entry.name, picture };
+}
+
+// The picture of the image called `name`, already made; `forName` is for the error message.
+function findImage (images, name, forName)
+{
+    const image = images.find(each => each.name === name);
+
+    if (!image)
+    {
+        throw new Error(`"${forName}": no image called "${name}"`);
+    }
+
+    return image.picture;
+}
+
 // Clears solid pixels that touch at most one other solid pixel: stray specks of
 // paint that would look like dirt next to a drawing.
 function removeLonePixels (picture)
@@ -727,6 +908,8 @@ function main ()
     ];
 
     (recipe.recolours ?? []).forEach(entry => images.push(makeRecolour(entry, images)));
+    (recipe.repaints ?? []).forEach(entry => images.push(makeRepaint(entry, images)));
+    (recipe.pastes ?? []).forEach(entry => images.push(makePaste(entry, images)));
 
     const palette = buildArtPalette(images.map(image => image.picture));
     const sizes = {};

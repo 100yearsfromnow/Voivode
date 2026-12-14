@@ -1,56 +1,67 @@
 // Where things sit on the court screen, and which parts are drawn on top of which.
 // Kept together in one file so the layout is easy to change.
+// The picture to match is art/reference/layout_target.png: a few big things, information
+// shown by objects on the desk, and text only when you tap something.
 //
-// Screen layout (360 x 640), top to bottom. The art (src/scenes/court/courtArt.js) sits
-// behind everything: the throne hall fills the screen, the hill shows in its window, and
-// the desk top fills the bottom half. Text and buttons always sit on top of the art.
-//   dark top bar: grip pips, gold, day and prisoner counter, the hill's stake count and
-//                 tonight's army, then the sun bar (the sun moves left to right; at the right end it sets)
-//   BLOODLUST tag just under the bar, at the left: impalings in a row
-//   the speech panel: name, WORTH and plea (or their answer), above the prisoner's head
-//   the prisoner, standing in the hall in front of the desk; the queue waits by the door
-//   day 1 hints: a small strip just above the desk
-//   evidence cards: full-width strips on the desk, up to 3 (tap to read large)
-//   QUESTION button       warrant (the paper)       relic rings
-//   RULEBOOK (the book)                             STAKES 4 and the pile of stakes
-//   SPARE  FINE      Vlad's resting hands      JAIL  IMPALE   (the wax pots, one row)
+// Screen layout (360 x 640), top to bottom:
+//     0 -  24  a thin see-through bar: GRIP pips, DAY, ARMY strength. Nothing else.
+//              Just under it at the left, "2/8": which prisoner of today's queue this is.
+//    24 - 300  the hall. The prisoner kneels in the middle, big, with his knees hidden
+//              behind the desk edge. His plea is in a speech scroll beside his head (tap
+//              him to see it again), with the ASK button under the scroll.
+//   300 - 395  the desk top: the chalice of blood (BLOODLUST) and the gold coins on the
+//              left, the evidence objects, the open RULEBOOK, the hourglass (the day
+//              clock) on the right with today's stakes in a bundle beside it.
+//   395 - 523  the carved desk front, with the brass name plate (name, WORTH, FINE).
+//              The day 1 hints show here too, over the carving.
+//   523 - 640  the near desk: Vlad's hands at the sides (tap one to see his rings, the
+//              relics) and the four wax pots between them: SPARE, FINE, JAIL, IMPALE.
 //
-// Everything stays out of the prisoner's way: the panel ends above their head, and the
-// GUILTY / INNOCENT stamp lands on the warrant.
+// To give a verdict, drag from a pot onto the prisoner. The GUILTY / INNOCENT stamp
+// then lands in the hall, where the prisoner knelt.
 
 export const LAYOUT = {
-    topBar: { height: 48 },
-    pipsY: 10,
-    gripPips: { labelX: 31, firstX: 64, gap: 11, size: 9 }, // GRIP and its 10 pips
-    goldX: 182,       // where "GOLD 12" starts, after the pips
-    armyY: 24,
-    hillCountX: 14,
-    bloodlust: { x: 10, y: 57 }, // the BLOODLUST streak tag, just under the top bar (left edge, middle)
-    sunBar: { y: 38, left: 13, width: 333 },
-    prisonerBox: { x: 180, y: 180, width: 333, height: 248 }, // the area where the prisoner stands
-    feetY: 318,       // where the prisoner's feet are: just behind the front edge of the desk
-    stageBottom: 320, // the top edge of the desk: the prisoner is hidden below it
-    speech: { top: 63, width: 356, textWidth: 344 }, // the name and plea panel, above the prisoner's head
-    windowStakes: { rows: 6, perRow: 9, bottomY: 150, rowGap: 10 }, // stakes in the hall window
-    queue: { doorX: 16, firstX: 38, gap: 10, feetY: 290 }, // the door and the prisoners waiting by it
-    hintBottom: 318,  // the bottom of the day 1 hint strip: just above the desk
-    cards: { top: 324, width: 352, gap: 3, pad: 2 }, // evidence strips, one under another
-    question: { x: 66, y: 473, width: 118, height: 40 },
-    rulebook: { x: 66, y: 526, width: 44, height: 62 },
-    warrant: { x: 180, y: 507, width: 90, height: 111 },
-    stampY: -14,      // the GUILTY / INNOCENT stamp, from the middle of the warrant
-    waxY: 30,         // the wax mark of the seal, from the middle of the warrant
-    redPot: { x: 24, y: 600 },
-    finePot: { x: 72, y: 600 },
-    jailPot: { x: 288, y: 600 },
-    blackPot: { x: 336, y: 600 },
-    potLabelBelow: 29, // the word under each pot (SPARE, FINE, JAIL 2/2, IMPALE)
-    // The pile of stakes left today, under the rings and above the JAIL and IMPALE pots:
-    // "STAKES 4" and one small upright stake per stake (at most 'most' drawn), on a dark backing.
-    stakePile: { x: 301, width: 110, labelX: 274, y: 541, firstX: 308, gap: 6, height: 16, most: 8 },
-    hands: { leftX: 134, rightX: 226, topY: 570 },
-    // The 5 relic rings, beside the warrant (3 on top, 2 below), clear of the hands.
-    rings: { radius: 15, spots: [ [ 256, 473 ], [ 292, 473 ], [ 328, 473 ], [ 274, 509 ], [ 310, 509 ] ] }
+    topBar: { height: 24, alpha: 0.6 },
+    barY: 12,          // the middle of the top bar's words
+    gripPips: { labelX: 4, firstX: 55, gap: 9, size: 7 }, // GRIP and its 10 pips
+    dayX: 190,         // the middle of "DAY 1"
+    armyX: 356,        // the right end of "ARMY 200"
+    queueCount: { x: 5, y: 32 }, // "2/8" just under the bar
+    debugGuilt: { x: 355, y: 32 },
+    windowStakes: { rows: 6, perRow: 9, bottomY: 150, rowGap: 10 }, // stakes on the hill in the hall window
+
+    // The hall: the prisoner kneels in the middle. The stage is where he and the verdict
+    // animations are drawn; anything outside it is cut off.
+    stage: { x: 0, y: 24, width: 360, height: 276 },
+    prisonerX: 180,
+    feetY: 338,        // below the desk edge, so his knees are hidden behind the desk
+    deskTop: 300,      // the top edge of the desk
+    // Where a seal can be dropped on the prisoner (his body), and where the stamp lands.
+    dropZone: { x: 90, y: 100, width: 180, height: 200 },
+    truthStamp: { x: 180, y: 200 },
+
+    // The speech scroll beside his head, and the ASK button under it.
+    scroll: { left: 6, top: 42, width: 130, textWidth: 118, pad: 6, tailTo: { x: 164, y: 168 } },
+    ask: { left: 6, width: 92, height: 22, gap: 5 },
+
+    // The desk top. The art pieces: desk_surface, desk_front and desk_near (npm run art).
+    deskFront: 395,
+    deskNear: 523,
+
+    chalice: { x: 28, bottom: 354, mouthY: 5, mouthRadius: 16 }, // the cup; mouthY is from its top
+    coins: { x: 30, y: 373, countX: 55 },     // the coin pile and the gold count beside it
+    evidence: { spots: [ [ 88, 333 ], [ 146, 357 ], [ 204, 333 ] ] }, // the middle of each object
+    rulebook: { x: 272, y: 352, labelY: 386 }, // the open book, and RULES under it
+    hourglass: { x: 335, bottom: 352 },        // its middle, and the bottom of its base
+    stakes: { x: 330, y: 377, countX: 356 },   // the bundle of today's stakes, and its count
+
+    // The brass name plate on the desk front.
+    namePlate: { x: 180, y: 419, width: 190, height: 38 },
+    hintBottom: 517,   // the bottom edge of the day 1 hint strip, over the carving
+
+    // The near desk: the wax pots in a row, their labels, and Vlad's hands.
+    pots: { y: 572, labelY: 601, xs: { spare: 102, fine: 154, jail: 206, impale: 258 } },
+    hands: { left: { x: -52, y: 497 }, right: { x: 222, y: 480 } }
 };
 
 // Draw order: bigger numbers are drawn on top.
@@ -60,19 +71,21 @@ export const LAYOUT = {
 //   background:   the red speckle over the hall (see courtBlood.js)
 //   crows:        the crows flying in the hall window (more with a bigger BLOODLUST streak)
 //   stage:        the prisoner and their verdict animation
-//   desk:         the desk top, in front of the prisoner
-//   splats:       blood stains on the desk, under the warrant and pots
-//   (0)           the warrant, pots, buttons, cards and text
-//   hands:        Vlad's resting hands, over the bottom of the warrant
-//   rings:        the relic rings, beside the warrant
-//   seal:         the wax seals, and the hand holding a seal while dragging
-//   spray:        blood flying through the air, over everything on the desk
+//   desk:         the desk (top, carved front, near part), in front of the prisoner
+//   splats:       blood stains on the desk, under the objects
+//   objects:      the chalice, coins, evidence, rulebook, hourglass, stakes, name plate
+//   hands:        Vlad's resting hands
+//   pots:         the wax pots, in front of his fingers
+//   words:        the speech scroll, ASK, the GUILTY / INNOCENT stamp, small labels
+//   seal:         the hand holding a seal while dragging, and the wax it leaves
+//   spray:        blood flying through the air
+//   tip:          the small notes shown when you tap the chalice, coins, hourglass or stakes
 //   edgePulse:    the red pulse round the screen edges at a high BLOODLUST streak
-//   overlay:      full-screen cards (evidence, rulebook, relics, dawn news)
-//   queue:        the door and the prisoners waiting by it, behind the prisoner at the desk
-//   hint:         the day 1 hint strip, just above the desk
-//   verdict:      the revolt screen
+//   hint:         the day 1 hint strip
+//   overlay:      full-screen cards (evidence close-up, rulebook, rings, dawn news)
+//   verdict:      the streak banners and the revolt screen
 export const DEPTH = {
-    windowHill: -9, windowStakes: -8, hall: -7, background: -6, crows: -5.5, queue: -5.2, stage: -5, desk: -4,
-    splats: -1, hands: 2, rings: 3, seal: 10, spray: 20, edgePulse: 45, hint: 46, overlay: 50, verdict: 60
+    windowHill: -9, windowStakes: -8, hall: -7, background: -6, crows: -5.5, stage: -5, desk: -4,
+    splats: -3.5, objects: -3, hands: -1, pots: -0.5, words: 5, seal: 10, spray: 20, tip: 30, edgePulse: 45,
+    hint: 46, overlay: 50, verdict: 60
 };

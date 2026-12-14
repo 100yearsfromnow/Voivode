@@ -7,8 +7,26 @@
     "dust": ["#3B2418", "#1A1A1F"]
   },
 
+  "chalice": {
+    "_about": "The chalice on the desk fills with blood as the BLOODLUST streak grows. It is full at 'fullAt' impalings in a row; from 'overflowAt' blood runs down its sides (runs = how far each run is from the cup's middle, in pixels), 'runPerStreak' pixels longer per impaling, at most 'mostRun'. mouthHeight = how tall the oval of the cup's mouth is, from its middle.",
+    "fullAt": 5,
+    "overflowAt": 8,
+    "runs": [-15, -6, 9],
+    "runPerStreak": 6,
+    "mostRun": 30,
+    "mouthHeight": 2
+  },
+
+  "hourglassFlame": {
+    "_about": "The flickering candle flame on top of the hourglass (the day clock). height = [min, max] pixels; a new height every stepMs; leanChance = how often the tip leans a pixel. Colours are names from palette.json.",
+    "stepMs": [70, 160],
+    "height": [4, 7],
+    "leanChance": 0.25,
+    "colors": { "outer": "fire", "inner": "gold", "tip": "bone" }
+  },
+
   "stamp": {
-    "_about": "What happens when the black seal lands on the warrant.",
+    "_about": "What happens when the black seal's wax lands on the prisoner: blood sprays out from the wax mark.",
     "sprayCount": 30,
     "sprayDistance": [13, 53],
     "sprayMs": [220, 420],
@@ -50,7 +68,7 @@
 
   "buildUp": {
     "_about": "Blood splats that pile up on the desk during the day, and the colour of the red light over the court (how red it gets is under 'bloodlust'). Both reset at dawn (the next court day).",
-    "deskArea": { "x": 0, "y": 453, "width": 360, "height": 160 },
+    "deskArea": { "x": 0, "y": 303, "width": 360, "height": 88 },
     "extraSplatsPerImpaling": [3, 5],
     "splatPixels": [5, 12],
     "redTint": "#8C1C1C"

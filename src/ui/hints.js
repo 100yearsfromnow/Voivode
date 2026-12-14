@@ -6,7 +6,7 @@ import { addPixelParagraph } from './pixelFont.js';
 import hintData from '../data/hints.json';
 import palette from '../data/palette.json';
 
-// Hints sit above the desk but below full-screen cards (which use depth 50 and up).
+// Hints sit over the desk but below full-screen cards (which use depth 50 and up).
 const HINT_DEPTH = 45;
 
 // True if hint `id` exists and hasn't been shown yet this reign.
@@ -62,7 +62,7 @@ export function showFirstHint (scene, ids)
 // Draws the note: gold words on a dark box with a gold edge. Returns the Container.
 // It does not catch taps, so the player can keep playing underneath it.
 //   - A hint with 'bottom' (the court) is a slim strip across the screen whose bottom edge
-//     is at that y: just above the desk, so it never covers the evidence. Size 2 words.
+//     is at that y: on the desk front, so it never covers the prisoner or the evidence. Size 2 words.
 //   - A hint with 'y' (the siege) is a bigger box centred on that y. Size 3 words.
 function drawHint (scene, hint)
 {

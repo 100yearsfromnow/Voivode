@@ -1,70 +1,200 @@
 {
     "about": "How npm run art turns each picture in art/raw into game art in public/assets. shrink = how many source pixels become one game pixel (bigger shrink = smaller art). fit 'cover' = shrink until the picture just covers width x height, then cut off what sticks out (focusX 0..1 says where to keep, 0.5 = the middle). Sheets are split into one image per drawing, named in reading order: top row left to right, then the next row.",
-
     "paletteShades": 20,
-
     "pictures": [
         {
             "source": "hall.png",
             "name": "court_hall",
-            "fit": "cover", "width": 360, "height": 640, "focusX": 0.5,
+            "fit": "cover",
+            "width": 360,
+            "height": 640,
+            "focusX": 0.5,
             "seeThroughMask": "hall_window_mask.png"
         },
         {
             "source": "hill_panorama.png",
             "name": "siege_hill",
-            "fit": "cover", "width": 360, "height": 640, "focusX": 0.6
+            "fit": "cover",
+            "width": 360,
+            "height": 640,
+            "focusX": 0.6
         },
         {
             "source": "hill_panorama.png",
             "name": "window_hill",
-            "fit": "cover", "width": 96, "height": 194, "focusX": 0.55
+            "fit": "cover",
+            "width": 96,
+            "height": 194,
+            "focusX": 0.55
         },
         {
             "source": "desk_top.png",
-            "name": "desk_top",
-            "cropTop": 213,
-            "fit": "cover", "width": 360, "height": 320, "focusX": 0.5
+            "name": "desk_surface",
+            "about": "The desk top the evidence lies on (game y 300-395): the middle of the painted desk top, without the red runners.",
+            "crop": [
+                311,
+                457,
+                914,
+                241
+            ],
+            "fit": "cover",
+            "width": 360,
+            "height": 95
+        },
+        {
+            "source": "desk_top.png",
+            "name": "desk_front",
+            "about": "The carved front of the desk with the eagle (game y 395-523), under the desk top.",
+            "crop": [
+                311,
+                698,
+                914,
+                326
+            ],
+            "fit": "cover",
+            "width": 360,
+            "height": 128
+        },
+        {
+            "source": "desk_top.png",
+            "name": "desk_near",
+            "about": "The near desk where Vlad's hands and the wax pots rest (game y 523-640): the desk's planks, darker, as they sit in shadow.",
+            "crop": [
+                311,
+                240,
+                914,
+                300
+            ],
+            "fit": "cover",
+            "width": 360,
+            "height": 117,
+            "darken": 0.6
         }
     ],
-
     "sheets": [
         {
             "source": "props_sheet.png",
             "shrink": 7,
             "rows": [
-                ["pot_red", "pot_black", "pot_grey"],
-                ["seal_stamp", "paper", "rulebook", "cup"]
+                [
+                    "pot_red",
+                    "pot_black",
+                    "pot_grey"
+                ],
+                [
+                    "seal_stamp",
+                    "paper",
+                    "rulebook",
+                    "cup"
+                ]
             ],
-            "shrinkFor": { "seal_stamp": 8, "paper": 4, "rulebook": 7, "cup": 6 }
+            "shrinkFor": {
+                "seal_stamp": 8,
+                "paper": 4,
+                "rulebook": 7,
+                "cup": 6
+            }
         },
         {
             "source": "hands_sheet.png",
-            "shrink": 6,
+            "shrink": 4,
             "rows": [
-                ["hand_left", "hand_right", "hand_seal"]
+                [
+                    "hand_left",
+                    "hand_right",
+                    "hand_seal"
+                ]
             ]
         },
         {
             "source": "boyar_sheet.png",
-            "shrink": 4.6,
+            "shrink": 3.2,
             "rows": [
-                ["boyar_kneel", "boyar_jolt", "boyar_slump", "boyar_walk"]
+                [
+                    "boyar_kneel",
+                    "boyar_jolt",
+                    "boyar_slump",
+                    "boyar_walk"
+                ]
             ]
+        },
+        {
+            "source": "objects_sheet.png",
+            "shrink": 8,
+            "rows": [
+                [
+                    "obj_letter",
+                    "obj_scroll",
+                    "obj_purse"
+                ],
+                [
+                    "obj_coin",
+                    "obj_ring",
+                    "obj_map"
+                ],
+                [
+                    "obj_rosary",
+                    "obj_coins",
+                    "obj_stakes"
+                ]
+            ],
+            "shrinkFor": {
+                "obj_scroll": 9,
+                "obj_map": 9,
+                "obj_stakes": 9,
+                "obj_coin": 7
+            }
+        },
+        {
+            "source": "hourglass_book.png",
+            "shrink": 9.5,
+            "rows": [
+                [
+                    "hourglass",
+                    "rulebook_open"
+                ]
+            ],
+            "shrinkFor": {
+                "rulebook_open": 15
+            },
+            "trimTopFor": {
+                "hourglass": 118
+            }
+        },
+        {
+            "source": "clue_objects.png",
+            "shrink": 10,
+            "rows": [
+                [
+                    "clue_sultan_coin",
+                    "clue_dragon"
+                ],
+                [
+                    "clue_pass",
+                    "clue_toll_tag"
+                ]
+            ],
+            "shrinkFor": {
+                "clue_pass": 12,
+                "clue_toll_tag": 11
+            }
         }
     ],
-
     "recolours": [
         {
             "about": "The FINE pot: the grey jail pot with its wax painted gold. greyTo = palette colours from dark to light.",
             "from": "pot_grey",
             "name": "pot_gold",
-            "greyTo": ["earth", "brass", "gold", "bone"],
+            "greyTo": [
+                "earth",
+                "brass",
+                "gold",
+                "bone"
+            ],
             "maxSaturation": 0.4,
             "keepDarkerThan": 40
         }
     ],
-
     "cutouts": [
         {
             "about": "The title logo. logo.png already has a see-through background (no magenta). Pixels less solid than solidAlpha (0..255) are dropped, which removes the soft glow around it.",
@@ -74,7 +204,6 @@
             "solidAlpha": 128
         }
     ],
-
     "icons": [
         {
             "about": "The app icon: the eagle from the logo (logo_eagle.png, cut out of logo.png onto magenta) shrunk to pixels x pixels on the dark red 'background', with a dark 'outline'. margin = empty space on each side (0..0.5), so phones that round or cut the icon's corners keep the whole eagle. Each file's size must be a whole number times pixels.",
@@ -84,8 +213,14 @@
             "background": "blood",
             "outline": "night",
             "files": [
-                { "path": "public/icons/icon-192.png", "size": 192 },
-                { "path": "public/icons/icon-512.png", "size": 512 }
+                {
+                    "path": "public/icons/icon-192.png",
+                    "size": 192
+                },
+                {
+                    "path": "public/icons/icon-512.png",
+                    "size": 512
+                }
             ]
         },
         {
@@ -96,7 +231,190 @@
             "background": "blood",
             "outline": "night",
             "files": [
-                { "path": "public/icons/apple-touch-icon.png", "size": 180 }
+                {
+                    "path": "public/icons/apple-touch-icon.png",
+                    "size": 180
+                }
+            ]
+        }
+    ],
+    "repaints": [
+        {
+            "about": "The hourglass with its painted sand taken out (painted as dark glass); the game draws the sand itself, so it can drain with the day.",
+            "from": "hourglass",
+            "name": "hourglass_empty",
+            "area": [
+                0.33,
+                0.35,
+                0.35,
+                0.42
+            ],
+            "hue": [
+                15,
+                60
+            ],
+            "minSaturation": 0.35,
+            "ramp": [
+                "night",
+                "iron",
+                "earth",
+                "dusk"
+            ]
+        },
+        {
+            "about": "A letter sealed in green wax: the red wax repainted.",
+            "from": "obj_letter",
+            "name": "obj_letter_green",
+            "area": [
+                0.3,
+                0.21,
+                0.44,
+                0.55
+            ],
+            "oval": true,
+            "hue": [
+                340,
+                20
+            ],
+            "minSaturation": 0.35,
+            "ramp": [
+                "night",
+                "moss",
+                "bone"
+            ]
+        },
+        {
+            "about": "A letter sealed in black wax.",
+            "from": "obj_letter",
+            "name": "obj_letter_black",
+            "area": [
+                0.3,
+                0.21,
+                0.44,
+                0.55
+            ],
+            "oval": true,
+            "hue": [
+                340,
+                20
+            ],
+            "minSaturation": 0.35,
+            "ramp": [
+                "night",
+                "iron",
+                "dusk"
+            ]
+        },
+        {
+            "about": "A ring with another family's crest: the red stone painted blue.",
+            "from": "obj_ring",
+            "name": "obj_ring_other",
+            "hue": [
+                340,
+                15
+            ],
+            "minSaturation": 0.5,
+            "ramp": [
+                "night",
+                "sky",
+                "dusk"
+            ],
+            "area": [
+                0.2,
+                0.0,
+                0.6,
+                0.62
+            ]
+        },
+        {
+            "about": "A copper coin: the gold coin in copper colours.",
+            "from": "obj_coin",
+            "name": "obj_coin_copper",
+            "hue": [
+                15,
+                60
+            ],
+            "minSaturation": 0.3,
+            "ramp": [
+                "night",
+                "earth",
+                "wood",
+                "fire"
+            ]
+        },
+        {
+            "about": "A silver cross: the rosary's gold cross in silver.",
+            "from": "obj_rosary",
+            "name": "obj_rosary_silver",
+            "hue": [
+                28,
+                60
+            ],
+            "minSaturation": 0.3,
+            "ramp": [
+                "iron",
+                "dusk",
+                "bone"
+            ]
+        },
+        {
+            "about": "A Brasov toll tag with its mark cut off: the gold gate stamp painted over in plain red wax.",
+            "from": "clue_toll_tag",
+            "name": "clue_toll_tag_blank",
+            "area": [
+                0.05,
+                0.35,
+                0.6,
+                0.45
+            ],
+            "hue": [
+                15,
+                60
+            ],
+            "minSaturation": 0.3,
+            "ramp": [
+                "blood",
+                "red"
+            ]
+        },
+        {
+            "about": "A travel pass that nobody signed: the wax seal taken off (painted as paper).",
+            "from": "clue_pass",
+            "name": "clue_pass_unsigned",
+            "area": [
+                0.6,
+                0.33,
+                0.29,
+                0.44
+            ],
+            "oval": true,
+            "hue": [
+                340,
+                20
+            ],
+            "minSaturation": 0.35,
+            "ramp": [
+                "wood",
+                "brass",
+                "gold"
+            ]
+        }
+    ],
+    "pastes": [
+        {
+            "about": "The real travel pass, signed by Vlad: the forged pass (Turkish crescent seal) with the wax seal from the letter pasted over its seal.",
+            "onto": "clue_pass",
+            "from": "obj_letter",
+            "name": "clue_pass_real",
+            "fromArea": [
+                0.32,
+                0.22,
+                0.42,
+                0.52
+            ],
+            "at": [
+                0.737,
+                0.53
             ]
         }
     ]

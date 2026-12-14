@@ -17,9 +17,9 @@
         "Spare me! I'll go beg in Hungary instead."
       ],
       "plainEvidence": [
-        "A ragged cloak with patches.",
-        "A crust of bread in a dirty cloth.",
-        "A worn wooden crutch."
+        { "text": "A ragged cloak with patches.", "object": "cloth" },
+        { "text": "A crust of bread in a dirty cloth.", "object": "bread" },
+        { "text": "A worn wooden crutch.", "object": "stick" }
       ],
       "answers": {
         "guilty": "Coins? Only our coins... I mean, no coins. What are coins?",
@@ -42,9 +42,9 @@
         "The purse jumped into my hand, lord! Bad purse!"
       ],
       "plainEvidence": [
-        "A purse with his own name on it.",
-        "A key to his own door.",
-        "A paid bill from the baker."
+        { "text": "A purse with his own name on it.", "object": "purse" },
+        { "text": "A key to his own door.", "object": "key" },
+        { "text": "A paid bill from the baker.", "object": "scroll" }
       ],
       "answers": {
         "guilty": "I never touched green wax... I mean, any wax. What is wax?",
@@ -67,9 +67,9 @@
         "Salt, lord! Only salt. Want some? It's free! Very free!"
       ],
       "plainEvidence": [
-        "A book of salt prices.",
-        "Salt sacks tied with Brasov rope.",
-        "A merchant's scales and weights."
+        { "text": "A book of salt prices.", "object": "book" },
+        { "text": "Salt sacks tied with Brasov rope.", "object": "sack" },
+        { "text": "A merchant's scales and weights.", "object": "scales" }
       ],
       "answers": {
         "guilty": "The toll mark rubbed off... I mean, what mark? Nice weather.",
@@ -86,16 +86,21 @@
       "name": "Noble",
       "chips": 50,
       "fine": 5,
-      "art": { "waiting": "boyar_kneel", "walking": "boyar_walk", "impaled": "boyar_jolt", "jailed": "boyar_slump" },
+      "art": {
+        "waiting": "boyar_kneel",
+        "walking": "boyar_walk",
+        "impaled": "boyar_jolt",
+        "jailed": "boyar_slump"
+      },
       "pleas": [
         "My family served your father! Mostly.",
         "Take my land, my gold, my wife! Just not me.",
         "The council will speak for me. Probably. Maybe."
       ],
       "plainEvidence": [
-        "A silver cup with his family crest.",
-        "A hunting horn made of bone.",
-        "A fur hat, fit for the council."
+        { "text": "A silver cup with his family crest.", "object": "cup" },
+        { "text": "A hunting horn made of bone.", "object": "horn" },
+        { "text": "A fur hat, fit for the council.", "object": "hat" }
       ],
       "answers": {
         "guilty": "That crest is mine... well, my cousin's. He won't miss it.",
@@ -118,9 +123,9 @@
         "A spy? Me? I can't keep a secret! Ask anyone!"
       ],
       "plainEvidence": [
-        "A worn prayer book with a plain cover.",
-        "A walking stick and a water bag.",
-        "A phrase book in three languages."
+        { "text": "A worn prayer book with a plain cover.", "object": "book" },
+        { "text": "A walking stick and a water bag.", "object": "stick" },
+        { "text": "A phrase book in three languages.", "object": "book" }
       ],
       "answers": {
         "guilty": "I wrote only prayers... and some notes. Prayer notes.",
@@ -143,9 +148,9 @@
         "I keep my turban on. My head is shy."
       ],
       "plainEvidence": [
-        "Gifts of silk, all counted.",
-        "A rolled-up prayer rug.",
-        "A shiny brass turban pin."
+        { "text": "Gifts of silk, all counted.", "object": "cloth" },
+        { "text": "A rolled-up prayer rug.", "object": "cloth" },
+        { "text": "A shiny brass turban pin.", "object": "pin" }
       ],
       "answers": {
         "guilty": "A Turkish lord signed it... I mean, you did. Nice signature.",
@@ -168,9 +173,9 @@
         "I hear sins all day. Yours would take a week."
       ],
       "plainEvidence": [
-        "A knotted prayer rope of black wool.",
-        "A short candle stub.",
-        "A flask of holy oil."
+        { "text": "A knotted prayer rope of black wool.", "object": "rosary_silver" },
+        { "text": "A short candle stub.", "object": "candle" },
+        { "text": "A flask of holy oil.", "object": "flask" }
       ],
       "answers": {
         "guilty": "Gold? God's gold... I mean, no gold. God is very poor.",
@@ -193,9 +198,9 @@
         "I serve you, lord! I just look like a traitor."
       ],
       "plainEvidence": [
-        "A soldier's knife, worn from use.",
-        "A torn map of the river valley.",
-        "Boots worn through at the heel."
+        { "text": "A soldier's knife, worn from use.", "object": "knife" },
+        { "text": "A torn map of the river valley.", "object": "map" },
+        { "text": "Boots worn through at the heel.", "object": "boots" }
       ],
       "answers": {
         "guilty": "Dan is my friend... I mean, my enemy. My very bad friend.",

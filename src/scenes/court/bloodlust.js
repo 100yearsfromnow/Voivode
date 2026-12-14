@@ -1,4 +1,4 @@
-// BLOODLUST in the court: the streak counter under the top bar, the crows over the hill,
+// BLOODLUST in the court: the chalice on the desk filling with blood (deskThings.js), the crows over the hill,
 // the red light, the red pulse round the screen edges, and the streak banners
 // (BLOODBATH, FOREST OF THE DAMNED...) slammed onto the screen.
 // The rules (what adds to the streak, what resets it) are in src/court/bloodlust.js,
@@ -11,6 +11,7 @@ import { addPixelText } from '../../ui/pixelFont.js';
 import effects from '../../data/effects.json';
 import palette from '../../data/palette.json';
 import { drawRedLight } from './courtBlood.js';
+import { drawChalice } from './deskThings.js';
 import { LAYOUT, DEPTH } from './layout.js';
 
 const settings = effects.bloodlust;
@@ -21,13 +22,13 @@ export function bloodGrowth (streak)
     return Math.min(settings.maxGrowth, 1 + streak * settings.growthPerStreak);
 }
 
-// Draws everything that depends on the streak again: the counter, the crows, the red
+// Draws everything that depends on the streak again: the chalice, the crows, the red
 // light and the edge pulse. Called at dawn and after every verdict.
 export function refreshBloodlust (scene)
 {
     const streak = scene.run.bloodlust;
 
-    drawBloodlustCounter(scene);
+    drawChalice(scene); // the chalice on the desk fills with blood
     drawRedLight(scene);
 
     // The crows fly in the hall window. They sit in front of the red light (so they are easy
@@ -49,34 +50,6 @@ export function refreshBloodlust (scene)
     setCrows(scene, scene.crowLayer, flyArea, crowsForStreak(streak));
 
     setEdgePulse(scene, streak >= settings.edgePulse.fromStreak, DEPTH.edgePulse);
-}
-
-// "BLOODLUST 3" on a small dark tag just under the top bar, at the left.
-// It turns orange from a streak of 3 and red from 5.
-function drawBloodlustCounter (scene)
-{
-    if (scene.bloodlustTag)
-    {
-        scene.bloodlustTag.destroy();
-    }
-
-    const streak = scene.run.bloodlust;
-    let color = palette.bone;
-
-    if (streak >= settings.edgePulse.fromStreak)
-    {
-        color = palette.red;
-    }
-    else if (streak >= 3)
-    {
-        color = palette.fire;
-    }
-
-    const spot = LAYOUT.bloodlust;
-    const text = addPixelText(scene, spot.x + 4, spot.y, `BLOODLUST ${streak}`, color, 1).setOrigin(0, 0.5);
-    const backing = scene.add.rectangle(spot.x, spot.y, text.width + 8, 13, toNumber(palette.night)).setOrigin(0, 0.5);
-
-    scene.bloodlustTag = scene.add.container(0, 0, [ backing, text ]);
 }
 
 // ---------------------------------------------------------------- Streak banner

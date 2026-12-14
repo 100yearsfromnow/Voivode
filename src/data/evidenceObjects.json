@@ -1,0 +1,748 @@
+{
+  "_about": "What each piece of evidence looks like on the desk. Every evidence line in decrees.json and prisoners.json names one of these as its 'object'. An object with a 'picture' uses that image from public/assets (made by npm run art). An object without art yet has a 'standIn': a few plain boxes, [x, y, width, height, colour name from palette.json], measured from its top-left corner inside 'width' x 'height'. To swap a stand-in for real art later, add the painting to art/raw, add it to art/artRecipe.json, run npm run art, then give the object a 'picture' (the stand-in is then ignored).",
+  "letter": {
+    "about": "letter, red wax",
+    "picture": "obj_letter"
+  },
+  "letter_green": {
+    "about": "letter, green wax",
+    "picture": "obj_letter_green"
+  },
+  "letter_black": {
+    "about": "letter, black wax",
+    "picture": "obj_letter_black"
+  },
+  "scroll": {
+    "about": "scroll",
+    "picture": "obj_scroll"
+  },
+  "purse": {
+    "about": "purse",
+    "picture": "obj_purse"
+  },
+  "coin": {
+    "about": "gold coin",
+    "picture": "obj_coin"
+  },
+  "coin_copper": {
+    "about": "copper coin",
+    "picture": "obj_coin_copper"
+  },
+  "ring": {
+    "about": "signet ring, his crest",
+    "picture": "obj_ring"
+  },
+  "ring_other": {
+    "about": "signet ring, another crest",
+    "picture": "obj_ring_other"
+  },
+  "map": {
+    "about": "map",
+    "picture": "obj_map"
+  },
+  "rosary": {
+    "about": "rosary, gold cross",
+    "picture": "obj_rosary"
+  },
+  "rosary_silver": {
+    "about": "rosary, silver cross",
+    "picture": "obj_rosary_silver"
+  },
+  "sultan_coin": {
+    "about": "Sultan's coin",
+    "picture": "clue_sultan_coin"
+  },
+  "dragon_token": {
+    "about": "dragon token",
+    "picture": "clue_dragon"
+  },
+  "pass": {
+    "about": "travel pass, your seal",
+    "picture": "clue_pass_real"
+  },
+  "pass_forged": {
+    "about": "travel pass, Turkish seal",
+    "picture": "clue_pass"
+  },
+  "pass_unsigned": {
+    "about": "travel pass, no seal",
+    "picture": "clue_pass_unsigned"
+  },
+  "toll_tag": {
+    "about": "Brasov toll tag",
+    "picture": "clue_toll_tag"
+  },
+  "toll_tag_blank": {
+    "about": "toll tag, mark cut off",
+    "picture": "clue_toll_tag_blank"
+  },
+  "cup": {
+    "about": "silver cup",
+    "picture": "cup"
+  },
+  "cloth": {
+    "about": "cloth, cloak or rug",
+    "width": 34,
+    "height": 20,
+    "standIn": [
+      [
+        0,
+        4,
+        34,
+        14,
+        "blood"
+      ],
+      [
+        2,
+        6,
+        30,
+        10,
+        "red"
+      ],
+      [
+        4,
+        8,
+        26,
+        2,
+        "gold"
+      ],
+      [
+        4,
+        13,
+        26,
+        2,
+        "gold"
+      ],
+      [
+        0,
+        18,
+        34,
+        2,
+        "earth"
+      ]
+    ]
+  },
+  "bread": {
+    "about": "bread",
+    "width": 28,
+    "height": 14,
+    "standIn": [
+      [
+        2,
+        2,
+        24,
+        10,
+        "brass"
+      ],
+      [
+        0,
+        5,
+        28,
+        7,
+        "brass"
+      ],
+      [
+        4,
+        3,
+        20,
+        3,
+        "gold"
+      ],
+      [
+        6,
+        6,
+        2,
+        2,
+        "wood"
+      ],
+      [
+        13,
+        6,
+        2,
+        2,
+        "wood"
+      ],
+      [
+        20,
+        6,
+        2,
+        2,
+        "wood"
+      ],
+      [
+        1,
+        12,
+        26,
+        2,
+        "wood"
+      ]
+    ]
+  },
+  "stick": {
+    "about": "walking stick or crutch",
+    "width": 40,
+    "height": 10,
+    "standIn": [
+      [
+        0,
+        4,
+        40,
+        3,
+        "wood"
+      ],
+      [
+        0,
+        4,
+        40,
+        1,
+        "brass"
+      ],
+      [
+        34,
+        0,
+        3,
+        10,
+        "wood"
+      ],
+      [
+        0,
+        7,
+        40,
+        1,
+        "earth"
+      ]
+    ]
+  },
+  "key": {
+    "about": "key",
+    "width": 30,
+    "height": 14,
+    "standIn": [
+      [
+        0,
+        2,
+        10,
+        10,
+        "brass"
+      ],
+      [
+        3,
+        5,
+        4,
+        4,
+        "earth"
+      ],
+      [
+        10,
+        6,
+        18,
+        3,
+        "brass"
+      ],
+      [
+        22,
+        9,
+        3,
+        4,
+        "brass"
+      ],
+      [
+        27,
+        9,
+        3,
+        4,
+        "brass"
+      ],
+      [
+        10,
+        6,
+        18,
+        1,
+        "gold"
+      ]
+    ]
+  },
+  "book": {
+    "about": "book, plain cover",
+    "width": 30,
+    "height": 24,
+    "standIn": [
+      [
+        0,
+        0,
+        30,
+        24,
+        "wood"
+      ],
+      [
+        2,
+        2,
+        26,
+        20,
+        "earth"
+      ],
+      [
+        0,
+        22,
+        30,
+        2,
+        "bone"
+      ],
+      [
+        13,
+        8,
+        4,
+        8,
+        "wood"
+      ],
+      [
+        11,
+        10,
+        8,
+        3,
+        "wood"
+      ]
+    ]
+  },
+  "book_gold": {
+    "about": "book, gold cover",
+    "width": 30,
+    "height": 24,
+    "standIn": [
+      [
+        0,
+        0,
+        30,
+        24,
+        "brass"
+      ],
+      [
+        2,
+        2,
+        26,
+        20,
+        "gold"
+      ],
+      [
+        0,
+        22,
+        30,
+        2,
+        "bone"
+      ],
+      [
+        13,
+        8,
+        4,
+        8,
+        "brass"
+      ],
+      [
+        11,
+        10,
+        8,
+        3,
+        "brass"
+      ]
+    ]
+  },
+  "sack": {
+    "about": "sack",
+    "width": 28,
+    "height": 28,
+    "standIn": [
+      [
+        4,
+        6,
+        20,
+        22,
+        "brass"
+      ],
+      [
+        2,
+        12,
+        24,
+        14,
+        "brass"
+      ],
+      [
+        8,
+        2,
+        12,
+        5,
+        "brass"
+      ],
+      [
+        8,
+        6,
+        12,
+        2,
+        "wood"
+      ],
+      [
+        6,
+        14,
+        16,
+        8,
+        "bone"
+      ],
+      [
+        2,
+        26,
+        24,
+        2,
+        "earth"
+      ]
+    ]
+  },
+  "scales": {
+    "about": "merchant's scales",
+    "width": 36,
+    "height": 28,
+    "standIn": [
+      [
+        17,
+        2,
+        2,
+        24,
+        "brass"
+      ],
+      [
+        2,
+        4,
+        32,
+        2,
+        "brass"
+      ],
+      [
+        0,
+        12,
+        10,
+        3,
+        "gold"
+      ],
+      [
+        26,
+        12,
+        10,
+        3,
+        "gold"
+      ],
+      [
+        3,
+        6,
+        1,
+        6,
+        "bone"
+      ],
+      [
+        32,
+        6,
+        1,
+        6,
+        "bone"
+      ],
+      [
+        10,
+        25,
+        16,
+        3,
+        "wood"
+      ]
+    ]
+  },
+  "horn": {
+    "about": "hunting horn",
+    "width": 36,
+    "height": 18,
+    "standIn": [
+      [
+        0,
+        8,
+        6,
+        10,
+        "bone"
+      ],
+      [
+        6,
+        6,
+        8,
+        9,
+        "bone"
+      ],
+      [
+        14,
+        4,
+        8,
+        8,
+        "bone"
+      ],
+      [
+        22,
+        3,
+        8,
+        6,
+        "bone"
+      ],
+      [
+        30,
+        2,
+        6,
+        4,
+        "bone"
+      ],
+      [
+        6,
+        6,
+        28,
+        1,
+        "brass"
+      ],
+      [
+        2,
+        16,
+        6,
+        2,
+        "earth"
+      ]
+    ]
+  },
+  "hat": {
+    "about": "fur hat",
+    "width": 32,
+    "height": 20,
+    "standIn": [
+      [
+        2,
+        6,
+        28,
+        14,
+        "earth"
+      ],
+      [
+        0,
+        10,
+        32,
+        10,
+        "wood"
+      ],
+      [
+        6,
+        2,
+        20,
+        6,
+        "blood"
+      ],
+      [
+        2,
+        10,
+        28,
+        2,
+        "brass"
+      ]
+    ]
+  },
+  "pin": {
+    "about": "brass pin",
+    "width": 30,
+    "height": 12,
+    "standIn": [
+      [
+        0,
+        5,
+        24,
+        2,
+        "brass"
+      ],
+      [
+        22,
+        2,
+        8,
+        8,
+        "gold"
+      ],
+      [
+        24,
+        4,
+        4,
+        4,
+        "red"
+      ]
+    ]
+  },
+  "candle": {
+    "about": "candle stub",
+    "width": 14,
+    "height": 20,
+    "standIn": [
+      [
+        2,
+        6,
+        10,
+        14,
+        "bone"
+      ],
+      [
+        3,
+        6,
+        2,
+        8,
+        "gold"
+      ],
+      [
+        6,
+        2,
+        2,
+        4,
+        "iron"
+      ],
+      [
+        6,
+        0,
+        2,
+        2,
+        "fire"
+      ],
+      [
+        0,
+        18,
+        14,
+        2,
+        "earth"
+      ]
+    ]
+  },
+  "flask": {
+    "about": "flask",
+    "width": 20,
+    "height": 28,
+    "standIn": [
+      [
+        7,
+        0,
+        6,
+        4,
+        "wood"
+      ],
+      [
+        8,
+        4,
+        4,
+        6,
+        "bone"
+      ],
+      [
+        2,
+        10,
+        16,
+        16,
+        "bone"
+      ],
+      [
+        4,
+        14,
+        12,
+        8,
+        "brass"
+      ],
+      [
+        2,
+        26,
+        16,
+        2,
+        "earth"
+      ]
+    ]
+  },
+  "knife": {
+    "about": "soldier's knife",
+    "width": 40,
+    "height": 10,
+    "standIn": [
+      [
+        0,
+        3,
+        12,
+        4,
+        "wood"
+      ],
+      [
+        12,
+        1,
+        3,
+        8,
+        "brass"
+      ],
+      [
+        15,
+        3,
+        22,
+        4,
+        "bone"
+      ],
+      [
+        37,
+        4,
+        3,
+        2,
+        "bone"
+      ],
+      [
+        15,
+        3,
+        22,
+        1,
+        "dusk"
+      ]
+    ]
+  },
+  "boots": {
+    "about": "worn boots",
+    "width": 34,
+    "height": 26,
+    "standIn": [
+      [
+        2,
+        0,
+        10,
+        20,
+        "wood"
+      ],
+      [
+        2,
+        18,
+        16,
+        6,
+        "wood"
+      ],
+      [
+        18,
+        2,
+        10,
+        18,
+        "earth"
+      ],
+      [
+        18,
+        18,
+        16,
+        6,
+        "earth"
+      ],
+      [
+        2,
+        24,
+        32,
+        2,
+        "night"
+      ],
+      [
+        14,
+        22,
+        4,
+        2,
+        "night"
+      ]
+    ]
+  }
+}

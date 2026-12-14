@@ -1,40 +1,35 @@
-// The bar at the top of the court: the hill's stake count, grip pips, gold, the day counter,
-// and the line naming tonight's army and its STRENGTH.
+// The thin bar at the top of the court: GRIP pips, the DAY, and tonight's ARMY strength.
+// Nothing else goes in it. Just under it at the left, "2/8" says which prisoner of today's
+// queue is at the desk. The hill's stakes stand in the hall window (drawWindowStakes).
 // Each function takes the CourtScene as `scene` and keeps what it draws on it
-// (scene.hill, scene.pips, scene.goldText, scene.dayCounter, scene.armyText), so it can be redrawn later.
-import { resolveLabel } from '../../consequences/consequences.js';
+// (scene.pips, scene.dayText, scene.armyText, scene.queueCount), so it can be redrawn later.
+import Phaser from 'phaser';
+import { resolveLabel, tonightsResolve } from '../../consequences/consequences.js';
 import { toNumber } from '../../ui/colors.js';
 import { addPixelText } from '../../ui/pixelFont.js';
 import armyData from '../../data/armies.json';
 import rules from '../../data/court.json';
 import palette from '../../data/palette.json';
 import { drawWindowStakes } from './courtArt.js';
-import { LAYOUT } from './layout.js';
+import { LAYOUT, DEPTH } from './layout.js';
+import { showTip } from './tips.js';
 
-// The dark bar at the top, so the words on it are easy to read over the hall, and the
-// hill's stake count ("HILL 4") at its left. The stakes themselves stand on the hill in
-// the hall window (drawWindowStakes in courtArt.js), redrawn here too.
+// The see-through dark bar along the top, so its words can be read over the hall,
+// and the stakes on the hill in the window (drawn again whenever a stake is added).
 export function drawHill (scene)
 {
     if (!scene.topBar)
     {
-        scene.topBar = scene.add.rectangle(180, LAYOUT.topBar.height / 2, 360, LAYOUT.topBar.height, toNumber(palette.night));
+        const bar = LAYOUT.topBar;
+        scene.topBar = scene.add.rectangle(180, bar.height / 2, 360, bar.height, toNumber(palette.night), bar.alpha);
+        scene.topBar.setDepth(DEPTH.words);
     }
-
-    if (scene.hill)
-    {
-        scene.hill.destroy();
-    }
-
-    const count = `HILL ${scene.run.stakes.length}`;
-    scene.hill = addPixelText(scene, LAYOUT.hillCountX, LAYOUT.armyY, count, palette.bone, 1).setOrigin(0, 0.5);
 
     drawWindowStakes(scene);
 }
 
-// One line saying who attacks tonight and how much score it takes to beat them.
-// If today's news changed the Resolve, it shows the new number and the change,
-// e.g. "RESOLVE 96 (80 +20%)".
+// "ARMY 200" in red at the right of the bar: the STRENGTH tonight's army brings, after
+// today's news and the Sultan's Nightmare. Tap it to see who they are.
 export function drawArmy (scene)
 {
     if (scene.armyText)
@@ -43,23 +38,30 @@ export function drawArmy (scene)
     }
 
     const army = armyData.armies[scene.day - 1];
-    const label = `${army.name}  ${resolveLabel(scene.run, army)}`;
+    const label = `ARMY ${tonightsResolve(scene.run, army)}`;
 
-    scene.armyText = addPixelText(scene, 180, LAYOUT.armyY, label, palette.fire, 1);
+    scene.armyText = addPixelText(scene, LAYOUT.armyX, LAYOUT.barY, label, palette.red, 2).setOrigin(1, 0.5);
+    scene.armyText.setDepth(DEPTH.words);
+    scene.armyText.setInteractive();
+    scene.armyText.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
+    {
+        showTip(scene, 270, 40, `TONIGHT: ${army.name}. ${resolveLabel(scene.run, army)}`);
+    });
 }
 
-// Ten small squares at the top. Lit (gold) squares are Grip points: Vlad's hold on power.
+// GRIP and ten small squares. Lit (gold) squares are Grip points: Vlad's hold on power.
 export function createGripPips (scene)
 {
     const pips = LAYOUT.gripPips;
 
-    addPixelText(scene, pips.labelX, LAYOUT.pipsY, 'GRIP', palette.bone, 1);
+    addPixelText(scene, pips.labelX, LAYOUT.barY, 'GRIP', palette.gold, 2).setOrigin(0, 0.5).setDepth(DEPTH.words);
 
     scene.pips = [];
 
     for (let i = 0; i < rules.grip.max; i++)
     {
-        const pip = scene.add.rectangle(pips.firstX + i * pips.gap, LAYOUT.pipsY, pips.size, pips.size, toNumber(palette.gold));
+        const pip = scene.add.rectangle(pips.firstX + i * pips.gap, LAYOUT.barY, pips.size, pips.size + 4, toNumber(palette.gold));
+        pip.setOrigin(0, 0.5).setDepth(DEPTH.words);
         scene.pips.push(pip);
     }
 
@@ -76,26 +78,19 @@ export function drawGripPips (scene)
     });
 }
 
-// Shows Vlad's gold ("GOLD 12") between the grip pips and the day counter.
-// Call it again whenever the gold changes (a fine, news, the debug menu).
-export function drawGold (scene)
-{
-    if (scene.goldText)
-    {
-        scene.goldText.destroy();
-    }
-
-    scene.goldText = addPixelText(scene, LAYOUT.goldX, LAYOUT.pipsY, `GOLD ${scene.run.gold}`, palette.gold, 1).setOrigin(0, 0.5);
-}
-
-// Shows "DAY 1  NO.3/8" in the top right: the day, and which prisoner of today's queue this is.
+// "DAY 1" in the middle of the bar, and "2/8" just under the bar at the left: the
+// prisoner at the desk is the 2nd of today's 8. Called each time a prisoner steps up.
 export function drawDayCounter (scene)
 {
-    if (scene.dayCounter)
+    if (scene.dayText)
     {
-        scene.dayCounter.destroy();
+        scene.dayText.destroy();
+        scene.queueCount.destroy();
     }
 
-    const label = `DAY ${scene.day}  NO.${scene.prisonerNumber}/${rules.prisonersPerDay}`;
-    scene.dayCounter = addPixelText(scene, 346, LAYOUT.pipsY, label, palette.bone, 1).setOrigin(1, 0.5);
+    scene.dayText = addPixelText(scene, LAYOUT.dayX, LAYOUT.barY, `DAY ${scene.day}`, palette.bone, 2).setDepth(DEPTH.words);
+
+    const spot = LAYOUT.queueCount;
+    const count = `${scene.prisonerNumber}/${rules.prisonersPerDay}`;
+    scene.queueCount = addPixelText(scene, spot.x, spot.y, count, palette.bone, 1).setOrigin(0, 0.5).setDepth(DEPTH.words);
 }

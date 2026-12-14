@@ -13,6 +13,7 @@ const load = (name) => JSON.parse(readFileSync(new URL(`../src/data/${name}`, im
 const decreeData = load('decrees.json');
 const prisonerData = load('prisoners.json');
 const rules = load('court.json');
+const objectData = load('evidenceObjects.json');
 
 // The game code imports JSON the way Vite allows, which plain Node can't, so Vite loads it.
 import { createServer } from 'vite';
@@ -76,12 +77,39 @@ decreeData.decrees.forEach((decree) =>
     });
 });
 
+// Every evidence line names an object that exists in evidenceObjects.json, with a picture
+// or a stand-in, so it can lie on the desk.
+const checkObject = (id, where) =>
+{
+    const object = objectData[id];
+
+    if (!id || !object || id.startsWith('_'))
+    {
+        problem(`${where}: object "${id}" is not in evidenceObjects.json`);
+    }
+    else if (!object.picture && !object.standIn)
+    {
+        problem(`Object "${id}" has neither a picture nor a stand-in`);
+    }
+};
+
+decreeData.decrees.forEach((decree) => decree.lines.forEach((line) =>
+{
+    checkObject(line.object, `${decree.id}: ${line.obey}`);
+
+    if (line.breakObject)
+    {
+        checkObject(line.breakObject, `${decree.id}: ${line.break}`);
+    }
+}));
+prisonerData.types.forEach((type) => type.plainEvidence.forEach((plain) => checkObject(plain.object, `${type.id}: ${plain.text}`)));
+
 // A card can't be both: an obey line of one decree must never read like a break of another.
 breakTexts.forEach((text) => obeyTexts.has(text) && problem(`Same text is both obey and break: ${text}`));
 
 // Priests carry no gold: no innocent card a priest could get may mention gold.
 prisonerData.types.find((type) => type.id === 'priest').plainEvidence
-    .forEach((text) => text.toLowerCase().includes('gold') && problem(`Priest plain evidence mentions gold: ${text}`));
+    .forEach((plain) => plain.text.toLowerCase().includes('gold') && problem(`Priest plain evidence mentions gold: ${plain.text}`));
 
 // 2. Thousands of random prisoners, checked against the decrees in force that day.
 const breakOwner = new Map(); // break text -> decree
@@ -98,7 +126,8 @@ for (let day = 1; day <= DAYS; day++)
     for (let i = 0; i < PER_DAY; i++)
     {
         const prisoner = makePrisoner(prisonerData, rules, day);
-        const breaks = prisoner.evidence.filter((text) => breakOwner.has(text));
+        const texts = prisoner.evidence.map((card) => card.text);
+        const breaks = texts.filter((text) => breakOwner.has(text));
         const where = `day ${day}, ${prisoner.type}, ${prisoner.guilty ? 'guilty' : 'innocent'}`;
 
         if (prisoner.guilty && breaks.length !== 1)
@@ -110,11 +139,12 @@ for (let day = 1; day <= DAYS; day++)
             problem(`${where}: innocent but carries a broken-rule card: ${breaks[0]}`);
         }
         breaks.forEach((text) => active.includes(breakOwner.get(text).id) || problem(`${where}: breaks a decree not yet in force: ${text}`));
-        if (prisoner.type === 'priest' && !prisoner.guilty && prisoner.evidence.some((text) => text.toLowerCase().includes('gold')))
+        if (prisoner.type === 'priest' && !prisoner.guilty && texts.some((text) => text.toLowerCase().includes('gold')))
         {
             problem(`${where}: innocent priest with gold`);
         }
-        if (prisoner.guilty && prisoner.evidence[prisoner.tellIndex] !== breaks[0])
+        prisoner.evidence.forEach((card) => objectData[card.object] || problem(`${where}: card with no object: ${card.text}`));
+        if (prisoner.guilty && texts[prisoner.tellIndex] !== breaks[0])
         {
             problem(`${where}: tellIndex does not point at the broken-rule card`);
         }

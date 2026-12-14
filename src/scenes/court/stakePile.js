@@ -1,14 +1,17 @@
-// The pile of stakes on the desk, beside the IMPALE pot: one small stake for every stake
-// Vlad can still use today, with "STAKES n" beside it. Each impaling uses one.
-// When none are left, the IMPALE seal is locked until tomorrow ("NO STAKES" in red).
+// Today's stakes: a bundle of stakes at the side of the desk, with how many are left.
+// Each impaling uses one. When none are left, the bundle is gone and the IMPALE pot is
+// locked until tomorrow ("NO STAKES" under it in red). Tap the bundle to read the count.
 // The rules (how many a day, bought stakes, the Forest Axe) are in src/court/stakes.js.
+import Phaser from 'phaser';
 import { stakesLeft, canImpale } from '../../court/stakes.js';
 import { toNumber } from '../../ui/colors.js';
 import { addPixelText } from '../../ui/pixelFont.js';
 import palette from '../../data/palette.json';
 import { LAYOUT, DEPTH } from './layout.js';
+import { lockPot } from './seals.js';
+import { showTip } from './tips.js';
 
-// Draws the pile again with today's count. Call it at dawn and after every impaling.
+// Draws the bundle again with today's count. Call it at dawn and after every impaling.
 export function drawStakePile (scene)
 {
     if (scene.stakePile)
@@ -16,54 +19,51 @@ export function drawStakePile (scene)
         scene.stakePile.destroy();
     }
 
-    const pile = LAYOUT.stakePile;
+    const spot = LAYOUT.stakes;
     const left = stakesLeft(scene.run);
     const parts = [];
 
-    // A dark backing under the words and the stakes, so both stand out from the wooden desk.
-    parts.push(scene.add.rectangle(pile.x, pile.y, pile.width, pile.height + 6, toNumber(palette.night)));
-
-    const label = left > 0 ? `STAKES ${left}` : 'NO STAKES';
-    parts.push(addPixelText(scene, pile.labelX, pile.y, label, left > 0 ? palette.bone : palette.red, 1));
-
-    // One upright stake per stake left (at most pile.most, so a big pile still fits):
-    // a wooden pole with a pale sharpened tip.
-    const shown = Math.min(left, pile.most);
-
-    for (let i = 0; i < shown; i++)
+    if (left > 0)
     {
-        const x = pile.firstX + i * pile.gap;
-        const bottom = pile.y + pile.height / 2;
-        parts.push(scene.add.rectangle(x, bottom, 3, pile.height, toNumber(palette.wood)).setOrigin(0.5, 1));
-        parts.push(scene.add.rectangle(x, bottom - pile.height, 1, 3, toNumber(palette.bone)).setOrigin(0.5, 1));
+        const bundle = scene.add.image(spot.x, spot.y, 'obj_stakes');
+        bundle.setInteractive();
+        bundle.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
+        {
+            showTip(scene, spot.x - 60, spot.y - 40, `STAKES ${stakesLeft(scene.run)} left today`);
+        });
+        parts.push(bundle);
+
+        // The count on a small dark tag at the bundle's top-right corner.
+        const count = addPixelText(scene, spot.countX - 3, spot.y - 13, `${left}`, palette.bone, 2).setOrigin(1, 0.5);
+        const tag = scene.add.rectangle(spot.countX, spot.y - 13, count.displayWidth + 6, 18, toNumber(palette.night), 0.8).setOrigin(1, 0.5);
+        parts.push(tag, count);
     }
 
-    scene.stakePile = scene.add.container(0, 0, parts);
-    scene.stakePile.setDepth(DEPTH.rings);
+    scene.stakePile = scene.add.container(0, 0, parts).setDepth(DEPTH.objects);
 
     lockImpaleSeal(scene);
 }
 
-// With no stakes left, the IMPALE seal can't be picked up: dark wax, no dragging.
-// With stakes again (the debug menu gave the Forest Axe), it is unlocked: black wax.
-// The court scene starts afresh each day, so the seal is unlocked again at dawn.
+// With no stakes left, the IMPALE pot can't be used: it goes dark and says NO STAKES.
+// With stakes again (the debug menu gave the Forest Axe), it is unlocked.
+// The court scene starts afresh each day, so the pot is unlocked again at dawn.
 function lockImpaleSeal (scene)
 {
-    const seal = scene.impaleSeal;
+    const pot = scene.impaleSeal;
 
-    if (!seal)
+    if (!pot)
     {
         return;
     }
 
-    if (canImpale(scene.run))
+    const locked = !canImpale(scene.run);
+    lockPot(pot, locked);
+
+    if (scene.impaleLabel)
     {
-        seal.setInteractive({ draggable: true });
-        seal.getData('wax').setFillStyle(toNumber(palette.iron));
+        scene.impaleLabel.destroy();
     }
-    else
-    {
-        seal.disableInteractive();
-        seal.getData('wax').setFillStyle(toNumber(palette.earth));
-    }
+
+    scene.impaleLabel = addPixelText(scene, LAYOUT.pots.xs.impale, LAYOUT.pots.labelY, locked ? 'NO STAKES' : 'IMPALE', locked ? palette.red : palette.bone, 1);
+    scene.impaleLabel.setDepth(DEPTH.words);
 }
