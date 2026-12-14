@@ -15,6 +15,7 @@ Voivode is a portrait pixel-art roguelike where you play Vlad III, judging priso
 
 A reign is a run of days. Each day has two parts, then the next day begins.
 
+- **Title screen** (`TitleScene`, pieces in `src/scenes/title/`, numbers in `src/data/title.json`): the throne hall dimmed, the dusk hill in its window with a few stakes, the VOIVODE logo (`title_logo`, made from `art/raw/logo.png`) in the upper part with blood dripping from its bottom edge (dark dust with GORE: REDUCED), flickering candles, a crow flying past the window now and then, TAP TO BEGIN pulsing under the logo and the small GORE: FULL / REDUCED button at the bottom.
 - **Story cards** (`StoryScene`, `src/data/story.json`) open every new reign, including after RESTART.
 - **Dawn cards**: a new decree (one more each day until all 8 are in force), NEWS of spared prisoners coming back (consequences), and tonight's army with its STRENGTH.
 - **GRIP** (`src/court/grip.js`, `grip` in `src/data/court.json`): Vlad's hold on power, 10 pips, starting at 9. At 0 the nobles overthrow him. The game is a dark power fantasy: cruelty is rewarded, weakness punished. Grip goes DOWN by 1 for every 2 prisoners spared in a row (a FINE counts as a spare; jail and the sunset send-away are skipped; an impaling breaks the run; each day starts fresh), by 1 for impaling an innocent ("people whisper"; the stake also scores only half Chips, `innocentChipsShare` in `court.json`), and by 2 for every betrayal (`betrayalGrip` in `consequences.json`). It goes UP by 1 for each combo at the siege and by 1 for crushing an army (2x its STRENGTH), but a whole siege wins at most +1 (`maxGripGain` in `siege.json`; a combo's own Grip loss still counts), plus the Wallachian Banner relic. The Dread Banner relic stops it falling below 2 while 8+ stakes stand (`changeGripBy` in `grip.js`: use it for every Grip change). The panel above the prisoner says when a verdict cost Grip.
@@ -59,6 +60,7 @@ A reign is a run of days. Each day has two parts, then the next day begins.
 - `src/scenes/`: one file per scene. A scene connects its pieces; the pieces live in a folder named after it:
   - `src/scenes/court/`: `layout.js` (positions and draw order), `courtArt.js` (hall, window hill and stakes, desk, hands), `hillStrip.js` (top bar), `bloodlust.js` (streak counter, crows, red light, edge pulse, banners), `dayClock.js`, `prisonerPanel.js` (prisoner and speech panel), `queue.js` (door and waiting prisoners), `evidenceCards.js`, `seals.js` (warrant, wax pots, dragging), `courtBlood.js`, `rulebook.js`, `question.js`, `rings.js`, `stakePile.js` (stakes left today, locks IMPALE), `verdicts.js`, `dawnCards.js`
   - `src/scenes/siege/`: `layout.js`, `scoreBoard.js`, `comboBanner.js`, `slamEffects.js`, `armyFlees.js`, `ending.js`
+  - `src/scenes/title/`: `layout.js` (draw order), `titleArt.js` (dimmed hall, window stakes, candle flames, passing crows), `logoDrips.js` (blood or dust from the logo)
   - `src/scenes/feast/`: `layout.js`, `table.js` (greybox table among the stakes), `wares.js` (relics for sale, REROLL, STAKE, replacing a ring)
   - Each piece is plain functions that take the scene as `scene` and keep their state on it (for example `scene.timeLeft`). Keep a piece under about 300 lines; split it when it grows.
 - `src/court/`, `src/siege/`, `src/relics/`, `src/consequences/`, `src/gold/`, `src/feast/`: game rules with no drawing (making prisoners, decrees, Grip, stakes per day, scoring, siege Grip, relic effects, returns, gold, the Feast shop)
@@ -66,7 +68,7 @@ A reign is a run of days. Each day has two parts, then the next day begins.
 - `src/debug/`: the debug menu
 - `src/ui/`: shared helpers: pixel font, button, colours, relic box, hints, art (`art.js` loads the pictures in the title screen)
 - `art/raw/`: the original paintings and sheets; `art/raw/hall_window_mask.png` marks the hall's window glass in magenta. `art/reference/`: mock-ups, not used by the game
-- `art/artRecipe.json`: what `npm run art` makes from each painting (size, crop, how sheets are named, and `recolours`: a new image made by repainting the grey parts of another, like the gold FINE pot from the grey jail pot)
+- `art/artRecipe.json`: what `npm run art` makes from each painting (size, crop, how sheets are named, `recolours`: a new image made by repainting the grey parts of another, like the gold FINE pot from the grey jail pot, `cutouts`: pictures already on a see-through background, like the logo, and `icons`: the app icons in `public/icons`, made from the eagle in `art/raw/logo_eagle.png`)
 - `public/assets/`: the game art made by `npm run art` (do not edit by hand); `src/data/art.json` lists the pictures and where the hall window is
 - `src/data/`: all game content and tuning numbers as JSON
 - `scripts/checkEvidence.js`: the evidence checker behind `npm run check`

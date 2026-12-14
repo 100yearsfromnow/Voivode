@@ -63,5 +63,41 @@
             "maxSaturation": 0.4,
             "keepDarkerThan": 40
         }
+    ],
+
+    "cutouts": [
+        {
+            "about": "The title logo. logo.png already has a see-through background (no magenta). Pixels less solid than solidAlpha (0..255) are dropped, which removes the soft glow around it.",
+            "source": "logo.png",
+            "name": "title_logo",
+            "width": 300,
+            "solidAlpha": 128
+        }
+    ],
+
+    "icons": [
+        {
+            "about": "The app icon: the eagle from the logo (logo_eagle.png, cut out of logo.png onto magenta) shrunk to pixels x pixels on the dark red 'background', with a dark 'outline'. margin = empty space on each side (0..0.5), so phones that round or cut the icon's corners keep the whole eagle. Each file's size must be a whole number times pixels.",
+            "source": "logo_eagle.png",
+            "pixels": 64,
+            "margin": 0.12,
+            "background": "blood",
+            "outline": "night",
+            "files": [
+                { "path": "public/icons/icon-192.png", "size": 192 },
+                { "path": "public/icons/icon-512.png", "size": 512 }
+            ]
+        },
+        {
+            "about": "The Apple touch icon (iPhone home screen) must be 180 x 180, which is not a whole number times 64, so it is drawn at 60 pixels instead. iPhones round the corners themselves.",
+            "source": "logo_eagle.png",
+            "pixels": 60,
+            "margin": 0.1,
+            "background": "blood",
+            "outline": "night",
+            "files": [
+                { "path": "public/icons/apple-touch-icon.png", "size": 180 }
+            ]
+        }
     ]
 }

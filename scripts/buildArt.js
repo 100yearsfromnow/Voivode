@@ -12,9 +12,13 @@
 //   3. Each image is shrunk to its size in the 360x640 game. Every game pixel is the
 //      average of the square of source pixels it covers, and is either fully solid
 //      or fully see-through, so there are no soft or blurry edges.
+//   (Cutouts, recipe "cutouts", are pictures already on a see-through background, like the
+//    title logo: they keep their own see-through parts and are shrunk to a set width.)
 //   4. Recolours (recipe "recolours") make a new image from one already made, by painting
 //      its grey parts in other colours (the gold wax pot is the grey jail pot, in gold).
 //   5. Every pixel is snapped to the nearest colour of the art palette.
+//   6. App icons (recipe "icons"): a drawing shrunk onto a square of one palette colour,
+//      given a dark outline, then blown up by a whole number to each icon size.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { PNG } from 'pngjs';
 
@@ -225,7 +229,9 @@ function nameDrawings (boxes, rowsOfNames, sheetName)
 // Shrinks a picture so that every `shrink` x `shrink` square of source pixels
 // becomes one game pixel. The colour is the average of the solid source pixels;
 // the game pixel is solid only if at least half of its square was solid.
-function shrinkPicture (picture, shrink)
+// solidAlpha: how solid (1..255) a source pixel must be to count. Paintings on magenta
+// are either solid or see-through, so 1 is enough; a cutout's soft halo needs more.
+function shrinkPicture (picture, shrink, solidAlpha = 1)
 {
     const width = Math.max(1, Math.round(picture.width / shrink));
     const height = Math.max(1, Math.round(picture.height / shrink));
@@ -235,14 +241,14 @@ function shrinkPicture (picture, shrink)
     {
         for (let x = 0; x < width; x++)
         {
-            averageSquare(picture, out, x, y, picture.width / width, picture.height / height);
+            averageSquare(picture, out, x, y, picture.width / width, picture.height / height, solidAlpha);
         }
     }
 
     return out;
 }
 
-function averageSquare (picture, out, x, y, stepX, stepY)
+function averageSquare (picture, out, x, y, stepX, stepY, solidAlpha)
 {
     const x0 = Math.floor(x * stepX);
     const x1 = Math.max(x0 + 1, Math.floor((x + 1) * stepX));
@@ -256,7 +262,7 @@ function averageSquare (picture, out, x, y, stepX, stepY)
         {
             const i = (sy * picture.width + sx) * 4;
 
-            if (picture.data[i + 3] > 0)
+            if (picture.data[i + 3] >= solidAlpha)
             {
                 r += picture.data[i];
                 g += picture.data[i + 1];
@@ -469,6 +475,130 @@ function makeSheet (entry)
     });
 }
 
+// Makes a cutout: a picture that already has a see-through background (no magenta),
+// like the title logo. Source pixels less solid than solidAlpha count as see-through
+// (this drops a soft glow around the edges). Shrunk so it is `width` game pixels wide.
+function makeCutout (entry)
+{
+    const solidAlpha = entry.solidAlpha ?? 128;
+    const picture = trimEmptyEdges(loadPicture(entry.source), solidAlpha);
+    const small = shrinkPicture(picture, picture.width / entry.width, solidAlpha);
+    removeLonePixels(small);
+
+    return { name: entry.name, picture: trimEmptyEdges(small) };
+}
+
+// Makes the app icons from one drawing (on magenta). The drawing is shrunk to fit a
+// square of `pixels` x `pixels`, leaving `margin` (0..0.5) of empty space on each side
+// (phones may cut the corners off a "maskable" icon), centred on the `background`
+// colour, and given a 1-pixel `outline`. Then it is snapped to the art palette and
+// blown up by a whole number to each file's size, so its pixels stay square and sharp.
+function makeIcons (entry, palette)
+{
+    const drawing = loadPicture(entry.source);
+    removeMagenta(drawing);
+
+    const trimmed = trimEmptyEdges(drawing);
+    const room = Math.floor(entry.pixels * (1 - 2 * entry.margin));
+    const small = shrinkPicture(trimmed, Math.max(trimmed.width, trimmed.height) / room);
+    removeLonePixels(small);
+
+    const square = newPicture(entry.pixels, entry.pixels);
+    fillPicture(square, hexToRgb(basePalette[entry.background]));
+    addOutline(small, hexToRgb(basePalette[entry.outline]));
+    pastePicture(square, small, Math.floor((entry.pixels - small.width) / 2), Math.floor((entry.pixels - small.height) / 2));
+    snapToPalette(square, palette);
+
+    entry.files.forEach(file =>
+    {
+        const scale = file.size / entry.pixels;
+
+        if (!Number.isInteger(scale))
+        {
+            throw new Error(`Icon ${file.path}: ${file.size} is not a whole number times ${entry.pixels}`);
+        }
+
+        const png = new PNG({ width: file.size, height: file.size });
+        blowUp(square, scale).data.copy(png.data);
+        writeFileSync(file.path, PNG.sync.write(png));
+        console.log(`${file.path}  ${file.size} x ${file.size}`);
+    });
+}
+
+// Paints every pixel of a picture one solid colour.
+function fillPicture (picture, rgb)
+{
+    for (let i = 0; i < picture.data.length; i += 4)
+    {
+        picture.data[i] = rgb[0];
+        picture.data[i + 1] = rgb[1];
+        picture.data[i + 2] = rgb[2];
+        picture.data[i + 3] = 255;
+    }
+}
+
+// Draws a 1-pixel line of `rgb` around the solid part of a picture, just outside it.
+// The picture grows by 1 pixel on every side to make room.
+function addOutline (picture, rgb)
+{
+    const out = newPicture(picture.width + 2, picture.height + 2);
+    pastePicture(out, picture, 1, 1);
+
+    const solid = (x, y) => x >= 0 && y >= 0 && x < out.width && y < out.height &&
+        out.data[(y * out.width + x) * 4 + 3] === 255;
+    const edge = [];
+
+    for (let y = 0; y < out.height; y++)
+    {
+        for (let x = 0; x < out.width; x++)
+        {
+            if (!solid(x, y) && (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)))
+            {
+                edge.push((y * out.width + x) * 4);
+            }
+        }
+    }
+
+    edge.forEach(i => { out.data.set([ ...rgb, 255 ], i); });
+
+    picture.width = out.width;
+    picture.height = out.height;
+    picture.data = out.data;
+}
+
+// Copies the solid pixels of `small` onto `big`, with small's top-left corner at (x, y).
+function pastePicture (big, small, x, y)
+{
+    for (let sy = 0; sy < small.height; sy++)
+    {
+        for (let sx = 0; sx < small.width; sx++)
+        {
+            const from = (sy * small.width + sx) * 4;
+
+            if (small.data[from + 3] === 0) continue;
+
+            small.data.copy(big.data, ((y + sy) * big.width + x + sx) * 4, from, from + 4);
+        }
+    }
+}
+
+// Makes every pixel into a `scale` x `scale` square (no smoothing).
+function blowUp (picture, scale)
+{
+    const out = newPicture(picture.width * scale, picture.height * scale);
+
+    for (let y = 0; y < out.height; y++)
+    {
+        for (let x = 0; x < out.width; x++)
+        {
+            const from = (Math.floor(y / scale) * picture.width + Math.floor(x / scale)) * 4;
+            picture.data.copy(out.data, (y * out.width + x) * 4, from, from + 4);
+        }
+    }
+
+    return out;
+}
+
 // Makes a recoloured copy of an image: every grey pixel (colour weaker than
 // 'maxSaturation', 0..1) that is not near-black is repainted along 'greyTo', a list of
 // palette.json colour names from dark to light, by how bright it was. The coloured parts
@@ -540,8 +670,9 @@ function removeLonePixels (picture)
     lonely.forEach(alpha => { picture.data[alpha] = 0; });
 }
 
-// Cuts off fully see-through rows and columns around a drawing.
-function trimEmptyEdges (picture)
+// Cuts off see-through rows and columns around a drawing. A pixel counts as solid
+// when its alpha is at least solidAlpha.
+function trimEmptyEdges (picture, solidAlpha = 1)
 {
     let left = picture.width, right = -1, top = picture.height, bottom = -1;
 
@@ -549,7 +680,7 @@ function trimEmptyEdges (picture)
     {
         for (let x = 0; x < picture.width; x++)
         {
-            if (picture.data[(y * picture.width + x) * 4 + 3] > 0)
+            if (picture.data[(y * picture.width + x) * 4 + 3] >= solidAlpha)
             {
                 left = Math.min(left, x);
                 right = Math.max(right, x);
@@ -591,7 +722,8 @@ function main ()
 
     const images = [
         ...recipe.pictures.map(makePicture),
-        ...recipe.sheets.flatMap(makeSheet)
+        ...recipe.sheets.flatMap(makeSheet),
+        ...(recipe.cutouts ?? []).map(makeCutout)
     ];
 
     (recipe.recolours ?? []).forEach(entry => images.push(makeRecolour(entry, images)));
@@ -606,6 +738,8 @@ function main ()
         sizes[name] = { width: picture.width, height: picture.height };
         console.log(`${name}.png  ${picture.width} x ${picture.height}`);
     });
+
+    (recipe.icons ?? []).forEach(entry => makeIcons(entry, palette));
 
     const hall = images.find(image => image.name === 'court_hall').picture;
 
