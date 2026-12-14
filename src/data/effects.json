@@ -1,0 +1,67 @@
+{
+  "_about": "Timings (milliseconds), counts and colours for the impaling effects. Change the numbers here to tune them; no code changes needed. A pair like [2, 3] means 'a random whole number from 2 to 3'.",
+
+  "colors": {
+    "_about": "FULL gore uses 'blood'. REDUCED gore uses 'dust' instead, everywhere blood would appear.",
+    "blood": ["#C0281E", "#8C1C1C"],
+    "dust": ["#3B2418", "#1A1A1F"]
+  },
+
+  "stamp": {
+    "_about": "What happens when the black seal lands on the warrant.",
+    "sprayCount": 30,
+    "sprayDistance": [10, 40],
+    "sprayMs": [220, 420],
+    "pixelSize": [2, 3],
+    "drips": [2, 3],
+    "dripLength": [8, 22],
+    "dripMs": [500, 900],
+    "pauseBeforeCutawayMs": 450
+  },
+
+  "cutaway": {
+    "_about": "The short scene of the stake rising. totalMs is how long it lasts before cutting back to court (tap skips it).",
+    "totalMs": 1200,
+    "skyBands": [
+      { "color": "#4A3A6A", "height": 150 },
+      { "color": "#8C1C1C", "height": 26 },
+      { "color": "#4A3A6A", "height": 14 },
+      { "color": "#8C1C1C", "height": 60 },
+      { "color": "#4A3A6A", "height": 8 },
+      { "color": "#8C1C1C", "height": 140 }
+    ],
+    "groundColor": "#140C0C",
+    "groundTop": 380,
+    "stakeColor": "#6B3E26",
+    "silhouetteColor": "#1A1A1F",
+    "riseMs": 380,
+    "shakeMs": 220,
+    "shakeIntensity": 0.015,
+    "burstCount": 34,
+    "burstDistance": [10, 60],
+    "burstMs": [250, 500],
+    "stakeDrips": [2, 3],
+    "stakeDripLength": [14, 40],
+    "stakeDripMs": [400, 700],
+    "crows": 3,
+    "crowColor": "#140C0C",
+    "crowFlyMs": [500, 750],
+    "crowFlapMs": 90
+  },
+
+  "buildUp": {
+    "_about": "Blood splats that pile up on the desk during the day, and the court background turning redder. Both reset at dawn (the next court day).",
+    "deskArea": { "x": 0, "y": 340, "width": 270, "height": 120 },
+    "extraSplatsPerImpaling": [3, 5],
+    "splatPixels": [4, 9],
+    "redTint": "#8C1C1C",
+    "redStepPerImpaling": 1,
+    "redMaxStep": 6
+  },
+
+  "hillDrip": {
+    "_about": "The small drip under each new stake mark on the hill strip.",
+    "length": [3, 6],
+    "ms": 600
+  }
+}
