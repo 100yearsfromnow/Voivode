@@ -44,7 +44,7 @@ import { makeStage, makeFigure, walkIn, playSpare, playImpale, playJail } from '
 import { ditherTexture } from '../effects/redDither.js';
 import { ownedRelics, ownedEffects, sumOfEffects, ringsAreFull } from '../relics/relics.js';
 import { addRelicBox } from '../ui/relicBox.js';
-import { showFirstHint } from '../ui/hints.js';
+import { showFirstHint, hideHint } from '../ui/hints.js';
 import relicData from '../data/relics.json';
 import { debugOptions, watchDebugCorner, drawDebugMenu } from '../debug/debugMenu.js';
 import { recordSpare, readDawnNews, returnNow, resolveLabel, hiddenCardsToday, useRumour } from '../consequences/consequences.js';
@@ -418,12 +418,6 @@ export class CourtScene extends Phaser.Scene
         this.drawDayCounter();
         this.drawDebugGuilt();
 
-        // Day 1 only: one hint per prisoner, each shown once. First how to judge, then the
-        // RULEBOOK, then what the last verdict did (stakes scare armies, spared people return),
-        // then the QUESTION button and the JAIL seal.
-        const lastVerdict = this.verdicts.length > 0 ? this.verdicts[this.verdicts.length - 1].verdict : null;
-        showFirstHint(this, [ 'seal', 'rulebook', lastVerdict, 'question', 'jail' ]);
-
         // A new prisoner can be asked a question again.
         this.asked = false;
         this.drawQuestionButton();
@@ -440,6 +434,7 @@ export class CourtScene extends Phaser.Scene
         {
             // Debug menu: animations off. Judging starts at once.
             this.state = 'judging';
+            this.showPrisonerHint();
             return;
         }
 
@@ -447,7 +442,17 @@ export class CourtScene extends Phaser.Scene
         walkIn(this, this.stage, this.figure, this.enterFrom ?? 'left', () =>
         {
             this.state = 'judging';
+            this.showPrisonerHint();
         });
+    }
+
+    // Day 1 only: one hint per prisoner, each shown once, after they have walked in (so it
+    // never hides the walk). First how to judge, then the RULEBOOK, then what the last
+    // verdict did (stakes scare armies, spared people return), then QUESTION and JAIL.
+    showPrisonerHint ()
+    {
+        const lastVerdict = this.verdicts.length > 0 ? this.verdicts[this.verdicts.length - 1].verdict : null;
+        showFirstHint(this, [ 'seal', 'rulebook', lastVerdict, 'question', 'jail' ]);
     }
 
     // The top half: a box with a stand-in figure, the prisoner's type and their plea.
@@ -735,8 +740,10 @@ export class CourtScene extends Phaser.Scene
         }
 
         // Stop the clock and close any open card while the stamp plays out.
+        // A first-day hint goes too, so it never hides the verdict animation.
         this.state = 'waiting';
         this.closeCard();
+        hideHint(this);
 
         const w = LAYOUT.warrant;
         const mark = this.add.circle(w.x, w.y + 6, 23, toNumber(waxColor));
