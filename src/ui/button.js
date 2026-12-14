@@ -1,10 +1,8 @@
 // A simple tappable button: a coloured box with a pixel-text label.
 import Phaser from 'phaser';
+import { toNumber } from './colors.js';
 import { addPixelText } from './pixelFont.js';
 import palette from '../data/palette.json';
-
-// Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
-const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
 // Adds a button centred on (x, y). `onTap` runs when the player lifts their finger on it.
 // `size` is the text size: 2 (the default) for big buttons, 1 for small ones such as in the debug menu.
