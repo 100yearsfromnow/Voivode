@@ -17,19 +17,21 @@ A reign is a run of days. Each day has two parts, then the next day begins.
 
 - **Story cards** (`StoryScene`, `src/data/story.json`) open every new reign, including after RESTART.
 - **Dawn cards**: a new decree (one more each day until all 8 are in force), NEWS of spared prisoners coming back (consequences), and tonight's army with its STRENGTH.
+- **GRIP** (`src/court/grip.js`, `grip` in `src/data/court.json`): Vlad's hold on power, 10 pips, starting at 6. At 0 the nobles overthrow him. The game is a dark power fantasy: cruelty is rewarded, weakness punished. Grip goes DOWN by 1 for every 2 prisoners spared in a row (jail and the sunset send-away are skipped; an impaling breaks the run; each day starts fresh), by 1 for impaling an innocent ("people whisper"), and by 2 for every betrayal (`betrayalGrip` in `consequences.json`). It goes UP by 1 for each combo at the siege and by 1 for crushing an army (2x its STRENGTH) (`siege.json`), and with the Wallachian Banner relic. The GUILTY/INNOCENT panel says when a verdict cost Grip.
 - **Court, by day** (`CourtScene`). A **day clock** (sun bar) runs for `dayLengthSeconds` (90) and only moves while a prisoner is at the desk. Prisoners keep coming until sunset. Drag a wax seal onto the warrant:
-  - **SPARE** (red): +1 loyalty, and the prisoner goes in the ledger and may come back.
-  - **IMPALE** (black): a stake on the hill; impaling an innocent costs 2 loyalty.
-  - **JAIL** (dusk wax with iron bars): no stake, no loyalty change, never comes back; 2 cells a day.
-  - At **sunset** the prisoner at the desk is sent away; this counts as sparing them.
+  - **SPARE** (red): the prisoner goes in the ledger and may come back; every 2nd spare in a row costs 1 Grip.
+  - **IMPALE** (black): a stake on the hill worth the prisoner's full Chips, guilty or innocent; impaling an innocent costs 1 Grip.
+  - **JAIL** (dusk wax with iron bars): no stake, no Grip change, never comes back; 2 cells a day.
+  - At **sunset** the prisoner at the desk is sent away: no Grip change, not in the ledger (`timeoutsJoinLedger` false). For combos it still counts as a spare.
+  - **WORTH**: each prisoner's Chips, by rank, shown under their name: Beggar 5, Thief 10, Saxon merchant 25, Spy 30, Noble 50, Rebel's man 60, Turkish envoy 80, Priest 100 (`prisoners.json`).
   - **QUESTION** costs 8 seconds of daylight, once per prisoner; a guilty answer has a slip in it.
   - **Evidence**: a guilty prisoner carries exactly one card that breaks a decree in force (`src/data/decrees.json`). The **RULEBOOK** lists the decrees in force. The sun keeps moving while reading.
   - **Art** (`src/scenes/court/courtArt.js`): the throne hall is the background, the hill shows through its window with one small stake per standing stake, and the desk top fills the bottom half. Wax pots, the seal, the paper warrant and the rulebook are pictures; while dragging a seal, Vlad's hand holding it follows the finger.
   - **Verdict animations** (`src/effects/verdictAnimations.js`) play where the prisoner stands, behind the desk: walk in, walk off, impale, jail. A prisoner type with `art` poses in `prisoners.json` (so far only the Noble/boyar) uses them: kneeling, walking, jolted, slumped. Others are a plain box figure. Impaling also sprays blood on the desk (`src/effects/blood.js`, gore setting on the title screen).
   - Day 1 shows short **hints** (`src/data/hints.json`).
-- **Siege, by night** (`SiegeScene`), over the dusk hill picture. Each stake scores Chips (fresh stakes full, older ones less), combos from the day's verdicts (`src/data/combos.json`) add Chips or Mult, and the score must beat the army's STRENGTH (`src/data/armies.json`). Win: choose one of 3 **relics** (`src/data/relics.json`, worn as 5 rings). Lose, or loyalty reaches 0: the reign ends.
-- **Consequences** (`src/consequences/consequences.js`, `src/data/consequences.json`): spared prisoners may return at a later dawn to betray or repay you.
-- **Debug menu** (`src/debug/debugMenu.js`, `src/data/debug.json`): triple-tap the top-left corner of the court. Jump to a day, change loyalty, show guilt, turn animations off, give or take relics, fire an EVENT, skip to sunset. Set `enabled` to false for players.
+- **Siege, by night** (`SiegeScene`), over the dusk hill picture. Each stake scores Chips (fresh stakes full, older ones less), combos from the day's verdicts (`src/data/combos.json`) add Chips or Mult (and +1 Grip each), and the score must beat the army's STRENGTH (`src/data/armies.json`, tuned with `npm run sim`). Win: choose one of 3 **relics** (`src/data/relics.json`, worn as 5 rings). Lose, or Grip reaches 0: the reign ends.
+- **Consequences** (`src/consequences/consequences.js`, `src/data/consequences.json`): spared prisoners may return at a later dawn to betray (always -2 Grip, plus the event's own effect) or repay you.
+- **Debug menu** (`src/debug/debugMenu.js`, `src/data/debug.json`): triple-tap the top-left corner of the court. Jump to a day, change Grip, show guilt, turn animations off, give or take relics, fire an EVENT, skip to sunset. Set `enabled` to false for players.
 - Player words: the code says boyar and Resolve, the player sees **Noble** and **STRENGTH**.
 
 ## Tech
@@ -48,7 +50,7 @@ A reign is a run of days. Each day has two parts, then the next day begins.
   - `src/scenes/court/`: `layout.js` (positions and draw order), `courtArt.js` (hall, window hill and stakes, desk, hands), `hillStrip.js` (top bar), `dayClock.js`, `prisonerPanel.js`, `evidenceCards.js`, `seals.js` (warrant, wax pots, dragging), `courtBlood.js`, `rulebook.js`, `question.js`, `rings.js`, `verdicts.js`, `dawnCards.js`
   - `src/scenes/siege/`: `layout.js`, `scoreBoard.js`, `comboBanner.js`, `relicOffer.js`, `ending.js`
   - Each piece is plain functions that take the scene as `scene` and keep their state on it (for example `scene.timeLeft`). Keep a piece under about 300 lines; split it when it grows.
-- `src/court/`, `src/siege/`, `src/relics/`, `src/consequences/`: game rules with no drawing (making prisoners, decrees, scoring, relic effects, returns)
+- `src/court/`, `src/siege/`, `src/relics/`, `src/consequences/`: game rules with no drawing (making prisoners, decrees, Grip, scoring, siege Grip, relic effects, returns)
 - `src/effects/`: blood, the red background speckle and the verdict animations
 - `src/debug/`: the debug menu
 - `src/ui/`: shared helpers: pixel font, button, colours, relic box, hints, art (`art.js` loads the pictures in the title screen)
@@ -58,6 +60,7 @@ A reign is a run of days. Each day has two parts, then the next day begins.
 - `src/data/`: all game content and tuning numbers as JSON
 - `scripts/checkEvidence.js`: the evidence checker behind `npm run check`
 - `scripts/buildArt.js`: the art maker behind `npm run art`
+- `scripts/sim.js`: the balance check behind `npm run sim`
 - `.github/workflows/deploy.yml`: builds and deploys to GitHub Pages on every push to `main`
 
 ## Commands
@@ -65,4 +68,5 @@ A reign is a run of days. Each day has two parts, then the next day begins.
 - `npm install` once, then `npm run dev` to play locally (open the address it prints; `--host` lets a phone on the same Wi-Fi open it too).
 - `npm run build` makes the `dist` folder; `npm run preview` serves it.
 - `npm run art` remakes all game art in `public/assets` (plus `src/data/artPalette.json` and `src/data/art.json`) from `art/raw`. Run it after adding or changing a painting or `art/artRecipe.json`, and commit what it makes.
+- `npm run sim` plays 2,000 reigns with a simple "impale the valuable ones, spare the cheap ones" player, using the real game rules, and prints how often each day is won and how reigns end (army or overthrown). Run it after changing armies, Chips, combos, Grip or relics. Target: a decent player usually reaches day 6 (about 70%) and rarely beats day 12 (about 3%).
 - `npm run check` makes 36,000 random prisoners and checks that every evidence card matches the decrees. Run it after any change to `decrees.json`, `prisoners.json` or the evidence code.

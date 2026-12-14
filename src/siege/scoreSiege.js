@@ -75,7 +75,7 @@ function relicSteps (relics, stakes, verdicts)
     return steps;
 }
 
-// Which scoring phase a combo belongs to: 0 = +Chips, 1 = +Mult, 2 = xMult, 3 = loyalty only.
+// Which scoring phase a combo belongs to: 0 = +Chips, 1 = +Mult, 2 = xMult, 3 = Grip only.
 function comboPhase (combo)
 {
     const effect = combo.effect;
@@ -100,7 +100,7 @@ function comboPhase (combo)
 //   stakeSteps: [ { stake, value, chipsAfter } ],   one per stake, in order
 //   comboSteps: [ { combo, chipsAfter, multAfter, gain } ],   relics too (combo.isRelic = true)
 //   chips, mult, score,
-//   loyaltyFromCombos,
+//   gripFromCombos,
 //   rot: the share each stake scores at each siege, after relics
 // }
 // `relics` is the list of relic objects Vlad owns (src/data/relics.json), or [] for none.
@@ -122,7 +122,7 @@ export function scoreSiege (stakes, verdicts, comboList, siegeRules, relics = []
     // 2. News bonuses, relics, then combos, sorted so +Chips come first, then +Mult, then xMult.
     // (sort keeps that order within each phase.)
     let mult = siegeRules.startMult;
-    let loyaltyFromCombos = 0;
+    let gripFromCombos = 0; // Grip after the siege: +gripPerCombo for each real combo, plus any combo's own 'grip'
 
     const triggered = newsSteps.concat(relicSteps(relics, stakes, verdicts), findCombos(comboList, verdicts, stakes.length));
     triggered.sort((a, b) => comboPhase(a) - comboPhase(b));
@@ -135,7 +135,13 @@ export function scoreSiege (stakes, verdicts, comboList, siegeRules, relics = []
         chips += effect.chips ?? 0;
         mult += effect.addMult ?? 0;
         mult *= effect.timesMult ?? 1;
-        loyaltyFromCombos += effect.loyalty ?? 0;
+        gripFromCombos += effect.grip ?? 0;
+
+        // Every real combo (not a relic or a news bonus) is a spectacle: +Grip.
+        if (!combo.isRelic && !combo.isNews)
+        {
+            gripFromCombos += siegeRules.gripPerCombo ?? 0;
+        }
 
         // How much score this combo added on its own: used for "best combo".
         const gain = Math.floor(chips * mult) - Math.floor(scoreBefore);
@@ -149,7 +155,7 @@ export function scoreSiege (stakes, verdicts, comboList, siegeRules, relics = []
         chips,
         mult,
         score: Math.floor(chips * mult),
-        loyaltyFromCombos,
+        gripFromCombos,
         rot
     };
 }

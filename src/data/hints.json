@@ -5,7 +5,7 @@
     "seal": { "text": "Drag a seal onto the paper.", "y": 364 },
     "rulebook": { "text": "Check the RULEBOOK. A broken rule means guilty.", "y": 364 },
     "impale": { "text": "Stakes on the hill scare tonight's army.", "y": 364 },
-    "spare": { "text": "Spared prisoners may come back later.", "y": 364 },
+    "spare": { "text": "Spared ones may return. Sparing looks weak.", "y": 364 },
     "question": { "text": "QUESTION costs daylight. Guilty answers slip up.", "y": 364 },
     "jail": { "text": "JAIL sends a prisoner away for good. Cells are few.", "y": 364 },
     "siege": { "text": "Beat the army's strength to win the night.", "y": 240 }

@@ -1,10 +1,10 @@
 // The debug menu, for testing only. Triple-tap the top-left corner of the court to open it.
 //
 // It can:
-//   - jump to any day (the hill, relics and loyalty carry over)
+//   - jump to any day (the hill, relics and grip carry over)
 //   - give or take away any relic
 //   - show whether the current prisoner is guilty
-//   - set Loyalty
+//   - set Grip
 //   - turn the verdict animations off
 //   - make the sun set now (skip to the end of the day)
 //   - make any spared prisoner come back now, as a betrayal or a repayment (EVENTS page)
@@ -108,20 +108,20 @@ export function drawDebugMenu (court)
     }, 1));
     parts.push(addButton(scene, 267, 75, 'GO', () => court.jumpToDay(debugOptions.jumpDay), 1));
 
-    // Loyalty: - and + change it straight away.
-    parts.push(addPixelText(scene, 53, 112, 'LOYALTY', palette.bone, 1));
+    // Grip: - and + change it straight away.
+    parts.push(addPixelText(scene, 53, 112, 'GRIP', palette.bone, 1));
     parts.push(addButton(scene, 107, 112, '-', () =>
     {
-        court.changeLoyalty(-1);
+        court.changeGrip(-1);
         redraw();
     }, 1));
-    parts.push(addPixelText(scene, 147, 112, String(court.loyalty), palette.gold, 3));
+    parts.push(addPixelText(scene, 147, 112, String(court.grip), palette.gold, 3));
     parts.push(addButton(scene, 187, 112, '+', () =>
     {
-        court.changeLoyalty(1);
+        court.changeGrip(1);
         redraw();
     }, 1));
-    parts.push(addPixelText(scene, 267, 112, `MAX ${courtRules.loyalty.max}`, palette.brass, 1));
+    parts.push(addPixelText(scene, 267, 112, `MAX ${courtRules.grip.max}`, palette.brass, 1));
 
     // The current prisoner's truth, and a switch to show it on every prisoner.
     const truth = court.prisoner ? (court.prisoner.guilty ? 'GUILTY' : 'INNOCENT') : '-';

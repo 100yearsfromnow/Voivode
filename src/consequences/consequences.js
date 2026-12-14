@@ -7,9 +7,9 @@
 // What the run keeps (see src/court/newRun.js):
 //   run.ledger:       one entry per spared prisoner (see recordSpare below)
 //   run.today:        what today's news changed: { day, resolvePercent, hideCards, rumours, siegeSteps }
-//   run.laterLoyalty: loyalty changes still to come at later dawns (the Priest's sermons)
+//   run.laterGrip:    Grip changes still to come at later dawns (an effect with 'days' above 1)
+import { clampGrip } from '../court/grip.js';
 import data from '../data/consequences.json';
-import courtRules from '../data/court.json';
 import prisonerData from '../data/prisoners.json';
 
 // Picks one random item from a list.
@@ -91,16 +91,16 @@ export function readDawnNews (run)
         }
     });
 
-    // Loyalty changes left over from earlier news (the Priest preaches for 2 days).
-    run.laterLoyalty
+    // Grip changes left over from earlier news (an effect with 'days' above 1).
+    run.laterGrip
         .filter((later) => later.day === run.day)
         .forEach((later) =>
         {
-            changeLoyalty(run, later.amount);
-            news.push({ title: 'NEWS', text: later.text, effect: fillWords('loyalty', later.amount), good: later.amount > 0 });
+            changeGrip(run, later.amount);
+            news.push({ title: 'NEWS', text: later.text, effect: fillWords('grip', later.amount), good: later.amount > 0 });
         });
 
-    run.laterLoyalty = run.laterLoyalty.filter((later) => later.day !== run.day);
+    run.laterGrip = run.laterGrip.filter((later) => later.day !== run.day);
 
     return news;
 }
@@ -143,16 +143,31 @@ function applyReturn (run, entry)
     }
 
     const story = event.text.replace('{day}', entry.daySpared);
+    const who = `${entry.name} spared on day ${entry.daySpared}`;
+    const words = [];
+
+    // A betrayal makes Vlad look weak: it always costs Grip (betrayalGrip in the JSON).
+    if (entry.guilty)
+    {
+        changeGrip(run, data.betrayalGrip);
+        words.push(fillWords('grip', data.betrayalGrip));
+    }
+
+    // Then the event's own effect, if it has one.
+    if (event.effect)
+    {
+        words.push(applyEffect(run, event.effect, who));
+    }
 
     return {
         title: entry.guilty ? 'BETRAYAL' : 'A DEBT REPAID',
         text: story,
-        effect: applyEffect(run, event.effect, `${entry.name} spared on day ${entry.daySpared}`),
+        effect: words.join(' '),
         good: !entry.guilty
     };
 }
 
-// Applies one effect to the run. Returns the words saying what happened, e.g. "-2 Loyalty."
+// Applies one effect to the run. Returns the words saying what happened, e.g. "-2 Grip."
 //   who: a short note for the siege banner, e.g. "Saxon merchant spared on day 1"
 function applyEffect (run, effect, who)
 {
@@ -164,8 +179,8 @@ function applyEffect (run, effect, who)
             today.resolvePercent += effect.percent;
             return fillWords('resolvePercent', effect.percent);
 
-        case 'loyalty':
-            return applyLoyalty(run, effect);
+        case 'grip':
+            return applyGrip(run, effect);
 
         case 'stakeFalls':
             return knockDownBestStake(run);
@@ -191,25 +206,25 @@ function applyEffect (run, effect, who)
     }
 }
 
-// Loyalty now, and maybe again on the following dawns ('days' above 1).
-function applyLoyalty (run, effect)
+// Grip now, and maybe again on the following dawns ('days' above 1).
+function applyGrip (run, effect)
 {
-    changeLoyalty(run, effect.amount);
+    changeGrip(run, effect.amount);
 
     const days = effect.days ?? 1;
 
     for (let extra = 1; extra < days; extra++)
     {
-        run.laterLoyalty.push({ day: run.day + extra, amount: effect.amount, text: effect.laterText });
+        run.laterGrip.push({ day: run.day + extra, amount: effect.amount, text: effect.laterText });
     }
 
-    return days > 1 ? fillWords('loyaltyDays', effect.amount) : fillWords('loyalty', effect.amount);
+    return days > 1 ? fillWords('gripDays', effect.amount) : fillWords('grip', effect.amount);
 }
 
-// Adds to the run's loyalty, kept between 0 and the max in court.json.
-function changeLoyalty (run, amount)
+// Adds to the run's Grip, kept between 0 and the max in court.json.
+function changeGrip (run, amount)
 {
-    run.loyalty = Math.min(courtRules.loyalty.max, Math.max(0, run.loyalty + amount));
+    run.grip = clampGrip(run.grip + amount);
 }
 
 // The Thief: the stake with the most Chips falls. On a tie, the freshest one goes.

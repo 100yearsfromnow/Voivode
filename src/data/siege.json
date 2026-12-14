@@ -3,9 +3,10 @@
   "_rot": "How much a stake scores at each siege it stands through: 1 = 100% at its first siege, 0.5 = 50% at its second. After the last entry the stake falls and is removed. Half Chips are rounded down.",
   "rot": [ 1, 0.5 ],
   "startMult": 1,
-  "_bonus": "Scoring at least 'bonusAt' times the army's Resolve gives 'bonusLoyalty' extra loyalty.",
+  "_grip": "Grip won at a siege, added after the army flees: 'gripPerCombo' for each combo that fired (not relics or news bonuses), and 'bonusGrip' for crushing the army (scoring at least 'bonusAt' times its Resolve).",
+  "gripPerCombo": 1,
   "bonusAt": 2,
-  "bonusLoyalty": 1,
+  "bonusGrip": 1,
   "_timing": "How long each part of the siege animation takes, in milliseconds.",
   "timing": {
     "stake": 350,

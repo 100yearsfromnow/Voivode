@@ -6,7 +6,7 @@
     "rotShare": "Rotting stakes (their second siege or later) score 'share' of their Chips instead of the share in siege.json. 1 = 100%.",
     "extraDaySeconds": "Each day in court lasts 'seconds' seconds longer.",
     "multPerImpaleStreak": "At the siege: +'mult' Mult for each impaling in the unbroken run of impalings that ends the day (the last verdicts, counted back to the first one that was not an impaling). Jailed prisoners and the prisoner sent away at sunset are skipped. Applied with the other +Mult, before any xMult.",
-    "loyaltyAfterWin": "+'loyalty' Loyalty after every siege won."
+    "gripAfterWin": "+'grip' Grip after every siege won."
   },
   "slots": 5,
   "offerCount": 3,
@@ -50,8 +50,8 @@
       "id": "wallachian_banner",
       "name": "Wallachian Banner",
       "short": "BNR",
-      "text": "+1 Loyalty after each siege you win.",
-      "effect": { "kind": "loyaltyAfterWin", "loyalty": 1 }
+      "text": "+1 Grip after each siege you win.",
+      "effect": { "kind": "gripAfterWin", "grip": 1 }
     }
   ]
 }

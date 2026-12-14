@@ -2,12 +2,15 @@
   "_about": "Consequences: spared prisoners come back. Every spared prisoner goes into a ledger (type, guilty or innocent, day spared). A spared GUILTY prisoner always comes back as a betrayal. A spared INNOCENT prisoner comes back to repay you only 'innocentRepayChance' of the time. Either way they come back 'returnAfterDays' days later (one of the numbers in the list, picked at random), at dawn, as a NEWS card before the first prisoner. Prisoner types are the 'id' values in prisoners.json.",
   "returnAfterDays": [ 1, 2 ],
   "innocentRepayChance": 0.5,
-  "_timeouts": "true: the prisoner sent away at sunset joins the ledger too (they were spared, after all). Jailed prisoners never join the ledger: they never come back.",
-  "timeoutsJoinLedger": true,
+  "_timeouts": "true: the prisoner sent away at sunset joins the ledger too and may come back. false (now): they never come back, as someone is always at the desk when the sun sets. Jailed prisoners never join the ledger: they never come back.",
+  "timeoutsJoinLedger": false,
+
+  "_betrayalGrip": "Every betrayal costs this much Grip, on top of its own effect (if it has one). A betrayal with no 'effect' only costs the Grip.",
+  "betrayalGrip": -2,
 
   "_kinds": {
     "resolvePercent": "Tonight's army: Resolve changes by 'percent' % of its usual number. Several changes on the same day add together (+20 and -15 make +5).",
-    "loyalty": "Loyalty changes by 'amount' at once. With 'days' above 1, it changes again by 'amount' at each of the following dawns, with the 'laterText' news card.",
+    "grip": "Grip changes by 'amount' at once. With 'days' above 1, it changes again by 'amount' at each of the following dawns, with the 'laterText' news card.",
     "stakeFalls": "The stake with the highest Chips falls from the hill (on a tie, the freshest one).",
     "hideEvidence": "Today's prisoners each show 'cards' fewer evidence cards. A hidden card can be the one with the tell.",
     "rumour": "The first 'prisoners' guilty prisoners judged today get a gold glow around them.",
@@ -18,8 +21,8 @@
   "_effectWords": "The second sentence of each news card, made from the effect's numbers. {n} is the number, with + or - in front.",
   "effectWords": {
     "resolvePercent": "Tonight's army: {n}% strength.",
-    "loyalty": "{n} Loyalty.",
-    "loyaltyDays": "{n} Loyalty today and {n} tomorrow.",
+    "grip": "{n} Grip.",
+    "gripDays": "{n} Grip today and {n} tomorrow.",
     "stakeFalls": "Your {stake} stake falls.",
     "stakeFallsEmpty": "But the hill was empty.",
     "hideEvidence": "Prisoners show one card less today.",
@@ -32,12 +35,12 @@
   "betrayals": {
     "beggar":         { "text": "You spared a beggar on day {day}. He helped the enemy.", "effect": { "kind": "resolvePercent", "percent": 20 } },
     "spy":            { "text": "You spared a spy on day {day}. He showed the enemy your weak walls.", "effect": { "kind": "resolvePercent", "percent": 20 } },
-    "boyar":          { "text": "You spared a noble on day {day}. He joined the rebels.", "effect": { "kind": "loyalty", "amount": -2 } },
-    "pretenders_man": { "text": "You spared a rebel's man on day {day}. He went back to Dan.", "effect": { "kind": "loyalty", "amount": -2 } },
+    "boyar":          { "text": "You spared a noble on day {day}. He joined the rebels." },
+    "pretenders_man": { "text": "You spared a rebel's man on day {day}. He went back to Dan." },
     "thief":          { "text": "You spared a thief on day {day}. He robbed the hill.", "effect": { "kind": "stakeFalls" } },
     "saxon_merchant": { "text": "You spared a Saxon merchant on day {day}. He stole papers from your court.", "effect": { "kind": "hideEvidence", "cards": 1 } },
     "ottoman_envoy":  { "text": "You spared an envoy on day {day}. He told the Sultan everything.", "effect": { "kind": "resolvePercent", "percent": 30 } },
-    "priest":         { "text": "You spared a priest on day {day}. He spoke against you in church.", "effect": { "kind": "loyalty", "amount": -1, "days": 2, "laterText": "The priest's words still anger the city." } }
+    "priest":         { "text": "You spared a priest on day {day}. He spoke against you in church." }
   },
 
   "repayments": {
@@ -48,6 +51,6 @@
     "pretenders_man": { "text": "You spared a rebel's man on day {day}. He sends his men to help.", "effect": { "kind": "resolvePercent", "percent": -15 } },
     "spy":            { "text": "You spared a spy on day {day}. Now he spies for you.", "effect": { "kind": "resolvePercent", "percent": -20 } },
     "ottoman_envoy":  { "text": "You spared an envoy on day {day}. He brings a true peace offer.", "effect": { "kind": "resolvePercent", "percent": -25 } },
-    "priest":         { "text": "You spared a priest on day {day}. He praises you in church.", "effect": { "kind": "loyalty", "amount": 2 } }
+    "priest":         { "text": "You spared a priest on day {day}. He praises you in church.", "effect": { "kind": "grip", "amount": 1 } }
   }
 }

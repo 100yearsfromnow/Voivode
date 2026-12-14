@@ -26,12 +26,17 @@
   "oddCardChance": 0.4,
   "_swornChance": "Once the dragon token decree is active: the chance any prisoner carries a dragon token.",
   "swornChance": 0.15,
-  "loyalty": {
-    "start": 7,
+  "_grip": "GRIP is your hold on power, shown as pips at the top. At 0 the nobles overthrow you. Sparing looks weak: every 'sparedInARow' prisoners spared one after another (jailing and the prisoner sent away at sunset neither count nor break the run; an impaling breaks it; each day starts a new run) costs 'weakSpares' Grip. Impaling an innocent costs 'impaleInnocent' (people whisper). Grip won at the siege is in siege.json; Grip lost to betrayals is in consequences.json.",
+  "grip": {
+    "start": 6,
     "max": 10,
-    "spare": 1,
-    "impaleInnocent": -2,
-    "_sunset": "The prisoner still at the desk when the sun sets is sent away. This counts as sparing them.",
-    "sunset": 1
+    "sparedInARow": 2,
+    "weakSpares": -1,
+    "impaleInnocent": -1
+  },
+  "_gripWords": "The line shown on the GUILTY / INNOCENT panel when a verdict changes Grip. {n} is the change, e.g. -1.",
+  "gripWords": {
+    "weakSpares": "{n} GRIP. You look weak.",
+    "impaleInnocent": "{n} GRIP. People whisper."
   }
 }

@@ -3,12 +3,12 @@
 // which the court and the siege hand back and forth.
 import rules from '../data/court.json';
 
-// Returns a fresh run: day 1, starting loyalty, an empty hill and empty statistics.
+// Returns a fresh run: day 1, starting grip, an empty hill and empty statistics.
 export function newRun ()
 {
     return {
         day: 1,
-        loyalty: rules.loyalty.start,
+        grip: rules.grip.start,
 
         // The hill: one entry per standing stake (see makeStake below).
         stakes: [],
@@ -22,7 +22,7 @@ export function newRun ()
         // Consequences (src/consequences/consequences.js):
         ledger: [],        // every spared prisoner: type, guilty or innocent, day spared, when they return
         today: null,       // what today's news changed (Resolve, hidden cards, rumours, siege bonuses)
-        laterLoyalty: [],  // loyalty changes still to come at later dawns
+        laterGrip: [],  // grip changes still to come at later dawns
 
         // Cards shown at dawn before the first prisoner: { title, text }.
         // Other parts of the game can push cards here; the court shows them after the NEWS.

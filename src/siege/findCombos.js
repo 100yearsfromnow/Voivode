@@ -68,6 +68,21 @@ function longestSpareRun (verdicts)
     return best;
 }
 
+// The longest run of impalings one after another, of any type.
+function longestImpaleRun (verdicts)
+{
+    let best = 0;
+    let current = 0;
+
+    verdicts.forEach((v) =>
+    {
+        current = v.verdict === 'impale' ? current + 1 : 0;
+        best = Math.max(best, current);
+    });
+
+    return best;
+}
+
 // True if this one combo's rule is met.
 function ruleIsMet (rule, verdicts, stakeCount)
 {
@@ -89,6 +104,9 @@ function ruleIsMet (rule, verdicts, stakeCount)
 
         case 'sparedInARow':
             return longestSpareRun(verdicts) >= rule.count;
+
+        case 'impaledAnyInARow':
+            return longestImpaleRun(verdicts) >= rule.count;
 
         case 'stakesStanding':
             return stakeCount >= rule.count;

@@ -1,4 +1,4 @@
-// The bar at the top of the court: the hill's stake count, loyalty pips, the day counter,
+// The bar at the top of the court: the hill's stake count, grip pips, the day counter,
 // and the line naming tonight's army and its STRENGTH.
 // Each function takes the CourtScene as `scene` and keeps what it draws on it
 // (scene.hill, scene.pips, scene.dayCounter, scene.armyText), so it can be redrawn later.
@@ -48,28 +48,28 @@ export function drawArmy (scene)
     scene.armyText = addPixelText(scene, 180, LAYOUT.armyY, label, palette.fire, 1);
 }
 
-// Ten small squares at the top. Lit (gold) squares are loyalty points.
-export function createLoyaltyPips (scene)
+// Ten small squares at the top. Lit (gold) squares are Grip points: Vlad's hold on power.
+export function createGripPips (scene)
 {
-    addPixelText(scene, 40, LAYOUT.pipsY, 'LOYALTY', palette.bone, 1);
+    addPixelText(scene, 40, LAYOUT.pipsY, 'GRIP', palette.bone, 1);
 
     scene.pips = [];
 
-    for (let i = 0; i < rules.loyalty.max; i++)
+    for (let i = 0; i < rules.grip.max; i++)
     {
         const pip = scene.add.rectangle(91 + i * 15, LAYOUT.pipsY, 11, 11, toNumber(palette.gold));
         scene.pips.push(pip);
     }
 
-    drawLoyaltyPips(scene);
+    drawGripPips(scene);
 }
 
 // Colours each pip: gold if lit, dark if not.
-export function drawLoyaltyPips (scene)
+export function drawGripPips (scene)
 {
     scene.pips.forEach((pip, index) =>
     {
-        const lit = index < scene.loyalty;
+        const lit = index < scene.grip;
         pip.setFillStyle(toNumber(lit ? palette.gold : palette.earth));
     });
 }

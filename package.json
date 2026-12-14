@@ -7,7 +7,8 @@
     "build": "vite build",
     "preview": "vite preview --host",
     "check": "node scripts/checkEvidence.js",
-    "art": "node scripts/buildArt.js"
+    "art": "node scripts/buildArt.js",
+    "sim": "node scripts/sim.js"
   },
   "repository": {
     "type": "git",
