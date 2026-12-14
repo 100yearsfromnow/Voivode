@@ -24,14 +24,14 @@ export function createSunBar (scene)
     const bar = LAYOUT.sunBar;
 
     // The groove: the whole day, from dawn (left) to sunset (right).
-    scene.add.rectangle(bar.left + bar.width / 2, bar.y, bar.width, 4, toNumber(palette.sky));
+    scene.add.rectangle(bar.left + bar.width / 2, bar.y, bar.width, 5, toNumber(palette.sky));
 
     // The part of the day already gone. Its origin is its left edge, so it grows to the right.
-    scene.sunTrail = scene.add.rectangle(bar.left, bar.y, 0, 4, toNumber(palette.brass));
+    scene.sunTrail = scene.add.rectangle(bar.left, bar.y, 0, 5, toNumber(palette.brass));
     scene.sunTrail.setOrigin(0, 0.5);
 
     // The sun: a round blob that moves along the groove.
-    scene.sun = scene.add.circle(bar.left, bar.y, 5, toNumber(palette.gold));
+    scene.sun = scene.add.circle(bar.left, bar.y, 7, toNumber(palette.gold));
 
     drawSun(scene);
 }
@@ -45,7 +45,7 @@ export function drawSun (scene)
     // Whole pixels only, to keep the pixel-art look.
     const travelled = Math.round(bar.width * dayGone);
     scene.sun.setPosition(bar.left + travelled, bar.y);
-    scene.sunTrail.setSize(travelled, 4);
+    scene.sunTrail.setSize(travelled, 5);
 
     let color = palette.gold;
     if (dayGone > 0.9)

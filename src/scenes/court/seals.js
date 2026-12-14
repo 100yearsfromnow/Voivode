@@ -22,10 +22,10 @@ export function createWarrant (scene)
     scene.warrant = scene.add.rectangle(w.x, w.y, w.width, w.height, toNumber(palette.bone));
     scene.warrant.setStrokeStyle(1, toNumber(palette.brass));
 
-    addPixelText(scene, w.x, w.y - w.height / 2 + 10, 'WARRANT', palette.earth, 1);
+    addPixelText(scene, w.x, w.y - w.height / 2 + 13, 'WARRANT', palette.earth, 1);
 
     // A hint in the middle of the paper. The wax mark covers it once a seal is pressed.
-    addPixelText(scene, w.x, w.y + 6, 'Drag a seal here', palette.brass, 1);
+    addPixelText(scene, w.x, w.y + 8, 'Drag a seal here', palette.brass, 1);
 }
 
 // A wax pot with a seal sitting on top. The seal can be dragged onto the warrant.
@@ -37,14 +37,14 @@ export function createPot (scene, spot, verdict, waxColor, label)
     // The pot.
     if (label)
     {
-        const pot = scene.add.rectangle(spot.x, spot.y + 14, 48, 36, toNumber(palette.wood));
+        const pot = scene.add.rectangle(spot.x, spot.y + 19, 64, 48, toNumber(palette.wood));
         pot.setStrokeStyle(1, toNumber(palette.brass));
-        addPixelText(scene, spot.x, spot.y + 44, label, palette.bone, 1);
+        addPixelText(scene, spot.x, spot.y + 59, label, palette.bone, 1);
     }
 
     // The seal: a round blob of wax, sitting in the mouth of the pot.
-    const seal = scene.add.circle(spot.x, spot.y - 6, 15, toNumber(waxColor));
-    seal.setStrokeStyle(2, toNumber(palette.brass));
+    const seal = scene.add.circle(spot.x, spot.y - 8, 20, toNumber(waxColor));
+    seal.setStrokeStyle(3, toNumber(palette.brass));
     seal.setDepth(DEPTH.seal);
 
     seal.setInteractive({ draggable: true });
@@ -63,7 +63,7 @@ export function createPot (scene, spot, verdict, waxColor, label)
             stamp(scene, verdict, waxColor);
         }
 
-        seal.setPosition(spot.x, spot.y - 6);
+        seal.setPosition(spot.x, spot.y - 8);
     });
 
     return seal;
@@ -78,11 +78,11 @@ export function createJailPot (scene)
     const spot = LAYOUT.jailPot;
 
     // A smaller pot than the other two: it sits higher on the desk, above the black pot.
-    const pot = scene.add.rectangle(spot.x, spot.y + 14, 44, 22, toNumber(palette.iron));
+    const pot = scene.add.rectangle(spot.x, spot.y + 19, 59, 29, toNumber(palette.iron));
     pot.setStrokeStyle(1, toNumber(palette.brass));
 
-    scene.jailSeal = createPot(scene, { x: spot.x, y: spot.y + 6 }, 'jail', palette.dusk, null);
-    scene.jailSeal.setRadius(13);
+    scene.jailSeal = createPot(scene, { x: spot.x, y: spot.y + 8 }, 'jail', palette.dusk, null);
+    scene.jailSeal.setRadius(17);
 
     // Three iron bars across the grey wax, so it reads as a cell door. They are drawn
     // on top of the seal and follow it while it is dragged (see drawJailBars).
@@ -102,9 +102,9 @@ export function drawJailBars (scene)
     const x = Math.round(scene.jailSeal.x);
     const y = Math.round(scene.jailSeal.y);
 
-    [ -6, 0, 6 ].forEach((offset) =>
+    [ -8, 0, 8 ].forEach((offset) =>
     {
-        scene.jailBars.add(scene.add.rectangle(x + offset, y, 2, 18, toNumber(palette.iron)));
+        scene.jailBars.add(scene.add.rectangle(x + offset, y, 3, 24, toNumber(palette.iron)));
     });
 }
 
@@ -123,13 +123,13 @@ export function drawJailPot (scene)
     }
 
     const label = locked ? 'JAIL FULL' : `JAIL ${free}/${cells}`;
-    scene.jailLabel = addPixelText(scene, spot.x, spot.y + 34, label, locked ? palette.red : palette.bone, 1);
+    scene.jailLabel = addPixelText(scene, spot.x, spot.y + 45, label, locked ? palette.red : palette.bone, 1);
 
     if (locked)
     {
         scene.jailSeal.disableInteractive();
         scene.jailSeal.setFillStyle(toNumber(palette.earth));
-        scene.jailSeal.setStrokeStyle(2, toNumber(palette.wood));
+        scene.jailSeal.setStrokeStyle(3, toNumber(palette.wood));
     }
 
     drawJailBars(scene);
@@ -157,12 +157,12 @@ export function stamp (scene, verdict, waxColor)
     hideHint(scene);
 
     const w = LAYOUT.warrant;
-    const mark = scene.add.circle(w.x, w.y + 6, 23, toNumber(waxColor));
+    const mark = scene.add.circle(w.x, w.y + 8, 31, toNumber(waxColor));
     mark.setStrokeStyle(1, toNumber(palette.night));
 
     const words = { spare: 'SPARED', impale: 'IMPALED', jail: 'JAILED' };
     const word = words[verdict];
-    const text = addPixelText(scene, w.x, w.y + 6, word, palette.bone, 1);
+    const text = addPixelText(scene, w.x, w.y + 8, word, palette.bone, 1);
 
     // Part of this prisoner's things, so it is cleared with them.
     scene.prisonerParts.add([ mark, text ]);

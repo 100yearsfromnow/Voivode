@@ -64,9 +64,9 @@ export class SiegeScene extends Phaser.Scene
     {
         this.cameras.main.setBackgroundColor(palette.night);
 
-        addPixelText(this, 135, LAYOUT.titleY, 'SIEGE', palette.red, 3);
-        addPixelText(this, 135, LAYOUT.armyY, `DAY ${this.run.day}: ${this.army.name}`, palette.bone, 1);
-        addPixelText(this, 135, LAYOUT.resolveY, resolveLabel(this.run, this.army), palette.fire, 1);
+        addPixelText(this, 180, LAYOUT.titleY, 'SIEGE', palette.red, 4);
+        addPixelText(this, 180, LAYOUT.armyY, `DAY ${this.run.day}: ${this.army.name}`, palette.bone, 1);
+        addPixelText(this, 180, LAYOUT.resolveY, resolveLabel(this.run, this.army), palette.fire, 1);
 
         createScoreBoxes(this);
         createBar(this);
@@ -134,12 +134,12 @@ export class SiegeScene extends Phaser.Scene
     // Step 1: each stake appears in the list and adds its Chips.
     async scoreStakes ()
     {
-        addPixelText(this, 20, LAYOUT.listTop - 12, 'STAKE', palette.brass, 1).setOrigin(0, 0.5);
-        addPixelText(this, 250, LAYOUT.listTop - 12, 'CHIPS', palette.brass, 1).setOrigin(1, 0.5);
+        addPixelText(this, 27, LAYOUT.listTop - 16, 'STAKE', palette.brass, 1).setOrigin(0, 0.5);
+        addPixelText(this, 333, LAYOUT.listTop - 16, 'CHIPS', palette.brass, 1).setOrigin(1, 0.5);
 
         if (this.plan.stakeSteps.length === 0)
         {
-            addPixelText(this, 135, LAYOUT.listTop + 20, 'The hill is bare.', palette.bone, 1);
+            addPixelText(this, 180, LAYOUT.listTop + 27, 'The hill is bare.', palette.bone, 1);
             return;
         }
 
@@ -160,7 +160,7 @@ export class SiegeScene extends Phaser.Scene
     {
         // Rows are 13 pixels apart, or closer if there are many stakes, so they all fit.
         const count = this.plan.stakeSteps.length;
-        const rowHeight = Math.max(8, Math.min(13, Math.floor(LAYOUT.listHeight / count)));
+        const rowHeight = Math.max(11, Math.min(17, Math.floor(LAYOUT.listHeight / count)));
         const maxRows = Math.floor(LAYOUT.listHeight / rowHeight);
 
         // With more stakes than rows (a long day can put up many), the list scrolls:
@@ -178,10 +178,10 @@ export class SiegeScene extends Phaser.Scene
 
         // The row's parts are placed at y = 0 inside a Container, so the whole row can be moved.
         const row = this.add.container(0, y, [
-            addPixelText(this, 20, 0, step.stake.name, color, 1).setOrigin(0, 0.5),
-            addPixelText(this, 150, 0, `DAY ${step.stake.day}`, color, 1),
-            addPixelText(this, 200, 0, `${share}%`, color, 1),
-            addPixelText(this, 250, 0, `+${step.value}`, palette.gold, 1).setOrigin(1, 0.5)
+            addPixelText(this, 27, 0, step.stake.name, color, 1).setOrigin(0, 0.5),
+            addPixelText(this, 200, 0, `DAY ${step.stake.day}`, color, 1),
+            addPixelText(this, 267, 0, `${share}%`, color, 1),
+            addPixelText(this, 333, 0, `+${step.value}`, palette.gold, 1).setOrigin(1, 0.5)
         ]);
 
         this.stakeRows.push(row);
@@ -190,7 +190,7 @@ export class SiegeScene extends Phaser.Scene
     // Step 3: the Mult number lands hard, in whole-number sizes (4, 3, then 2), and the screen shakes.
     async slamMult ()
     {
-        const sizes = [ 5, 4, 3, 2 ];
+        const sizes = [ 7, 5, 4, 3 ];
         const stepTime = Math.floor(siegeRules.timing.slam / sizes.length);
 
         for (const size of sizes)
@@ -263,7 +263,7 @@ export class SiegeScene extends Phaser.Scene
     // The army flees: say so, show any loyalty change, and offer the next day.
     showVictory (crushing, loyaltyChange)
     {
-        addPixelText(this, 135, LAYOUT.resultY, 'THE ARMY FLEES', palette.gold, 2);
+        addPixelText(this, 180, LAYOUT.resultY, 'THE ARMY FLEES', palette.gold, 3);
 
         const lines = [];
 
@@ -278,7 +278,7 @@ export class SiegeScene extends Phaser.Scene
         }
         if (lines.length > 0)
         {
-            addPixelText(this, 135, LAYOUT.resultY + 18, lines.join('  '), palette.bone, 1);
+            addPixelText(this, 180, LAYOUT.resultY + 24, lines.join('  '), palette.bone, 1);
         }
 
         // A short pause to enjoy the win, then the relic offer. The NEXT DAY button
@@ -289,7 +289,7 @@ export class SiegeScene extends Phaser.Scene
     // Next day: same run, one day later.
     addNextDayButton ()
     {
-        addButton(this, 135, LAYOUT.buttonY, 'NEXT DAY', () =>
+        addButton(this, 180, LAYOUT.buttonY, 'NEXT DAY', () =>
         {
             this.run.day += 1;
             this.scene.start('Court', { run: this.run });

@@ -21,7 +21,7 @@ export function drawRings (scene)
 
     const r = LAYOUT.rings;
     const owned = ownedRelics(scene.run);
-    const firstX = 135 - (relicData.slots - 1) * r.gap / 2;
+    const firstX = 180 - (relicData.slots - 1) * r.gap / 2;
 
     scene.rings = scene.add.container(0, 0);
 
@@ -33,7 +33,7 @@ export function drawRings (scene)
 
         if (relic)
         {
-            ring.setStrokeStyle(2, toNumber(palette.gold));
+            ring.setStrokeStyle(3, toNumber(palette.gold));
             ring.setInteractive();
             ring.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => openRelic(scene, relic));
             scene.rings.add([ ring, addPixelText(scene, x, r.y, relic.short, palette.gold, 1) ]);
@@ -55,9 +55,9 @@ export function openRelic (scene, relic)
         return;
     }
 
-    const shade = scene.add.rectangle(135, 240, 270, 480, toNumber(palette.night), 0.85);
-    const box = addRelicBox(scene, 135, 240, 240, relic);
-    const hint = addPixelText(scene, 135, 276, 'Tap to close', palette.bone, 1);
+    const shade = scene.add.rectangle(180, 320, 360, 640, toNumber(palette.night), 0.85);
+    const box = addRelicBox(scene, 180, 320, 320, relic);
+    const hint = addPixelText(scene, 180, 368, 'Tap to close', palette.bone, 1);
 
     scene.bigCard = scene.add.container(0, 0, [ shade, box, hint ]);
     scene.bigCard.setDepth(DEPTH.overlay);

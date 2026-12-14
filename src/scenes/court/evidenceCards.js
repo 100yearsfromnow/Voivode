@@ -14,12 +14,12 @@ export function drawEvidence (scene, evidence)
     scene.tellFrame = null; // the old one went with the last prisoner's things
 
     // Card widths for 1, 2 and 3 cards. Three cards are narrow, so they are a bit taller.
-    const widths = { 1: 160, 2: 125, 3: 82 };
-    const cardWidth = widths[evidence.length] ?? 82;
+    const widths = { 1: 213, 2: 167, 3: 109 };
+    const cardWidth = widths[evidence.length] ?? 109;
     const cardHeight = evidence.length >= 3 ? LAYOUT.cardHeightForThree : LAYOUT.cardHeight;
-    const gap = evidence.length >= 3 ? 6 : 8;
+    const gap = evidence.length >= 3 ? 8 : 11;
     const totalWidth = evidence.length * cardWidth + (evidence.length - 1) * gap;
-    const left = 135 - totalWidth / 2;
+    const left = 180 - totalWidth / 2;
 
     evidence.forEach((text, index) =>
     {
@@ -64,8 +64,8 @@ export function drawCard (scene, x, y, width, height, text)
     const card = scene.add.rectangle(x, y, width, height, toNumber(palette.bone));
     card.setStrokeStyle(1, toNumber(palette.brass));
 
-    const label = addPixelText(scene, x, top + 9, 'EVIDENCE', palette.blood, 1);
-    const words = addPixelParagraph(scene, x, top + 20, text, palette.earth, 1, width - 10);
+    const label = addPixelText(scene, x, top + 12, 'EVIDENCE', palette.blood, 1);
+    const words = addPixelParagraph(scene, x, top + 27, text, palette.earth, 1, width - 13);
 
     card.setInteractive();
     card.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => openCard(scene, text));
@@ -83,18 +83,18 @@ export function openCard (scene, text)
     }
 
     // A dark sheet over everything. It also catches taps, so nothing behind it can be touched.
-    const shade = scene.add.rectangle(135, 240, 270, 480, toNumber(palette.night), 0.85);
+    const shade = scene.add.rectangle(180, 320, 360, 640, toNumber(palette.night), 0.85);
 
-    const words = addPixelParagraph(scene, 135, 0, text, palette.earth, 2, 220);
-    const cardHeight = words.height + 56;
-    const top = 240 - cardHeight / 2;
-    words.setY(top + 36);
+    const words = addPixelParagraph(scene, 180, 0, text, palette.earth, 3, 293);
+    const cardHeight = words.height + 75;
+    const top = 320 - cardHeight / 2;
+    words.setY(top + 48);
 
-    const card = scene.add.rectangle(135, 240, 240, cardHeight, toNumber(palette.bone));
-    card.setStrokeStyle(2, toNumber(palette.brass));
+    const card = scene.add.rectangle(180, 320, 320, cardHeight, toNumber(palette.bone));
+    card.setStrokeStyle(3, toNumber(palette.brass));
 
-    const label = addPixelText(scene, 135, top + 16, 'EVIDENCE', palette.blood, 2);
-    const hint = addPixelText(scene, 135, top + cardHeight + 12, 'Tap to close', palette.bone, 1);
+    const label = addPixelText(scene, 180, top + 21, 'EVIDENCE', palette.blood, 3);
+    const hint = addPixelText(scene, 180, top + cardHeight + 16, 'Tap to close', palette.bone, 1);
 
     scene.bigCard = scene.add.container(0, 0, [ shade, card, label, words, hint ]);
     scene.bigCard.setDepth(DEPTH.overlay);

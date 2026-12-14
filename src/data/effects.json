@@ -10,11 +10,11 @@
   "stamp": {
     "_about": "What happens when the black seal lands on the warrant.",
     "sprayCount": 30,
-    "sprayDistance": [10, 40],
+    "sprayDistance": [13, 53],
     "sprayMs": [220, 420],
-    "pixelSize": [2, 3],
+    "pixelSize": [3, 4],
     "drips": [2, 3],
-    "dripLength": [8, 22],
+    "dripLength": [11, 29],
     "dripMs": [500, 900]
   },
 
@@ -28,11 +28,11 @@
       "stakeColor": "#E8D9B5",
       "stakeMs": 150,
       "jerkDelayMs": 70,
-      "jerk": 6,
-      "tipAboveHead": 5,
+      "jerk": 8,
+      "tipAboveHead": 7,
       "burstCount": 40,
-      "burstDistance": [8, 40],
-      "burstPixelSize": [2, 3],
+      "burstDistance": [11, 53],
+      "burstPixelSize": [3, 4],
       "burstMs": [200, 400],
       "holdMs": 250,
       "slideMs": 400
@@ -50,9 +50,9 @@
 
   "buildUp": {
     "_about": "Blood splats that pile up on the desk during the day, and the court background turning redder. Both reset at dawn (the next court day).",
-    "deskArea": { "x": 0, "y": 340, "width": 270, "height": 120 },
+    "deskArea": { "x": 0, "y": 453, "width": 360, "height": 160 },
     "extraSplatsPerImpaling": [3, 5],
-    "splatPixels": [4, 9],
+    "splatPixels": [5, 12],
     "redTint": "#8C1C1C",
     "redStepPerImpaling": 1,
     "redMaxStep": 6
@@ -60,7 +60,7 @@
 
   "hillDrip": {
     "_about": "The small drip under each new stake mark on the hill strip.",
-    "length": [3, 6],
+    "length": [4, 8],
     "ms": 600
   }
 }

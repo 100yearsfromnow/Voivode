@@ -84,40 +84,40 @@ export function showTruth (scene, prisoner, verdict)
     let secretText = null;
     if (prisoner.secret)
     {
-        secretText = addPixelParagraph(scene, 135, 0, prisoner.secret, palette.gold, 1, 210);
+        secretText = addPixelParagraph(scene, 180, 0, prisoner.secret, palette.gold, 1, 280);
     }
 
-    const height = 70 + (note ? 14 : 0) + (prisoner.sworn ? 14 : 0) + (secretText ? secretText.height + 22 : 0);
-    const top = 240 - height / 2;
+    const height = 93 + (note ? 19 : 0) + (prisoner.sworn ? 19 : 0) + (secretText ? secretText.height + 29 : 0);
+    const top = 320 - height / 2;
 
-    const panel = scene.add.rectangle(135, 240, 240, height, toNumber(palette.night));
-    panel.setStrokeStyle(2, toNumber(palette.brass));
+    const panel = scene.add.rectangle(180, 320, 320, height, toNumber(palette.night));
+    panel.setStrokeStyle(3, toNumber(palette.brass));
     parts.push(panel);
 
-    let y = top + 12;
+    let y = top + 16;
 
     if (note)
     {
-        parts.push(addPixelText(scene, 135, y, note, palette.bone, 1));
-        y += 14;
+        parts.push(addPixelText(scene, 180, y, note, palette.bone, 1));
+        y += 19;
     }
 
     const word = prisoner.guilty ? 'GUILTY' : 'INNOCENT';
     const color = prisoner.guilty ? palette.red : palette.bone;
-    parts.push(addPixelText(scene, 135, y + 22, word, color, 4));
-    y += 54;
+    parts.push(addPixelText(scene, 180, y + 29, word, color, 5));
+    y += 72;
 
     // The dragon token: whatever else they carried, this was your sworn man.
     if (prisoner.sworn)
     {
-        parts.push(addPixelText(scene, 135, y - 4, 'YOUR LOYAL MAN', palette.gold, 1));
-        y += 14;
+        parts.push(addPixelText(scene, 180, y - 5, 'YOUR LOYAL MAN', palette.gold, 1));
+        y += 19;
     }
 
     if (secretText)
     {
-        parts.push(addPixelText(scene, 135, y, 'SECRET', palette.brass, 1));
-        secretText.setY(y + 12);
+        parts.push(addPixelText(scene, 180, y, 'SECRET', palette.brass, 1));
+        secretText.setY(y + 16);
         parts.push(secretText);
     }
 
@@ -160,13 +160,13 @@ export function goToSiege (scene)
 // Game over: a dark screen, THE NOBLES REVOLT, and a button to start again.
 export function showRevolt (scene)
 {
-    const shade = scene.add.rectangle(135, 240, 270, 480, toNumber(palette.night));
+    const shade = scene.add.rectangle(180, 320, 360, 640, toNumber(palette.night));
     shade.setInteractive(); // blocks taps on anything behind it
 
-    const title = addPixelText(scene, 135, 200, 'THE NOBLES REVOLT', palette.red, 2);
+    const title = addPixelText(scene, 180, 267, 'THE NOBLES REVOLT', palette.red, 3);
 
     // Start a fresh reign: the story cards, then day 1 with starting loyalty.
-    const button = addButton(scene, 135, 260, 'RESTART', () => scene.scene.start('Story'));
+    const button = addButton(scene, 180, 347, 'RESTART', () => scene.scene.start('Story'));
 
     const revolt = scene.add.container(0, 0, [ shade, title, button ]);
     revolt.setDepth(DEPTH.verdict);

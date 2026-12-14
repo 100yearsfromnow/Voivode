@@ -6,6 +6,10 @@ import { CourtScene } from './scenes/CourtScene.js';
 import { SiegeScene } from './scenes/SiegeScene.js';
 import palette from './data/palette.json';
 
+// The size of the game in game pixels. Every scene lays itself out inside this.
+const GAME_WIDTH = 360;
+const GAME_HEIGHT = 640;
+
 const game = new Phaser.Game({
     type: Phaser.AUTO,           // use WebGL, or Canvas if the phone can't do WebGL
     parent: 'game',              // the <div id="game"> in index.html
@@ -16,15 +20,55 @@ const game = new Phaser.Game({
     roundPixels: true,
 
     scale: {
-        width: 270,              // the game is drawn at 270 x 480 (portrait)...
-        height: 480,
-        mode: Phaser.Scale.FIT,  // ...then stretched to fit the screen, keeping its shape
-        autoCenter: Phaser.Scale.CENTER_BOTH
+        width: GAME_WIDTH,       // the game is drawn at 360 x 640 (portrait)...
+        height: GAME_HEIGHT,
+        mode: Phaser.Scale.NONE, // ...then blown up by a whole number (see fitWholePixels below)
+        autoCenter: Phaser.Scale.NO_CENTER
     },
 
     // The first scene in the list starts first.
     scene: [ TitleScene, StoryScene, CourtScene, SiegeScene ]
 });
+
+// Makes every game pixel exactly the same size on screen: a square of 1, 2, 3... real screen
+// pixels, never a fraction. Phones have more real pixels than the browser admits to
+// (devicePixelRatio, often 2 or 3), so the sum is done in real pixels.
+// The canvas is then centred, and the dark page colour (#140C0C) shows around it.
+function fitWholePixels ()
+{
+    const ratio = window.devicePixelRatio || 1;
+    const parent = document.getElementById('game');
+
+    // The room there is, in real screen pixels.
+    const roomWidth = Math.floor(parent.clientWidth * ratio);
+    const roomHeight = Math.floor(parent.clientHeight * ratio);
+
+    // The biggest whole number that fits both ways (at least 1).
+    const pixelSize = Math.max(1, Math.floor(Math.min(roomWidth / GAME_WIDTH, roomHeight / GAME_HEIGHT)));
+
+    // Phaser's zoom is measured in browser pixels, so divide by the ratio.
+    const zoom = pixelSize / ratio;
+
+    if (game.scale.zoom !== zoom)
+    {
+        game.scale.setZoom(zoom);
+    }
+
+    // Centre it. The gaps are worked out in whole real pixels too, so the canvas
+    // starts exactly on a real pixel and no row or column comes out a different size.
+    const gapLeft = Math.max(0, Math.floor((roomWidth - GAME_WIDTH * pixelSize) / 2));
+    const gapTop = Math.max(0, Math.floor((roomHeight - GAME_HEIGHT * pixelSize) / 2));
+    game.canvas.style.marginLeft = `${gapLeft / ratio}px`;
+    game.canvas.style.marginTop = `${gapTop / ratio}px`;
+
+    // Tell Phaser where the canvas now sits, so taps land on the right spot.
+    game.scale.updateBounds();
+}
+
+// Fit once the game has started, and again whenever the window changes size (turning the
+// phone, resizing the browser, zooming the page, moving to another screen).
+game.events.once(Phaser.Core.Events.READY, fitWholePixels);
+window.addEventListener('resize', fitWholePixels);
 
 // Register the service worker (src/pwa/sw.js) so the game works offline.
 // Only on the built website: while developing it would just get in the way.

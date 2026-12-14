@@ -31,11 +31,11 @@ export function showOffer (scene, offer, onDone)
 
     offer.forEach((relic, index) =>
     {
-        const y = 130 + index * (RELIC_BOX_HEIGHT + 10);
-        scene.relicPanel.add(addRelicBox(scene, 135, y, 240, relic, () => takeRelic(scene, relic, offer, onDone)));
+        const y = 173 + index * (RELIC_BOX_HEIGHT + 13);
+        scene.relicPanel.add(addRelicBox(scene, 180, y, 320, relic, () => takeRelic(scene, relic, offer, onDone)));
     });
 
-    scene.relicPanel.add(addButton(scene, 135, 330, 'SKIP', () => closeRelicPanel(scene, onDone), 1));
+    scene.relicPanel.add(addButton(scene, 180, 440, 'SKIP', () => closeRelicPanel(scene, onDone), 1));
 }
 
 // Opens a dark panel over the siege with a title. Parts are added to scene.relicPanel.
@@ -44,10 +44,10 @@ export function openRelicPanel (scene, title)
     closeRelicPanel(scene);
 
     // A dark sheet over everything. It also catches taps, so nothing behind it can be touched.
-    const shade = scene.add.rectangle(135, 240, 270, 480, toNumber(palette.night));
+    const shade = scene.add.rectangle(180, 320, 360, 640, toNumber(palette.night));
     shade.setInteractive();
 
-    const heading = addPixelText(scene, 135, 80, title, palette.gold, 2);
+    const heading = addPixelText(scene, 180, 107, title, palette.gold, 3);
 
     scene.relicPanel = scene.add.container(0, 0, [ shade, heading ]);
     scene.relicPanel.setDepth(DEPTH.relicOffer);
@@ -87,18 +87,18 @@ export function chooseRingToReplace (scene, relic, offer, onDone)
 {
     openRelicPanel(scene, 'REPLACE A RING');
 
-    scene.relicPanel.add(addPixelText(scene, 135, 98, `FOR: ${relic.name}`, palette.bone, 1));
+    scene.relicPanel.add(addPixelText(scene, 180, 131, `FOR: ${relic.name}`, palette.bone, 1));
 
     ownedRelics(scene.run).forEach((owned, index) =>
     {
-        const y = 136 + index * (RELIC_BOX_HEIGHT + 6);
+        const y = 181 + index * (RELIC_BOX_HEIGHT + 8);
 
-        scene.relicPanel.add(addRelicBox(scene, 135, y, 240, owned, () =>
+        scene.relicPanel.add(addRelicBox(scene, 180, y, 320, owned, () =>
         {
             scene.run.relics[index] = relic.id;
             closeRelicPanel(scene, onDone);
         }));
     });
 
-    scene.relicPanel.add(addButton(scene, 135, 412, 'BACK', () => showOffer(scene, offer, onDone), 1));
+    scene.relicPanel.add(addButton(scene, 180, 549, 'BACK', () => showOffer(scene, offer, onDone), 1));
 }

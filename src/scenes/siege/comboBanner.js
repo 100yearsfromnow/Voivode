@@ -25,12 +25,12 @@ export async function showCombo (scene, step)
     }
 
 
-    const box = scene.add.rectangle(135, LAYOUT.bannerY, 254, 56, toNumber(color));
-    box.setStrokeStyle(2, toNumber(palette.blood));
+    const box = scene.add.rectangle(180, LAYOUT.bannerY, 339, 75, toNumber(color));
+    box.setStrokeStyle(3, toNumber(palette.blood));
 
-    const name = addPixelText(scene, 135, LAYOUT.bannerY - 13, combo.name, palette.night, 2);
-    const effect = addPixelText(scene, 135, LAYOUT.bannerY + 6, describeEffect(scene, combo.effect), palette.blood, 1);
-    const note = addPixelText(scene, 135, LAYOUT.bannerY + 18, combo.description, palette.earth, 1);
+    const name = addPixelText(scene, 180, LAYOUT.bannerY - 17, combo.name, palette.night, 3);
+    const effect = addPixelText(scene, 180, LAYOUT.bannerY + 8, describeEffect(scene, combo.effect), palette.blood, 1);
+    const note = addPixelText(scene, 180, LAYOUT.bannerY + 24, combo.description, palette.earth, 1);
 
     const banner = scene.add.container(0, 0, [ box, name, effect, note ]);
     banner.setDepth(DEPTH.banner);

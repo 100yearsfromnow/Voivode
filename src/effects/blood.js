@@ -117,14 +117,14 @@ export function drip (scene, x, y, length, ms, parent)
     }
 
     const color = randomColor();
-    const width = Phaser.Math.Between(1, 2);
+    const width = Phaser.Math.Between(1, 3);
 
     // The trail: a thin bar whose top stays put while its bottom grows downwards.
     const trail = scene.add.rectangle(Math.round(x), Math.round(y), width, 1, color);
     trail.setOrigin(0.5, 0);
 
     // The drop: a slightly wider blob at the bottom of the trail.
-    const drop = scene.add.rectangle(Math.round(x), Math.round(y), width + 1, 2, color);
+    const drop = scene.add.rectangle(Math.round(x), Math.round(y), width + 1, 3, color);
     drop.setOrigin(0.5, 0);
 
     if (parent) { parent.add([ trail, drop ]); }
@@ -158,9 +158,9 @@ export function splat (scene, x, y, pixels, parent)
 {
     for (let i = 0; i < pixels; i++)
     {
-        const size = Phaser.Math.Between(1, 3);
-        const px = Math.round(x + Phaser.Math.Between(-4, 4));
-        const py = Math.round(y + Phaser.Math.Between(-2, 2));
+        const size = Phaser.Math.Between(1, 4);
+        const px = Math.round(x + Phaser.Math.Between(-5, 5));
+        const py = Math.round(y + Phaser.Math.Between(-3, 3));
         const pixel = scene.add.rectangle(px, py, size, size, randomColor());
 
         if (parent) { parent.add(pixel); }
@@ -182,6 +182,6 @@ export function hillDrip (scene, x, y, parent)
     }
     else
     {
-        spray(scene, x, y, { count: 3, distance: [2, 4], ms: settings.ms, pixelSize: 1 }, { parent });
+        spray(scene, x, y, { count: 3, distance: [3, 5], ms: settings.ms, pixelSize: 1 }, { parent });
     }
 }

@@ -34,7 +34,8 @@ A reign is a run of days. Each day has two parts, then the next day begins.
 
 - Phaser 4 + Vite, plain JavaScript (no TypeScript).
 - Before writing Phaser code, read the skill files in `node_modules/phaser/skills` (start with `phaser4-core/SKILL.md`). Phaser 4 differs from Phaser 3.
-- Canvas is 270x480 portrait, scaled with `Phaser.Scale.FIT` and centred. Must work with touch in phone browsers.
+- Canvas is 360x640 portrait (`GAME_WIDTH` / `GAME_HEIGHT` in `src/main.js`). It is blown up by the biggest whole number that fits the screen in real device pixels (`devicePixelRatio`), so every game pixel is the same size, and centred on `#140C0C` (see `fitWholePixels` in `src/main.js`). Must work with touch in phone browsers.
+- Lay screens out in 360x640 game pixels; the centre is (180, 320). Pixel font sizes are whole numbers: size 1 for small text, 3 for headings and buttons.
 - Vite `base` is `'./'` so the game loads from any path.
 - Installable web app: `public/manifest.webmanifest`, icons in `public/icons`, service worker template in `src/pwa/sw.js` (the build fills in the file list; see `vite.config.js`).
 

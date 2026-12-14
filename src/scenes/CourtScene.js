@@ -283,7 +283,7 @@ export class CourtScene extends Phaser.Scene
             word += ' LOYAL';
         }
 
-        this.debugGuilt = addPixelText(this, box.x + box.width / 2 - 4, box.y - box.height / 2 + 8, word, color, 1);
+        this.debugGuilt = addPixelText(this, box.x + box.width / 2 - 5, box.y - box.height / 2 + 11, word, color, 1);
         this.debugGuilt.setOrigin(1, 0.5);
     }
 }
