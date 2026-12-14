@@ -1,13 +1,13 @@
 {
-  "_about": "Short hints shown on day 1 only, the first time each thing happens in a reign. 'text' is what the player reads. 'y' is how far down the screen the hint sits (0 = top, 480 = bottom). Each hint fades away after 'seconds'.",
+  "_about": "Short hints shown on day 1 only, the first time each thing happens in a reign. 'text' is what the player reads. 'y' is how far down the screen the hint sits (0 = top, 480 = bottom). Court hints sit over the evidence cards (y 262), so they never hide the prisoner. Each hint fades away after 'seconds'.",
   "seconds": 5,
   "hints": {
-    "seal": { "text": "Drag a seal onto the paper.", "y": 82 },
-    "rulebook": { "text": "Check the RULEBOOK. A broken rule means guilty.", "y": 82 },
-    "impale": { "text": "Stakes on the hill scare tonight's army.", "y": 82 },
-    "spare": { "text": "Spared prisoners may come back later.", "y": 82 },
-    "question": { "text": "QUESTION costs daylight. Guilty answers slip up.", "y": 82 },
-    "jail": { "text": "JAIL sends a prisoner away for good. Cells are few.", "y": 82 },
+    "seal": { "text": "Drag a seal onto the paper.", "y": 262 },
+    "rulebook": { "text": "Check the RULEBOOK. A broken rule means guilty.", "y": 262 },
+    "impale": { "text": "Stakes on the hill scare tonight's army.", "y": 262 },
+    "spare": { "text": "Spared prisoners may come back later.", "y": 262 },
+    "question": { "text": "QUESTION costs daylight. Guilty answers slip up.", "y": 262 },
+    "jail": { "text": "JAIL sends a prisoner away for good. Cells are few.", "y": 262 },
     "siege": { "text": "Beat the army's strength to win the night.", "y": 180 }
   }
 }
