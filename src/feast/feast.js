@@ -2,9 +2,10 @@
 // These are the shop's rules, with no drawing, so the Feast screen and the balance script
 // (scripts/sim.js) use exactly the same rules. The numbers are in src/data/gold.json.
 //
-// A Feast is a small object: { wares: [relic...], rerolls: 0 }
-//   wares:   the relics on the table right now (a bought one is taken off)
-//   rerolls: how many times REROLL was used at this Feast (each one costs 1 more)
+// A Feast is a small object: { wares: [relic...], rerolls: 0, stakesBought: 0 }
+//   wares:        the relics on the table right now (a bought one is taken off)
+//   rerolls:      how many times REROLL was used at this Feast (each one costs 1 more)
+//   stakesBought: extra stakes bought at this Feast (at most gold.json stakes.maxPerFeast)
 import { ringsAreFull } from '../relics/relics.js';
 import goldRules from '../data/gold.json';
 import relicData from '../data/relics.json';
@@ -45,7 +46,40 @@ export function pickWares (run, count = goldRules.feast.forSale)
 // A new Feast with fresh wares on the table.
 export function newFeast (run)
 {
-    return { wares: pickWares(run), rerolls: 0 };
+    return { wares: pickWares(run), rerolls: 0, stakesBought: 0 };
+}
+
+// What one extra stake costs (gold.json 'stakes').
+export function stakePrice ()
+{
+    return goldRules.stakes.price;
+}
+
+// How many more stakes can be bought at this Feast.
+export function stakesForSale (feast)
+{
+    return goldRules.stakes.maxPerFeast - feast.stakesBought;
+}
+
+// True if Vlad can buy an extra stake now: some are left at this Feast and he has the gold.
+export function canBuyStake (run, feast)
+{
+    return stakesForSale(feast) > 0 && run.gold >= stakePrice();
+}
+
+// Buys one extra stake. It is kept (run.boughtStakes) until used, after the day's own
+// stakes run out (src/court/stakes.js). Returns false (and does nothing) if Vlad can't.
+export function buyStake (run, feast)
+{
+    if (!canBuyStake(run, feast))
+    {
+        return false;
+    }
+
+    run.gold -= stakePrice();
+    run.boughtStakes += 1;
+    feast.stakesBought += 1;
+    return true;
 }
 
 // What the next REROLL costs: 2 the first time, then 1 more each time (gold.json).

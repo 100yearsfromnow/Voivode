@@ -3,10 +3,11 @@
   "_rot": "How much a stake scores at each siege it stands through: 1 = 100% at its first siege, 0.5 = 50% at its second. After the last entry the stake falls and is removed. Half Chips are rounded down.",
   "rot": [ 1, 0.5 ],
   "startMult": 1,
-  "_grip": "Grip won at a siege, added after the army flees: 'gripPerCombo' for each combo that fired (not relics or news bonuses), and 'bonusGrip' for crushing the army (scoring at least 'bonusAt' times its Resolve).",
+  "_grip": "Grip won at a siege, added after the army flees: 'gripPerCombo' for each combo that fired (not relics or news bonuses), any combo's own 'grip', and 'bonusGrip' for crushing the army (scoring at least 'bonusAt' times its Resolve). All of that together is at most 'maxGripGain' per siege, so even a crushing night with many combos gives +1, not +4. The Wallachian Banner relic comes on top.",
   "gripPerCombo": 1,
   "bonusAt": 2,
   "bonusGrip": 1,
+  "maxGripGain": 1,
   "_timing": "How long each part of the siege animation takes, in milliseconds.",
   "timing": {
     "stake": 350,

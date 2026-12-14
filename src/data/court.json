@@ -6,6 +6,10 @@
   "prisonersPerDay": 8,
   "_questionCostSeconds": "Asking a prisoner a QUESTION uses up this much daylight. Each prisoner can be asked once.",
   "questionCostSeconds": 8,
+  "_stakesPerDay": "How many stakes Vlad has each day. Each impaling uses one. When they run out, the IMPALE seal is locked until the next day. The Forest Axe relic adds more, and extra stakes bought at THE FEAST (gold.json 'stakes') are used once the day's stakes are gone; they keep until used.",
+  "stakesPerDay": 4,
+  "_innocentChipsShare": "An innocent prisoner on a stake (or one with a dragon token) scores this share of their Chips: 0.5 = half. Rounded down. They also cost Grip (grip 'impaleInnocent').",
+  "innocentChipsShare": 0.5,
   "_jailCellsPerDay": "How many prisoners can be jailed each day. When the cells are full, the JAIL seal is locked until the next day.",
   "jailCellsPerDay": 2,
   "_verdictSeconds": "How long the GUILTY / INNOCENT stamp stays on the warrant before the next prisoner comes in.",
@@ -31,7 +35,7 @@
   "swornChance": 0.15,
   "_grip": "GRIP is your hold on power, shown as pips at the top. At 0 the nobles overthrow you. Sparing looks weak: every 'sparedInARow' prisoners spared one after another (jailing and the prisoner sent away at sunset neither count nor break the run; an impaling breaks it; each day starts a new run) costs 'weakSpares' Grip. Impaling an innocent costs 'impaleInnocent' (people whisper). Grip won at the siege is in siege.json; Grip lost to betrayals is in consequences.json.",
   "grip": {
-    "start": 6,
+    "start": 9,
     "max": 10,
     "sparedInARow": 2,
     "weakSpares": -1,
@@ -40,6 +44,6 @@
   "_gripWords": "The line shown on the GUILTY / INNOCENT panel when a verdict changes Grip. {n} is the change, e.g. -1.",
   "gripWords": {
     "weakSpares": "{n} GRIP. You look weak.",
-    "impaleInnocent": "{n} GRIP. People whisper."
+    "impaleInnocent": "{n} GRIP. Half Chips. People whisper."
   }
 }

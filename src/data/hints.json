@@ -4,7 +4,7 @@
   "hints": {
     "seal": { "text": "Drag a seal onto the paper.", "bottom": 318 },
     "rulebook": { "text": "Check the RULEBOOK. A broken rule means guilty.", "bottom": 318 },
-    "impale": { "text": "Stakes on the hill scare tonight's army.", "bottom": 318 },
+    "impale": { "text": "Stakes scare the army. You have only a few a day.", "bottom": 318 },
     "spare": { "text": "Spared ones may return. Sparing looks weak.", "bottom": 318 },
     "question": { "text": "QUESTION costs daylight. Guilty answers slip up.", "bottom": 318 },
     "jail": { "text": "JAIL sends a prisoner away for good. Cells are few.", "bottom": 318 },

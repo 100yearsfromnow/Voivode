@@ -10,6 +10,8 @@
     "rerollStart": 2,
     "rerollStep": 1
   },
+  "_stakes": "Extra stakes for sale at THE FEAST: 'price' gold each, at most 'maxPerFeast' at each Feast. They are kept until used, after the day's own stakes (court.json 'stakesPerDay') run out.",
+  "stakes": { "price": 3, "maxPerFeast": 2 },
   "_rarity": "Each relic in relics.json has a 'rarity'. 'price' is what it costs at the Feast in gold. 'weight' is how often it is laid out: a relic with weight 4 shows up 4 times as often as one with weight 1.",
   "rarity": {
     "common": { "price": 4, "weight": 4 },

@@ -7,6 +7,7 @@ import { gripForVerdict, gripWords } from '../../court/grip.js';
 import { fineFor } from '../../gold/gold.js';
 import { countsAsInnocent } from '../../court/makePrisoner.js';
 import { makeStake } from '../../court/newRun.js';
+import { useStake } from '../../court/stakes.js';
 import { addButton } from '../../ui/button.js';
 import { toNumber } from '../../ui/colors.js';
 import { addPixelText } from '../../ui/pixelFont.js';
@@ -22,6 +23,7 @@ import { queueIsEmpty } from './queue.js';
 import { drawQuestionButton } from './question.js';
 import { closeRulebook } from './rulebook.js';
 import { drawJailPot } from './seals.js';
+import { drawStakePile } from './stakePile.js';
 
 // Applies the verdict to grip, then reveals the truth.
 //   verdict: 'spare', 'fine', 'impale', 'jail' or 'sunset' (sent away when the sun set)
@@ -77,7 +79,10 @@ export function giveVerdict (scene, verdict)
     }
     else if (verdict === 'impale')
     {
-        // The prisoner becomes a stake on the hill.
+        // The prisoner becomes a stake on the hill (an innocent one scores only half Chips).
+        // It uses up one of today's stakes; with none left, the IMPALE seal locks.
+        useStake(scene.run);
+        drawStakePile(scene);
         scene.run.stakes.push(makeStake(prisoner, scene.day));
         scene.run.stats.impaled += 1;
         scene.impaledToday += 1;

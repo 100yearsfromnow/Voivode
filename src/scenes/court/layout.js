@@ -12,7 +12,7 @@
 //   day 1 hints: a small strip just above the desk
 //   evidence cards: full-width strips on the desk, up to 3 (tap to read large)
 //   QUESTION button       warrant (the paper)       relic rings
-//   RULEBOOK (the book)
+//   RULEBOOK (the book)                             STAKES 4 and the pile of stakes
 //   SPARE  FINE      Vlad's resting hands      JAIL  IMPALE   (the wax pots, one row)
 //
 // Everything stays out of the prisoner's way: the panel ends above their head, and the
@@ -45,6 +45,9 @@ export const LAYOUT = {
     jailPot: { x: 288, y: 600 },
     blackPot: { x: 336, y: 600 },
     potLabelBelow: 29, // the word under each pot (SPARE, FINE, JAIL 2/2, IMPALE)
+    // The pile of stakes left today, under the rings and above the JAIL and IMPALE pots:
+    // "STAKES 4" and one small upright stake per stake (at most 'most' drawn), on a dark backing.
+    stakePile: { x: 301, width: 110, labelX: 274, y: 541, firstX: 308, gap: 6, height: 16, most: 8 },
     hands: { leftX: 134, rightX: 226, topY: 570 },
     // The 5 relic rings, beside the warrant (3 on top, 2 below), clear of the hands.
     rings: { radius: 15, spots: [ [ 256, 473 ], [ 292, 473 ], [ 328, 473 ], [ 274, 509 ], [ 310, 509 ] ] }

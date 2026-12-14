@@ -2,7 +2,7 @@
 // choosing which ring to give up when all 5 are full.
 // The shop's rules (prices, rerolls, paying) are in src/feast/feast.js; this file only
 // draws them and passes on the taps.
-import { buy, canAfford, canReroll, priceOf, reroll, rerollCost } from '../../feast/feast.js';
+import { buy, buyStake, canAfford, canBuyStake, canReroll, priceOf, reroll, rerollCost, stakePrice, stakesForSale } from '../../feast/feast.js';
 import { ownedRelics, ringsAreFull } from '../../relics/relics.js';
 import { addButton } from '../../ui/button.js';
 import { toNumber } from '../../ui/colors.js';
@@ -45,6 +45,15 @@ export function drawShop (scene)
         rerollButton.setAlpha(0.5);
     }
     parts.add(rerollButton);
+
+    // STAKE: an extra stake for the court, used once the day's own stakes run out.
+    const stakeButton = addButton(scene, LAYOUT.stakeX, LAYOUT.buttonsY, `STAKE ${stakePrice()}`, () => tapStake(scene), 2);
+    if (!canBuyStake(scene.run, scene.feast))
+    {
+        stakeButton.setAlpha(0.5);
+    }
+    parts.add(stakeButton);
+    parts.add(addPixelText(scene, 180, LAYOUT.stakesY, `EXTRA STAKES ${scene.run.boughtStakes}   ${stakesForSale(scene.feast)} MORE FOR SALE`, palette.bone, 1));
 
     // The rings Vlad wears, by their short names: "RINGS 3/5  CUP DRG HD".
     const shortNames = ownedRelics(scene.run).map((relic) => relic.short).join(' ');
@@ -119,6 +128,25 @@ function tapReroll (scene)
     }
 
     drawShop(scene);
+}
+
+// The player tapped STAKE: buy an extra stake, or say why not.
+function tapStake (scene)
+{
+    if (stakesForSale(scene.feast) <= 0)
+    {
+        showMessage(scene, 'NO MORE STAKES AT THIS FEAST');
+        return;
+    }
+
+    if (!buyStake(scene.run, scene.feast))
+    {
+        showMessage(scene, 'NOT ENOUGH GOLD');
+        return;
+    }
+
+    drawShop(scene);
+    showMessage(scene, 'AN EXTRA STAKE FOR TOMORROW', palette.gold);
 }
 
 // All rings are full: show the 5 owned relics. Tapping one swaps it for the new relic
