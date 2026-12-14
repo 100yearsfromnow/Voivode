@@ -23,7 +23,9 @@ import Phaser from 'phaser';
 import { resolveLabel, tonightsResolve, siegeStepsToday } from '../consequences/consequences.js';
 import { ownedRelics, sumOfEffects } from '../relics/relics.js';
 import { scoreSiege, rotStakes } from '../siege/scoreSiege.js';
+import { addArt } from '../ui/art.js';
 import { addButton } from '../ui/button.js';
+import { toNumber } from '../ui/colors.js';
 import { showHint } from '../ui/hints.js';
 import { addPixelText } from '../ui/pixelFont.js';
 import armyData from '../data/armies.json';
@@ -33,7 +35,7 @@ import palette from '../data/palette.json';
 import siegeRules from '../data/siege.json';
 import { showCombo } from './siege/comboBanner.js';
 import { showEnding } from './siege/ending.js';
-import { LAYOUT } from './siege/layout.js';
+import { LAYOUT, DEPTH, SHADE } from './siege/layout.js';
 import { offerRelics } from './siege/relicOffer.js';
 import { createScoreBoxes, showChips, showMult, createBar, showScore, drawBar } from './siege/scoreBoard.js';
 
@@ -63,6 +65,11 @@ export class SiegeScene extends Phaser.Scene
     create ()
     {
         this.cameras.main.setBackgroundColor(palette.night);
+
+        // The hill at dusk fills the screen. A see-through dark sheet over it keeps the
+        // words and numbers easy to read, while the hill still shows behind them.
+        addArt(this, 'siege_hill', 0, 0, DEPTH.hill);
+        this.add.rectangle(180, 320, 360, 640, toNumber(palette.night), SHADE).setDepth(DEPTH.shade);
 
         addPixelText(this, 180, LAYOUT.titleY, 'SIEGE', palette.red, 4);
         addPixelText(this, 180, LAYOUT.armyY, `DAY ${this.run.day}: ${this.army.name}`, palette.bone, 1);

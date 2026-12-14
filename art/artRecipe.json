@@ -31,12 +31,12 @@
     "sheets": [
         {
             "source": "props_sheet.png",
-            "shrink": 6,
+            "shrink": 7,
             "rows": [
                 ["pot_red", "pot_black", "pot_grey"],
                 ["seal_stamp", "paper", "rulebook", "cup"]
             ],
-            "shrinkFor": { "paper": 3.4, "rulebook": 7 }
+            "shrinkFor": { "seal_stamp": 8, "paper": 4, "rulebook": 7, "cup": 6 }
         },
         {
             "source": "hands_sheet.png",
@@ -47,7 +47,7 @@
         },
         {
             "source": "boyar_sheet.png",
-            "shrink": 3.8,
+            "shrink": 4.6,
             "rows": [
                 ["boyar_kneel", "boyar_jolt", "boyar_slump", "boyar_walk"]
             ]

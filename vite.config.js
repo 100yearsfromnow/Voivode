@@ -4,12 +4,17 @@
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
 
+// The art pictures made by `npm run art`, listed in src/data/art.json.
+const ART_FILES = Object.keys(JSON.parse(readFileSync('src/data/art.json', 'utf8')).images)
+    .map((name) => `assets/${name}.png`);
+
 // Files in the "public" folder that the offline cache should also keep.
 const PUBLIC_FILES = [
     'manifest.webmanifest',
     'icons/icon-192.png',
     'icons/icon-512.png',
-    'icons/apple-touch-icon.png'
+    'icons/apple-touch-icon.png',
+    ...ART_FILES
 ];
 
 // A tiny home-made plugin: after building, it writes sw.js (the service worker)

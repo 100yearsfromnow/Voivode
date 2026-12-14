@@ -7,7 +7,8 @@ Voivode is a portrait pixel-art roguelike where you play Vlad III, judging priso
 - **One feature per session.** Finish, test and ship one thing at a time.
 - **All game content lives in JSON files in `src/data`.** Prisoners, combos, relics and armies go there, never hard-coded in scenes. Code reads the JSON; designers edit the JSON.
 - **No smoothing or anti-aliasing anywhere.** Keep `pixelArt: true` and `roundPixels: true`. Text uses the pixel font in `src/ui/pixelFont.js`, not browser fonts. Scale art by whole numbers only. No blur, glow or smooth filters.
-- **Colours.** Interface colours (boxes, text, bars, seals, blood) come from `src/data/palette.json`, read by name such as `palette.gold`. Never type a hex colour into code; use `toNumber` from `src/ui/colors.js` to turn a palette colour into the number Phaser shapes want. Art images may use a larger art palette.
+- **Colours.** Interface colours (boxes, text, bars, seals, blood) come from `src/data/palette.json`, read by name such as `palette.gold`. Never type a hex colour into code; use `toNumber` from `src/ui/colors.js` to turn a palette colour into the number Phaser shapes want. Art images use the 32-colour art palette in `src/data/artPalette.json` (palette.json plus in-between shades, made by `npm run art`).
+- **Art.** Never edit `public/assets` by hand. Put paintings in `art/raw` (magenta `#FF00FF` background), describe them in `art/artRecipe.json`, and run `npm run art`. Art is drawn at scale 1 (it is already game-sized). Cards, buttons and text always sit on top of the art, on a dark backing where needed.
 - **Keep code simple and commented for a beginner.** Short functions, plain names, a comment saying what each part does and why.
 
 ## The game as it is now
@@ -23,9 +24,10 @@ A reign is a run of days. Each day has two parts, then the next day begins.
   - At **sunset** the prisoner at the desk is sent away; this counts as sparing them.
   - **QUESTION** costs 8 seconds of daylight, once per prisoner; a guilty answer has a slip in it.
   - **Evidence**: a guilty prisoner carries exactly one card that breaks a decree in force (`src/data/decrees.json`). The **RULEBOOK** lists the decrees in force. The sun keeps moving while reading.
-  - **Verdict animations** (`src/effects/verdictAnimations.js`) play in the prisoner box: walk in, walk off, impale, jail. Impaling also sprays blood on the desk (`src/effects/blood.js`, gore setting on the title screen).
+  - **Art** (`src/scenes/court/courtArt.js`): the throne hall is the background, the hill shows through its window with one small stake per standing stake, and the desk top fills the bottom half. Wax pots, the seal, the paper warrant and the rulebook are pictures; while dragging a seal, Vlad's hand holding it follows the finger.
+  - **Verdict animations** (`src/effects/verdictAnimations.js`) play where the prisoner stands, behind the desk: walk in, walk off, impale, jail. A prisoner type with `art` poses in `prisoners.json` (so far only the Noble/boyar) uses them: kneeling, walking, jolted, slumped. Others are a plain box figure. Impaling also sprays blood on the desk (`src/effects/blood.js`, gore setting on the title screen).
   - Day 1 shows short **hints** (`src/data/hints.json`).
-- **Siege, by night** (`SiegeScene`). Each stake scores Chips (fresh stakes full, older ones less), combos from the day's verdicts (`src/data/combos.json`) add Chips or Mult, and the score must beat the army's STRENGTH (`src/data/armies.json`). Win: choose one of 3 **relics** (`src/data/relics.json`, worn as 5 rings). Lose, or loyalty reaches 0: the reign ends.
+- **Siege, by night** (`SiegeScene`), over the dusk hill picture. Each stake scores Chips (fresh stakes full, older ones less), combos from the day's verdicts (`src/data/combos.json`) add Chips or Mult, and the score must beat the army's STRENGTH (`src/data/armies.json`). Win: choose one of 3 **relics** (`src/data/relics.json`, worn as 5 rings). Lose, or loyalty reaches 0: the reign ends.
 - **Consequences** (`src/consequences/consequences.js`, `src/data/consequences.json`): spared prisoners may return at a later dawn to betray or repay you.
 - **Debug menu** (`src/debug/debugMenu.js`, `src/data/debug.json`): triple-tap the top-left corner of the court. Jump to a day, change loyalty, show guilt, turn animations off, give or take relics, fire an EVENT, skip to sunset. Set `enabled` to false for players.
 - Player words: the code says boyar and Resolve, the player sees **Noble** and **STRENGTH**.
@@ -43,19 +45,24 @@ A reign is a run of days. Each day has two parts, then the next day begins.
 
 - `src/main.js`: game config and scene list
 - `src/scenes/`: one file per scene. A scene connects its pieces; the pieces live in a folder named after it:
-  - `src/scenes/court/`: `layout.js` (positions and draw order), `hillStrip.js`, `dayClock.js`, `prisonerPanel.js`, `evidenceCards.js`, `seals.js` (warrant, wax pots, dragging), `courtBlood.js`, `rulebook.js`, `question.js`, `rings.js`, `verdicts.js`, `dawnCards.js`
+  - `src/scenes/court/`: `layout.js` (positions and draw order), `courtArt.js` (hall, window hill and stakes, desk, hands), `hillStrip.js` (top bar), `dayClock.js`, `prisonerPanel.js`, `evidenceCards.js`, `seals.js` (warrant, wax pots, dragging), `courtBlood.js`, `rulebook.js`, `question.js`, `rings.js`, `verdicts.js`, `dawnCards.js`
   - `src/scenes/siege/`: `layout.js`, `scoreBoard.js`, `comboBanner.js`, `relicOffer.js`, `ending.js`
   - Each piece is plain functions that take the scene as `scene` and keep their state on it (for example `scene.timeLeft`). Keep a piece under about 300 lines; split it when it grows.
 - `src/court/`, `src/siege/`, `src/relics/`, `src/consequences/`: game rules with no drawing (making prisoners, decrees, scoring, relic effects, returns)
 - `src/effects/`: blood, the red background speckle and the verdict animations
 - `src/debug/`: the debug menu
-- `src/ui/`: shared helpers: pixel font, button, colours, relic box, hints
+- `src/ui/`: shared helpers: pixel font, button, colours, relic box, hints, art (`art.js` loads the pictures in the title screen)
+- `art/raw/`: the original paintings and sheets; `art/raw/hall_window_mask.png` marks the hall's window glass in magenta. `art/reference/`: mock-ups, not used by the game
+- `art/artRecipe.json`: what `npm run art` makes from each painting (size, crop, how sheets are named)
+- `public/assets/`: the game art made by `npm run art` (do not edit by hand); `src/data/art.json` lists the pictures and where the hall window is
 - `src/data/`: all game content and tuning numbers as JSON
 - `scripts/checkEvidence.js`: the evidence checker behind `npm run check`
+- `scripts/buildArt.js`: the art maker behind `npm run art`
 - `.github/workflows/deploy.yml`: builds and deploys to GitHub Pages on every push to `main`
 
 ## Commands
 
 - `npm install` once, then `npm run dev` to play locally (open the address it prints; `--host` lets a phone on the same Wi-Fi open it too).
 - `npm run build` makes the `dist` folder; `npm run preview` serves it.
+- `npm run art` remakes all game art in `public/assets` (plus `src/data/artPalette.json` and `src/data/art.json`) from `art/raw`. Run it after adding or changing a painting or `art/artRecipe.json`, and commit what it makes.
 - `npm run check` makes 36,000 random prisoners and checks that every evidence card matches the decrees. Run it after any change to `decrees.json`, `prisoners.json` or the evidence code.

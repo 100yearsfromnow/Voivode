@@ -1,52 +1,35 @@
-// The strip at the top of the court: the hill of stakes, loyalty pips, the day counter,
+// The bar at the top of the court: the hill's stake count, loyalty pips, the day counter,
 // and the line naming tonight's army and its STRENGTH.
 // Each function takes the CourtScene as `scene` and keeps what it draws on it
 // (scene.hill, scene.pips, scene.dayCounter, scene.armyText), so it can be redrawn later.
-import Phaser from 'phaser';
 import { resolveLabel } from '../../consequences/consequences.js';
 import { toNumber } from '../../ui/colors.js';
 import { addPixelText } from '../../ui/pixelFont.js';
 import armyData from '../../data/armies.json';
 import rules from '../../data/court.json';
 import palette from '../../data/palette.json';
+import { drawWindowStakes } from './courtArt.js';
 import { LAYOUT } from './layout.js';
 
-// A thin strip at the very top: one small upright mark per standing stake.
-// Fresh stakes (put up today, full Chips tonight) are pale bone.
-// Rotting stakes (they stood through one siege already, half Chips tonight) are brown.
+// The dark bar at the top, so the words on it are easy to read over the hall, and the
+// hill's stake count ("HILL 4") at its left. The stakes themselves stand on the hill in
+// the hall window (drawWindowStakes in courtArt.js), redrawn here too.
 export function drawHill (scene)
 {
+    if (!scene.topBar)
+    {
+        scene.topBar = scene.add.rectangle(180, LAYOUT.topBar.height / 2, 360, LAYOUT.topBar.height, toNumber(palette.night));
+    }
+
     if (scene.hill)
     {
         scene.hill.destroy();
     }
 
-    const y = LAYOUT.hillY;
-    const parts = [];
+    const count = `HILL ${scene.run.stakes.length}`;
+    scene.hill = addPixelText(scene, LAYOUT.hillCountX, LAYOUT.armyY, count, palette.bone, 1).setOrigin(0, 0.5);
 
-    parts.push(scene.add.rectangle(180, y, 360, 16, toNumber(palette.earth)));
-    parts.push(addPixelText(scene, 19, y, 'HILL', palette.brass, 1));
-
-    scene.run.stakes.forEach((stake, index) =>
-    {
-        const color = stake.sieges === 0 ? palette.bone : palette.wood;
-        parts.push(scene.add.rectangle(stakeMarkX(scene, index), y, 3, 11, toNumber(color)));
-    });
-
-    const count = String(scene.run.stakes.length);
-    parts.push(addPixelText(scene, 349, y, count, palette.bone, 1).setOrigin(1, 0.5));
-
-    scene.hill = scene.add.container(0, 0, parts);
-}
-
-// Where stake mark number `index` sits on the hill strip. The marks are 5 pixels apart,
-// or closer (down to 3) when there are many stakes, so they all fit before the count.
-export function stakeMarkX (scene, index)
-{
-    const room = 293; // pixels between the word HILL and the count at the right
-    const gap = Phaser.Math.Clamp(Math.floor(room / Math.max(1, scene.run.stakes.length)), 4, 7);
-
-    return 45 + index * gap;
+    drawWindowStakes(scene);
 }
 
 // One line saying who attacks tonight and how much score it takes to beat them.

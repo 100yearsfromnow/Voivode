@@ -1,5 +1,4 @@
 // The court: Vlad judges prisoners one at a time, until the sun sets.
-// Greybox version: plain boxes and pixel text, no art yet.
 //
 // A day lasts 90 seconds (dayLengthSeconds in src/data/court.json). The sun crosses the bar at
 // the top; prisoners keep coming until it sets. Judging fast means more stakes on the hill,
@@ -42,6 +41,7 @@ import { addPixelText } from '../ui/pixelFont.js';
 import rules from '../data/court.json';
 import palette from '../data/palette.json';
 import { createBloodLayers } from './court/courtBlood.js';
+import { drawCourtArt } from './court/courtArt.js';
 import { announceNewDecree, armyCard, showDawnCards } from './court/dawnCards.js';
 import { dayLengthToday, createSunBar, drawSun, sunset } from './court/dayClock.js';
 import { drawTellBorders } from './court/evidenceCards.js';
@@ -94,14 +94,17 @@ export class CourtScene extends Phaser.Scene
     {
         this.cameras.main.setBackgroundColor(palette.night);
 
+        // The hall, the hill in its window, the desk and Vlad's hands, behind everything else.
+        drawCourtArt(this);
+
         drawHill(this);
         createLoyaltyPips(this);
         drawArmy(this);
         createSunBar(this);
         createWarrant(this);
 
-        createPot(this, LAYOUT.redPot, 'spare', palette.red, 'SPARE');
-        createPot(this, LAYOUT.blackPot, 'impale', palette.iron, 'IMPALE');
+        createPot(this, LAYOUT.redPot, 'pot_red', 'spare', palette.red, 'SPARE');
+        createPot(this, LAYOUT.blackPot, 'pot_black', 'impale', palette.iron, 'IMPALE');
         createJailPot(this);
 
         drawRings(this);

@@ -18,24 +18,24 @@
             "height": 320
         },
         "pot_red": {
-            "width": 55,
-            "height": 51
+            "width": 47,
+            "height": 44
         },
         "pot_black": {
-            "width": 55,
-            "height": 51
+            "width": 47,
+            "height": 44
         },
         "pot_grey": {
-            "width": 55,
-            "height": 51
+            "width": 47,
+            "height": 44
         },
         "seal_stamp": {
-            "width": 58,
-            "height": 60
+            "width": 43,
+            "height": 45
         },
         "paper": {
-            "width": 105,
-            "height": 131
+            "width": 90,
+            "height": 111
         },
         "rulebook": {
             "width": 44,
@@ -58,20 +58,20 @@
             "height": 107
         },
         "boyar_kneel": {
-            "width": 123,
-            "height": 158
+            "width": 101,
+            "height": 131
         },
         "boyar_jolt": {
-            "width": 159,
-            "height": 174
+            "width": 132,
+            "height": 144
         },
         "boyar_slump": {
-            "width": 134,
-            "height": 137
+            "width": 110,
+            "height": 112
         },
         "boyar_walk": {
-            "width": 114,
-            "height": 177
+            "width": 95,
+            "height": 148
         }
     },
     "hallWindow": {

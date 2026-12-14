@@ -1,5 +1,6 @@
 // The title screen: the word VOIVODE, "Tap to begin", and the GORE option.
 import Phaser from 'phaser';
+import { loadArt } from '../ui/art.js';
 import { addPixelText } from '../ui/pixelFont.js';
 import { addButton } from '../ui/button.js';
 import { getGore, setGore } from '../settings.js';
@@ -10,6 +11,13 @@ export class TitleScene extends Phaser.Scene
     constructor ()
     {
         super('Title');
+    }
+
+    // Loads the art pictures (public/assets) once, before the game starts.
+    // Every later scene can then use them by name.
+    preload ()
+    {
+        loadArt(this);
     }
 
     create ()

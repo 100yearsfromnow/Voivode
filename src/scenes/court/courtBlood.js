@@ -7,7 +7,7 @@ import Phaser from 'phaser';
 import { spray, drip, splat, pick, hillDrip } from '../../effects/blood.js';
 import { ditherTexture } from '../../effects/redDither.js';
 import effects from '../../data/effects.json';
-import { stakeMarkX } from './hillStrip.js';
+import { stakeSpot } from './courtArt.js';
 import { LAYOUT, DEPTH } from './layout.js';
 import { animateVerdict } from './seals.js';
 import { giveVerdict } from './verdicts.js';
@@ -25,21 +25,21 @@ export function createBloodLayers (scene)
     scene.splats = scene.add.container(0, 0);
     scene.splats.setDepth(DEPTH.splats);
 
-    // Drips under the stake marks on the hill strip. They get their own layer because
-    // drawHill() throws the whole strip away and redraws it each time a stake is added.
+    // Drips down the stakes on the hill in the hall window. They get their own layer because
+    // drawHill() throws the stakes away and redraws them each time a stake is added.
+    // Like the stakes, they sit behind the hall, so they only show through the window glass.
     scene.hillDrips = scene.add.container(0, 0);
-    scene.hillDrips.setDepth(DEPTH.seal);
+    scene.hillDrips.setDepth(DEPTH.windowStakes);
 }
 
-// A small red drip runs down from the newest stake mark on the hill strip.
-// The marks are drawn in drawHill(): 2 x 8 pixels, centred at stakeMarkX(index).
+// A small red drip runs down from the top of the newest stake on the hill in the window.
+// The stakes are drawn in drawWindowStakes() (courtArt.js): 2 x 9 pixels, standing on stakeSpot(index).
 export function dripOnNewStake (scene)
 {
     const index = scene.run.stakes.length - 1;
-    const x = stakeMarkX(scene, index);
-    const markBottom = LAYOUT.hillY + 5;
+    const spot = stakeSpot(index);
 
-    hillDrip(scene, x, markBottom - 1, scene.hillDrips);
+    hillDrip(scene, spot.x, spot.y - 8, scene.hillDrips);
 }
 
 // The black seal has landed: blood sprays and drips on the desk while the prisoner is

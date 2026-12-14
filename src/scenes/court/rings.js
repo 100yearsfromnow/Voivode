@@ -24,6 +24,7 @@ export function drawRings (scene)
     const firstX = 180 - (relicData.slots - 1) * r.gap / 2;
 
     scene.rings = scene.add.container(0, 0);
+    scene.rings.setDepth(DEPTH.rings); // on top of Vlad's resting hands
 
     for (let i = 0; i < relicData.slots; i++)
     {
