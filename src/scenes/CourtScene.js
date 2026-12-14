@@ -505,6 +505,9 @@ export class CourtScene extends Phaser.Scene
         this.stain.setDepth(DEPTH.background);
         this.stainLevel = 0;
 
+        // How many cutaways have played today. Only the first one is the full version.
+        this.cutawaysToday = 0;
+
         // Blood splats on the desk. They stay all day.
         this.splats = this.add.container(0, 0);
         this.splats.setDepth(DEPTH.splats);
@@ -556,11 +559,15 @@ export class CourtScene extends Phaser.Scene
             this.addSplat(x, y);
         }
 
-        // A short pause to see the blood, then the cutaway. When it ends, the court is
-        // a little redder and the truth is shown as usual.
+        // A short pause to see the blood, then the cutaway: the full one for the day's first
+        // impaling, the short one after that. When it ends, the court is a little redder and
+        // the truth is shown as usual.
+        const short = this.cutawaysToday > 0;
+        this.cutawaysToday += 1;
+
         this.time.delayedCall(stampSettings.pauseBeforeCutawayMs, () =>
         {
-            playCutaway(this, DEPTH.cutaway, () =>
+            playCutaway(this, DEPTH.cutaway, short, () =>
             {
                 this.reddenCourt();
                 this.giveVerdict('impale');
