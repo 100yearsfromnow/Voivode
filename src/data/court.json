@@ -1,0 +1,16 @@
+{
+  "_about": "Rules for the court (judging) phase. Change the numbers here to tune the game; no code changes needed.",
+  "prisonersPerDay": 5,
+  "secondsPerPrisoner": 20,
+  "verdictSeconds": 1,
+  "guiltyChance": 0.6,
+  "secretChance": 0.2,
+  "maxEvidenceCards": 2,
+  "loyalty": {
+    "start": 6,
+    "max": 10,
+    "spare": 1,
+    "impaleInnocent": -2,
+    "timeRunsOut": -1
+  }
+}
