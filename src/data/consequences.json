@@ -2,7 +2,7 @@
   "_about": "Consequences: spared prisoners come back. Every spared prisoner goes into a ledger (type, guilty or innocent, day spared). A spared GUILTY prisoner always comes back as a betrayal. A spared INNOCENT prisoner comes back to repay you only 'innocentRepayChance' of the time. Either way they come back 'returnAfterDays' days later (one of the numbers in the list, picked at random), at dawn, as a NEWS card before the first prisoner. Prisoner types are the 'id' values in prisoners.json.",
   "returnAfterDays": [ 1, 2 ],
   "innocentRepayChance": 0.5,
-  "_timeouts": "true: a prisoner who walks free because the hourglass ran out joins the ledger too (they were spared, after all).",
+  "_timeouts": "true: the prisoner sent away at sunset joins the ledger too (they were spared, after all). Jailed prisoners never join the ledger: they never come back.",
   "timeoutsJoinLedger": true,
 
   "_kinds": {

@@ -1,7 +1,11 @@
 {
   "_about": "Rules for the court (judging) phase. Change the numbers here to tune the game; no code changes needed.",
-  "prisonersPerDay": 5,
-  "secondsPerPrisoner": 20,
+  "_dayLengthSeconds": "How long a day in court lasts. The sun crosses the bar at the top in this time. Prisoners keep coming until it sets.",
+  "dayLengthSeconds": 90,
+  "_questionCostSeconds": "Asking a prisoner a QUESTION uses up this much daylight. Each prisoner can be asked once.",
+  "questionCostSeconds": 8,
+  "_jailCellsPerDay": "How many prisoners can be jailed each day. When the cells are full, the JAIL seal is locked until the next day.",
+  "jailCellsPerDay": 2,
   "verdictSeconds": 1,
   "guiltyChance": 0.6,
   "secretChance": 0.2,
@@ -27,6 +31,7 @@
     "max": 10,
     "spare": 1,
     "impaleInnocent": -2,
-    "timeRunsOut": -1
+    "_sunset": "The prisoner still at the desk when the sun sets is sent away. This counts as sparing them.",
+    "sunset": 1
   }
 }

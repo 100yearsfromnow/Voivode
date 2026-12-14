@@ -4,7 +4,7 @@
 // score = total Chips of the standing stakes x Mult
 // Mult starts at siege.json's startMult. Combos and relics apply +Chips first, then +Mult,
 // then xMult. Within each of those, relics go before combos.
-import { findCombos } from './findCombos.js';
+import { findCombos, withoutJailed } from './findCombos.js';
 
 // What a stake scores at this siege: full Chips the first time, then less as it rots.
 // Returns 0 if the stake has rotted away completely.
@@ -25,9 +25,12 @@ export function rotWithRelics (rot, relicEffects)
 }
 
 // How many impalings in a row ended the day: count back from the last verdict
-// until one that was not an impaling.
-function impalingsAtEndOfDay (verdicts)
+// until one that was not an impaling. Jailed prisoners are skipped, as in the combos.
+// The prisoner sent away at sunset is skipped too: there is one nearly every day, so
+// counting it would end every streak. The count starts from the last prisoner Vlad judged.
+function impalingsAtEndOfDay (allVerdicts)
 {
+    const verdicts = withoutJailed(allVerdicts).filter((v) => v.verdict !== 'sunset');
     let count = 0;
 
     for (let i = verdicts.length - 1; i >= 0 && verdicts[i].verdict === 'impale'; i--)
