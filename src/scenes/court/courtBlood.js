@@ -58,7 +58,7 @@ export function impale (scene)
 
     // Blood sprays out from the seal. Wherever a drop lands on the desk, it leaves a splat.
     // A bigger streak throws more drops, further.
-    spray(scene, w.x, w.y + 8, {
+    spray(scene, w.x, w.y + LAYOUT.waxY, {
         count: Math.round(stampSettings.sprayCount * growth),
         distance: stampSettings.sprayDistance.map((d) => Math.round(d * (1 + (growth - 1) / 2))),
         ms: stampSettings.sprayMs,
@@ -91,8 +91,8 @@ export function impale (scene)
 export function dripDownWarrant (scene, streak)
 {
     const w = LAYOUT.warrant;
-    const sealRadius = 31;
-    const centreY = w.y + 8;
+    const sealRadius = 21; // the wax mark (see stamp in seals.js)
+    const centreY = w.y + LAYOUT.waxY;
     const warrantBottom = w.y + w.height / 2 - 3;
     const bloodlust = effects.bloodlust;
     const drips = Math.min(bloodlust.maxDrips, pick(effects.stamp.drips) + Math.floor(streak * bloodlust.extraDripsPerStreak));
@@ -100,7 +100,7 @@ export function dripDownWarrant (scene, streak)
     for (let i = 0; i < drips; i++)
     {
         // Pick a spot along the bottom edge of the round seal...
-        const offset = Phaser.Math.Between(-24, 24);
+        const offset = Phaser.Math.Between(-16, 16);
         const x = w.x + offset;
         const y = Math.round(centreY + Math.sqrt(sealRadius * sealRadius - offset * offset)) - 1;
 

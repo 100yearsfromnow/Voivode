@@ -89,7 +89,7 @@
     {
       "id": "dragon_token",
       "kind": "sworn",
-      "text": "A dragon token marks your loyal man. Staking him counts as killing an innocent.",
+      "text": "A dragon token marks your loyal man. Staking him is like killing an innocent.",
       "lines": [
         { "types": "all", "obey": "A dragon token on a leather cord." },
         { "types": "all", "obey": "A dragon token sewn in his collar." }

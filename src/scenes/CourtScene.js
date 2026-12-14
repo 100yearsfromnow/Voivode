@@ -1,22 +1,25 @@
-// The court: Vlad judges prisoners one at a time, until the sun sets.
+// The court: Vlad judges prisoners one at a time, until the queue is empty or the sun sets.
 //
-// A day lasts 90 seconds (dayLengthSeconds in src/data/court.json). The sun crosses the bar at
-// the top; prisoners keep coming until it sets. Judging fast means more stakes on the hill,
-// judging slowly means fewer mistakes. At sunset the prisoner at the desk is sent away
-// (it counts as sparing them) and the siege starts.
+// Each day 8 prisoners wait in a queue by the door (prisonersPerDay in src/data/court.json),
+// and a day lasts 75 seconds (dayLengthSeconds). The sun crosses the bar at the top and never
+// stops: it keeps moving while prisoners walk in, during verdict animations and while cards
+// are open. The day ends when the queue is empty or the sun sets, whichever comes first.
+// Judging fast means judging everyone; judging slowly means fewer mistakes. At sunset the
+// prisoner at the desk is sent away and the siege starts.
 //
 // This file only connects the pieces. Each job has its own file in src/scenes/court/:
 //   layout.js         where everything sits on the screen, and draw order
 //   hillStrip.js      the hill of stakes, grip pips, gold, day counter and tonight's army
 //   dayClock.js       the sun bar and sunset
-//   prisonerPanel.js  the prisoner box, and bringing in the next prisoner
+//   prisonerPanel.js  the prisoner, their name and plea, and bringing in the next prisoner
+//   queue.js          the door, and the prisoners still waiting by it today
 //   evidenceCards.js  the evidence cards, and reading one large
-//   seals.js          the warrant, the wax pots (SPARE, IMPALE, JAIL, FINE), and dragging a seal
+//   seals.js          the warrant, the wax pots (SPARE, FINE, JAIL, IMPALE), and dragging a seal
 //   courtBlood.js     blood on the desk and the court getting redder
 //   rulebook.js       the RULEBOOK of decrees
 //   question.js       the QUESTION button and the prisoner's answer
-//   rings.js          the relic rings along the bottom
-//   verdicts.js       what a verdict does, the GUILTY/INNOCENT panel, and the revolt
+//   rings.js          the relic rings beside the warrant
+//   verdicts.js       what a verdict does, the GUILTY/INNOCENT stamp, and the revolt
 //   bloodlust.js      the BLOODLUST streak: its counter, crows, red light, edge pulse, banners
 //   dawnCards.js      the cards shown at dawn (new decree, news, tonight's army)
 //
@@ -49,9 +52,10 @@ import { dayLengthToday, createSunBar, drawSun, sunset } from './court/dayClock.
 import { drawTellBorders } from './court/evidenceCards.js';
 import { drawHill, drawArmy, createGripPips, drawGripPips, drawGold } from './court/hillStrip.js';
 import { LAYOUT } from './court/layout.js';
-import { createQuestionButton } from './court/question.js';
+import { createQuestionButton, drawQuestionButton } from './court/question.js';
 import { drawRings } from './court/rings.js';
 import { createRulebookButton } from './court/rulebook.js';
+import { drawQueue } from './court/queue.js';
 import { createWarrant, createPot, createJailPot, createFinePot } from './court/seals.js';
 import { afterVerdict, showRevolt } from './court/verdicts.js';
 
@@ -71,7 +75,7 @@ export class CourtScene extends Phaser.Scene
         this.day = this.run.day;
         this.grip = this.run.grip;
 
-        this.prisonerNumber = 0;  // which prisoner of the day (1, 2, 3...)
+        this.prisonerNumber = 0;  // which prisoner of the day (1, 2, 3... up to prisonersPerDay)
         this.verdicts = [];       // today's verdicts in order, for the combos at the siege
         this.spareRun = 0;        // prisoners spared in a row today: every 2 cost Grip (src/court/grip.js)
         this.impaledToday = 0;    // prisoners impaled today: the court's red light grows with it
@@ -90,13 +94,15 @@ export class CourtScene extends Phaser.Scene
         this.dayLength = dayLengthToday(this); // seconds from dawn to sunset
         this.timeLeft = this.dayLength;         // seconds of daylight left
         this.sunHasSet = false;                 // true once the sun has set: off to the siege
+        this.dayStarted = false;                // true once the first prisoner comes in: the sun starts moving
 
         this.asked = false;       // true once Vlad has asked this prisoner a QUESTION
         this.cellsUsed = 0;       // jail cells filled today (see jailCellsPerDay in court.json)
 
         // What the player can do right now:
-        //   'judging' = the sun is moving, seals can be stamped
-        //   'waiting' = showing a verdict, a card or the revolt screen: the sun stands still
+        //   'judging' = a prisoner is at the desk: seals can be stamped
+        //   'waiting' = a prisoner walking in, a verdict playing out, a card or the revolt screen
+        // The sun moves in both (see update).
         this.state = 'waiting';
 
         announceNewDecree(this);
@@ -116,11 +122,13 @@ export class CourtScene extends Phaser.Scene
         createSunBar(this);
         createWarrant(this);
 
+        // The wax pots, in one row along the bottom: SPARE, FINE, JAIL, IMPALE.
         createPot(this, LAYOUT.redPot, 'pot_red', 'spare', palette.red, 'SPARE');
-        createPot(this, LAYOUT.blackPot, 'pot_black', 'impale', palette.iron, 'IMPALE');
-        createJailPot(this);
         createFinePot(this);
+        createJailPot(this);
+        createPot(this, LAYOUT.blackPot, 'pot_black', 'impale', palette.iron, 'IMPALE');
 
+        drawQueue(this);
         drawRings(this);
         createRulebookButton(this);
         createQuestionButton(this);
@@ -157,17 +165,25 @@ export class CourtScene extends Phaser.Scene
     // Runs every frame. `delta` is how many milliseconds passed since the last frame.
     update (time, delta)
     {
-        // The sun only moves while a prisoner is at the desk. It stands still while a verdict
-        // plays out, and while the debug menu or a NEWS card is open. Reading an evidence card
-        // or the rulebook does NOT stop it: reading costs daylight.
-        if (this.state !== 'judging' || this.debugMenu || this.dawnCard)
+        // The sun starts when the first prisoner comes in (the dawn cards come before that) and
+        // then never stops: not while a prisoner walks in, not during a verdict animation, not
+        // while a card or the rulebook is open. Only the debug menu stops it.
+        if (!this.dayStarted || this.debugMenu)
         {
             return;
         }
 
-        this.timeLeft -= delta / 1000;
-        drawSun(this);
+        if (this.timeLeft > 0)
+        {
+            this.timeLeft = Math.max(0, this.timeLeft - delta / 1000);
+            drawSun(this);
 
+            // The QUESTION button goes grey once there isn't enough daylight left to ask.
+            drawQuestionButton(this);
+        }
+
+        // Sunset. A prisoner at the desk is sent away at once. If a verdict is still playing
+        // out (or a prisoner is walking in), the court waits for it to finish (see dayClock.js).
         if (this.timeLeft <= 0)
         {
             sunset(this);
@@ -256,8 +272,8 @@ export class CourtScene extends Phaser.Scene
         drawSun(this);
     }
 
-    // Debug: the sun sets now (it happens when the debug menu closes, as the sun only
-    // moves while the menu is shut).
+    // Debug: the sun sets now (it happens when the debug menu closes, as the sun stands
+    // still while the menu is open).
     skipToSunset ()
     {
         this.timeLeft = 0;
@@ -293,7 +309,7 @@ export class CourtScene extends Phaser.Scene
         });
     }
 
-    // With SHOW GUILT on, a small GUILTY or INNOCENT label sits at the top of the prisoner box.
+    // With SHOW GUILT on, a small GUILTY or INNOCENT label sits just under the top bar, at the right.
     drawDebugGuilt ()
     {
         if (this.debugGuilt)
@@ -316,7 +332,7 @@ export class CourtScene extends Phaser.Scene
             word += ' LOYAL';
         }
 
-        this.debugGuilt = addPixelText(this, box.x + box.width / 2 - 5, box.y - box.height / 2 + 11, word, color, 1);
+        this.debugGuilt = addPixelText(this, box.x + box.width / 2 - 5, LAYOUT.bloodlust.y, word, color, 1);
         this.debugGuilt.setOrigin(1, 0.5);
     }
 }

@@ -1,13 +1,13 @@
 {
-  "_about": "Short hints shown on day 1 only, the first time each thing happens in a reign. 'text' is what the player reads. 'y' is how far down the screen the hint sits (0 = top, 640 = bottom). Each hint fades away after 'seconds'.",
+  "_about": "Short hints shown on day 1 only, the first time each thing happens in a reign. 'text' is what the player reads (keep it to about 50 letters: two lines). In court a hint is a small strip whose bottom edge is at 'bottom' (318 = just above the desk), so it never covers the evidence. Elsewhere 'y' is the middle of the hint (0 = top of the screen, 640 = bottom). Each hint fades away after 'seconds'.",
   "seconds": 5,
   "hints": {
-    "seal": { "text": "Drag a seal onto the paper.", "y": 364 },
-    "rulebook": { "text": "Check the RULEBOOK. A broken rule means guilty.", "y": 364 },
-    "impale": { "text": "Stakes on the hill scare tonight's army.", "y": 364 },
-    "spare": { "text": "Spared ones may return. Sparing looks weak.", "y": 364 },
-    "question": { "text": "QUESTION costs daylight. Guilty answers slip up.", "y": 364 },
-    "jail": { "text": "JAIL sends a prisoner away for good. Cells are few.", "y": 364 },
+    "seal": { "text": "Drag a seal onto the paper.", "bottom": 318 },
+    "rulebook": { "text": "Check the RULEBOOK. A broken rule means guilty.", "bottom": 318 },
+    "impale": { "text": "Stakes on the hill scare tonight's army.", "bottom": 318 },
+    "spare": { "text": "Spared ones may return. Sparing looks weak.", "bottom": 318 },
+    "question": { "text": "QUESTION costs daylight. Guilty answers slip up.", "bottom": 318 },
+    "jail": { "text": "JAIL sends a prisoner away for good. Cells are few.", "bottom": 318 },
     "siege": { "text": "Beat the army's strength to win the night.", "y": 240 }
   }
 }

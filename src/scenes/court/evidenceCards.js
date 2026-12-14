@@ -1,4 +1,4 @@
-// The evidence cards under the prisoner box. Tap one to read it large.
+// The evidence cards on the desk, under the prisoner. Tap one to read it large.
 // The Golden Cup relic puts a gold border round the card with the tell.
 import Phaser from 'phaser';
 import { ownedEffects } from '../../relics/relics.js';
@@ -7,24 +7,20 @@ import { addPixelText, addPixelParagraph } from '../../ui/pixelFont.js';
 import palette from '../../data/palette.json';
 import { LAYOUT, DEPTH } from './layout.js';
 
-// The evidence cards: one, two or three boxes side by side. Tap one to read it bigger.
+// The evidence cards: one, two or three paper strips across the desk, one under another.
+// Full width, so the words can be big (size 2) and still fit in two lines.
+// Tap one to read it larger.
 export function drawEvidence (scene, evidence)
 {
     scene.evidenceCards = [];
     scene.tellFrame = null; // the old one went with the last prisoner's things
 
-    // Card widths for 1, 2 and 3 cards. Three cards are narrow, so they are a bit taller.
-    const widths = { 1: 213, 2: 167, 3: 109 };
-    const cardWidth = widths[evidence.length] ?? 109;
-    const cardHeight = evidence.length >= 3 ? LAYOUT.cardHeightForThree : LAYOUT.cardHeight;
-    const gap = evidence.length >= 3 ? 8 : 11;
-    const totalWidth = evidence.length * cardWidth + (evidence.length - 1) * gap;
-    const left = 180 - totalWidth / 2;
+    let top = LAYOUT.cards.top;
 
-    evidence.forEach((text, index) =>
+    evidence.forEach((text) =>
     {
-        const x = left + cardWidth / 2 + index * (cardWidth + gap);
-        drawCard(scene, x, LAYOUT.cardsY, cardWidth, cardHeight, text);
+        const card = drawCard(scene, top, text);
+        top += card.height + LAYOUT.cards.gap;
     });
 
     drawTellBorders(scene);
@@ -56,22 +52,25 @@ export function drawTellBorders (scene)
     scene.prisonerParts.addAt(scene.tellFrame, 0);
 }
 
-// One small evidence card.
-export function drawCard (scene, x, y, width, height, text)
+// One evidence card: a paper strip whose top edge is at `top`, as tall as its words need.
+// Returns the card (its height says how much room it took).
+export function drawCard (scene, top, text)
 {
-    const top = y - height / 2;
+    const c = LAYOUT.cards;
 
-    const card = scene.add.rectangle(x, y, width, height, toNumber(palette.bone));
+    // Make the words first, to find out how tall the strip must be.
+    const words = addPixelParagraph(scene, 180, top + c.pad + 1, text, palette.earth, 2, c.width - 12);
+    const height = words.height + c.pad * 2 + 2;
+
+    const card = scene.add.rectangle(180, top + height / 2, c.width, height, toNumber(palette.bone));
     card.setStrokeStyle(1, toNumber(palette.brass));
-
-    const label = addPixelText(scene, x, top + 12, 'EVIDENCE', palette.blood, 1);
-    const words = addPixelParagraph(scene, x, top + 27, text, palette.earth, 1, width - 13);
 
     card.setInteractive();
     card.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => openCard(scene, text));
     scene.evidenceCards.push(card);
 
-    scene.prisonerParts.add([ card, label, words ]);
+    scene.prisonerParts.add([ card, words ]);
+    return card;
 }
 
 // Shows one evidence card large in the middle of the screen. Tap it again to close it.
@@ -94,7 +93,7 @@ export function openCard (scene, text)
     card.setStrokeStyle(3, toNumber(palette.brass));
 
     const label = addPixelText(scene, 180, top + 21, 'EVIDENCE', palette.blood, 3);
-    const hint = addPixelText(scene, 180, top + cardHeight + 16, 'Tap to close', palette.bone, 1);
+    const hint = addPixelText(scene, 180, top + cardHeight + 18, 'Tap to close', palette.bone, 2);
 
     scene.bigCard = scene.add.container(0, 0, [ shade, card, label, words, hint ]);
     scene.bigCard.setDepth(DEPTH.overlay);

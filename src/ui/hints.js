@@ -61,15 +61,21 @@ export function showFirstHint (scene, ids)
 
 // Draws the note: gold words on a dark box with a gold edge. Returns the Container.
 // It does not catch taps, so the player can keep playing underneath it.
+//   - A hint with 'bottom' (the court) is a slim strip across the screen whose bottom edge
+//     is at that y: just above the desk, so it never covers the evidence. Size 2 words.
+//   - A hint with 'y' (the siege) is a bigger box centred on that y. Size 3 words.
 function drawHint (scene, hint)
 {
-    const words = addPixelParagraph(scene, 180, 0, hint.text, palette.gold, 3, 315);
-    const height = words.height + 21;
+    const strip = hint.bottom !== undefined;
+    const size = strip ? 2 : 3;
+    const words = addPixelParagraph(scene, 180, 0, hint.text, palette.gold, size, strip ? 344 : 315);
+    const height = words.height + (strip ? 8 : 21);
+    const middle = strip ? hint.bottom - height / 2 : hint.y;
 
-    const box = scene.add.rectangle(180, hint.y, 339, height, toNumber(palette.iron));
-    box.setStrokeStyle(3, toNumber(palette.gold));
+    const box = scene.add.rectangle(180, middle, strip ? 360 : 339, height, toNumber(palette.iron));
+    box.setStrokeStyle(strip ? 1 : 3, toNumber(palette.gold));
 
-    words.setY(Math.round(hint.y - words.height / 2));
+    words.setY(Math.round(middle - words.height / 2));
 
     const note = scene.add.container(0, 0, [ box, words ]);
     note.setDepth(HINT_DEPTH);

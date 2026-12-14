@@ -1,5 +1,5 @@
-// The prisoner panel: the box in the top half where each prisoner stands, with their
-// name, their plea, and (if Vlad asked) their answer. Also brings the next prisoner in.
+// The prisoner: where they stand in the hall, and the speech panel above their head with
+// their name, their plea, and (if Vlad asked) their answer. Also brings the next prisoner in.
 // Everything about one prisoner goes in scene.prisonerParts, so it can be cleared in one go.
 import { hiddenCardsToday, useRumour } from '../../consequences/consequences.js';
 import { makePrisoner } from '../../court/makePrisoner.js';
@@ -16,8 +16,10 @@ import { drawEvidence } from './evidenceCards.js';
 import { drawDayCounter } from './hillStrip.js';
 import { LAYOUT, DEPTH } from './layout.js';
 import { drawQuestionButton } from './question.js';
+import { drawQueue } from './queue.js';
+import { showWarrantHint } from './seals.js';
 
-// Brings in the next prisoner. Prisoners keep coming until the sun sets.
+// Brings in the next prisoner from the queue by the door. The sun starts moving with the first.
 export function nextPrisoner (scene)
 {
     // Clear away the last prisoner's box, cards and stamp.
@@ -28,6 +30,8 @@ export function nextPrisoner (scene)
     }
 
     scene.prisonerNumber += 1;
+    scene.dayStarted = true;
+    drawQueue(scene); // one fewer waiting by the door
 
     // A spared Saxon merchant's betrayal can hide evidence cards today.
     scene.prisoner = makePrisoner(prisonerData, rules, scene.day, hiddenCardsToday(scene.run));
@@ -46,16 +50,20 @@ export function nextPrisoner (scene)
     drawDayCounter(scene);
     scene.drawDebugGuilt();
 
+    // A clean warrant: "Drag a seal here" shows again.
+    showWarrantHint(scene, true);
+
     // A new prisoner can be asked a question again.
     scene.asked = false;
     drawQuestionButton(scene);
 
-    // The prisoner walks in. The clock only starts once they are standing in front of you.
+    // The prisoner walks in. The sun keeps moving while they do; seals work once they stand still.
     arrive(scene);
 }
 
 // The new prisoner walks in from the side, then judging begins.
 // They come from the opposite side to the one the last spared prisoner walked off to.
+// The sun keeps moving while they walk (see CourtScene.update).
 export function arrive (scene)
 {
     if (debugOptions.cutawayOff)
@@ -84,7 +92,7 @@ export function showPrisonerHint (scene)
 }
 
 // The prisoner stands in the hall, behind the desk, with their name and plea in a dark
-// panel just above the evidence cards (see drawPrisonerText).
+// panel above their head (see drawPrisonerText).
 export function drawPrisoner (scene, prisoner)
 {
     const box = LAYOUT.prisonerBox;
@@ -115,49 +123,57 @@ function artFor (prisoner)
     return type && type.art ? type.art : null;
 }
 
-// The prisoner's name, WORTH and plea (and their answer, once Vlad has asked a QUESTION) on a
-// dark panel, so the words are easy to read over the art. The panel sits just above the
-// evidence cards and grows upwards to fit the words.
+// The prisoner's name, WORTH and plea on a dark panel above their head, so the words are
+// easy to read over the art and never cover the prisoner. Once Vlad has asked a QUESTION,
+// their answer (in gold) takes the plea's place: the plea has no clues, the answer may.
+// Size 2 text: big enough to read on a phone.
 export function drawPrisonerText (scene)
+{
+    const prisoner = scene.prisoner;
+    const words = scene.prisonerAnswer
+        ? { text: scene.prisonerAnswer, color: palette.gold }
+        : { text: prisoner.plea, color: palette.bone };
+
+    drawSpeechPanel(scene, [
+        { text: prisoner.name, color: palette.gold, size: 3 },
+        // What their stake is worth at the siege (their Chips), and the gold a FINE brings.
+        { text: `WORTH ${prisoner.chips}  FINE ${prisoner.fine} GOLD`, color: palette.brass, size: 2 },
+        { text: words.text, color: words.color, size: 2 }
+    ]);
+}
+
+// Draws the speech panel above the prisoner's head: a dark box with lines of text, top to
+// bottom. Each line is { text, color, size }; long lines wrap onto more rows.
+// Used for the plea (drawPrisonerText) and for what happened after a verdict (verdicts.js).
+// It replaces whatever the panel showed before.
+export function drawSpeechPanel (scene, lines)
 {
     if (scene.prisonerText)
     {
         scene.prisonerText.destroy();
     }
 
-    const box = LAYOUT.prisonerBox;
-    const textWidth = box.width - 27;
-    const pad = 7;
+    const panel = LAYOUT.speech;
+    const pad = 4;   // space inside the box, above and below the words
+    const gap = 4;   // space between two lines
+    const parts = [];
 
-    // Make the words first (at y 0), to find out how tall the panel must be.
-    const name = addPixelText(scene, box.x, 0, scene.prisoner.name, palette.gold, 3);
-    // What their stake is worth at the siege (their Chips): higher rank, higher worth.
-    // And the gold they pay if Vlad presses the FINE seal instead.
-    const worth = addPixelText(scene, box.x, 0, `WORTH ${scene.prisoner.chips}   FINE ${scene.prisoner.fine} GOLD`, palette.brass, 1);
-    const worthHeight = worth.height + 6;
-    const plea = addPixelParagraph(scene, box.x, 0, scene.prisoner.plea, palette.bone, 1, textWidth);
-    const answer = scene.prisonerAnswer
-        ? addPixelParagraph(scene, box.x, 0, scene.prisonerAnswer, palette.gold, 1, textWidth)
-        : null;
+    // Lay the lines out from the top of the panel downwards.
+    let y = panel.top + pad;
 
-    const answerHeight = answer ? answer.height + 8 : 0;
-    const height = pad + name.height * 3 + 6 + worthHeight + plea.height + answerHeight + pad;
-    const top = LAYOUT.textBottom - height;
-
-    // Now put each line in its place, top to bottom.
-    name.setY(top + pad + name.height * 3 / 2);
-    worth.setY(top + pad + name.height * 3 + 6 + worth.height / 2);
-    plea.setY(top + pad + name.height * 3 + 6 + worthHeight);
-
-    if (answer)
+    lines.forEach((line) =>
     {
-        answer.setY(plea.y + plea.height + 8);
-    }
+        const words = addPixelParagraph(scene, 180, y, line.text, line.color, line.size, panel.textWidth);
+        parts.push(words);
+        y += words.height + gap;
+    });
 
-    const panel = scene.add.rectangle(box.x, top + height / 2, box.width, height, toNumber(palette.night));
-    panel.setStrokeStyle(1, toNumber(palette.wood));
+    const height = y - gap + pad - panel.top;
+    const box = scene.add.rectangle(180, panel.top + height / 2, panel.width, height, toNumber(palette.night));
+    box.setStrokeStyle(1, toNumber(palette.wood));
 
-    scene.prisonerText = scene.add.container(0, 0, [ panel, name, worth, plea, answer ].filter(Boolean));
+    // The box goes first, so the words are drawn on top of it.
+    scene.prisonerText = scene.add.container(0, 0, [ box ].concat(parts));
 }
 
 // The Beggar's rumour: a gold frame around the prisoner box, 2 pixels thick, and a word
@@ -169,8 +185,9 @@ export function drawRumourGlow (scene)
     const glow = scene.add.rectangle(box.x, box.y, box.width + 5, box.height + 5);
     glow.setStrokeStyle(3, toNumber(palette.gold));
 
-    const word = addPixelText(scene, box.x - box.width / 2 + 8, box.y - box.height / 2 + 11, 'RUMOUR', palette.gold, 1);
-    word.setOrigin(0, 0.5);
+    // The word sits low on the right, clear of the speech panel and the queue.
+    const word = addPixelText(scene, box.x + box.width / 2 - 8, LAYOUT.stageBottom - 26, 'RUMOUR', palette.gold, 2);
+    word.setOrigin(1, 0.5);
 
     scene.prisonerParts.add([ glow, word ]);
 }

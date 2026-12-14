@@ -6,7 +6,9 @@
 // combos, scoring, relics and spared prisoners coming back. Only the player is pretend.
 //
 // The pretend player ("a decent player on a first try"):
-//   - takes THINK_SECONDS to judge each prisoner (the sun only moves while judging)
+//   - takes THINK_SECONDS to judge each prisoner, plus ANIMATION_SECONDS for the walk-in,
+//     the verdict animation and the GUILTY / INNOCENT stamp (the sun never stops).
+//     The day ends at sunset or after prisonersPerDay prisoners (court.json), whichever is first.
 //   - impales every valuable prisoner (worth VALUABLE or more), guilty or not
 //   - fines the cheap ones (they pay gold and walk free), but reads their evidence first: spots a guilty prisoner's
 //     broken rule SPOT_CHANCE of the time (always, with the Golden Cup), and wrongly thinks
@@ -25,6 +27,7 @@ import { createServer } from 'vite';
 
 const REIGNS = Number(process.argv[2]) || 2000;
 const THINK_SECONDS = [ 7, 11 ];  // each prisoner takes between these many seconds to judge
+const ANIMATION_SECONDS = 2.5;    // walk-in + verdict animation + stamp, measured in the game
 const SPOT_CHANCE = 0.85;         // chance to spot a guilty prisoner's broken rule (if the card is showing)
 const FALSE_ALARM = 0.08;         // chance to think an innocent prisoner is guilty
 const VALUABLE = 25;              // worth this much or more: impale (Saxon merchant and up)
@@ -106,14 +109,14 @@ function playCourt (run, day)
 {
     let timeLeft = rules.dayLengthSeconds + sumOfEffects(run, 'extraDaySeconds', 'seconds');
 
-    while (true)
+    for (let number = 1; number <= rules.prisonersPerDay; number++)
     {
         const prisoner = makePrisoner(prisonerData, rules, run.day, hiddenCardsToday(run));
         const think = between(THINK_SECONDS[0], THINK_SECONDS[1]);
 
         // The sun sets while this prisoner is at the desk: they are sent away.
         const verdict = think > timeLeft ? 'sunset' : choose(run, prisoner, day);
-        timeLeft -= think;
+        timeLeft -= think + ANIMATION_SECONDS;
 
         const innocent = countsAsInnocent(prisoner);
         day.verdicts.push({ verdict: verdict, type: prisoner.type, guilty: !innocent });
@@ -152,11 +155,15 @@ function playCourt (run, day)
         {
             return false;
         }
-        if (verdict === 'sunset')
+        // The sun set (while they were at the desk, or during the animation): the day is over.
+        if (verdict === 'sunset' || timeLeft <= 0)
         {
             return true;
         }
     }
+
+    // The queue is empty.
+    return true;
 }
 
 // Plays the siege. Returns 'won', 'army' (the army broke through) or 'grip' (overthrown).

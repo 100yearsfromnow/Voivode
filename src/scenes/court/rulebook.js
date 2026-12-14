@@ -8,7 +8,7 @@ import palette from '../../data/palette.json';
 import { LAYOUT, DEPTH } from './layout.js';
 
 // The rulebook lies on the desk: the book picture is the button. Its name sits on a
-// dark strip across the book, so it is easy to read.
+// dark strip across the book, in two big lines (RULE / BOOK), so it is easy to read.
 export function createRulebookButton (scene)
 {
     const b = LAYOUT.rulebook;
@@ -17,10 +17,10 @@ export function createRulebookButton (scene)
     book.setInteractive();
     book.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => openRulebook(scene));
 
-    const strip = scene.add.rectangle(b.x, b.y + 4, b.width + 2, 23, toNumber(palette.night));
+    const strip = scene.add.rectangle(b.x, b.y, 54, 36, toNumber(palette.night));
     strip.setStrokeStyle(1, toNumber(palette.gold));
-    const top = addPixelText(scene, b.x, b.y - 2, 'RULE', palette.bone, 1);
-    const bottom = addPixelText(scene, b.x, b.y + 10, 'BOOK', palette.bone, 1);
+    const top = addPixelText(scene, b.x, b.y - 8, 'RULE', palette.bone, 2);
+    const bottom = addPixelText(scene, b.x, b.y + 8, 'BOOK', palette.bone, 2);
 
     // The words go in last, so they are drawn on top of the book.
     scene.rulebookButton = scene.add.container(0, 0, [ book, strip, top, bottom ]);
@@ -44,38 +44,43 @@ export function openRulebook (scene)
     const decrees = activeDecrees(scene.day).slice().reverse();
 
     // Lay out the entries from the top, then size the page to fit them.
+    // Big text (size 2), so it can be read on a phone. With all 8 decrees in force it
+    // still fits on the screen. Today's new decree is red, with NEW above it.
     const entries = [];
     let y = 0;
 
     decrees.forEach((decree) =>
     {
         const isNew = decreeDay(decree) === scene.day && scene.day > 1;
-        const label = isNew ? `DAY ${decreeDay(decree)}  NEW` : `DAY ${decreeDay(decree)}`;
-        const labelText = addPixelText(scene, 180, y, label, isNew ? palette.red : palette.wood, 1);
-        const words = addPixelParagraph(scene, 180, y + 13, decree.text, palette.earth, 1, 288);
 
-        entries.push({ labelText, words, y });
-        y += 13 + words.height + 13;
+        if (isNew)
+        {
+            entries.push({ item: addPixelText(scene, 180, 0, 'NEW', palette.red, 2), y: y + 7 });
+            y += 18;
+        }
+
+        const words = addPixelParagraph(scene, 180, 0, decree.text, isNew ? palette.blood : palette.earth, 2, 324);
+        entries.push({ item: words, y: y });
+        y += words.height + 13;
     });
 
-    const pageHeight = y + 53;
+    const pageHeight = y + 42;
     const pageTop = 320 - pageHeight / 2;
 
-    const page = scene.add.rectangle(180, 320, 315, pageHeight, toNumber(palette.bone));
+    const page = scene.add.rectangle(180, 320, 344, pageHeight, toNumber(palette.bone));
     page.setStrokeStyle(3, toNumber(palette.brass));
     parts.push(page);
 
-    parts.push(addPixelText(scene, 180, pageTop + 19, 'RULEBOOK', palette.blood, 3));
+    parts.push(addPixelText(scene, 180, pageTop + 17, 'RULEBOOK', palette.blood, 3));
 
     // Move each entry down onto the page, below the title.
     entries.forEach((entry) =>
     {
-        entry.labelText.setY(pageTop + 45 + entry.y);
-        entry.words.setY(pageTop + 59 + entry.y);
-        parts.push(entry.labelText, entry.words);
+        entry.item.setY(pageTop + 36 + entry.y);
+        parts.push(entry.item);
     });
 
-    parts.push(addPixelText(scene, 180, pageTop + pageHeight + 13, 'Tap to close', palette.bone, 1));
+    parts.push(addPixelText(scene, 180, pageTop + pageHeight + 14, 'Tap to close', palette.bone, 2));
 
     scene.rulebook = scene.add.container(0, 0, parts);
     scene.rulebook.setDepth(DEPTH.overlay);

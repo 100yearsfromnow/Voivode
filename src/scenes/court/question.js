@@ -10,7 +10,7 @@ import { spendDaylight } from './dayClock.js';
 import { LAYOUT } from './layout.js';
 import { drawPrisonerText } from './prisonerPanel.js';
 
-// A small button on the desk, under the rulebook. drawQuestionButton colours it.
+// A button on the desk, above the rulebook. drawQuestionButton colours it.
 export function createQuestionButton (scene)
 {
     const q = LAYOUT.question;
@@ -20,6 +20,7 @@ export function createQuestionButton (scene)
     scene.questionBox.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => askQuestion(scene));
 
     scene.questionWords = scene.add.container(0, 0);
+    scene.questionLook = null; // nothing drawn yet (the scene is reused each day)
     drawQuestionButton(scene);
 }
 
@@ -30,19 +31,29 @@ export function canAsk (scene)
     return scene.state === 'judging' && !scene.asked && scene.timeLeft > rules.questionCostSeconds;
 }
 
-// Draws the button lit (red with gold edge) when it can be used, dark when it can't.
+// Draws the button. When it can be used it is clearly lit: dark red with a thick gold
+// border and bright words. When it can't (no prisoner at the desk, already asked, or not
+// enough daylight left) it goes grey: dark iron with dull dusk words and border.
 export function drawQuestionButton (scene)
 {
     const q = LAYOUT.question;
     const ready = canAsk(scene);
 
-    scene.questionBox.setFillStyle(toNumber(ready ? palette.blood : palette.earth));
-    scene.questionBox.setStrokeStyle(1, toNumber(ready ? palette.gold : palette.wood));
+    // Only redraw when something changed (this is also called every frame, see CourtScene.update).
+    const look = `${ready} ${scene.asked}`;
+    if (scene.questionLook === look)
+    {
+        return;
+    }
+    scene.questionLook = look;
+
+    scene.questionBox.setFillStyle(toNumber(ready ? palette.blood : palette.iron));
+    scene.questionBox.setStrokeStyle(ready ? 3 : 1, toNumber(ready ? palette.gold : palette.dusk));
 
     scene.questionWords.removeAll(true);
-    const color = ready ? palette.bone : palette.wood;
-    scene.questionWords.add(addPixelText(scene, q.x, q.y - 7, 'QUESTION', color, 1));
-    scene.questionWords.add(addPixelText(scene, q.x, q.y + 5, scene.asked ? 'ASKED' : `-${rules.questionCostSeconds} SEC`, color, 1));
+    const cost = scene.asked ? 'ASKED' : `-${rules.questionCostSeconds} SEC`;
+    scene.questionWords.add(addPixelText(scene, q.x, q.y - 8, 'QUESTION', ready ? palette.bone : palette.dusk, 2));
+    scene.questionWords.add(addPixelText(scene, q.x, q.y + 9, cost, ready ? palette.gold : palette.dusk, 2));
 }
 
 // Asks the prisoner at the desk: costs daylight, then shows their answer.

@@ -19,7 +19,7 @@
   },
 
   "verdicts": {
-    "_about": "The short animations on the prisoner after each verdict (about 0.8 seconds each), and the next prisoner walking in. All times are in milliseconds. The day clock is paused while they play.",
+    "_about": "The short animations on the prisoner after each verdict (about 0.8 seconds each), and the next prisoner walking in. All times are in milliseconds. The day clock keeps moving while they play, so slow animations cost daylight.",
     "walk": { "inMs": 450, "stepMs": 90 },
     "spare": { "turnMs": 150, "walkMs": 650 },
     "impale": {
