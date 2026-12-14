@@ -49,7 +49,7 @@ function pickEvidence (type, guilty, maxCards)
     return cards;
 }
 
-// Returns a new prisoner: { name, chips, plea, evidence: [text...], guilty, secret }.
+// Returns a new prisoner: { type, name, chips, plea, evidence: [text...], guilty, secret }.
 // `secret` is null when the prisoner has none.
 export function makePrisoner (prisonerData, rules)
 {
@@ -58,6 +58,7 @@ export function makePrisoner (prisonerData, rules)
     const hasSecret = Math.random() < rules.secretChance;
 
     return {
+        type: type.id,       // e.g. 'boyar': combos in combos.json look for these ids
         name: type.name,
         chips: type.chips,
         plea: pickOne(type.pleas),

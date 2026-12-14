@@ -35,6 +35,13 @@ if ('serviceWorker' in navigator && import.meta.env.PROD)
     });
 }
 
+// While developing (npm run dev), let the browser console reach the game: handy for testing.
+// For example: game.scene.start('Siege', { run: ..., verdicts: [...] })
+if (import.meta.env.DEV)
+{
+    window.game = game;
+}
+
 // When you edit code during `npm run dev`, throw away the old game before the new one starts.
 if (import.meta.hot)
 {
