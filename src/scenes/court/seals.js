@@ -2,12 +2,15 @@
 // the prisoner pays gold and walks free), JAIL (grey) and IMPALE (black).
 // Drag from a pot onto the prisoner to give a verdict: the wax splats on him, then
 // stamp() plays the verdict animation and calls giveVerdict (src/scenes/court/verdicts.js).
+// The pots' names show only on day 1, or while a finger is on a pot or holds its seal
+// (always with SHOW NUMBERS ON). A locked pot's warning (NO STAKES, FULL) always shows.
 import Phaser from 'phaser';
 import { debugOptions } from '../../debug/debugMenu.js';
 import { playSpare, playImpale, playJail } from '../../effects/verdictAnimations.js';
 import { toNumber } from '../../ui/colors.js';
 import { hideHint } from '../../ui/hints.js';
 import { addPixelText } from '../../ui/pixelFont.js';
+import { showNumbers } from '../../settings.js';
 import rules from '../../data/court.json';
 import palette from '../../data/palette.json';
 import { impale } from './courtBlood.js';
@@ -38,15 +41,21 @@ export function createPot (scene, verdict, potImage, waxColor, label)
 
     if (label)
     {
-        addLabel(scene, x, LAYOUT.pots.labelY, label, palette.bone);
+        setPotLabel(scene, verdict, addLabel(scene, x, LAYOUT.pots.labelY, label, palette.bone), false);
     }
 
     pot.setInteractive({ draggable: true });
 
+    // A finger (or the mouse) on the pot shows its name.
+    pot.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => showPotName(scene, verdict, true));
+    pot.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => showPotName(scene, verdict, false));
+
     // Picking the seal up: the resting right hand leaves the desk, and the hand holding
-    // the seal follows the finger instead.
+    // the seal follows the finger instead. The pot's name shows while its seal is held.
     pot.on(Phaser.Input.Events.GAMEOBJECT_DRAG_START, (pointer) =>
     {
+        showPotName(scene, verdict, true);
+        scene.heldSeal = verdict;
         showSealHand(scene, pointer.x, pointer.y, waxColor);
     });
 
@@ -61,6 +70,8 @@ export function createPot (scene, verdict, potImage, waxColor, label)
     pot.on(Phaser.Input.Events.GAMEOBJECT_DRAG_END, (pointer) =>
     {
         hideSealHand(scene);
+        scene.heldSeal = null;
+        showPotName(scene, verdict, false);
 
         if (isOverPrisoner(pointer.x, pointer.y))
         {
@@ -89,21 +100,56 @@ export function createFinePot (scene)
     createPot(scene, 'fine', 'pot_gold', palette.gold, 'FINE');
 }
 
-// The label under the jail pot ("JAIL 2/2" = 2 of 2 cells free), and the locked look
-// once the cells are full: a dark pot that can't be dragged, "FULL" in red.
+// ---------------------------------------------------------------- Pot names
+
+// Remembers the word under a pot (replacing the old one), and shows or hides it.
+//   warning: true for NO STAKES or FULL, which always show
+export function setPotLabel (scene, verdict, label, warning)
+{
+    if (!scene.potLabels)
+    {
+        scene.potLabels = {};
+    }
+
+    if (scene.potLabels[verdict] && scene.potLabels[verdict] !== label)
+    {
+        scene.potLabels[verdict].destroy();
+    }
+
+    label.setData('warning', warning);
+    scene.potLabels[verdict] = label;
+    showPotName(scene, verdict, false);
+}
+
+// Shows a pot's name if it should be seen right now: always with SHOW NUMBERS ON or on
+// day 1, always for a warning, and otherwise only while `touched` (a finger on the pot) or
+// while its seal is held.
+export function showPotName (scene, verdict, touched)
+{
+    const label = scene.potLabels && scene.potLabels[verdict];
+
+    if (!label || !label.active)
+    {
+        return;
+    }
+
+    const always = showNumbers() || scene.day === 1 || label.getData('warning');
+    label.setVisible(always || touched || scene.heldSeal === verdict);
+}
+
+// The label under the jail pot ("JAIL", or "JAIL 2/2" with SHOW NUMBERS ON: 2 of 2 cells
+// free), and the locked look once the cells are full: a dark pot that can't be dragged,
+// "FULL" in red.
 export function drawJailPot (scene)
 {
     const cells = rules.jailCellsPerDay;
     const free = cells - scene.cellsUsed;
     const locked = free <= 0;
 
-    if (scene.jailLabel)
-    {
-        scene.jailLabel.destroy();
-    }
-
-    const label = locked ? 'FULL' : `JAIL ${free}/${cells}`;
+    const name = showNumbers() ? `JAIL ${free}/${cells}` : 'JAIL';
+    const label = locked ? 'FULL' : name;
     scene.jailLabel = addLabel(scene, LAYOUT.pots.xs.jail, LAYOUT.pots.labelY, label, locked ? palette.red : palette.bone);
+    setPotLabel(scene, 'jail', scene.jailLabel, locked);
 
     lockPot(scene.jailSeal, locked);
 }

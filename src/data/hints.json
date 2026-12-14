@@ -5,11 +5,11 @@
     "seal": { "text": "Drag from a wax pot onto the prisoner to judge.", "bottom": 517 },
     "evidence": { "text": "Tap his things on the desk to look closer.", "bottom": 517 },
     "rulebook": { "text": "Check the RULEBOOK. A broken rule means guilty.", "bottom": 517 },
-    "impale": { "text": "Stakes scare the army. You have only a few a day.", "bottom": 517 },
+    "impale": { "text": "Stakes scare the army. Your bundle holds only a few.", "bottom": 517 },
     "spare": { "text": "Spared ones may return. Sparing looks weak.", "bottom": 517 },
     "question": { "text": "ASK costs daylight. Guilty answers slip up.", "bottom": 517 },
     "jail": { "text": "JAIL sends a prisoner away for good. Cells are few.", "bottom": 517 },
     "rings": { "text": "Your rings are your relics. Tap a hand to see them.", "bottom": 517 },
-    "siege": { "text": "Beat the army's strength to win the night.", "y": 240 }
+    "siege": { "text": "Each stake scares some soldiers. Scare them all off!", "y": 300 }
   }
 }

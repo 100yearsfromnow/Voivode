@@ -10,7 +10,8 @@
 // This file only connects the pieces. Each job has its own file in src/scenes/court/:
 //   layout.js         where everything sits on the screen, and draw order
 //   courtArt.js       the hall, the hill and stakes in its window, the desk, Vlad's hands
-//   hillStrip.js      the thin top bar: grip pips, the day, tonight's army; "2/8" under it
+//   hillStrip.js      the thin top bar: the day, tonight's army; today's queue under it
+//   gripCandles.js    the hall's candles: one lit candle per Grip point
 //   dayClock.js       the hourglass (the day clock, with its candle) and sunset
 //   prisonerPanel.js  the prisoner, the speech scroll, the name plate, the next prisoner
 //   queue.js          how many prisoners are still waiting today
@@ -57,6 +58,7 @@ import { announceNewDecree, armyCard, showDawnCards } from './court/dawnCards.js
 import { dayLengthToday, createSunBar, drawSun, sunset } from './court/dayClock.js';
 import { drawTellBorders } from './court/evidenceCards.js';
 import { createChalice, drawGold } from './court/deskThings.js';
+import { createGripCandles, drawGripCandles } from './court/gripCandles.js';
 import { drawHill, drawArmy, createGripPips, drawGripPips } from './court/hillStrip.js';
 import { LAYOUT, DEPTH } from './court/layout.js';
 import { createPrisonerTap } from './court/prisonerPanel.js';
@@ -98,9 +100,10 @@ export class CourtScene extends Phaser.Scene
 
         // Phaser keeps a scene's own fields when it starts again the next day, but the things
         // they pointed at are gone. Forget them, so each piece draws its things afresh.
-        [ 'topBar', 'coinPile', 'goldText', 'stakePile', 'impaleLabel', 'jailLabel', 'tip',
+        [ 'topBar', 'stakePile', 'impaleLabel', 'jailLabel', 'tip',
             'prisonerText', 'speechTimer', 'truthStamp', 'armyText', 'dayText', 'queueCount',
-            'debugGuilt', 'bigCard', 'rulebook', 'dawnCard', 'prisonerParts', 'stage' ]
+            'debugGuilt', 'bigCard', 'rulebook', 'dawnCard', 'prisonerParts', 'stage', 'candles',
+            'goldPile', 'coinTap', 'potLabels', 'heldSeal' ]
             .forEach((name) => { this[name] = null; });
         this.handsTappable = false; // the new day's hands are not tappable yet (see rings.js)
         this.debugMenu = null;    // the debug menu, while it is open (it stops the sun)
@@ -134,7 +137,10 @@ export class CourtScene extends Phaser.Scene
         // The hall, the hill in its window, the desk and Vlad's hands, behind everything else.
         drawCourtArt(this);
 
-        // The thin bar at the top: GRIP, DAY and tonight's ARMY.
+        // The candles in the hall: one lit for each Grip point.
+        createGripCandles(this);
+
+        // The thin bar at the top: DAY and tonight's ARMY (and the GRIP pips with SHOW NUMBERS ON).
         drawHill(this);
         createGripPips(this);
         drawArmy(this);
@@ -182,7 +188,12 @@ export class CourtScene extends Phaser.Scene
         drawHill(this);
         drawArmy(this);
 
-        showDawnCards(this, cards, () => afterVerdict(this));
+        // Once the cards are put away, the candles show any Grip the news cost or won.
+        showDawnCards(this, cards, () =>
+        {
+            drawGripCandles(this);
+            afterVerdict(this);
+        });
     }
 
     // Runs every frame. `delta` is how many milliseconds passed since the last frame.
@@ -221,6 +232,7 @@ export class CourtScene extends Phaser.Scene
     {
         this.grip = changeGripBy(this.run, this.grip, amount);
         drawGripPips(this);
+        drawGripCandles(this); // a candle goes out (or lights again)
     }
 
     // ---------------------------------------------------------------- Gold
@@ -326,6 +338,8 @@ export class CourtScene extends Phaser.Scene
 
         showDawnCards(this, [ card ], () =>
         {
+            drawGripCandles(this);
+
             if (this.grip <= 0)
             {
                 showRevolt(this);

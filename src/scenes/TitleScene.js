@@ -1,12 +1,12 @@
 // The title screen: the throne hall at night with the VOIVODE logo dripping blood,
-// "TAP TO BEGIN" and the GORE option. Its pieces live in src/scenes/title/;
+// "TAP TO BEGIN" and the GORE and SHOW NUMBERS options. Its pieces live in src/scenes/title/;
 // its numbers in src/data/title.json.
 import Phaser from 'phaser';
 import { loadArt } from '../ui/art.js';
 import { addPixelText } from '../ui/pixelFont.js';
 import { addButton } from '../ui/button.js';
 import { toNumber } from '../ui/colors.js';
-import { getGore, setGore } from '../settings.js';
+import { getGore, setGore, getShowNumbers, setShowNumbers } from '../settings.js';
 import { drawTitleArt } from './title/titleArt.js';
 import { startLogoDrips } from './title/logoDrips.js';
 import { DEPTH } from './title/layout.js';
@@ -44,8 +44,8 @@ export class TitleScene extends Phaser.Scene
         this.drawTapToBegin();
 
         // A tap (or click) anywhere starts the story cards, then the court. An invisible box covers the whole
-        // screen to catch it. The GORE button sits on top of this box, so tapping the
-        // button changes the setting instead of starting the game.
+        // screen to catch it. The GORE and SHOW NUMBERS buttons sit on top of this box, so tapping
+        // a button changes the setting instead of starting the game.
         const tapArea = this.add.zone(width / 2, height / 2, width, height);
         tapArea.setInteractive();
         tapArea.once(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
@@ -54,6 +54,7 @@ export class TitleScene extends Phaser.Scene
         });
 
         this.drawGoreButton();
+        this.drawNumbersButton();
     }
 
     // "TAP TO BEGIN" under the logo, on a dark strip so it reads well over the carpet.
@@ -94,5 +95,23 @@ export class TitleScene extends Phaser.Scene
         }, title.gore.size);
 
         this.goreButton.setDepth(DEPTH.text);
+    }
+
+    // The SHOW NUMBERS option, just under GORE: OFF (the default: candles, skulls, coins and
+    // soldiers instead of numbers) or ON (the numbers come back too). Tapping it switches.
+    drawNumbersButton ()
+    {
+        if (this.numbersButton)
+        {
+            this.numbersButton.destroy();
+        }
+
+        this.numbersButton = addButton(this, this.scale.width / 2, title.numbers.y, `SHOW NUMBERS: ${getShowNumbers()}`, () =>
+        {
+            setShowNumbers(getShowNumbers() === 'OFF' ? 'ON' : 'OFF');
+            this.drawNumbersButton();
+        }, title.numbers.size);
+
+        this.numbersButton.setDepth(DEPTH.text);
     }
 }

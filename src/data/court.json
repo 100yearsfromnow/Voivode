@@ -49,5 +49,12 @@
   "gripWords": {
     "weakSpares": "{n} GRIP. You look weak.",
     "impaleInnocent": "{n} GRIP. Half Chips. People whisper."
-  }
+  },
+  "_gripPlainWords": "The same lines with SHOW NUMBERS OFF (the default): no numbers, as a candle in the hall goes out to show the lost Grip.",
+  "gripPlainWords": {
+    "weakSpares": "You look weak. A candle dies.",
+    "impaleInnocent": "People whisper. A candle dies."
+  },
+  "_fineWords": "The line on the scroll after a FINE. {n} is the gold paid; 'plain' is used with SHOW NUMBERS OFF.",
+  "fineWords": { "numbers": "Fined. +{n} GOLD.", "plain": "Fined. He pays up." }
 }

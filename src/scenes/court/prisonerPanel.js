@@ -1,5 +1,6 @@
 // The prisoner: kneeling big in the middle of the hall, his plea in a speech scroll beside
-// his head, and his name, WORTH and FINE on the brass plate on the desk front. Also brings
+// his head, and his name on the brass plate on the desk front, with skulls for his WORTH
+// and coins for his FINE (and the numbers too with SHOW NUMBERS ON). Also brings
 // the next prisoner in. Everything about one prisoner goes in scene.prisonerParts, so it
 // can be cleared in one go.
 import Phaser from 'phaser';
@@ -9,6 +10,9 @@ import { debugOptions } from '../../debug/debugMenu.js';
 import { makeFigure } from '../../effects/prisonerFigure.js';
 import { makeStage, walkIn } from '../../effects/verdictAnimations.js';
 import { toNumber } from '../../ui/colors.js';
+import { addIconRow } from '../../ui/pixelIcons.js';
+import { skullsFor, coinsForFine } from '../../ui/showCounts.js';
+import { showNumbers } from '../../settings.js';
 import { showFirstHint } from '../../ui/hints.js';
 import { addPixelText, addPixelParagraph } from '../../ui/pixelFont.js';
 import rules from '../../data/court.json';
@@ -119,7 +123,8 @@ function artFor (prisoner)
 }
 
 // The brass plate on the desk front: the prisoner's name, big, and under it what their
-// stake is worth at the siege (WORTH, their Chips) and the gold a FINE brings.
+// stake is worth at the siege (1 to 5 skulls for WORTH, their Chips) and the gold a FINE
+// brings (1 to 5 coins). With SHOW NUMBERS ON the numbers sit beside them.
 function drawNamePlate (scene, prisoner)
 {
     const p = LAYOUT.namePlate;
@@ -129,10 +134,26 @@ function drawNamePlate (scene, prisoner)
     const plate = scene.add.rectangle(p.x, p.y, p.width, p.height, toNumber(palette.brass));
     plate.setStrokeStyle(2, toNumber(palette.gold));
 
-    const name = addPixelText(scene, p.x, p.y - 7, prisoner.name, palette.night, prisoner.name.length > 10 ? 2 : 3);
-    const worth = addPixelText(scene, p.x, p.y + 12, `WORTH ${prisoner.chips}    FINE ${prisoner.fine}`, palette.earth, 1);
+    const name = addPixelText(scene, p.x, p.y - 9, prisoner.name, palette.night, prisoner.name.length > 10 ? 2 : 3);
+    scene.prisonerParts.add([ edge, plate, name ]);
 
-    scene.prisonerParts.add([ edge, plate, name, worth ]);
+    // Skulls on the left half of the plate, coins on the right half.
+    // The icons are drawn twice the size, so they can be counted at a glance on a phone.
+    const rowY = p.y + 12;
+    const skullsX = p.x - p.width / 4;
+    const coinsX = p.x + p.width / 4;
+    const numbers = showNumbers();
+    const shift = numbers ? 10 : 0; // room for the number beside the icons
+    const gap = 15;
+
+    scene.prisonerParts.add(addIconRow(scene, 'skull', skullsFor(prisoner.chips), skullsX - shift, rowY, gap, 2));
+    scene.prisonerParts.add(addIconRow(scene, 'coin', coinsForFine(prisoner.fine), coinsX - shift, rowY, gap, 2));
+
+    if (numbers)
+    {
+        scene.prisonerParts.add(addPixelText(scene, skullsX + 34, rowY, `${prisoner.chips}`, palette.night, 1).setOrigin(0, 0.5));
+        scene.prisonerParts.add(addPixelText(scene, coinsX + 34, rowY, `${prisoner.fine}`, palette.night, 1).setOrigin(0, 0.5));
+    }
 }
 
 // ---------------------------------------------------------------- The speech scroll

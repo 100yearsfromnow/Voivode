@@ -1,17 +1,21 @@
 // The banner across the middle of the siege when a combo (or a scoring relic, or a bonus
-// from today's news) fires, and what it does to Chips and Mult.
+// from today's news, or a bloodlust banner) fires: its name and what made it fire. With
+// SHOW NUMBERS ON it also says what it does to Chips and Mult. SiegeScene scares off a
+// group of soldiers as it lands.
 import { isRealCombo } from '../../siege/scoreSiege.js';
 import { toNumber } from '../../ui/colors.js';
 import { addPixelText } from '../../ui/pixelFont.js';
+import { showNumbers } from '../../settings.js';
 import palette from '../../data/palette.json';
 import siegeRules from '../../data/siege.json';
 import { LAYOUT, DEPTH } from './layout.js';
-import { showChips, showMult } from './scoreBoard.js';
+import { showSums } from './scoreBoard.js';
 
-// Step 2: one combo (or scoring relic, or bonus from today's news) as a banner across the
-// middle, then its effect on Chips and Mult. Combos get a gold banner, relics a
-// bone-coloured one, news bonuses an orange one, bloodlust banners a blood-red one.
-export async function showCombo (scene, step)
+// One combo (or scoring relic, or bonus from today's news) as a banner across the middle.
+// Combos get a gold banner, relics a bone-coloured one, news bonuses an orange one,
+// bloodlust banners a blood-red one. `onLand` runs as the banner appears (the soldiers
+// run); the promise ends when the banner goes.
+export async function showCombo (scene, step, onLand)
 {
     const combo = step.combo;
     const colors = bannerColors(combo);
@@ -26,15 +30,25 @@ export async function showCombo (scene, step)
     // most maxGripGain, so the banner leaves it out: the Grip won is shown once, at the end.
     // A combo's own Grip (Clean Streets: -1) is still shown.
     const isCombo = isRealCombo(combo);
-    const words = describeEffect(scene, combo.effect);
-    const effect = addPixelText(scene, 180, LAYOUT.bannerY + 8, words, colors.effect, 1);
-    const note = addPixelText(scene, 180, LAYOUT.bannerY + 24, combo.description, colors.note, 1);
+    const parts = [ box, name ];
 
-    const banner = scene.add.container(0, 0, [ box, name, effect, note ]);
+    // What it does, in numbers: only with SHOW NUMBERS ON. What made it fire: always.
+    if (showNumbers())
+    {
+        parts.push(addPixelText(scene, 180, LAYOUT.bannerY + 8, describeEffect(scene, combo.effect), colors.effect, 1));
+        parts.push(addPixelText(scene, 180, LAYOUT.bannerY + 24, combo.description, colors.note, 1));
+    }
+    else
+    {
+        parts.push(addPixelText(scene, 180, LAYOUT.bannerY + 14, combo.description, colors.note, 1));
+    }
+
+    const banner = scene.add.container(0, 0, parts);
     banner.setDepth(DEPTH.banner);
 
-    showChips(scene, step.chipsAfter);
-    showMult(scene, step.multAfter);
+    showSums(scene, step.chipsAfter, step.multAfter);
+    onLand();
+
     if (isCombo)
     {
         rememberBestCombo(scene, combo, step.gain);

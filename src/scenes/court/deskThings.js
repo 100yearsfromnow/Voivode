@@ -1,12 +1,16 @@
 // Things on the desk top that show the run at a glance, without words:
 //   the CHALICE fills with blood as the BLOODLUST streak grows, and overflows at 8+;
-//   the COINS beside it are Vlad's gold, with the count next to them.
-// Tap either for a small note with the number (see tips.js).
+//   the COINS beside it are Vlad's gold: the pile grows and shrinks with it.
+// Tap either for a small note (see tips.js). With SHOW NUMBERS ON the note gives the number,
+// and the gold count sits beside the pile.
 import Phaser from 'phaser';
 import { toNumber } from '../../ui/colors.js';
 import { addPixelText } from '../../ui/pixelFont.js';
+import { addCoinStack } from '../../ui/pixelIcons.js';
+import { showNumbers } from '../../settings.js';
 import effects from '../../data/effects.json';
 import palette from '../../data/palette.json';
+import show from '../../data/show.json';
 import { LAYOUT, DEPTH } from './layout.js';
 import { showTip } from './tips.js';
 
@@ -24,7 +28,8 @@ export function createChalice (scene)
     scene.chalice.setInteractive();
     scene.chalice.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
     {
-        showTip(scene, c.x + 60, c.bottom - 50, `BLOODLUST ${scene.run.bloodlust}: impalings in a row`);
+        const count = showNumbers() ? ` ${scene.run.bloodlust}` : '';
+        showTip(scene, c.x + 60, c.bottom - 50, `BLOODLUST${count}: impalings in a row`);
     });
 }
 
@@ -89,30 +94,51 @@ function pixelOval (graphics, x, y, rx, ry, color)
 
 // ---------------------------------------------------------------- The coins
 
-// Vlad's gold: a pile of coins on the desk, with the count beside it in gold.
+// Vlad's gold: stacks of coins on the desk, one coin per gold piece (src/data/show.json
+// "goldPile"), so the pile grows with a fine and shrinks after the Feast. With SHOW NUMBERS
+// ON the count sits beside it on a small dark tag.
 // Call it again whenever the gold changes (a fine, news, the debug menu).
 export function drawGold (scene)
 {
     const c = LAYOUT.coins;
+    const pile = show.goldPile;
 
-    if (!scene.coinPile)
+    if (!scene.coinTap)
     {
-        scene.coinPile = scene.add.image(c.x, c.y, 'obj_coins').setDepth(DEPTH.objects);
-        scene.coinPile.setInteractive();
-        scene.coinPile.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
+        // An invisible box over the pile catches taps, even when there are no coins.
+        const width = pile.stacks * pile.gap + 4;
+        const height = pile.perStack * 2 * pile.scale + 6;
+        scene.coinTap = scene.add.zone(pile.x - 4, pile.bottom - height, width, height).setOrigin(0, 0);
+        scene.coinTap.setInteractive();
+        scene.coinTap.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
         {
-            showTip(scene, c.x + 70, c.y - 30, `GOLD ${scene.run.gold}. Fines pay it; spend it at THE FEAST.`);
+            const count = showNumbers() ? ` ${scene.run.gold}` : '';
+            showTip(scene, c.x + 70, c.y - 30, `GOLD${count}. Fines pay it; spend it at THE FEAST.`);
         });
     }
 
-    if (scene.goldText)
+    if (scene.goldPile)
     {
-        scene.goldText.destroy();
+        scene.goldPile.destroy();
     }
 
-    // The number on a small dark tag, so it can be read on the wood.
-    const words = addPixelText(scene, c.countX + 4, c.y, `${scene.run.gold}`, palette.gold, 2).setOrigin(0, 0.5);
-    const tag = scene.add.rectangle(c.countX, c.y, words.displayWidth + 8, 18, toNumber(palette.night), 0.8).setOrigin(0, 0.5);
+    // One coin per gold piece, filling each stack before starting the next.
+    const coins = Math.min(scene.run.gold, pile.perStack * pile.stacks);
+    const parts = [];
 
-    scene.goldText = scene.add.container(0, 0, [ tag, words ]).setDepth(DEPTH.objects);
+    for (let stack = 0; stack * pile.perStack < coins; stack++)
+    {
+        const inStack = Math.min(pile.perStack, coins - stack * pile.perStack);
+        parts.push(...addCoinStack(scene, inStack, pile.x + stack * pile.gap, pile.bottom, pile.scale));
+    }
+
+    if (showNumbers())
+    {
+        // The number on a small dark tag, so it can be read on the wood.
+        const words = addPixelText(scene, c.countX + 4, c.y, `${scene.run.gold}`, palette.gold, 2).setOrigin(0, 0.5);
+        const tag = scene.add.rectangle(c.countX, c.y, words.displayWidth + 8, 18, toNumber(palette.night), 0.8).setOrigin(0, 0.5);
+        parts.push(tag, words);
+    }
+
+    scene.goldPile = scene.add.container(0, 0, parts).setDepth(DEPTH.objects);
 }

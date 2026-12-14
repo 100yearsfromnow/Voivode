@@ -4,15 +4,17 @@
 // shown by objects on the desk, and text only when you tap something.
 //
 // Screen layout (360 x 640), top to bottom:
-//     0 -  24  a thin see-through bar: GRIP pips, DAY, ARMY strength. Nothing else.
-//              Just under it at the left, "2/8": which prisoner of today's queue this is.
+//     0 -  24  a thin see-through bar: DAY and ARMY (with SHOW NUMBERS ON also the GRIP
+//              pips and the army's strength). Just under it at the left, today's queue as
+//              little people ("2/8" with SHOW NUMBERS ON). The hall's candles are the Grip.
 //    24 - 300  the hall. The prisoner kneels in the middle, big, with his knees hidden
 //              behind the desk edge. His plea is in a speech scroll beside his head (tap
 //              him to see it again), with the ASK button under the scroll.
-//   300 - 395  the desk top: the chalice of blood (BLOODLUST) and the gold coins on the
-//              left, the evidence objects, the open RULEBOOK, the hourglass (the day
+//   300 - 395  the desk top: the chalice of blood (BLOODLUST) and the pile of gold coins
+//              on the left, the evidence objects, the open RULEBOOK, the hourglass (the day
 //              clock) on the right with today's stakes in a bundle beside it.
-//   395 - 523  the carved desk front, with the brass name plate (name, WORTH, FINE).
+//   395 - 523  the carved desk front, with the brass name plate (name, skulls for WORTH,
+//              coins for FINE).
 //              The day 1 hints show here too, over the carving.
 //   523 - 640  the near desk: Vlad's hands at the sides (tap one to see his rings, the
 //              relics) and the four wax pots between them: SPARE, FINE, JAIL, IMPALE.
@@ -26,7 +28,7 @@ export const LAYOUT = {
     gripPips: { labelX: 4, firstX: 55, gap: 9, size: 7 }, // GRIP and its 10 pips
     dayX: 190,         // the middle of "DAY 1"
     armyX: 356,        // the right end of "ARMY 200"
-    queueCount: { x: 5, y: 32 }, // "2/8" just under the bar
+    queueCount: { x: 6, y: 32 }, // today's queue (or "2/8") just under the bar
     debugGuilt: { x: 355, y: 32 },
     windowStakes: { rows: 6, perRow: 9, bottomY: 150, rowGap: 10 }, // stakes on the hill in the hall window
 
@@ -49,14 +51,16 @@ export const LAYOUT = {
     deskNear: 523,
 
     chalice: { x: 28, bottom: 354, mouthY: 5, mouthRadius: 16 }, // the cup; mouthY is from its top
-    coins: { x: 30, y: 373, countX: 55 },     // the coin pile and the gold count beside it
+    coins: { x: 30, y: 373, countX: 55 },     // where to tap the gold, and the count beside it (SHOW NUMBERS ON)
     evidence: { spots: [ [ 88, 333 ], [ 146, 357 ], [ 204, 333 ] ] }, // the middle of each object
     rulebook: { x: 272, y: 352, labelY: 386 }, // the open book, and RULES under it
     hourglass: { x: 335, bottom: 352 },        // its middle, and the bottom of its base
-    stakes: { x: 330, y: 377, countX: 356 },   // the bundle of today's stakes, and its count
+    // The bundle of today's stakes (one standing stake per stake left, 'gap' pixels apart,
+    // 'height' tall), and its count (SHOW NUMBERS ON).
+    stakes: { x: 330, y: 377, bottom: 394, height: 34, gap: 5, mostShown: 9, countX: 356 },
 
     // The brass name plate on the desk front.
-    namePlate: { x: 180, y: 419, width: 190, height: 38 },
+    namePlate: { x: 180, y: 421, width: 200, height: 46 },
     hintBottom: 517,   // the bottom edge of the day 1 hint strip, over the carving
 
     // The near desk: the wax pots in a row, their labels, and Vlad's hands.
@@ -68,6 +72,7 @@ export const LAYOUT = {
 //   windowHill:   the hill picture, seen through the hall window
 //   windowStakes: the stakes on that hill, and their drips of blood
 //   hall:         the throne hall (its window glass is see-through)
+//   candles:      the candle flames in the hall, and the dark patches over those that are out (Grip)
 //   background:   the red speckle over the hall (see courtBlood.js)
 //   crows:        the crows flying in the hall window (more with a bigger BLOODLUST streak)
 //   stage:        the prisoner and their verdict animation
@@ -85,7 +90,7 @@ export const LAYOUT = {
 //   overlay:      full-screen cards (evidence close-up, rulebook, rings, dawn news)
 //   verdict:      the streak banners and the revolt screen
 export const DEPTH = {
-    windowHill: -9, windowStakes: -8, hall: -7, background: -6, crows: -5.5, stage: -5, desk: -4,
+    windowHill: -9, windowStakes: -8, hall: -7, candles: -6.5, background: -6, crows: -5.5, stage: -5, desk: -4,
     splats: -3.5, objects: -3, hands: -1, pots: -0.5, words: 5, seal: 10, spray: 20, tip: 30, edgePulse: 45,
     hint: 46, overlay: 50, verdict: 60
 };

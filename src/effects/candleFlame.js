@@ -10,6 +10,7 @@ import { pick } from './blood.js';
 //   look: { colors: { outer, inner, tip } (palette names), height: [min, max] pixels,
 //           leanChance: 0..1, stepMs: [min, max] }
 //   depth: the draw depth
+// Returns the flame's three parts, so a caller can hide them (a candle that goes out).
 export function addCandleFlame (scene, spot, look, depth)
 {
     const colors = look.colors;
@@ -39,4 +40,6 @@ export function addCandleFlame (scene, spot, look, depth)
     };
 
     flicker();
+
+    return [ outer, inner, tip ];
 }

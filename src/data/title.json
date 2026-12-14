@@ -54,6 +54,9 @@
   "_tap": "TAP TO BEGIN under the logo: it fades down to 'lowAlpha' and back up, taking 'pulseMs' each way.",
   "tap": { "y": 300, "text": "TAP TO BEGIN", "color": "bone", "size": 3, "pulseMs": 1100, "lowAlpha": 0.35, "backing": "night", "backingAlpha": 0.6 },
 
-  "_gore": "The GORE: FULL / REDUCED button at the bottom.",
-  "gore": { "y": 596, "size": 2 }
+  "_gore": "The GORE: FULL / REDUCED button near the bottom.",
+  "gore": { "y": 556, "size": 2 },
+
+  "_numbers": "The SHOW NUMBERS: OFF / ON button under GORE. OFF (the default) shows candles, skulls, coins and soldiers instead of numbers; ON brings the numbers back.",
+  "numbers": { "y": 604, "size": 2 }
 }

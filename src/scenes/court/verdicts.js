@@ -11,6 +11,7 @@ import { useStake } from '../../court/stakes.js';
 import { addButton } from '../../ui/button.js';
 import { toNumber } from '../../ui/colors.js';
 import { addPixelText } from '../../ui/pixelFont.js';
+import { showNumbers } from '../../settings.js';
 import rules from '../../data/court.json';
 import palette from '../../data/palette.json';
 import { refreshBloodlust, showStreakBanner } from './bloodlust.js';
@@ -47,7 +48,7 @@ export function giveVerdict (scene, verdict)
     const grip = gripForVerdict(scene.spareRun, verdict, innocent);
     scene.spareRun = grip.spareRun;
     scene.changeGrip(grip.change);
-    const gripNote = grip.reason ? gripWords(grip.reason, grip.change) : null;
+    const gripNote = grip.reason ? gripWords(grip.reason, grip.change, !showNumbers()) : null;
 
     let note = null; // an extra line on the GUILTY / INNOCENT panel (see showTruth)
 
@@ -63,7 +64,8 @@ export function giveVerdict (scene, verdict)
         scene.run.gold += paid;
         drawGold(scene);
         recordSpare(scene.run, prisoner, scene.day, false, true);
-        note = `Fined. +${paid} GOLD.`;
+        const words = showNumbers() ? rules.fineWords.numbers : rules.fineWords.plain;
+        note = words.split('{n}').join(String(paid));
     }
     else if (verdict === 'sunset')
     {
@@ -120,9 +122,9 @@ export function giveVerdict (scene, verdict)
 // After verdictSeconds (court.json) the court moves on.
 // The scroll's lines, top to bottom (only those that apply):
 //   a note: 'The sun sets. Sent away.', 'Jailed. Gone for good.', or `extraNote`
-//           (e.g. "Fined. +5 GOLD." after a fine)
+//           (e.g. "Fined. He pays up." after a fine; "Fined. +5 GOLD." with SHOW NUMBERS ON)
 //   YOUR LOYAL MAN, if they carried a dragon token
-//   `gripNote` in red, when the verdict cost Grip (e.g. "-1 GRIP. You look weak.")
+//   `gripNote` in red, when the verdict cost Grip (e.g. "You look weak. A candle dies.")
 //   their SECRET, if they had one
 export function showTruth (scene, prisoner, verdict, gripNote = null, extraNote = null)
 {
