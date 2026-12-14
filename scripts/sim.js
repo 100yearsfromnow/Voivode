@@ -37,6 +37,7 @@ const load = (path) => vite.ssrLoadModule(path);
 const { newRun, makeStake } = await load('/src/court/newRun.js');
 const { makePrisoner, countsAsInnocent } = await load('/src/court/makePrisoner.js');
 const { gripForVerdict, clampGrip } = await load('/src/court/grip.js');
+const { bloodlustAfterVerdict, bannerAt, rememberBanner, bloodlustSteps } = await load('/src/court/bloodlust.js');
 const { readDawnNews, recordSpare, tonightsResolve, siegeStepsToday, hiddenCardsToday } = await load('/src/consequences/consequences.js');
 const { scoreSiege, rotStakes } = await load('/src/siege/scoreSiege.js');
 const { gripAfterSiege } = await load('/src/siege/siegeGrip.js');
@@ -114,6 +115,14 @@ function playCourt (run, day)
         const innocent = countsAsInnocent(prisoner);
         day.verdicts.push({ verdict: verdict, type: prisoner.type, guilty: !innocent });
 
+        // Bloodlust: impalings in a row (carries over between days). Banners give siege bonuses.
+        run.bloodlust = bloodlustAfterVerdict(run.bloodlust, verdict);
+        const banner = verdict === 'impale' ? bannerAt(run.bloodlust) : null;
+        if (banner)
+        {
+            rememberBanner(run, banner);
+        }
+
         const grip = gripForVerdict(day.spareRun, verdict, innocent);
         day.spareRun = grip.spareRun;
         run.grip = clampGrip(run.grip + grip.change);
@@ -147,7 +156,8 @@ function playSiege (run, day)
 {
     const army = armies[run.day - 1];
     const resolve = tonightsResolve(run, army);
-    const plan = scoreSiege(run.stakes, day.verdicts, comboData.combos, siegeRules, ownedRelics(run), siegeStepsToday(run));
+    const bonusSteps = siegeStepsToday(run).concat(bloodlustSteps(run));
+    const plan = scoreSiege(run.stakes, day.verdicts, comboData.combos, siegeRules, ownedRelics(run), bonusSteps);
 
     if (plan.score < resolve)
     {
@@ -187,6 +197,7 @@ function playReign ()
         }
 
         const day = { verdicts: [], spareRun: 0, cellsUsed: 0 };
+        run.bloodlustBanners = []; // banners reached today (the streak itself carries over)
 
         if (!playCourt(run, day))
         {

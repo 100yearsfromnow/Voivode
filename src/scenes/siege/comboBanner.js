@@ -1,5 +1,6 @@
 // The banner across the middle of the siege when a combo (or a scoring relic, or a bonus
 // from today's news) fires, and what it does to Chips and Mult.
+import { isRealCombo } from '../../siege/scoreSiege.js';
 import { toNumber } from '../../ui/colors.js';
 import { addPixelText } from '../../ui/pixelFont.js';
 import palette from '../../data/palette.json';
@@ -9,32 +10,24 @@ import { showChips, showMult } from './scoreBoard.js';
 
 // Step 2: one combo (or scoring relic, or bonus from today's news) as a banner across the
 // middle, then its effect on Chips and Mult. Combos get a gold banner, relics a
-// bone-coloured one, news bonuses an orange one.
+// bone-coloured one, news bonuses an orange one, bloodlust banners a blood-red one.
 export async function showCombo (scene, step)
 {
     const combo = step.combo;
-    let color = palette.gold;
+    const colors = bannerColors(combo);
 
-    if (combo.isRelic)
-    {
-        color = palette.bone;
-    }
-    else if (combo.isNews)
-    {
-        color = palette.fire;
-    }
+    const box = scene.add.rectangle(180, LAYOUT.bannerY, 339, 75, toNumber(colors.box));
+    box.setStrokeStyle(3, toNumber(colors.edge));
 
-
-    const box = scene.add.rectangle(180, LAYOUT.bannerY, 339, 75, toNumber(color));
-    box.setStrokeStyle(3, toNumber(palette.blood));
-
-    const name = addPixelText(scene, 180, LAYOUT.bannerY - 17, combo.name, palette.night, 3);
+    // Long names (FOREST OF THE DAMNED) are written a size smaller, so they fit the banner.
+    const nameSize = combo.name.length * 6 * 3 > 330 ? 2 : 3;
+    const name = addPixelText(scene, 180, LAYOUT.bannerY - 17, combo.name, colors.name, nameSize);
     // A real combo is a spectacle: it also gives Grip (gripPerCombo in siege.json).
-    const isCombo = !combo.isRelic && !combo.isNews;
+    const isCombo = isRealCombo(combo);
     const gripGain = isCombo ? siegeRules.gripPerCombo : 0;
     const words = describeEffect(scene, combo.effect, gripGain);
-    const effect = addPixelText(scene, 180, LAYOUT.bannerY + 8, words, palette.blood, 1);
-    const note = addPixelText(scene, 180, LAYOUT.bannerY + 24, combo.description, palette.earth, 1);
+    const effect = addPixelText(scene, 180, LAYOUT.bannerY + 8, words, colors.effect, 1);
+    const note = addPixelText(scene, 180, LAYOUT.bannerY + 24, combo.description, colors.note, 1);
 
     const banner = scene.add.container(0, 0, [ box, name, effect, note ]);
     banner.setDepth(DEPTH.banner);
@@ -48,6 +41,28 @@ export async function showCombo (scene, step)
 
     await scene.wait(siegeRules.timing.comboBanner);
     banner.destroy();
+}
+
+// The banner's colours: the box, its edge, the name, the effect line and the small note.
+function bannerColors (combo)
+{
+    if (combo.isStreak)
+    {
+        return { box: palette.blood, edge: palette.red, name: palette.bone, effect: palette.gold, note: palette.bone };
+    }
+
+    let box = palette.gold;
+
+    if (combo.isRelic)
+    {
+        box = palette.bone;
+    }
+    else if (combo.isNews)
+    {
+        box = palette.fire;
+    }
+
+    return { box, edge: palette.blood, name: palette.night, effect: palette.blood, note: palette.earth };
 }
 
 // Turns a combo's effect into words, e.g. "+40 CHIPS  X2 MULT  +1 GRIP".

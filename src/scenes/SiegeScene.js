@@ -16,11 +16,14 @@
 //   comboBanner.js  the banner shown when a combo or relic fires
 //   relicOffer.js   choosing a relic after a won siege
 //   ending.js       the end of a run and the summary card
+//   slamEffects.js  the blood splash and shake as the Mult lands, and the last day's crimson flood
+//   armyFlees.js    the beaten army running away in a panic
 //
 // The sums are done in src/siege/scoreSiege.js; this file only shows them.
 // Tunable numbers (rot, bonus, animation speed) are in src/data/siege.json.
 import Phaser from 'phaser';
 import { resolveLabel, tonightsResolve, siegeStepsToday } from '../consequences/consequences.js';
+import { bloodlustSteps } from '../court/bloodlust.js';
 import { clampGrip } from '../court/grip.js';
 import { ownedRelics } from '../relics/relics.js';
 import { scoreSiege, rotStakes } from '../siege/scoreSiege.js';
@@ -34,10 +37,12 @@ import armyData from '../data/armies.json';
 import comboData from '../data/combos.json';
 import palette from '../data/palette.json';
 import siegeRules from '../data/siege.json';
+import { armyFlees } from './siege/armyFlees.js';
 import { showCombo } from './siege/comboBanner.js';
 import { showEnding } from './siege/ending.js';
 import { LAYOUT, DEPTH, SHADE } from './siege/layout.js';
 import { offerRelics } from './siege/relicOffer.js';
+import { multSplash, isFloodDay, floodCrimson } from './siege/slamEffects.js';
 import { createScoreBoxes, showChips, showMult, createBar, showScore, drawBar } from './siege/scoreBoard.js';
 
 export class SiegeScene extends Phaser.Scene
@@ -84,8 +89,10 @@ export class SiegeScene extends Phaser.Scene
 
         // Work out the whole siege first, then play it back step by step.
         // Relics Vlad owns can add Chips or Mult, or change how rotting stakes score.
-        // Today's news can add Chips or Mult too (a Saxon's tribute, a thief stealing for you).
-        this.plan = scoreSiege(this.run.stakes, this.verdicts, comboData.combos, siegeRules, ownedRelics(this.run), siegeStepsToday(this.run));
+        // Today's news can add Chips or Mult too (a Saxon's tribute, a thief stealing for you),
+        // and so can each bloodlust banner reached today (BLOODBATH and the rest).
+        const bonusSteps = siegeStepsToday(this.run).concat(bloodlustSteps(this.run));
+        this.plan = scoreSiege(this.run.stakes, this.verdicts, comboData.combos, siegeRules, ownedRelics(this.run), bonusSteps);
         this.playSiege();
     }
 
@@ -195,7 +202,9 @@ export class SiegeScene extends Phaser.Scene
         this.stakeRows.push(row);
     }
 
-    // Step 3: the Mult number lands hard, in whole-number sizes (4, 3, then 2), and the screen shakes.
+    // Step 3: the Mult number lands hard, in whole-number sizes (7, 5, 4, then 3), blood
+    // splashes out of the box and the screen shakes: the bigger the Mult, the bigger both.
+    // On the last day, crimson then floods the screen.
     async slamMult ()
     {
         const sizes = [ 7, 5, 4, 3 ];
@@ -207,8 +216,13 @@ export class SiegeScene extends Phaser.Scene
             await this.wait(stepTime);
         }
 
-        this.cameras.main.shake(250, 0.02);
+        multSplash(this, this.plan.mult);
         await this.wait(250);
+
+        if (isFloodDay(this.run.day))
+        {
+            await floodCrimson(this);
+        }
     }
 
     // Step 4: the score counts up and the bar fills with it.
@@ -224,7 +238,7 @@ export class SiegeScene extends Phaser.Scene
     // ---------------------------------------------------------------- The result
 
     // Step 5: win or lose.
-    finishSiege ()
+    async finishSiege ()
     {
         const won = this.plan.score >= this.resolve;
 
@@ -250,6 +264,7 @@ export class SiegeScene extends Phaser.Scene
         }
         else if (isLastArmy)
         {
+            await armyFlees(this);
             showEnding(this, 'THE SULTAN RETREATS', 'REIGN WON', palette.gold, this.run.day);
         }
         else
@@ -279,9 +294,12 @@ export class SiegeScene extends Phaser.Scene
             addPixelText(this, 180, LAYOUT.resultY + 24, lines.join('  '), palette.bone, 1);
         }
 
-        // A short pause to enjoy the win, then the relic offer. The NEXT DAY button
-        // only appears once the offer is dealt with.
-        this.time.delayedCall(siegeRules.timing.pause * 2, () => offerRelics(this, () => this.addNextDayButton()));
+        // The army runs away in a panic, then a short pause to enjoy the win, then the
+        // relic offer. The NEXT DAY button only appears once the offer is dealt with.
+        armyFlees(this).then(() =>
+        {
+            this.time.delayedCall(siegeRules.timing.pause, () => offerRelics(this, () => this.addNextDayButton()));
+        });
     }
 
     // Next day: same run, one day later.
