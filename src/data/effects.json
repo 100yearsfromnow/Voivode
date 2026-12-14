@@ -15,68 +15,37 @@
     "pixelSize": [2, 3],
     "drips": [2, 3],
     "dripLength": [8, 22],
-    "dripMs": [500, 900],
-    "pauseBeforeCutawayMs": 450
+    "dripMs": [500, 900]
   },
 
-  "cutaway": {
-    "_about": "The short scene of the stake rising. The day's first impaling plays 'full'; later ones that day play 'short'. A tap skips either. Each time, one of the 'variations' is picked at random. stakeX is where the stake stands across the screen (0 to 270).",
-    "full": { "totalMs": 1200, "riseMs": 380, "crows": true, "stakeDrips": true },
-    "short": { "totalMs": 500, "riseMs": 130, "crows": false, "stakeDrips": false },
-    "variations": [
-      {
-        "name": "dusk",
-        "stakeX": 135,
-        "crows": 3,
-        "skyBands": [
-          { "color": "#4A3A6A", "height": 150 },
-          { "color": "#8C1C1C", "height": 26 },
-          { "color": "#4A3A6A", "height": 14 },
-          { "color": "#8C1C1C", "height": 60 },
-          { "color": "#4A3A6A", "height": 8 },
-          { "color": "#8C1C1C", "height": 140 }
-        ]
-      },
-      {
-        "name": "blood sky",
-        "stakeX": 96,
-        "crows": 5,
-        "skyBands": [
-          { "color": "#4A3A6A", "height": 70 },
-          { "color": "#8C1C1C", "height": 12 },
-          { "color": "#4A3A6A", "height": 30 },
-          { "color": "#8C1C1C", "height": 266 }
-        ]
-      },
-      {
-        "name": "late dusk",
-        "stakeX": 176,
-        "crows": 2,
-        "skyBands": [
-          { "color": "#4A3A6A", "height": 220 },
-          { "color": "#8C1C1C", "height": 10 },
-          { "color": "#4A3A6A", "height": 22 },
-          { "color": "#8C1C1C", "height": 18 },
-          { "color": "#4A3A6A", "height": 10 },
-          { "color": "#8C1C1C", "height": 98 }
-        ]
-      }
-    ],
-    "groundColor": "#140C0C",
-    "groundTop": 380,
-    "stakeColor": "#6B3E26",
-    "silhouetteColor": "#1A1A1F",
-    "shakeMs": 220,
-    "shakeIntensity": 0.015,
-    "burstCount": 34,
-    "burstDistance": [10, 60],
-    "burstMs": [250, 500],
-    "stakeDrips": [2, 3],
-    "stakeDripLength": [14, 40],
-    "stakeDripMs": [400, 700],
-    "crowColor": "#140C0C",
-    "crowFlyMs": [500, 750],
-    "crowFlapMs": 90
+  "verdicts": {
+    "_about": "The short animations on the prisoner after each verdict (about 0.8 seconds each), and the next prisoner walking in. All times are in milliseconds. The day clock is paused while they play.",
+    "walk": { "inMs": 450, "stepMs": 90 },
+    "spare": { "turnMs": 150, "walkMs": 650 },
+    "impale": {
+      "shakeMs": 200,
+      "shakeIntensity": 0.015,
+      "stakeColor": "#E8D9B5",
+      "stakeMs": 150,
+      "jerkDelayMs": 70,
+      "jerk": 6,
+      "tipAboveHead": 5,
+      "burstCount": 40,
+      "burstDistance": [8, 40],
+      "burstPixelSize": [2, 3],
+      "burstMs": [200, 400],
+      "holdMs": 250,
+      "slideMs": 400
+    },
+    "jail": {
+      "barColor": "#1A1A1F",
+      "dropMs": 180,
+      "shakeMs": 120,
+      "shakeIntensity": 0.008,
+      "slumpMs": 200,
+      "holdMs": 300,
+      "slideMs": 320
+    }
   },
 
   "buildUp": {

@@ -40,7 +40,7 @@ import rules from '../data/court.json';
 import armyData from '../data/armies.json';
 import effects from '../data/effects.json';
 import { spray, drip, splat, pick, hillDrip } from '../effects/blood.js';
-import { playCutaway } from '../effects/cutaway.js';
+import { makeStage, makeFigure, walkIn, playSpare, playImpale, playJail } from '../effects/verdictAnimations.js';
 import { ditherTexture } from '../effects/redDither.js';
 import { ownedRelics, ownedEffects, sumOfEffects, ringsAreFull } from '../relics/relics.js';
 import { addRelicBox } from '../ui/relicBox.js';
@@ -75,8 +75,7 @@ const LAYOUT = {
 //   background: the red speckle behind the court (see createBloodLayers)
 //   splats:     blood stains on the desk, under the warrant and pots
 //   spray:      blood flying through the air, over everything on the desk
-//   cutaway:    the impaling scene, covering the whole court
-const DEPTH = { background: -2, splats: -1, seal: 10, spray: 20, overlay: 50, verdict: 60, cutaway: 70 };
+const DEPTH = { background: -2, splats: -1, seal: 10, spray: 20, overlay: 50, verdict: 60 };
 
 export class CourtScene extends Phaser.Scene
 {
@@ -427,8 +426,28 @@ export class CourtScene extends Phaser.Scene
 
         // A new prisoner can be asked a question again.
         this.asked = false;
-        this.state = 'judging';
         this.drawQuestionButton();
+
+        // The prisoner walks in. The clock only starts once they are standing in front of you.
+        this.arrive();
+    }
+
+    // The new prisoner walks in from the side, then judging begins.
+    // They come from the opposite side to the one the last spared prisoner walked off to.
+    arrive ()
+    {
+        if (debugOptions.cutawayOff)
+        {
+            // Debug menu: animations off. Judging starts at once.
+            this.state = 'judging';
+            return;
+        }
+
+        this.state = 'waiting';
+        walkIn(this, this.stage, this.figure, this.enterFrom ?? 'left', () =>
+        {
+            this.state = 'judging';
+        });
     }
 
     // The top half: a box with a stand-in figure, the prisoner's type and their plea.
@@ -441,14 +460,20 @@ export class CourtScene extends Phaser.Scene
         const frame = this.add.rectangle(box.x, box.y, box.width, box.height, toNumber(palette.earth));
         frame.setStrokeStyle(1, toNumber(palette.wood));
 
-        // A plain grey-brown block where the prisoner's portrait will go later.
-        const figure = this.add.rectangle(box.x, top + 40, 48, 64, toNumber(palette.wood));
+        // The stage: the window above the name where the prisoner stands. The verdict
+        // animations happen in here, and anything outside it is cut off.
+        this.stage = makeStage(this, { x: box.x - box.width / 2 + 1, y: top + 1, width: box.width - 2, height: 77 });
+
+        // A plain greybox figure where the prisoner's portrait will go later.
+        // (x, y) is the point between its feet.
+        this.figure = makeFigure(this, box.x, top + 76);
+        this.stage.add(this.figure);
 
         const name = addPixelText(this, box.x, top + 86, prisoner.name, palette.gold, 2);
 
         const plea = addPixelParagraph(this, box.x, top + 102, prisoner.plea, palette.bone, 1, box.width - 20);
 
-        this.prisonerParts.add([ frame, figure, name, plea ]);
+        this.prisonerParts.add([ frame, this.stage, name, plea ]);
     }
 
     // The Beggar's rumour: a gold frame around the prisoner box, 2 pixels thick, and a word
@@ -701,7 +726,7 @@ export class CourtScene extends Phaser.Scene
     }
 
     // Leaves a wax mark on the warrant, then gives the verdict.
-    // Impaling first plays the blood spray and the cutaway (see impale below).
+    // Then the verdict animation plays on the prisoner (impaling adds blood: see impale below).
     stamp (verdict, waxColor)
     {
         if (this.state !== 'judging')
@@ -724,19 +749,46 @@ export class CourtScene extends Phaser.Scene
         // Part of this prisoner's things, so it is cleared with them.
         this.prisonerParts.add([ mark, text ]);
 
-        if (verdict === 'impale' && debugOptions.cutawayOff)
-        {
-            // Debug menu: cutaway off. The court still reddens, the verdict comes at once.
-            this.reddenCourt();
-            this.giveVerdict('impale');
-        }
-        else if (verdict === 'impale')
+        if (verdict === 'impale')
         {
             this.impale();
         }
         else
         {
-            this.giveVerdict(verdict);
+            this.animateVerdict(verdict, () => this.giveVerdict(verdict));
+        }
+    }
+
+    // Plays the verdict's animation on the prisoner (see src/effects/verdictAnimations.js),
+    // then calls onDone. The clock is already paused: stamp() set the state to 'waiting'.
+    animateVerdict (verdict, onDone)
+    {
+        // Unless a spared prisoner walks off one way, the next one comes in from the left.
+        this.enterFrom = 'left';
+
+        if (debugOptions.cutawayOff)
+        {
+            // Debug menu: animations off.
+            onDone();
+        }
+        else if (verdict === 'impale')
+        {
+            playImpale(this, this.stage, this.figure, onDone);
+        }
+        else if (verdict === 'jail')
+        {
+            playJail(this, this.stage, this.figure, onDone);
+        }
+        else if (verdict === 'spare')
+        {
+            // Walk off to a random side; the next prisoner comes in from the other one.
+            const side = Phaser.Math.Between(0, 1) === 0 ? 'left' : 'right';
+            this.enterFrom = side === 'left' ? 'right' : 'left';
+            playSpare(this, this.stage, this.figure, side, onDone);
+        }
+        else
+        {
+            onDone();
         }
     }
 
@@ -752,9 +804,6 @@ export class CourtScene extends Phaser.Scene
         this.stain = this.add.tileSprite(135, 240, 270, 480, ditherTexture(this, 0, effects.buildUp.redTint));
         this.stain.setDepth(DEPTH.background);
         this.stainLevel = 0;
-
-        // How many cutaways have played today. Only the first one is the full version.
-        this.cutawaysToday = 0;
 
         // Blood splats on the desk. They stay all day.
         this.splats = this.add.container(0, 0);
@@ -777,7 +826,8 @@ export class CourtScene extends Phaser.Scene
         hillDrip(this, x, markBottom - 1, this.hillDrips);
     }
 
-    // The black seal has landed: blood sprays and drips, then the cutaway, then the verdict.
+    // The black seal has landed: blood sprays and drips on the desk while the prisoner is
+    // impaled in the top half. When that ends, the verdict (and the new stake on the hill).
     impale ()
     {
         const w = LAYOUT.warrant;
@@ -807,19 +857,12 @@ export class CourtScene extends Phaser.Scene
             this.addSplat(x, y);
         }
 
-        // A short pause to see the blood, then the cutaway: the full one for the day's first
-        // impaling, the short one after that. When it ends, the court is a little redder and
-        // the truth is shown as usual.
-        const short = this.cutawaysToday > 0;
-        this.cutawaysToday += 1;
-
-        this.time.delayedCall(stampSettings.pauseBeforeCutawayMs, () =>
+        // The impaling animation. When it ends, the court is a little redder and the
+        // truth is shown as usual.
+        this.animateVerdict('impale', () =>
         {
-            playCutaway(this, DEPTH.cutaway, short, () =>
-            {
-                this.reddenCourt();
-                this.giveVerdict('impale');
-            });
+            this.reddenCourt();
+            this.giveVerdict('impale');
         });
     }
 
