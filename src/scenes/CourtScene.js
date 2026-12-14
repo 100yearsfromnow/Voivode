@@ -21,6 +21,10 @@ import palette from '../data/palette.json';
 import prisonerData from '../data/prisoners.json';
 import rules from '../data/court.json';
 import armyData from '../data/armies.json';
+import effects from '../data/effects.json';
+import { spray, drip, splat, pick, hillDrip } from '../effects/blood.js';
+import { playCutaway } from '../effects/cutaway.js';
+import { ditherTexture } from '../effects/redDither.js';
 
 // Turns '#8C1C1C' into 0x8C1C1C, the number form Phaser shapes want.
 const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -40,7 +44,11 @@ const LAYOUT = {
 };
 
 // Draw order: bigger numbers are drawn on top.
-const DEPTH = { seal: 10, overlay: 50, verdict: 60 };
+//   background: the red speckle behind the court (see createBloodLayers)
+//   splats:     blood stains on the desk, under the warrant and pots
+//   spray:      blood flying through the air, over everything on the desk
+//   cutaway:    the impaling scene, covering the whole court
+const DEPTH = { background: -2, splats: -1, seal: 10, spray: 20, overlay: 50, verdict: 60, cutaway: 70 };
 
 export class CourtScene extends Phaser.Scene
 {
@@ -85,6 +93,8 @@ export class CourtScene extends Phaser.Scene
         addPixelText(this, 135, 470, 'Drag a seal onto the warrant', palette.brass, 1);
 
         this.nextPrisoner();
+
+        this.createBloodLayers();
     }
 
     // Runs every frame. `delta` is how many milliseconds passed since the last frame.
@@ -394,12 +404,17 @@ export class CourtScene extends Phaser.Scene
     }
 
     // Leaves a wax mark on the warrant, then gives the verdict.
+    // Impaling first plays the blood spray and the cutaway (see impale below).
     stamp (verdict, waxColor)
     {
         if (this.state !== 'judging')
         {
             return;
         }
+
+        // Stop the clock and close any open card while the stamp plays out.
+        this.state = 'waiting';
+        this.closeCard();
 
         const w = LAYOUT.warrant;
         const mark = this.add.circle(w.x, w.y + 6, 23, toNumber(waxColor));
@@ -411,7 +426,138 @@ export class CourtScene extends Phaser.Scene
         // Part of this prisoner's things, so it is cleared with them.
         this.prisonerParts.add([ mark, text ]);
 
-        this.giveVerdict(verdict);
+        if (verdict === 'impale')
+        {
+            this.impale();
+        }
+        else
+        {
+            this.giveVerdict(verdict);
+        }
+    }
+
+    // ---------------------------------------------------------------- Blood
+    // Timings, counts and colours for all of this are in src/data/effects.json.
+    // In REDUCED gore, the helpers in src/effects/blood.js swap blood for dark dust.
+
+    // The two layers that build up through the day. The court scene starts afresh each
+    // day, so both are clean again at dawn.
+    createBloodLayers ()
+    {
+        // The red speckle over the background. Invisible until the first impaling.
+        this.stain = this.add.tileSprite(135, 240, 270, 480, ditherTexture(this, 0, effects.buildUp.redTint));
+        this.stain.setDepth(DEPTH.background);
+        this.stainLevel = 0;
+
+        // Blood splats on the desk. They stay all day.
+        this.splats = this.add.container(0, 0);
+        this.splats.setDepth(DEPTH.splats);
+
+        // Drips under the stake marks on the hill strip. They get their own layer because
+        // drawHill() throws the whole strip away and redraws it each time a stake is added.
+        this.hillDrips = this.add.container(0, 0);
+        this.hillDrips.setDepth(DEPTH.seal);
+    }
+
+    // A small red drip runs down from the newest stake mark on the hill strip.
+    // The marks are drawn in drawHill(): 2 x 8 pixels, centred at x = 34 + index * 5.
+    dripOnNewStake ()
+    {
+        const index = this.run.stakes.length - 1;
+        const x = 34 + index * 5;
+        const markBottom = LAYOUT.hillY + 4;
+
+        hillDrip(this, x, markBottom - 1, this.hillDrips);
+    }
+
+    // The black seal has landed: blood sprays and drips, then the cutaway, then the verdict.
+    impale ()
+    {
+        const w = LAYOUT.warrant;
+        const stampSettings = effects.stamp;
+
+        // Blood sprays out from the seal. Wherever a drop lands on the desk, it leaves a splat.
+        spray(this, w.x, w.y + 6, {
+            count: stampSettings.sprayCount,
+            distance: stampSettings.sprayDistance,
+            ms: stampSettings.sprayMs,
+            pixelSize: stampSettings.pixelSize
+        }, {
+            depth: DEPTH.spray,
+            onLand: (x, y) => this.addSplat(x, y)
+        });
+
+        this.dripDownWarrant();
+
+        // A few more splats around the desk, so the mess grows with each impaling.
+        const extra = pick(effects.buildUp.extraSplatsPerImpaling);
+        const desk = effects.buildUp.deskArea;
+
+        for (let i = 0; i < extra; i++)
+        {
+            const x = Phaser.Math.Between(desk.x, desk.x + desk.width);
+            const y = Phaser.Math.Between(desk.y, desk.y + desk.height);
+            this.addSplat(x, y);
+        }
+
+        // A short pause to see the blood, then the cutaway. When it ends, the court is
+        // a little redder and the truth is shown as usual.
+        this.time.delayedCall(stampSettings.pauseBeforeCutawayMs, () =>
+        {
+            playCutaway(this, DEPTH.cutaway, () =>
+            {
+                this.reddenCourt();
+                this.giveVerdict('impale');
+            });
+        });
+    }
+
+    // 2 or 3 drips run from the bottom of the wax seal down the warrant paper.
+    // They belong to this prisoner's warrant, so they are cleared with it.
+    dripDownWarrant ()
+    {
+        const w = LAYOUT.warrant;
+        const sealRadius = 23;
+        const centreY = w.y + 6;
+        const warrantBottom = w.y + w.height / 2 - 2;
+        const drips = pick(effects.stamp.drips);
+
+        for (let i = 0; i < drips; i++)
+        {
+            // Pick a spot along the bottom edge of the round seal...
+            const offset = Phaser.Math.Between(-18, 18);
+            const x = w.x + offset;
+            const y = Math.round(centreY + Math.sqrt(sealRadius * sealRadius - offset * offset)) - 1;
+
+            // ...and run down from there, but never past the bottom of the warrant.
+            const length = Math.min(pick(effects.stamp.dripLength), warrantBottom - y);
+
+            if (length > 1)
+            {
+                drip(this, x, y, length, pick(effects.stamp.dripMs), this.prisonerParts);
+            }
+        }
+    }
+
+    // Leaves a blood splat at (x, y), but only on the desk area.
+    addSplat (x, y)
+    {
+        const desk = effects.buildUp.deskArea;
+        const onDesk = x >= desk.x && x <= desk.x + desk.width && y >= desk.y && y <= desk.y + desk.height;
+
+        if (onDesk)
+        {
+            splat(this, x, y, pick(effects.buildUp.splatPixels), this.splats);
+        }
+    }
+
+    // Each impaling adds a few more red pixels to the background speckle.
+    reddenCourt ()
+    {
+        const buildUp = effects.buildUp;
+
+        this.stainLevel = Math.min(this.stainLevel + buildUp.redStepPerImpaling, buildUp.redMaxStep);
+        this.stain.setTexture(ditherTexture(this, this.stainLevel, buildUp.redTint));
     }
 
     // ---------------------------------------------------------------- Verdicts
@@ -442,6 +588,7 @@ export class CourtScene extends Phaser.Scene
             this.run.stakes.push(makeStake(prisoner, this.day));
             this.run.stats.impaled += 1;
             this.drawHill();
+            this.dripOnNewStake();
 
             if (!prisoner.guilty)
             {

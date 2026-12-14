@@ -1,6 +1,8 @@
-// The title screen: the word VOIVODE and "Tap to begin".
+// The title screen: the word VOIVODE, "Tap to begin", and the GORE option.
 import Phaser from 'phaser';
 import { addPixelText } from '../ui/pixelFont.js';
+import { addButton } from '../ui/button.js';
+import { getGore, setGore } from '../settings.js';
 import palette from '../data/palette.json';
 
 export class TitleScene extends Phaser.Scene
@@ -30,10 +32,32 @@ export class TitleScene extends Phaser.Scene
             repeat: -1
         });
 
-        // A tap (or click) anywhere starts the court.
-        this.input.once(Phaser.Input.Events.POINTER_UP, () =>
+        // A tap (or click) anywhere starts the court. An invisible box covers the whole
+        // screen to catch it. The GORE button sits on top of this box, so tapping the
+        // button changes the setting instead of starting the game.
+        const tapArea = this.add.zone(width / 2, height / 2, width, height);
+        tapArea.setInteractive();
+        tapArea.once(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
         {
             this.scene.start('Court');
+        });
+
+        this.drawGoreButton();
+    }
+
+    // The GORE option near the bottom: FULL (blood) or REDUCED (dark dust instead).
+    // Tapping it switches between the two. The choice is remembered for next time.
+    drawGoreButton ()
+    {
+        if (this.goreButton)
+        {
+            this.goreButton.destroy();
+        }
+
+        this.goreButton = addButton(this, this.scale.width / 2, 420, `GORE: ${getGore()}`, () =>
+        {
+            setGore(getGore() === 'FULL' ? 'REDUCED' : 'FULL');
+            this.drawGoreButton();
         });
     }
 }
