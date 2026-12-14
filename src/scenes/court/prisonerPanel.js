@@ -132,7 +132,8 @@ export function drawPrisonerText (scene)
     // Make the words first (at y 0), to find out how tall the panel must be.
     const name = addPixelText(scene, box.x, 0, scene.prisoner.name, palette.gold, 3);
     // What their stake is worth at the siege (their Chips): higher rank, higher worth.
-    const worth = addPixelText(scene, box.x, 0, `WORTH ${scene.prisoner.chips}`, palette.brass, 1);
+    // And the gold they pay if Vlad presses the FINE seal instead.
+    const worth = addPixelText(scene, box.x, 0, `WORTH ${scene.prisoner.chips}   FINE ${scene.prisoner.fine} GOLD`, palette.brass, 1);
     const worthHeight = worth.height + 6;
     const plea = addPixelParagraph(scene, box.x, 0, scene.prisoner.plea, palette.bone, 1, textWidth);
     const answer = scene.prisonerAnswer

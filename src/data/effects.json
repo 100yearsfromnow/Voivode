@@ -68,7 +68,7 @@
     "maxGrowth": 3,
     "extraDripsPerStreak": 0.5,
     "maxDrips": 8,
-    "_light": "The court's red light: 'redPerImpaling' red pixels (out of 16 in each 4 x 4 square) for each prisoner impaled today, plus 'redPerStreak' for each impaling in the current streak, rounded down, at most 'redMax'. A spare or a jail takes the streak part away again.",
+    "_light": "The court's red light: 'redPerImpaling' red pixels (out of 16 in each 4 x 4 square) for each prisoner impaled today, plus 'redPerStreak' for each impaling in the current streak, rounded down, at most 'redMax'. A spare, a fine or a jail takes the streak part away again.",
     "redPerImpaling": 0.5,
     "redPerStreak": 0.5,
     "redMax": 7,

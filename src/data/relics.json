@@ -1,57 +1,160 @@
 {
-  "_about": "Relics: rings Vlad wears for the rest of the run. After each siege won, 'offerCount' random relics are offered (never one already owned). Vlad wears at most 'slots' rings; with all full, taking a new one means replacing one. 'text' is what the player reads. 'effect.kind' says what the relic does (see '_kinds'); the other numbers in 'effect' tune it.",
+  "_about": "Relics: rings Vlad wears for the rest of the run. After each siege won, relics are sold at THE FEAST (see gold.json for how many, prices by 'rarity', and rerolls). Vlad wears at most 'slots' rings; with all full, buying a new one means replacing one. 'text' is what the player reads. 'rarity' (common, uncommon, rare, legendary) sets the price and how often it is laid out. 'effect.kind' says what the relic does (see '_kinds'); the other numbers in 'effect' tune it.",
   "_kinds": {
     "tellBorder": "Evidence cards that contain a tell get a border in 'color' (a palette.json name), 'width' pixels thick.",
     "chipsPerStakeType": "At the siege: +'chips' Chips for each stake of prisoner 'type' standing on the hill (fresh or rotting). Applied with the other +Chips, before any +Mult.",
     "rotShare": "Rotting stakes (their second siege or later) score 'share' of their Chips instead of the share in siege.json. 1 = 100%.",
     "extraDaySeconds": "Each day in court lasts 'seconds' seconds longer.",
     "multPerImpaleStreak": "At the siege: +'mult' Mult for each impaling in the unbroken run of impalings that ends the day (the last verdicts, counted back to the first one that was not an impaling). Jailed prisoners and the prisoner sent away at sunset are skipped. Applied with the other +Mult, before any xMult.",
-    "gripAfterWin": "+'grip' Grip after every siege won."
+    "gripAfterWin": "+'grip' Grip after every siege won.",
+    "timesMultPerStakes": "At the siege: x'timesMult' Mult for every 'stakes' stakes standing on the hill (20 stakes = x1.5 twice). Applied with the other xMult, at the end.",
+    "multPerBloodlust": "At the siege: +'mult' Mult for each impaling in the current Bloodlust streak (run.bloodlust: impalings in a row, carried over from day to day; a spare, fine or jail ends it). Applied with the other +Mult.",
+    "chipsTimesForTypes": "Stakes of the prisoner types in 'types' score 'times' their Chips at the siege (after rot).",
+    "goldPerStake": "After each siege won: +'gold' gold for every stake still standing once the oldest have fallen (the stakes that will stand at dawn).",
+    "gripFloor": "While 'stakes' or more stakes stand on the hill, Grip can't fall below 'grip' (if it is already lower, it can't fall further).",
+    "armyStrengthPercent": "Every army's STRENGTH changes by 'percent' percent (-20 = 20% weaker). Adds to any change from today's news."
   },
   "slots": 5,
-  "offerCount": 3,
   "relics": [
     {
       "id": "golden_cup",
       "name": "Golden Cup of Targoviste",
       "short": "CUP",
+      "rarity": "common",
       "text": "Cards that break a rule get a gold edge.",
-      "effect": { "kind": "tellBorder", "color": "gold", "width": 1 }
+      "effect": {
+        "kind": "tellBorder",
+        "color": "gold",
+        "width": 1
+      }
     },
     {
       "id": "order_of_the_dragon",
       "name": "Order of the Dragon",
       "short": "DRG",
+      "rarity": "common",
       "text": "+10 Chips for each envoy on the hill.",
-      "effect": { "kind": "chipsPerStakeType", "type": "ottoman_envoy", "chips": 10 }
+      "effect": {
+        "kind": "chipsPerStakeType",
+        "type": "ottoman_envoy",
+        "chips": 10
+      }
     },
     {
       "id": "crow_feather",
       "name": "Crow Feather",
       "short": "CRW",
+      "rarity": "uncommon",
       "text": "Old stakes score 100%, not 50%.",
-      "effect": { "kind": "rotShare", "share": 1 }
+      "effect": {
+        "kind": "rotShare",
+        "share": 1
+      }
     },
     {
       "id": "sand_of_wallachia",
       "name": "Sand of Wallachia",
       "short": "SND",
+      "rarity": "common",
       "text": "Your day lasts 15 seconds longer.",
-      "effect": { "kind": "extraDaySeconds", "seconds": 15 }
+      "effect": {
+        "kind": "extraDaySeconds",
+        "seconds": 15
+      }
     },
     {
       "id": "executioners_hood",
       "name": "Executioner's Hood",
       "short": "HD",
+      "rarity": "uncommon",
       "text": "End the day with impalings in a row: +1 Mult each.",
-      "effect": { "kind": "multPerImpaleStreak", "mult": 1 }
+      "effect": {
+        "kind": "multPerImpaleStreak",
+        "mult": 1
+      }
     },
     {
       "id": "wallachian_banner",
       "name": "Wallachian Banner",
       "short": "BNR",
+      "rarity": "rare",
       "text": "+1 Grip after each siege you win.",
-      "effect": { "kind": "gripAfterWin", "grip": 1 }
+      "effect": {
+        "kind": "gripAfterWin",
+        "grip": 1
+      }
+    },
+    {
+      "id": "iron_crown",
+      "name": "Iron Crown",
+      "short": "CRN",
+      "rarity": "legendary",
+      "text": "x1.5 Mult for every 10 stakes on the hill.",
+      "effect": {
+        "kind": "timesMultPerStakes",
+        "stakes": 10,
+        "timesMult": 1.5
+      }
+    },
+    {
+      "id": "blood_chalice",
+      "name": "Blood Chalice",
+      "short": "CHL",
+      "rarity": "rare",
+      "text": "+1 Mult for each impaling in your streak.",
+      "effect": {
+        "kind": "multPerBloodlust",
+        "mult": 1
+      }
+    },
+    {
+      "id": "noble_hunter",
+      "name": "Noble Hunter",
+      "short": "HNT",
+      "rarity": "uncommon",
+      "text": "Nobles and Rebel's men give double Chips.",
+      "effect": {
+        "kind": "chipsTimesForTypes",
+        "types": [
+          "boyar",
+          "pretenders_man"
+        ],
+        "times": 2
+      }
+    },
+    {
+      "id": "tax_collector",
+      "name": "Tax Collector",
+      "short": "TAX",
+      "rarity": "uncommon",
+      "text": "+1 gold for every stake standing at dawn.",
+      "effect": {
+        "kind": "goldPerStake",
+        "gold": 1
+      }
+    },
+    {
+      "id": "dread_banner",
+      "name": "Dread Banner",
+      "short": "DRD",
+      "rarity": "rare",
+      "text": "15+ stakes: Grip can't fall below 2.",
+      "effect": {
+        "kind": "gripFloor",
+        "grip": 2,
+        "stakes": 15
+      }
+    },
+    {
+      "id": "sultans_nightmare",
+      "name": "Sultan's Nightmare",
+      "short": "SNM",
+      "rarity": "legendary",
+      "text": "Every army is 20% weaker.",
+      "effect": {
+        "kind": "armyStrengthPercent",
+        "percent": -20
+      }
     }
   ]
 }

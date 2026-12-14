@@ -52,5 +52,16 @@
                 ["boyar_kneel", "boyar_jolt", "boyar_slump", "boyar_walk"]
             ]
         }
+    ],
+
+    "recolours": [
+        {
+            "about": "The FINE pot: the grey jail pot with its wax painted gold. greyTo = palette colours from dark to light.",
+            "from": "pot_grey",
+            "name": "pot_gold",
+            "greyTo": ["earth", "brass", "gold", "bone"],
+            "maxSaturation": 0.4,
+            "keepDarkerThan": 40
+        }
     ]
 }

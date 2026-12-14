@@ -10,7 +10,7 @@ import streaks from '../data/streaks.json';
 // The streak after one verdict.
 //   streak:  the streak before this verdict
 //   verdict: 'spare', 'impale', 'jail' or 'sunset'
-// An impaling adds 1. A verdict listed in streaks.json "resetOn" (spare, jail) sets it to 0.
+// An impaling adds 1. A verdict listed in streaks.json "resetOn" (spare, fine, jail) sets it to 0.
 // Anything else (the prisoner sent away at sunset) leaves it as it is.
 export function bloodlustAfterVerdict (streak, verdict)
 {

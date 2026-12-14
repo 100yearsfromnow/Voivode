@@ -1,8 +1,9 @@
 // Works out which combos the day's verdicts triggered. No drawing happens here.
 //
 // `verdicts` is the day's list, in order, one entry per prisoner:
-//   { verdict: 'spare' | 'impale' | 'jail' | 'sunset', type: 'boyar', guilty: true }
+//   { verdict: 'spare' | 'fine' | 'impale' | 'jail' | 'sunset', type: 'boyar', guilty: true }
 //   'sunset' is the prisoner sent away when the sun set: it counts as a spare.
+//   'fine' is a prisoner who paid gold and walked free: it counts as a spare too.
 //   'jail' is left out of every combo (see withoutJailed below).
 // `stakeCount` is how many stakes stand on the hill at the siege.
 // The combos themselves (and what each 'rule.kind' means) are in src/data/combos.json.
@@ -15,10 +16,10 @@ export function withoutJailed (verdicts)
     return verdicts.filter((v) => v.verdict !== 'jail');
 }
 
-// True if this verdict counts as sparing the prisoner (a spare, or sent away at sunset).
+// True if this verdict counts as sparing the prisoner (a spare, a fine, or sent away at sunset).
 function isSpare (v)
 {
-    return v.verdict === 'spare' || v.verdict === 'sunset';
+    return v.verdict === 'spare' || v.verdict === 'fine' || v.verdict === 'sunset';
 }
 
 // Only the impaled prisoners, in order.
@@ -53,7 +54,7 @@ function impaledInARow (verdicts, types)
     return false;
 }
 
-// The longest run of spares one after another (sunset counts as a spare).
+// The longest run of spares one after another (fines and sunset count as spares).
 function longestSpareRun (verdicts)
 {
     let best = 0;

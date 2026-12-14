@@ -1,4 +1,5 @@
-// The warrant and the wax pots: SPARE (red), IMPALE (black) and JAIL (with iron bars).
+// The warrant and the wax pots: SPARE (red), IMPALE (black), JAIL (with iron bars) and
+// FINE (gold: the prisoner pays gold and walks free).
 // Drag a seal from its pot onto the warrant to give a verdict; stamp() then plays the
 // verdict animation and calls giveVerdict (src/scenes/court/verdicts.js).
 import Phaser from 'phaser';
@@ -42,8 +43,8 @@ function addLabel (scene, x, y, text, color)
 const SEAL_FACE = { x: -10, y: 5 };
 
 // A wax pot with a seal resting on its rim. The seal can be dragged onto the warrant.
-//   potImage: the pot picture ('pot_red', 'pot_black' or 'pot_grey')
-//   verdict: 'spare', 'impale' or 'jail'
+//   potImage: the pot picture ('pot_red', 'pot_black', 'pot_grey' or 'pot_gold')
+//   verdict: 'spare', 'impale', 'jail' or 'fine'
 //   waxColor: the colour of the wax on the seal's face
 //   label: the word under the pot
 // Returns the seal.
@@ -118,6 +119,14 @@ export function createJailPot (scene)
     drawJailPot(scene);
 }
 
+// The FINE pot: gold wax. The prisoner pays their fine in gold (prisoners.json 'fine')
+// and walks free. No stake; they go in the ledger like a spared prisoner, so a guilty one
+// can still come back to betray Vlad.
+export function createFinePot (scene)
+{
+    createPot(scene, LAYOUT.finePot, 'pot_gold', 'fine', palette.gold, 'FINE');
+}
+
 // The label under the jail pot ("JAIL 2/2" = 2 of 2 cells free), and the locked look
 // once the cells are full: dark wax, no dragging, "JAIL FULL" in red.
 export function drawJailPot (scene)
@@ -167,9 +176,11 @@ export function stamp (scene, verdict, waxColor)
     const mark = scene.add.circle(w.x, w.y + 8, 31, toNumber(waxColor));
     mark.setStrokeStyle(1, toNumber(palette.night));
 
-    const words = { spare: 'SPARED', impale: 'IMPALED', jail: 'JAILED' };
+    const words = { spare: 'SPARED', impale: 'IMPALED', jail: 'JAILED', fine: 'FINED' };
     const word = words[verdict];
-    const text = addPixelText(scene, w.x, w.y + 8, word, palette.bone, 1);
+    // Dark letters on the gold wax, light letters on the others, so the word can be read.
+    const wordColor = verdict === 'fine' ? palette.night : palette.bone;
+    const text = addPixelText(scene, w.x, w.y + 8, word, wordColor, 1);
 
     // Part of this prisoner's things, so it is cleared with them.
     scene.prisonerParts.add([ mark, text ]);
@@ -204,8 +215,9 @@ export function animateVerdict (scene, verdict, onDone)
     {
         playJail(scene, scene.stage, scene.figure, onDone);
     }
-    else if (verdict === 'spare')
+    else if (verdict === 'spare' || verdict === 'fine')
     {
+        // A fined prisoner pays and walks off, just like a spared one.
         // Walk off to a random side; the next prisoner comes in from the other one.
         const side = Phaser.Math.Between(0, 1) === 0 ? 'left' : 'right';
         scene.enterFrom = side === 'left' ? 'right' : 'left';

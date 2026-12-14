@@ -7,11 +7,11 @@
 //
 // This file only connects the pieces. Each job has its own file in src/scenes/court/:
 //   layout.js         where everything sits on the screen, and draw order
-//   hillStrip.js      the hill of stakes, grip pips, day counter and tonight's army
+//   hillStrip.js      the hill of stakes, grip pips, gold, day counter and tonight's army
 //   dayClock.js       the sun bar and sunset
 //   prisonerPanel.js  the prisoner box, and bringing in the next prisoner
 //   evidenceCards.js  the evidence cards, and reading one large
-//   seals.js          the warrant, the wax pots, and dragging a seal to give a verdict
+//   seals.js          the warrant, the wax pots (SPARE, IMPALE, JAIL, FINE), and dragging a seal
 //   courtBlood.js     blood on the desk and the court getting redder
 //   rulebook.js       the RULEBOOK of decrees
 //   question.js       the QUESTION button and the prisoner's answer
@@ -35,11 +35,11 @@
 // the decrees (the rules of evidence) in src/data/decrees.json.
 import Phaser from 'phaser';
 import { readDawnNews, returnNow } from '../consequences/consequences.js';
+import { changeGripBy } from '../court/grip.js';
 import { newRun } from '../court/newRun.js';
 import { debugOptions, watchDebugCorner, drawDebugMenu } from '../debug/debugMenu.js';
 import { ringsAreFull } from '../relics/relics.js';
 import { addPixelText } from '../ui/pixelFont.js';
-import rules from '../data/court.json';
 import palette from '../data/palette.json';
 import { refreshBloodlust } from './court/bloodlust.js';
 import { createBloodLayers } from './court/courtBlood.js';
@@ -47,12 +47,12 @@ import { drawCourtArt } from './court/courtArt.js';
 import { announceNewDecree, armyCard, showDawnCards } from './court/dawnCards.js';
 import { dayLengthToday, createSunBar, drawSun, sunset } from './court/dayClock.js';
 import { drawTellBorders } from './court/evidenceCards.js';
-import { drawHill, drawArmy, createGripPips, drawGripPips } from './court/hillStrip.js';
+import { drawHill, drawArmy, createGripPips, drawGripPips, drawGold } from './court/hillStrip.js';
 import { LAYOUT } from './court/layout.js';
 import { createQuestionButton } from './court/question.js';
 import { drawRings } from './court/rings.js';
 import { createRulebookButton } from './court/rulebook.js';
-import { createWarrant, createPot, createJailPot } from './court/seals.js';
+import { createWarrant, createPot, createJailPot, createFinePot } from './court/seals.js';
 import { afterVerdict, showRevolt } from './court/verdicts.js';
 
 export class CourtScene extends Phaser.Scene
@@ -111,6 +111,7 @@ export class CourtScene extends Phaser.Scene
 
         drawHill(this);
         createGripPips(this);
+        drawGold(this);
         drawArmy(this);
         createSunBar(this);
         createWarrant(this);
@@ -118,6 +119,7 @@ export class CourtScene extends Phaser.Scene
         createPot(this, LAYOUT.redPot, 'pot_red', 'spare', palette.red, 'SPARE');
         createPot(this, LAYOUT.blackPot, 'pot_black', 'impale', palette.iron, 'IMPALE');
         createJailPot(this);
+        createFinePot(this);
 
         drawRings(this);
         createRulebookButton(this);
@@ -145,6 +147,7 @@ export class CourtScene extends Phaser.Scene
 
         this.grip = this.run.grip;
         drawGripPips(this);
+        drawGold(this);
         drawHill(this);
         drawArmy(this);
 
@@ -173,11 +176,21 @@ export class CourtScene extends Phaser.Scene
 
     // ---------------------------------------------------------------- Grip
 
-    // Adds `amount` to Grip (it can be negative), keeping it between 0 and the max.
+    // Adds `amount` to Grip (it can be negative), keeping it between 0 and the max
+    // (and above the Dread Banner's floor while enough stakes stand: src/court/grip.js).
     changeGrip (amount)
     {
-        this.grip = Phaser.Math.Clamp(this.grip + amount, 0, rules.grip.max);
+        this.grip = changeGripBy(this.run, this.grip, amount);
         drawGripPips(this);
+    }
+
+    // ---------------------------------------------------------------- Gold
+
+    // Adds `amount` gold (a fine, or the debug menu) and redraws the gold at the top.
+    changeGold (amount)
+    {
+        this.run.gold += amount;
+        drawGold(this);
     }
 
     // ---------------------------------------------------------------- Debug menu
@@ -230,9 +243,11 @@ export class CourtScene extends Phaser.Scene
             this.run.relics.push(id);
         }
 
-        // Show the change: the rings, and the Golden Cup's border on today's cards.
+        // Show the change: the rings, the Golden Cup's border on today's cards, and the
+        // army's STRENGTH (the Sultan's Nightmare lowers it).
         drawRings(this);
         drawTellBorders(this);
+        drawArmy(this);
 
         // The Sand of Wallachia changes how long today is. The time already gone stays gone.
         const timeGone = this.dayLength - this.timeLeft;

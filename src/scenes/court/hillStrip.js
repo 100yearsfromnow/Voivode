@@ -1,7 +1,7 @@
-// The bar at the top of the court: the hill's stake count, grip pips, the day counter,
+// The bar at the top of the court: the hill's stake count, grip pips, gold, the day counter,
 // and the line naming tonight's army and its STRENGTH.
 // Each function takes the CourtScene as `scene` and keeps what it draws on it
-// (scene.hill, scene.pips, scene.dayCounter, scene.armyText), so it can be redrawn later.
+// (scene.hill, scene.pips, scene.goldText, scene.dayCounter, scene.armyText), so it can be redrawn later.
 import { resolveLabel } from '../../consequences/consequences.js';
 import { toNumber } from '../../ui/colors.js';
 import { addPixelText } from '../../ui/pixelFont.js';
@@ -51,13 +51,15 @@ export function drawArmy (scene)
 // Ten small squares at the top. Lit (gold) squares are Grip points: Vlad's hold on power.
 export function createGripPips (scene)
 {
-    addPixelText(scene, 40, LAYOUT.pipsY, 'GRIP', palette.bone, 1);
+    const pips = LAYOUT.gripPips;
+
+    addPixelText(scene, pips.labelX, LAYOUT.pipsY, 'GRIP', palette.bone, 1);
 
     scene.pips = [];
 
     for (let i = 0; i < rules.grip.max; i++)
     {
-        const pip = scene.add.rectangle(91 + i * 15, LAYOUT.pipsY, 11, 11, toNumber(palette.gold));
+        const pip = scene.add.rectangle(pips.firstX + i * pips.gap, LAYOUT.pipsY, pips.size, pips.size, toNumber(palette.gold));
         scene.pips.push(pip);
     }
 
@@ -72,6 +74,18 @@ export function drawGripPips (scene)
         const lit = index < scene.grip;
         pip.setFillStyle(toNumber(lit ? palette.gold : palette.earth));
     });
+}
+
+// Shows Vlad's gold ("GOLD 12") between the grip pips and the day counter.
+// Call it again whenever the gold changes (a fine, news, the debug menu).
+export function drawGold (scene)
+{
+    if (scene.goldText)
+    {
+        scene.goldText.destroy();
+    }
+
+    scene.goldText = addPixelText(scene, LAYOUT.goldX, LAYOUT.pipsY, `GOLD ${scene.run.gold}`, palette.gold, 1).setOrigin(0, 0.5);
 }
 
 // Shows "DAY 1  NO.3" in the top right: the day, and which prisoner of the day this is.

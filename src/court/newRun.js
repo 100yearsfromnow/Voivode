@@ -1,6 +1,7 @@
 // A "run" is one whole reign, from day 1 until Vlad wins or falls.
 // Everything that must carry over from one day to the next lives in this one object,
 // which the court and the siege hand back and forth.
+import goldRules from '../data/gold.json';
 import rules from '../data/court.json';
 
 // Returns a fresh run: day 1, starting grip, an empty hill and empty statistics.
@@ -15,6 +16,9 @@ export function newRun ()
 
         // The last day whose new decree was put in dawnCards, so it is announced only once.
         decreeCardDay: 1,
+
+        // GOLD: paid by fined prisoners and as interest; spent at THE FEAST (src/gold/gold.js).
+        gold: goldRules.start,
 
         // Relics Vlad wears, as ids from src/data/relics.json, in ring order (at most 5).
         relics: [],

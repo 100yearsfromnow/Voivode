@@ -128,7 +128,7 @@ export function addSplat (scene, x, y)
 
 // The red light over the court: a few red pixels for each prisoner impaled today, and a
 // few more for each impaling in the current BLOODLUST streak (numbers in effects.json,
-// "bloodlust"). A spare or a jail ends the streak, so the light drops back a little.
+// "bloodlust"). A spare, a fine or a jail ends the streak, so the light drops back a little.
 export function drawRedLight (scene)
 {
     const light = effects.bloodlust;

@@ -33,22 +33,6 @@ export function sumOfEffects (run, kind, field)
     return ownedEffects(run, kind).reduce((total, effect) => total + effect[field], 0);
 }
 
-// Picks the relics to offer after a siege: random, and never one Vlad already owns.
-// Returns fewer than offerCount (maybe none) when there aren't enough left.
-export function pickOffer (run)
-{
-    const notOwned = relicData.relics.filter((relic) => !run.relics.includes(relic.id));
-
-    // Shuffle: swap each relic with a random earlier one.
-    for (let i = notOwned.length - 1; i > 0; i--)
-    {
-        const j = Math.floor(Math.random() * (i + 1));
-        [ notOwned[i], notOwned[j] ] = [ notOwned[j], notOwned[i] ];
-    }
-
-    return notOwned.slice(0, relicData.offerCount);
-}
-
 // True when every ring slot is full.
 export function ringsAreFull (run)
 {

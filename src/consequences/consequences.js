@@ -8,7 +8,8 @@
 //   run.ledger:       one entry per spared prisoner (see recordSpare below)
 //   run.today:        what today's news changed: { day, resolvePercent, hideCards, rumours, siegeSteps }
 //   run.laterGrip:    Grip changes still to come at later dawns (an effect with 'days' above 1)
-import { clampGrip } from '../court/grip.js';
+import { changeGripBy } from '../court/grip.js';
+import { sumOfEffects } from '../relics/relics.js';
 import data from '../data/consequences.json';
 import prisonerData from '../data/prisoners.json';
 
@@ -41,14 +42,16 @@ function todayOf (run)
 //   guilty   -> always comes back, 1 or 2 days later
 //   innocent -> comes back only half of the time (innocentRepayChance)
 // `timedOut` is true when the prisoner was sent away at sunset. Returns the entry, or null if it was not kept.
-export function recordSpare (run, prisoner, day, timedOut)
+// `fined` is true when the prisoner paid a FINE: they count as spared for betrayals (a guilty
+// one still comes back to betray), but an innocent one paid their way and never comes back to repay.
+export function recordSpare (run, prisoner, day, timedOut, fined = false)
 {
     if (timedOut && !data.timeoutsJoinLedger)
     {
         return null;
     }
 
-    const comesBack = prisoner.guilty || Math.random() < data.innocentRepayChance;
+    const comesBack = prisoner.guilty || (!fined && Math.random() < data.innocentRepayChance);
 
     const entry = {
         type: prisoner.type,
@@ -56,6 +59,7 @@ export function recordSpare (run, prisoner, day, timedOut)
         guilty: prisoner.guilty,
         daySpared: day,
         timedOut: timedOut,
+        fined: fined,
         returnDay: comesBack ? day + pickOne(data.returnAfterDays) : null, // null = never comes back
         returned: false
     };
@@ -224,7 +228,7 @@ function applyGrip (run, effect)
 // Adds to the run's Grip, kept between 0 and the max in court.json.
 function changeGrip (run, amount)
 {
-    run.grip = clampGrip(run.grip + amount);
+    run.grip = changeGripBy(run, run.grip, amount);
 }
 
 // The Thief: the stake with the most Chips falls. On a tie, the freshest one goes.
@@ -263,18 +267,26 @@ function fillWords (name, number)
 
 // ---------------------------------------------------------------- Reading today's effects
 
-// Tonight's army Resolve after today's news. Changes add together: +20% and -15% make +5%.
+// How much tonight's army Resolve changes, in percent: today's news plus relics such as
+// the Sultan's Nightmare ('armyStrengthPercent'). Changes add together: +20% and -15% make +5%.
+function resolvePercentTonight (run)
+{
+    return todayOf(run).resolvePercent + sumOfEffects(run, 'armyStrengthPercent', 'percent');
+}
+
+// Tonight's army Resolve after today's news and relics.
 // Never lower than 1, so an army always needs at least some score to beat.
 export function tonightsResolve (run, army)
 {
-    const percent = todayOf(run).resolvePercent;
+    const percent = resolvePercentTonight(run);
     return Math.max(1, Math.round(army.resolve * (100 + percent) / 100));
 }
 
-// The army's Resolve as the player sees it: "STRENGTH 80", or "STRENGTH 96 (80 +20%)" when news changed it.
+// The army's Resolve as the player sees it: "STRENGTH 80", or "STRENGTH 96 (80 +20%)" when news
+// or a relic changed it.
 export function resolveLabel (run, army)
 {
-    const percent = todayOf(run).resolvePercent;
+    const percent = resolvePercentTonight(run);
 
     if (percent === 0)
     {
