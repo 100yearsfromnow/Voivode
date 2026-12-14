@@ -6,9 +6,12 @@ const CACHE = 'voivode-__VERSION__';
 const FILES = __FILES__;
 
 // 1. Install: download and store every game file.
+//    cache: 'reload' skips the browser's own short-term copy of each file, so an update
+//    stores the new pictures and icons, not ones the browser fetched minutes ago.
 self.addEventListener('install', (event) =>
 {
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
+    const fresh = FILES.map((file) => new Request(file, { cache: 'reload' }));
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(fresh)));
     self.skipWaiting();
 });
 

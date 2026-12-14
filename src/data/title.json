@@ -1,0 +1,59 @@
+{
+  "_about": "The title screen (TitleScene). Positions are in 360 x 640 game pixels. Times are in milliseconds. A pair like [2, 3] means 'a random whole number from 2 to 3'. Colours are names from palette.json.",
+
+  "_dim": "How dark the throne hall is drawn: 1 = as painted, 0 = black. Only the hall is dimmed; the dusk hill in its window stays bright.",
+  "dim": 0.5,
+
+  "_logo": "The VOIVODE logo (public/assets/title_logo.png, 300 x 131): the y of its top edge. The window's lower part hides behind the eagle, so the stakes stand higher up the hill.",
+  "logo": { "top": 128 },
+
+  "_stakes": "Stakes already standing on the hill in the window: where each one's foot is. 'fresh' stakes are pale bone, the others old brown wood.",
+  "stakes": [
+    { "x": 146, "y": 118, "fresh": false },
+    { "x": 155, "y": 113, "fresh": true },
+    { "x": 166, "y": 109, "fresh": false },
+    { "x": 178, "y": 104, "fresh": true },
+    { "x": 189, "y": 99, "fresh": true },
+    { "x": 201, "y": 95, "fresh": false },
+    { "x": 213, "y": 90, "fresh": true }
+  ],
+  "stakeColors": { "fresh": "bone", "old": "wood" },
+
+  "_drips": "Blood running from the logo's bottom edge, one drip every 'everyMs'. Each is 'width' pixels wide and grows 'length' pixels in 'growMs', its drop falls 'fall' pixels in 'fallMs', then the trail fades away in 'fadeSteps' steps over 'fadeMs'. With GORE: REDUCED, 'dust' specks of dark dust ('dustSize' pixels, in 'dustColors', a little lighter than the court's dust so they show on the dim hall) drift down 'dustFall' pixels instead.",
+  "drips": {
+    "everyMs": [350, 900],
+    "width": [2, 3],
+    "length": [8, 22],
+    "growMs": [1800, 3200],
+    "fall": [40, 90],
+    "fallMs": [500, 800],
+    "fadeMs": 900,
+    "fadeSteps": 3,
+    "dust": [3, 5],
+    "dustSize": [1, 2],
+    "dustColors": ["wood", "earth"],
+    "dustFall": [12, 24],
+    "dustMs": [1400, 2200]
+  },
+
+  "_candles": "The candle flames painted in the hall that the logo does not cover (the two candlesticks either side of the window stand behind it): x of each flame and y of the top of its candle. Each flame is redrawn every 'stepMs' with a height from 'height', and sometimes leans one pixel. Colours: outer, inner, tip.",
+  "candles": {
+    "flames": [
+      { "x": 8, "y": 192 },
+      { "x": 352, "y": 197 }
+    ],
+    "stepMs": [70, 160],
+    "height": [3, 6],
+    "leanChance": 0.25,
+    "colors": { "outer": "fire", "inner": "gold", "tip": "bone" }
+  },
+
+  "_crows": "Now and then a crow flies past the window: the next one comes after 'everyMs', flying at 'speed' pixels a second.",
+  "crows": { "everyMs": [3000, 8000], "speed": [18, 30], "firstAfterMs": 1200 },
+
+  "_tap": "TAP TO BEGIN under the logo: it fades down to 'lowAlpha' and back up, taking 'pulseMs' each way.",
+  "tap": { "y": 300, "text": "TAP TO BEGIN", "color": "bone", "size": 3, "pulseMs": 1100, "lowAlpha": 0.35, "backing": "night", "backingAlpha": 0.6 },
+
+  "_gore": "The GORE: FULL / REDUCED button at the bottom.",
+  "gore": { "y": 596, "size": 2 }
+}

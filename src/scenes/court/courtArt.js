@@ -10,6 +10,18 @@ import { LAYOUT, DEPTH } from './layout.js';
 // Draws the hall, the hill in its window, the desk and the resting hands.
 export function drawCourtArt (scene)
 {
+    drawHallWithWindow(scene);
+
+    // The desk top fills the bottom half. The prisoner stands behind it.
+    addArt(scene, 'desk_top', 0, LAYOUT.stageBottom, DEPTH.desk);
+
+    drawHands(scene);
+}
+
+// Draws the throne hall with the dusk hill showing through its window.
+// Returns the hall picture. The title screen uses this too.
+export function drawHallWithWindow (scene)
+{
     const glass = hallWindow();
 
     // The hill goes behind the hall. The hall's window glass is see-through, so the
@@ -17,12 +29,7 @@ export function drawCourtArt (scene)
     const hill = scene.add.image(glass.x + glass.width / 2, glass.y + glass.height / 2, 'window_hill');
     hill.setDepth(DEPTH.windowHill);
 
-    addArt(scene, 'court_hall', 0, 0, DEPTH.hall);
-
-    // The desk top fills the bottom half. The prisoner stands behind it.
-    addArt(scene, 'desk_top', 0, LAYOUT.stageBottom, DEPTH.desk);
-
-    drawHands(scene);
+    return addArt(scene, 'court_hall', 0, 0, DEPTH.hall);
 }
 
 // Vlad's two hands rest at the bottom edge of the screen, either side of the warrant.

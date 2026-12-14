@@ -43,6 +43,40 @@ export function setCrows (scene, parent, area, count)
 // One crow: both pictures drawn from pixels, flying left or right across the area.
 function addCrow (scene, parent, area)
 {
+    const crow = makeCrow(scene, parent);
+    flyAcross(scene, crow, area, true);
+    return crow;
+}
+
+// One crow that flies past once, from one side of the area to the other, at `speed`
+// pixels a second, and is then removed. The title screen uses it now and then.
+export function flyPast (scene, parent, area, speed)
+{
+    const crow = makeCrow(scene, parent);
+    const goRight = Phaser.Math.Between(0, 1) === 0;
+    const left = area.x - 8;
+    const right = area.x + area.width + 8;
+    const y = Phaser.Math.Between(area.y + 4, area.y + Math.floor(area.height * 0.6));
+
+    crow.setPosition(goRight ? left : right, y);
+
+    scene.tweens.add({
+        targets: crow,
+        x: goRight ? right : left,
+        duration: (right - left) / speed * 1000,
+        ease: 'Linear',
+        onUpdate: () =>
+        {
+            crow.x = Math.round(crow.x);
+            crow.y = y + Math.round(Math.sin(crow.x / 9) * 2);
+        },
+        onComplete: () => removeCrow(crow)
+    });
+}
+
+// Draws a crow (wings up and wings down) in `parent` and starts it flapping.
+function makeCrow (scene, parent)
+{
     const color = toNumber(settings.color);
     const up = drawShape(scene, WINGS_UP, color);
     const down = drawShape(scene, WINGS_DOWN, color).setVisible(false);
@@ -61,7 +95,6 @@ function addCrow (scene, parent, area)
     });
 
     crow.setData('flap', flap);
-    flyAcross(scene, crow, area, true);
     return crow;
 }
 

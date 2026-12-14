@@ -73,6 +73,10 @@
             "width": 95,
             "height": 148
         },
+        "title_logo": {
+            "width": 300,
+            "height": 131
+        },
         "pot_gold": {
             "width": 47,
             "height": 44
