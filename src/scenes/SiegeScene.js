@@ -25,6 +25,7 @@ import { addButton } from '../ui/button.js';
 import { scoreSiege, rotStakes } from '../siege/scoreSiege.js';
 import { ownedRelics, sumOfEffects, pickOffer, ringsAreFull } from '../relics/relics.js';
 import { addRelicBox, RELIC_BOX_HEIGHT } from '../ui/relicBox.js';
+import { showHint } from '../ui/hints.js';
 import palette from '../data/palette.json';
 import comboData from '../data/combos.json';
 import armyData from '../data/armies.json';
@@ -87,6 +88,9 @@ export class SiegeScene extends Phaser.Scene
 
         this.createScoreBoxes();
         this.createBar();
+
+        // Day 1 only: a short hint saying what the siege is about.
+        showHint(this, 'siege');
 
         // Work out the whole siege first, then play it back step by step.
         // Relics Vlad owns can add Chips or Mult, or change how rotting stakes score.
@@ -409,7 +413,7 @@ export class SiegeScene extends Phaser.Scene
         if (this.run.loyalty <= 0)
         {
             // The combos cost too much loyalty: the city is safe, but the boyars rise.
-            this.showEnding('THE BOYARS REVOLT', null, palette.red, this.run.day);
+            this.showEnding('THE NOBLES REVOLT', null, palette.red, this.run.day);
         }
         else if (isLastArmy)
         {
@@ -478,7 +482,7 @@ export class SiegeScene extends Phaser.Scene
     // Shows the offered relics as boxes, one under another.
     showOffer (offer, onDone)
     {
-        this.openRelicPanel('CHOOSE A RELIC');
+        this.openRelicPanel('CHOOSE A RING');
 
         offer.forEach((relic, index) =>
         {
@@ -582,7 +586,7 @@ export class SiegeScene extends Phaser.Scene
         ending.add(this.makeSummaryCard(daysSurvived));
 
         // A fresh run: passing {} means the court starts a new reign from day 1.
-        ending.add(addButton(this, 135, LAYOUT.buttonY, 'RESTART', () => this.scene.start('Court', {})));
+        ending.add(addButton(this, 135, LAYOUT.buttonY, 'RESTART', () => this.scene.start('Story')));
     }
 
     // The summary card: how the reign went, one line per number.

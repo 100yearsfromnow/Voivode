@@ -15,42 +15,42 @@
       "id": "golden_cup",
       "name": "Golden Cup of Targoviste",
       "short": "CUP",
-      "text": "Evidence that contains a tell gets a faint gold border.",
+      "text": "Cards that break a rule get a gold edge.",
       "effect": { "kind": "tellBorder", "color": "gold", "width": 1 }
     },
     {
       "id": "order_of_the_dragon",
       "name": "Order of the Dragon",
       "short": "DRG",
-      "text": "+10 Chips for each Ottoman envoy on the hill.",
+      "text": "+10 Chips for each envoy on the hill.",
       "effect": { "kind": "chipsPerStakeType", "type": "ottoman_envoy", "chips": 10 }
     },
     {
       "id": "crow_feather",
       "name": "Crow Feather",
       "short": "CRW",
-      "text": "Rotting stakes score 100% instead of 50%.",
+      "text": "Old stakes score 100%, not 50%.",
       "effect": { "kind": "rotShare", "share": 1 }
     },
     {
       "id": "sand_of_wallachia",
       "name": "Sand of Wallachia",
       "short": "SND",
-      "text": "+10 seconds on the hourglass.",
+      "text": "+10 seconds for each prisoner.",
       "effect": { "kind": "extraSeconds", "seconds": 10 }
     },
     {
       "id": "executioners_hood",
       "name": "Executioner's Hood",
       "short": "HD",
-      "text": "+1 Mult for each impaling in a row at the end of the day.",
+      "text": "End the day with impalings in a row: +1 Mult each.",
       "effect": { "kind": "multPerImpaleStreak", "mult": 1 }
     },
     {
       "id": "wallachian_banner",
       "name": "Wallachian Banner",
       "short": "BNR",
-      "text": "+1 Loyalty after every siege won.",
+      "text": "+1 Loyalty after each siege you win.",
       "effect": { "kind": "loyaltyAfterWin", "loyalty": 1 }
     }
   ]

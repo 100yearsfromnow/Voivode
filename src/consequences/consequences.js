@@ -256,18 +256,18 @@ export function tonightsResolve (run, army)
     return Math.max(1, Math.round(army.resolve * (100 + percent) / 100));
 }
 
-// The Resolve as a label: "RESOLVE 80", or "RESOLVE 96 (80 +20%)" when news changed it.
+// The army's Resolve as the player sees it: "STRENGTH 80", or "STRENGTH 96 (80 +20%)" when news changed it.
 export function resolveLabel (run, army)
 {
     const percent = todayOf(run).resolvePercent;
 
     if (percent === 0)
     {
-        return `RESOLVE ${army.resolve}`;
+        return `STRENGTH ${army.resolve}`;
     }
 
     const sign = percent > 0 ? '+' : '';
-    return `RESOLVE ${tonightsResolve(run, army)} (${army.resolve} ${sign}${percent}%)`;
+    return `STRENGTH ${tonightsResolve(run, army)} (${army.resolve} ${sign}${percent}%)`;
 }
 
 // How many evidence cards each of today's prisoners loses (the Saxon merchant's betrayal).

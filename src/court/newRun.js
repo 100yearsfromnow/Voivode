@@ -28,6 +28,9 @@ export function newRun ()
         // Other parts of the game can push cards here; the court shows them after the NEWS.
         dawnCards: [],
 
+        // First-day hints already shown this reign (ids from src/data/hints.json).
+        hintsSeen: [],
+
         // Numbers for the summary card at the end of the run.
         stats: {
             impaled: 0,          // prisoners impaled in total

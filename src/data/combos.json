@@ -12,14 +12,14 @@
     {
       "id": "purge",
       "name": "Purge",
-      "description": "3 Boyars impaled in one day",
+      "description": "3 nobles impaled in one day",
       "rule": { "kind": "impaledCount", "type": "boyar", "count": 3 },
       "effect": { "addMult": 3 }
     },
     {
       "id": "message_to_the_sultan",
       "name": "Message to the Sultan",
-      "description": "An Envoy impaled right after a Spy",
+      "description": "An envoy impaled right after a spy",
       "rule": { "kind": "impaledInARow", "types": [ "spy", "ottoman_envoy" ] },
       "effect": { "timesMult": 2 }
     },
@@ -33,7 +33,7 @@
     {
       "id": "clean_streets",
       "name": "Clean Streets",
-      "description": "A Thief and a Beggar impaled the same day",
+      "description": "A thief and a beggar impaled in one day",
       "rule": { "kind": "impaledSameDay", "types": [ "thief", "beggar" ] },
       "effect": { "addMult": 2, "loyalty": -1 }
     },
@@ -54,14 +54,14 @@
     {
       "id": "holy_wrath",
       "name": "Holy Wrath",
-      "description": "A Priest impaled",
+      "description": "A priest impaled",
       "rule": { "kind": "impaledCount", "type": "priest", "count": 1 },
-      "effect": { "timesMult": 3, "loyalty": -3 }
+      "effect": { "timesMult": 3, "loyalty": -1 }
     },
     {
       "id": "forest_of_the_impaled",
       "name": "Forest of the Impaled",
-      "description": "10 or more stakes standing at the siege",
+      "description": "10 or more stakes on the hill",
       "rule": { "kind": "stakesStanding", "count": 10 },
       "effect": { "timesMult": 2 }
     }
