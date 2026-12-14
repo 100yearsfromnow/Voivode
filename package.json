@@ -1,12 +1,12 @@
 {
   "name": "voivode",
   "version": "0.1.0",
-  "description": "Voivode: a portrait pixel-art roguelike about Vlad III.",
+  "description": "Voivode: a fast, bloody swipe-to-impale game about Vlad III turning into Dracula.",
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
-    "check": "node scripts/checkEvidence.js",
+    "check": "node scripts/checkData.js",
     "art": "node scripts/buildArt.js",
     "sim": "node scripts/sim.js"
   },

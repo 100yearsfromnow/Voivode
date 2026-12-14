@@ -77,14 +77,14 @@
             "shrink": 7,
             "rows": [
                 [
-                    "pot_red",
-                    "pot_black",
-                    "pot_grey"
+                    null,
+                    null,
+                    null
                 ],
                 [
-                    "seal_stamp",
-                    "paper",
-                    "rulebook",
+                    null,
+                    null,
+                    null,
                     "cup"
                 ]
             ],
@@ -93,7 +93,8 @@
                 "paper": 4,
                 "rulebook": 7,
                 "cup": 6
-            }
+            },
+            "about": "Only the chalice ('cup') is used now; null = a drawing on the sheet that the game doesn't use."
         },
         {
             "source": "hands_bare.png",
@@ -109,6 +110,23 @@
                     "hand_hold",
                     "hand_press",
                     "hand_letter"
+                ]
+            ]
+        },
+        {
+            "source": "hands_vampire.png",
+            "about": "Vlad's hands transformed (stage 3 CLAWS and after): deathly pale, purple veins, long black claws. The same 6 poses in the same order as hands_bare.png, so they swap in place.",
+            "shrink": 3,
+            "rows": [
+                [
+                    "vamp_left",
+                    "vamp_right",
+                    "vamp_reach"
+                ],
+                [
+                    "vamp_hold",
+                    "vamp_press",
+                    "vamp_letter"
                 ]
             ]
         },
@@ -130,27 +148,25 @@
             "shrink": 8,
             "rows": [
                 [
-                    "obj_letter",
-                    "obj_scroll",
+                    null,
+                    null,
                     "obj_purse"
                 ],
                 [
                     "obj_coin",
-                    "obj_ring",
-                    "obj_map"
+                    null,
+                    null
                 ],
                 [
-                    "obj_rosary",
-                    "obj_coins",
-                    "obj_stakes"
+                    null,
+                    null,
+                    null
                 ]
             ],
             "shrinkFor": {
-                "obj_scroll": 9,
-                "obj_map": 9,
-                "obj_stakes": 9,
-                "obj_coin": 7
-            }
+                "obj_coin": 20
+            },
+            "about": "The briber's bag of gold and the coin that lands on the desk; null = not used."
         },
         {
             "source": "hourglass_book.png",
@@ -158,32 +174,11 @@
             "rows": [
                 [
                     "hourglass",
-                    "rulebook_open"
+                    null
                 ]
             ],
-            "shrinkFor": {
-                "rulebook_open": 15
-            },
             "trimTopFor": {
                 "hourglass": 118
-            }
-        },
-        {
-            "source": "clue_objects.png",
-            "shrink": 10,
-            "rows": [
-                [
-                    "clue_sultan_coin",
-                    "clue_dragon"
-                ],
-                [
-                    "clue_pass",
-                    "clue_toll_tag"
-                ]
-            ],
-            "shrinkFor": {
-                "clue_pass": 12,
-                "clue_toll_tag": 11
             }
         },
         {
@@ -327,18 +322,6 @@
             "dropEdgeBits": true
         },
         {
-            "source": "seal_angles.png",
-            "about": "Vlad's seal: lying in a pot, upright, tilted as it lands.",
-            "shrink": 15,
-            "rows": [
-                [
-                    "seal_lying",
-                    "seal_upright",
-                    "seal_tilted"
-                ]
-            ]
-        },
-        {
             "source": "rings_sheet.png",
             "about": "The 16 rings, big, for the rings card (tap a hand).",
             "shrink": 5,
@@ -450,23 +433,60 @@
                 5,
                 2
             ]
-        }
-    ],
-    "recolours": [
+        },
         {
-            "about": "The FINE pot: the grey jail pot with its wax painted gold. greyTo = palette colours from dark to light.",
-            "from": "pot_grey",
-            "name": "pot_gold",
-            "greyTo": [
-                "earth",
-                "brass",
-                "gold",
-                "bone"
+            "source": "bats.png",
+            "about": "A bat with red eyes: wings up, wings level, wings down, hanging upside down. Small, for the hall and the title.",
+            "shrink": 16,
+            "rows": [
+                [
+                    "bat_fly_1",
+                    "bat_fly_2",
+                    "bat_fly_3",
+                    "bat_hang"
+                ]
+            ]
+        },
+        {
+            "source": "bats.png",
+            "about": "The same bat, bigger, circling the head on the stake at the end.",
+            "shrink": 9,
+            "rows": [
+                [
+                    "bat_big_fly_1",
+                    "bat_big_fly_2",
+                    "bat_big_fly_3",
+                    "bat_big_hang"
+                ]
+            ]
+        },
+        {
+            "source": "soldiers_march.png",
+            "about": "The marching soldiers again, half size, for the army far off on the hill in the hall window.",
+            "shrink": 24,
+            "rows": [
+                [
+                    "far_raider_a",
+                    "far_horseman_a",
+                    "far_janissary_a",
+                    "far_saxon_a",
+                    "far_rebel_a"
+                ],
+                [
+                    "far_raider_b",
+                    "far_horseman_b",
+                    "far_janissary_b",
+                    "far_saxon_b",
+                    "far_rebel_b"
+                ]
             ],
-            "maxSaturation": 0.4,
-            "keepDarkerThan": 40
+            "grid": [
+                5,
+                2
+            ]
         }
     ],
+    "recolours": [],
     "cutouts": [
         {
             "about": "The title logo. logo.png already has a see-through background (no magenta). Pixels less solid than solidAlpha (0..255) are dropped, which removes the soft glow around it.",
@@ -531,144 +551,6 @@
                 "iron",
                 "earth",
                 "dusk"
-            ]
-        },
-        {
-            "about": "A letter sealed in green wax: the red wax repainted.",
-            "from": "obj_letter",
-            "name": "obj_letter_green",
-            "area": [
-                0.3,
-                0.21,
-                0.44,
-                0.55
-            ],
-            "oval": true,
-            "hue": [
-                340,
-                20
-            ],
-            "minSaturation": 0.35,
-            "ramp": [
-                "night",
-                "moss",
-                "bone"
-            ]
-        },
-        {
-            "about": "A letter sealed in black wax.",
-            "from": "obj_letter",
-            "name": "obj_letter_black",
-            "area": [
-                0.3,
-                0.21,
-                0.44,
-                0.55
-            ],
-            "oval": true,
-            "hue": [
-                340,
-                20
-            ],
-            "minSaturation": 0.35,
-            "ramp": [
-                "night",
-                "iron",
-                "dusk"
-            ]
-        },
-        {
-            "about": "A ring with another family's crest: the red stone painted blue.",
-            "from": "obj_ring",
-            "name": "obj_ring_other",
-            "hue": [
-                340,
-                15
-            ],
-            "minSaturation": 0.5,
-            "ramp": [
-                "night",
-                "sky",
-                "dusk"
-            ],
-            "area": [
-                0.2,
-                0.0,
-                0.6,
-                0.62
-            ]
-        },
-        {
-            "about": "A copper coin: the gold coin in copper colours.",
-            "from": "obj_coin",
-            "name": "obj_coin_copper",
-            "hue": [
-                15,
-                60
-            ],
-            "minSaturation": 0.3,
-            "ramp": [
-                "night",
-                "earth",
-                "wood",
-                "fire"
-            ]
-        },
-        {
-            "about": "A silver cross: the rosary's gold cross in silver.",
-            "from": "obj_rosary",
-            "name": "obj_rosary_silver",
-            "hue": [
-                28,
-                60
-            ],
-            "minSaturation": 0.3,
-            "ramp": [
-                "iron",
-                "dusk",
-                "bone"
-            ]
-        },
-        {
-            "about": "A Brasov toll tag with its mark cut off: the gold gate stamp painted over in plain red wax.",
-            "from": "clue_toll_tag",
-            "name": "clue_toll_tag_blank",
-            "area": [
-                0.05,
-                0.35,
-                0.6,
-                0.45
-            ],
-            "hue": [
-                15,
-                60
-            ],
-            "minSaturation": 0.3,
-            "ramp": [
-                "blood",
-                "red"
-            ]
-        },
-        {
-            "about": "A travel pass that nobody signed: the wax seal taken off (painted as paper).",
-            "from": "clue_pass",
-            "name": "clue_pass_unsigned",
-            "area": [
-                0.6,
-                0.33,
-                0.29,
-                0.44
-            ],
-            "oval": true,
-            "hue": [
-                340,
-                20
-            ],
-            "minSaturation": 0.35,
-            "ramp": [
-                "wood",
-                "brass",
-                "gold"
             ]
         },
         {
@@ -742,26 +624,114 @@
                 "iron",
                 "dusk"
             ]
-        }
-    ],
-    "pastes": [
+        },
         {
-            "about": "The real travel pass, signed by Vlad: the forged pass (Turkish crescent seal) with the wax seal from the letter pasted over its seal.",
-            "onto": "clue_pass",
-            "from": "obj_letter",
-            "name": "clue_pass_real",
-            "fromArea": [
-                0.32,
-                0.22,
-                0.42,
-                0.52
+            "about": "The far rebels' banner painted black too.",
+            "from": "far_rebel_a",
+            "name": "far_rebel_a",
+            "area": [
+                0,
+                0,
+                1,
+                0.32
             ],
-            "at": [
-                0.737,
-                0.53
+            "hue": [
+                330,
+                20
+            ],
+            "minSaturation": 0.35,
+            "ramp": [
+                "night",
+                "iron",
+                "dusk"
+            ]
+        },
+        {
+            "about": "The far rebels' banner painted black too.",
+            "from": "far_rebel_b",
+            "name": "far_rebel_b",
+            "area": [
+                0,
+                0,
+                1,
+                0.32
+            ],
+            "hue": [
+                330,
+                20
+            ],
+            "minSaturation": 0.35,
+            "ramp": [
+                "night",
+                "iron",
+                "dusk"
+            ]
+        },
+        {
+            "about": "Stage 2 (PALE): Vlad's own hand turned deathly white (the skin repainted, the sleeve kept).",
+            "from": "hand_left",
+            "name": "pale_left",
+            "area": [
+                0,
+                0,
+                1,
+                0.62
+            ],
+            "hue": [
+                5,
+                36
+            ],
+            "minSaturation": 0.3,
+            "ramp": [
+                "night",
+                "dusk",
+                "bone"
+            ]
+        },
+        {
+            "about": "Stage 2 (PALE): Vlad's own hand turned deathly white (the skin repainted, the sleeve kept).",
+            "from": "hand_right",
+            "name": "pale_right",
+            "area": [
+                0,
+                0,
+                1,
+                0.62
+            ],
+            "hue": [
+                5,
+                36
+            ],
+            "minSaturation": 0.3,
+            "ramp": [
+                "night",
+                "dusk",
+                "bone"
+            ]
+        },
+        {
+            "about": "Stage 2 (PALE): Vlad's own hand turned deathly white (the skin repainted, the sleeve kept).",
+            "from": "hand_reach",
+            "name": "pale_reach",
+            "area": [
+                0,
+                0,
+                1,
+                0.62
+            ],
+            "hue": [
+                5,
+                36
+            ],
+            "minSaturation": 0.3,
+            "ramp": [
+                "night",
+                "dusk",
+                "bone"
             ]
         }
     ],
+    "pastes": [],
     "runnerSheets": [
         {
             "source": "soldiers_flee.png",

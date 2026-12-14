@@ -638,7 +638,8 @@ function makeSheet (entry)
 
     const named = entry.grid ? cutGrid(sheet, entry) : nameDrawings(findDrawings(sheet), entry.rows, entry.source);
 
-    return named.map(({ name, box }) =>
+    // A name of null in the recipe: a drawing on the sheet that the game doesn't use.
+    return named.filter(({ name }) => name !== null).map(({ name, box }) =>
     {
         const shrink = (entry.shrinkFor && entry.shrinkFor[name]) || entry.shrink;
 

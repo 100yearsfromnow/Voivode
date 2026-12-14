@@ -166,22 +166,3 @@ export function splat (scene, x, y, pixels, parent)
         if (parent) { parent.add(pixel); }
     }
 }
-
-// ---------------------------------------------------------------- Hill strip
-
-// The small red drip under a new stake mark on the hill strip.
-// In REDUCED gore it is a tiny puff of dust instead.
-//   (x, y): the bottom of the stake mark
-export function hillDrip (scene, x, y, parent)
-{
-    const settings = effects.hillDrip;
-
-    if (showBlood())
-    {
-        drip(scene, x, y, pick(settings.length), settings.ms, parent);
-    }
-    else
-    {
-        spray(scene, x, y, { count: 3, distance: [3, 5], ms: settings.ms, pixelSize: 1 }, { parent });
-    }
-}

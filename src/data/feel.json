@@ -1,0 +1,54 @@
+{
+  "_about": "Everything that makes an impaling feel good. Times are in milliseconds unless the name says seconds. Shake intensity is a share of the screen (0.02 = 2%).",
+
+  "_swipe": "A swipe counts the moment the finger has moved 'distance' pixels (game pixels) mostly up, or mostly to the side. It does not wait for the finger to lift.",
+  "swipe": { "distance": 12 },
+
+  "_impale": "The stake bursts up from below in 'stakeMs' (the ruby ring makes it quicker), the prisoner jolts up 'jolt' pixels, everything freezes for 'freezeMs' at the moment of impact, the screen shakes, blood bursts ('burst'), he hangs there for 'hangMs', then he and the stake sink away in 'sinkMs' and the place is free again. 'crows' crows burst off the window hill (and 'bats' bats from stage 4).",
+  "impale": {
+    "stakeMs": 110,
+    "jolt": 10,
+    "freezeMs": 60,
+    "shakeMs": 220,
+    "shake": 0.022,
+    "hangMs": 420,
+    "sinkMs": 260,
+    "stakeColor": "bone",
+    "stakeShade": "wood",
+    "burst": { "count": 46, "distance": [14, 64], "ms": [220, 460], "pixelSize": [2, 4] },
+    "frenzyBurst": { "count": 80, "distance": [20, 100], "ms": [260, 560], "pixelSize": [2, 5] },
+    "drips": [2, 4],
+    "crows": 3,
+    "bats": 2
+  },
+
+  "_clang": "The armoured soldier's first swipe: sparks, a small shake, he rocks back.",
+  "clang": { "shakeMs": 90, "shake": 0.008, "sparks": 10 },
+
+  "_multi": "2 or more impalings within 'withinMs': slow motion at 'slow' for 'slowMs', and a DOUBLE / TRIPLE banner.",
+  "multi": { "withinMs": 1000, "slow": 0.3, "slowMs": 450, "words": { "2": "DOUBLE!", "3": "TRIPLE!", "4": "QUADRUPLE!" }, "moreWords": "MASSACRE!" },
+
+  "_streaks": "Impalings in a row without a mistake (a mistake: an escape, impaling your messenger, sending away someone who should die). At each 'at', its banner slams on with a heavier shake.",
+  "streaks": [
+    { "at": 5, "words": "BLOODBATH", "shake": 0.03 },
+    { "at": 10, "words": "FOREST OF THE DAMNED", "shake": 0.045 },
+    { "at": 20, "words": "THE SULTAN WEEPS", "shake": 0.055 },
+    { "at": 30, "words": "DRACULA!", "shake": 0.06 }
+  ],
+
+  "_banner": "Big pixel words slamming onto the hall: they start 'startExtraSize' sizes too big and step down one size every 'slamStepMs', then hold for 'holdMs'. 'maxSize' is the biggest letter size; long words get a smaller one.",
+  "banner": { "maxSize": 6, "startExtraSize": 3, "slamStepMs": 40, "holdMs": 650, "y": 130, "color": "red", "shadow": "night" },
+
+  "_danger": "An assassin lunging: the screen edges flash red ('level' red pixels out of 16, 'width' wide). The last 'lastSeconds' of a day (days.json): the hourglass glows and a heartbeat pulse runs round the edges, one beat every 'beatMs'.",
+  "danger": { "width": 16, "level": 8, "flashMs": 140 },
+  "heartbeat": { "beatMs": 700, "width": 10, "levels": [6, 2, 5, 0], "stepMs": 90 },
+
+  "_blood": "Blood that builds up through the day on the floor of the hall, the desk and Vlad's sleeves; cleaned at dawn. Each impaling adds 'floorSplats' splats on the floor (y range 'floorY'), 'deskSplats' on the desk top and front, and 'sleeveSplats' on each sleeve, up to 'most' splats in all.",
+  "blood": { "floorSplats": [2, 4], "floorY": [262, 298], "deskSplats": [2, 4], "deskY": [304, 520], "sleeveSplats": [1, 2], "splatPixels": [4, 10], "most": 700 },
+
+  "_messenger": "Impaling Vlad's own messenger: the screen cracks like glass for 'crackMs'.",
+  "messenger": { "crackMs": 900, "lines": 9 },
+
+  "_coin": "An honest briber's gold: a coin flies from his bag to the desk and lands on the pile, in 'flyMs'.",
+  "coin": { "flyMs": 380 }
+}

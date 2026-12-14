@@ -1,0 +1,230 @@
+// One prisoner's rules: what he does by himself as time passes, and what a swipe does to
+// him. No drawing here: the court scene draws him from these fields, and `npm run sim`
+// uses the same rules.
+//
+// A prisoner is a plain object:
+//   kind      'kneeler', 'runner', 'assassin', 'armoured', 'noble', 'messenger' or 'briber'
+//   typeId    which painted character he is (cast.json "types")
+//   x         where his middle is now (screen pixels); homeX is where he kneels
+//   state     'arriving'  being dragged in from the side
+//             'kneeling'  in front of the desk
+//             'bolting'   a runner running off the side
+//             'drawing'   an assassin pulling his dagger
+//             'glint'     a disguised briber's dagger glinting, just before he lunges
+//             'lunging'   an assassin coming at Vlad; `lunge` goes from 0 to 1 (the desk)
+//             'impaled'   on the stake, until the place clears
+//             'leaving'   walking off (sent away, or left alone)
+//             'gone'      the place is free
+//   t         seconds in this state; `wait` is when the next change comes
+import cast from '../data/cast.json';
+import dracula from '../data/dracula.json';
+import feel from '../data/feel.json';
+import { inRange, chance, pickOne } from './random.js';
+import { hasRing, ringAmount } from './run.js';
+
+let lastId = 0;
+
+// How long the stake, the hanging and the sinking take, in seconds (feel.json "impale").
+// The ruby ring makes the stake rise faster.
+export function impaleSeconds (run)
+{
+    const f = feel.impale;
+
+    return (f.stakeMs * ringAmount(run, 'stakeSpeed', 1) + f.hangMs + f.sinkMs) / 1000;
+}
+
+// Which painted character a prisoner of this kind is.
+function typeForKind (kind)
+{
+    if (kind === 'noble') return pickOne(cast.nobleTypes);
+    if (kind === 'armoured') return 'pretenders_man';
+    if (kind === 'messenger') return pickOne(cast.messengerTypes);
+    if (kind === 'briber') return pickOne(cast.briberTypes);
+
+    return pickOne(cast.commonTypes);
+}
+
+// A new prisoner of `kind`, dragged in towards `homeX` from `fromSide` (-1 left, 1 right).
+export function makePrisoner (kind, homeX, fromSide, run)
+{
+    const settings = cast.kinds[kind];
+    const typeId = typeForKind(kind);
+    const prisoner = {
+        id: ++lastId,
+        kind,
+        typeId,
+        noble: Boolean(cast.types[typeId].noble),
+        homeX,
+        x: homeX + fromSide * 240,
+        fromSide,
+        state: 'arriving',
+        t: 0,
+        wait: cast.arriveSeconds,
+        hitsLeft: 1,
+        disguised: false,
+        lunge: 0,
+        runDir: 0
+    };
+
+    if (kind === 'armoured')
+    {
+        prisoner.hitsLeft = hasRing(run, 'oneHitSoldiers') ? 1 : settings.hits;
+    }
+
+    if (kind === 'briber')
+    {
+        prisoner.disguised = !hasRing(run, 'honestBribers') && chance(settings.disguisedChance);
+    }
+
+    return prisoner;
+}
+
+// True while a swipe can still reach him.
+export function isAlive (prisoner)
+{
+    return [ 'arriving', 'kneeling', 'bolting', 'drawing', 'glint', 'lunging' ].includes(prisoner.state);
+}
+
+// True while he is a danger that must die: everyone but Vlad's messenger and an honest briber.
+export function shouldDie (prisoner)
+{
+    return prisoner.kind !== 'messenger' && !(prisoner.kind === 'briber' && !prisoner.disguised);
+}
+
+// Changes his state and starts its clock. `wait` = seconds until the next change.
+export function setState (prisoner, state, wait = Infinity)
+{
+    prisoner.state = state;
+    prisoner.t = 0;
+    prisoner.wait = wait;
+}
+
+// What he does by himself over `dt` seconds of game time. Returns a list of what
+// happened, as event names: 'kneel', 'bolt', 'escape', 'draw', 'glint', 'lunge', 'strike',
+// 'leave' (an honest briber or a messenger leaving by himself) and 'gone'.
+export function stepPrisoner (prisoner, dt, day)
+{
+    prisoner.t += dt;
+
+    switch (prisoner.state)
+    {
+        case 'arriving': return stepArriving(prisoner);
+        case 'kneeling': return stepKneeling(prisoner);
+        case 'bolting': return stepBolting(prisoner, dt, day);
+        case 'drawing': return prisoner.t >= prisoner.wait ? startLunge(prisoner) : [];
+        case 'glint': return prisoner.t >= prisoner.wait ? startLunge(prisoner) : [];
+        case 'lunging': return stepLunging(prisoner, dt, day);
+        case 'impaled':
+        case 'leaving':
+            if (prisoner.t >= prisoner.wait)
+            {
+                setState(prisoner, 'gone');
+                return [ 'gone' ];
+            }
+            return [];
+        default: return [];
+    }
+}
+
+// Being dragged in: he slides from the side to his place, then kneels and his own
+// clock starts (when a runner bolts, an assassin draws, a briber reveals or leaves).
+function stepArriving (prisoner)
+{
+    const share = Math.min(1, prisoner.t / prisoner.wait);
+    prisoner.x = prisoner.homeX + prisoner.fromSide * 240 * (1 - share) ** 2;
+
+    if (share < 1)
+    {
+        return [];
+    }
+
+    prisoner.x = prisoner.homeX;
+    const settings = cast.kinds[prisoner.kind];
+    const waits = {
+        runner: () => inRange(settings.boltAfter),
+        assassin: () => inRange(settings.drawAfter),
+        messenger: () => settings.leaveAfter,
+        briber: () => (prisoner.disguised ? inRange(settings.revealAfter) : settings.leaveAfter)
+    };
+
+    setState(prisoner, 'kneeling', waits[prisoner.kind] ? waits[prisoner.kind]() : Infinity);
+    return [ 'kneel' ];
+}
+
+// Kneeling until his clock runs out, then: a runner bolts, an assassin draws his dagger,
+// a disguised briber's dagger glints, a messenger or honest briber leaves.
+function stepKneeling (prisoner)
+{
+    if (prisoner.t < prisoner.wait)
+    {
+        return [];
+    }
+
+    switch (prisoner.kind)
+    {
+        case 'runner':
+            prisoner.runDir = prisoner.homeX < 180 ? -1 : prisoner.homeX > 180 ? 1 : pickOne([ -1, 1 ]);
+            setState(prisoner, 'bolting');
+            return [ 'bolt' ];
+        case 'assassin':
+            setState(prisoner, 'drawing', cast.kinds.assassin.drawSeconds);
+            return [ 'draw' ];
+        case 'briber':
+            return prisoner.disguised ? reveal(prisoner) : leave(prisoner);
+        case 'messenger':
+            return leave(prisoner);
+        default:
+            return [];
+    }
+}
+
+// A disguised briber shows his dagger: it glints, then he lunges.
+export function reveal (prisoner)
+{
+    setState(prisoner, 'glint', cast.kinds.briber.glintSeconds);
+    return [ 'glint' ];
+}
+
+// He walks off by himself (or is sent away). The place is free once he is out of view.
+export function leave (prisoner)
+{
+    setState(prisoner, 'leaving', 0.5);
+    return [ 'leave' ];
+}
+
+// A runner runs off his side of the screen. Out of view = escaped.
+function stepBolting (prisoner, dt, day)
+{
+    const r = cast.kinds.runner;
+    prisoner.x += prisoner.runDir * (r.speed + r.speedPerDay * (day.run.day - 1)) * dt;
+
+    if (prisoner.x < -60 || prisoner.x > 420)
+    {
+        setState(prisoner, 'gone');
+        return [ 'escape', 'gone' ];
+    }
+
+    return [];
+}
+
+function startLunge (prisoner)
+{
+    setState(prisoner, 'lunging');
+    return [ 'lunge' ];
+}
+
+// An assassin comes at Vlad: `lunge` grows from 0 to 1 over lungeSeconds (slower from
+// stage 4, SHADOW). At 1 he reaches the desk and strikes.
+function stepLunging (prisoner, dt, day)
+{
+    let seconds = cast.kinds.assassin.lungeSeconds;
+
+    if (day.run.stage >= 4)
+    {
+        seconds *= dracula.stages.lungeTimes;
+    }
+
+    prisoner.lunge = Math.min(1, prisoner.lunge + dt / seconds);
+
+    return prisoner.lunge >= 1 ? [ 'strike' ] : [];
+}

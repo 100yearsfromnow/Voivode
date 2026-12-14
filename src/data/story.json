@@ -1,10 +1,7 @@
 {
-  "_about": "The story cards shown at the start of every new reign, one at a time. Tap to go on; SKIP jumps straight to the court. Keep each card short and plain.",
+  "_about": "The story cards before every new run, one at a time. Tap to go on (or skip). Keep them very short.",
   "cards": [
-    "Wallachia, 1462. You are Vlad, the prince.",
-    "The Sultan's army is marching on your land.",
-    "Each day, prisoners are brought to you. Spare them, jail them, or put them on a stake.",
-    "Stakes on the hill scare the armies away. Mercy only makes you look weak.",
-    "Your GRIP is your hold on power. Lose it all, and the nobles overthrow you."
+    "1462. You are Vlad.",
+    "Feed on fear. Become Dracula."
   ]
 }

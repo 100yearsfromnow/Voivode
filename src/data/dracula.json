@@ -1,0 +1,63 @@
+{
+  "_about": "Bloodlust and Vlad's descent into Dracula. The CHALICE is the one meter: 0 = empty, 1 = full. Each impaling pours 'pour' into it (a noble 'noblePour'), times (1 + 'streakPour' x the streak of impalings without a mistake, counting at most 'streakCap'), divided by how big the chalice is at Vlad's stage ('size'). It drains 'drain' each second, but not while full. The run starts with it at 'start'. Empty: Vlad withers (the colours fade over 'witherFadeSeconds', the army marches faster) until he impales again. Full: it glows; tap it to drink.",
+  "chalice": {
+    "start": 0.35,
+    "pour": 1,
+    "noblePour": 2,
+    "streakPour": 0.1,
+    "streakCap": 15,
+    "size": {
+      "1": 12,
+      "2": 150,
+      "3": 220,
+      "4": 600,
+      "5": 800
+    },
+    "drain": 0.35,
+    "witherFadeSeconds": 1.2,
+    "witherAfterSeconds": 2
+  },
+  "_frenzy": "Drinking starts a DRACULA FRENZY for 'seconds' (at stage 5, 'draculaSeconds'): the screen turns blood red, time runs at 'speed', and any swipe up impales every prisoner on screen at once. Prisoners are dragged in 'gapTimes' times as often, and one more can kneel at once (at most 3).",
+  "frenzy": {
+    "seconds": 5,
+    "draculaSeconds": 8,
+    "speed": 0.6,
+    "gapTimes": 0.3,
+    "redLevel": 5
+  },
+  "_stages": "Each drink moves Vlad one stage on, for the rest of the run. 1 PRINCE: his own hands. 2 PALE: hands tinted deathly white, swipes hit a wider area ('hitWidth' pixels either side of a prisoner, instead of 'hitWidth' of stage 1). 3 CLAWS: the vampire hands, and each impaling slows time to 'impaleSlow' for 'impaleSlowSeconds'. 4 SHADOW: bats in the hall, blue candle flames, red eyes in the window, assassins lunge 'lungeTimes' times slower. 5 DRACULA: a blood moon, many bats, the army creeps 'armyCreepTimes' as fast and trembles, frenzies last longer.",
+  "stages": {
+    "names": [
+      "PRINCE",
+      "PALE",
+      "CLAWS",
+      "SHADOW",
+      "DRACULA"
+    ],
+    "hitWidth": {
+      "1": 62,
+      "2": 92
+    },
+    "paleTint": "#E8D9B5",
+    "impaleSlow": 0.35,
+    "impaleSlowSeconds": 0.25,
+    "lungeTimes": 1.35,
+    "armyCreepTimes": 0.8,
+    "bats": {
+      "4": {
+        "hanging": 4,
+        "flyEvery": [
+          3,
+          6
+        ]
+      },
+      "5": {
+        "hanging": 9,
+        "flyEvery": [
+          0.8,
+          2
+        ]
+      }
+    }
+  }
+}

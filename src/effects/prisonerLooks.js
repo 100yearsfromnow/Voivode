@@ -1,4 +1,4 @@
-// Makes the pictures for one prisoner's look (src/court/prisonerLook.js): a copy of each of
+// Makes the pictures for one prisoner's look (src/effects/prisonerLook.js): a copy of each of
 // their type's pictures with the clothes, hair and skin repainted, and a bruise, dirt or a
 // bandage drawn on. Every new colour is snapped to the art palette (artPalette.json), so
 // the art keeps the game's colours, and pixels stay fully solid or fully see-through.
@@ -281,7 +281,7 @@ export function makeLookTextures (scene, typeId, art, look)
                 canvas.context.drawImage(source, 0, 0);
 
                 const image = canvas.context.getImageData(0, 0, source.width, source.height);
-                repaint(image, typeId, look, pose === 'waiting' || pose === 'fear');
+                repaint(image, typeId, look, pose === 'kneel' || pose === 'fear');
                 canvas.context.putImageData(image, 0, 0);
                 canvas.refresh();
                 keys.push(key);

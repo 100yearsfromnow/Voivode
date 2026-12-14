@@ -1,149 +1,156 @@
 {
-  "_about": "Timings (milliseconds), counts and colours for the impaling effects. Change the numbers here to tune them; no code changes needed. A pair like [2, 3] means 'a random whole number from 2 to 3'.",
-
+  "_about": "Small shared effects: blood colours, candle flames, crows, bats, rings sliding on, and soldiers running away.",
   "colors": {
     "_about": "FULL gore uses 'blood'. REDUCED gore uses 'dust' instead, everywhere blood would appear.",
-    "blood": ["#C0281E", "#8C1C1C"],
-    "dust": ["#3B2418", "#1A1A1F"]
+    "blood": [
+      "#C0281E",
+      "#8C1C1C"
+    ],
+    "dust": [
+      "#3B2418",
+      "#1A1A1F"
+    ]
   },
-
-  "chalice": {
-    "_about": "The chalice on the desk fills with blood as the BLOODLUST streak grows. It is full at 'fullAt' impalings in a row; from 'overflowAt' blood runs down its sides (runs = how far each run is from the cup's middle, in pixels), 'runPerStreak' pixels longer per impaling, at most 'mostRun'. mouthHeight = how tall the oval of the cup's mouth is, from its middle.",
-    "fullAt": 5,
-    "overflowAt": 8,
-    "runs": [-15, -6, 9],
-    "runPerStreak": 6,
-    "mostRun": 30,
-    "mouthHeight": 2
-  },
-
   "hourglassFlame": {
     "_about": "The flickering candle flame on top of the hourglass (the day clock). height = [min, max] pixels; a new height every stepMs; leanChance = how often the tip leans a pixel. Colours are names from palette.json.",
-    "stepMs": [70, 160],
-    "height": [4, 7],
+    "stepMs": [
+      70,
+      160
+    ],
+    "height": [
+      4,
+      7
+    ],
     "leanChance": 0.25,
-    "colors": { "outer": "fire", "inner": "gold", "tip": "bone" }
-  },
-
-  "stamp": {
-    "_about": "What happens when the black seal's wax lands on the prisoner: blood sprays out from the wax mark.",
-    "sprayCount": 30,
-    "sprayDistance": [13, 53],
-    "sprayMs": [220, 420],
-    "pixelSize": [3, 4],
-    "drips": [2, 3],
-    "dripLength": [11, 29],
-    "dripMs": [500, 900]
-  },
-
-  "_seal": "The seal landing on the prisoner: it shows tilted for tiltMs, then the hand presses it down for pressMs.",
-  "seal": { "tiltMs": 90, "pressMs": 260 },
-
-  "_ring": "A new ring sliding onto Vlad's finger: it starts slideFrom pixels higher, slides for slideMs (after firstDelayMs; several new rings go one after another), then glints 'glints' times (glintMs each way).",
-  "ring": { "firstDelayMs": 600, "slideFrom": 20, "slideMs": 500, "glintMs": 120, "glints": 3 },
-
-  "verdicts": {
-    "_about": "The short animations on the prisoner after each verdict (about 0.8 seconds each), and the next prisoner walking in. All times are in milliseconds. The day clock keeps moving while they play, so slow animations cost daylight.",
-    "walk": { "inMs": 450, "stepMs": 90 },
-    "_fear": "While a seal is held over the prisoner he trembles: a 1-pixel shake every shakeMs (types without fear pictures).",
-    "fear": { "shakeMs": 45 },
-    "spare": { "turnMs": 150, "walkMs": 650 },
-    "impale": {
-      "shakeMs": 200,
-      "shakeIntensity": 0.015,
-      "stakeColor": "#E8D9B5",
-      "stakeMs": 150,
-      "jerkDelayMs": 70,
-      "jerk": 8,
-      "tipAboveHead": 7,
-      "burstCount": 40,
-      "burstDistance": [11, 53],
-      "burstPixelSize": [3, 4],
-      "burstMs": [200, 400],
-      "holdMs": 250,
-      "slideMs": 400
-    },
-    "jail": {
-      "barColor": "#1A1A1F",
-      "dropMs": 180,
-      "shakeMs": 120,
-      "shakeIntensity": 0.008,
-      "slumpMs": 200,
-      "holdMs": 300,
-      "slideMs": 320
+    "colors": {
+      "outer": "fire",
+      "inner": "gold",
+      "tip": "bone"
     }
   },
-
-  "buildUp": {
-    "_about": "Blood splats that pile up on the desk during the day, and the colour of the red light over the court (how red it gets is under 'bloodlust'). Both reset at dawn (the next court day).",
-    "deskArea": { "x": 0, "y": 303, "width": 360, "height": 88 },
-    "extraSplatsPerImpaling": [3, 5],
-    "splatPixels": [5, 12],
-    "redTint": "#8C1C1C"
+  "_hallCandles": "The candle flames painted in the hall (x of each flame, y of the top of its candle). They flicker, and burn blue from stage 4 (SHADOW).",
+  "hallCandles": {
+    "spots": [
+      {
+        "x": 0,
+        "y": 197
+      },
+      {
+        "x": 8,
+        "y": 194
+      },
+      {
+        "x": 352,
+        "y": 197
+      },
+      {
+        "x": 69,
+        "y": 202
+      },
+      {
+        "x": 295,
+        "y": 202
+      },
+      {
+        "x": 85,
+        "y": 202
+      },
+      {
+        "x": 278,
+        "y": 202
+      },
+      {
+        "x": 77,
+        "y": 198
+      },
+      {
+        "x": 286,
+        "y": 198
+      }
+    ],
+    "flame": {
+      "stepMs": [
+        70,
+        160
+      ],
+      "height": [
+        4,
+        7
+      ],
+      "leanChance": 0.25,
+      "colors": {
+        "outer": "fire",
+        "inner": "gold",
+        "tip": "bone"
+      }
+    },
+    "blueFlame": {
+      "stepMs": [
+        70,
+        160
+      ],
+      "height": [
+        4,
+        7
+      ],
+      "leanChance": 0.25,
+      "colors": {
+        "outer": "dusk",
+        "inner": "sky",
+        "tip": "bone"
+      }
+    }
   },
-
-  "hillDrip": {
-    "_about": "The small drip under each new stake mark on the hill strip.",
-    "length": [4, 8],
-    "ms": 600
+  "_ring": "A ring sliding onto Vlad's finger, then glinting.",
+  "ring": {
+    "firstDelayMs": 600,
+    "slideFrom": 20,
+    "slideMs": 500,
+    "glintMs": 120,
+    "glints": 3
   },
-
-  "bloodlust": {
-    "_about": "How the court gets wilder as the BLOODLUST streak grows (streaks.json). At a streak of n, each impaling's spray, burst and desk splats are (1 + n x 'growthPerStreak') times bigger, at most 'maxGrowth' times. 'extraDripsPerStreak' adds drips down the warrant (rounded down), at most 'maxDrips'. REDUCED gore gets the same bigger bursts in dust, and no drips.",
-    "growthPerStreak": 0.25,
-    "maxGrowth": 3,
-    "extraDripsPerStreak": 0.5,
-    "maxDrips": 8,
-    "_light": "The court's red light: 'redPerImpaling' red pixels (out of 16 in each 4 x 4 square) for each prisoner impaled today, plus 'redPerStreak' for each impaling in the current streak, rounded down, at most 'redMax'. A spare, a fine or a jail takes the streak part away again.",
-    "redPerImpaling": 0.5,
-    "redPerStreak": 0.5,
-    "redMax": 7,
-    "_crows": "Crows circling the hill in the hall window (in front of the red light, so they stay easy to see): 'perStreak' crows for each impaling in the streak (rounded down), at most 'max'. Each flies across the window at a speed from 'speed' (pixels a second), flapping every 'flapMs'.",
-    "crows": { "perStreak": 1, "max": 12, "speed": [ 10, 22 ], "flapMs": [ 110, 170 ] },
-    "_edgePulse": "From a streak of 'fromStreak', the edges of the screen pulse red: a band 'width' pixels wide that steps through 'levels' (red pixels out of 16), one step every 'stepMs'.",
-    "edgePulse": { "fromStreak": 5, "width": 14, "levels": [ 2, 4, 6, 8, 6, 4 ], "stepMs": 120, "color": "#C0281E" },
-    "_banner": "The streak banner (BLOODBATH and the rest): the words start 'startExtraSize' sizes too big and slam down one size every 'slamStepMs', then the screen shakes and the banner stays for 'holdMs'. 'maxSize' is the biggest letter size; long words get a smaller size so they fit.",
-    "banner": { "maxSize": 6, "startExtraSize": 4, "slamStepMs": 45, "shakeMs": 260, "shakeIntensity": 0.025, "holdMs": 900 }
+  "_crows": "Crows (crows.png) flying across the hall window: each flies at 'speed' pixels a second, flapping every 'flapMs'. 'burst' crows fly up and away from the hill when someone is impaled.",
+  "crows": {
+    "speed": [
+      10,
+      22
+    ],
+    "flapMs": [
+      110,
+      170
+    ],
+    "burstSpeed": [
+      60,
+      110
+    ],
+    "burstMs": [
+      900,
+      1400
+    ]
   },
-
-  "siegeSlam": {
-    "_about": "At the siege, when the Mult slams in: the bigger the Mult, the bigger the splash and the shake. Splash pixels = 'baseCount' + 'countPerMult' x Mult (at most 'maxCount'); they fly 'distance' plus 'distancePerMult' x Mult pixels (at most 'maxDistance'). Shake = 'baseShake' + 'shakePerMult' x (Mult - 1), at most 'maxShake'. REDUCED gore splashes dust.",
-    "baseCount": 10,
-    "countPerMult": 6,
-    "maxCount": 160,
-    "distance": [ 20, 70 ],
-    "distancePerMult": 6,
-    "maxDistance": 180,
-    "ms": [ 300, 600 ],
-    "pixelSize": [ 2, 4 ],
-    "baseShake": 0.01,
-    "shakePerMult": 0.004,
-    "maxShake": 0.05,
-    "shakeMs": 300
+  "_bats": "Bats (bats.png): flying across the hall at 'speed' pixels a second, flapping every 'flapMs'.",
+  "bats": {
+    "speed": [
+      90,
+      150
+    ],
+    "flapMs": [
+      70,
+      110
+    ],
+    "ceilingY": [
+      40,
+      70
+    ]
   },
-
-  "flood": {
-    "_about": "On day 'day' (the last army), after the Mult slams in, crimson floods up the siege screen from the bottom, behind the words. It rises in 'steps' steps over 'ms', with 'level' red pixels out of 16, so the numbers stay readable. FULL gore floods 'blood', REDUCED gore floods 'dust'.",
-    "day": 12,
-    "ms": 1200,
-    "steps": 16,
-    "level": 8,
-    "blood": "#8C1C1C",
-    "dust": "#3B2418"
-  },
-
-  "_siegeCrows": "Big crows at the siege: 'flying' circle over the hill in 'area' (plus one per BLOODLUST impaling, the same as the court window, at most 'mostFlying'), and 'perched' sit on the tops of random stakes ('perchDrop' pixels down from the top).",
-  "siegeCrows": { "flying": 1, "mostFlying": 5, "perched": 2, "perchDrop": 3, "area": { "x": 0, "y": 110, "width": 360, "height": 120 } },
-
   "flee": {
-    "_about": "The army on the hill (src/scenes/siege/army.js). How many soldiers and how they stand is in show.json 'army'; which types an army has is armies.json 'soldiers'. Standing, they march on the spot (a new picture every 'marchStepMs'). When the stakes and combos scare them, soldiers turn round, hop in panic for 'panicMs' ('hop' pixels, every 'hopMs'), drop their weapons and run up and off the hill in 'runMs' (a new running picture every 'runStepMs'). A combo scaring off a big group makes one of them shout a line from 'fleeShouts' in armies.json, shown for 'shoutMs'. If the army is not beaten, the soldiers still standing charge down to the gate in 'chargeMs' (a new picture every 'chargeStepMs').",
+    "_about": "The army on the big hill (src/scenes/hill/hillArt.js): standing, they march on the spot (a new picture every 'marchStepMs'). At sunset they run off in panic in 'runMs' (a new running picture every 'runStepMs'), dropping their weapons. When they reach the gate they charge down in 'chargeMs' (a new picture every 'chargeStepMs').",
     "marchStepMs": 380,
-    "panicMs": 250,
-    "hop": 3,
-    "hopMs": 90,
-    "runMs": [ 700, 1200 ],
+    "runMs": [
+      700,
+      1200
+    ],
     "runStepMs": 110,
-    "shoutMs": 1100,
     "chargeMs": 900,
     "chargeStepMs": 120
   }

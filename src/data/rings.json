@@ -1,0 +1,70 @@
+{
+  "_about": "Vlad's rings. After each day he picks 1 of 3 (tap one), plus 1 more pick for every 'coinsPerPick' coins on the desk (those coins are spent). Each ring is worn for the rest of the run. 'picture' is the ring's picture from rings_sheet.png (npm run art; the small one on his finger is picture + '_small'). 'power' is the 3-5 words shown when choosing. 'kind' says what it does (the code reads it) and 'amount' how much. The sheet's sapphire, emerald, bone, eagle, thorn, pearl and amber rings are spare.",
+  "coinsPerPick": 3,
+  "offered": 3,
+  "rings": [
+    {
+      "id": "ruby",
+      "picture": "ring_ruby",
+      "power": "Stakes rise faster",
+      "kind": "stakeSpeed",
+      "amount": 0.6
+    },
+    {
+      "id": "onyx",
+      "picture": "ring_onyx",
+      "power": "Time slows for assassins",
+      "kind": "assassinSlow",
+      "amount": 0.7
+    },
+    {
+      "id": "dragon",
+      "picture": "ring_dragon",
+      "power": "Impalings knock armies further",
+      "kind": "knock",
+      "amount": 1.2
+    },
+    {
+      "id": "skull",
+      "picture": "ring_skull",
+      "power": "First escape forgiven",
+      "kind": "forgiveEscape",
+      "amount": 1
+    },
+    {
+      "id": "blood",
+      "picture": "ring_blood",
+      "power": "The chalice fills faster",
+      "kind": "pour",
+      "amount": 1.25
+    },
+    {
+      "id": "iron",
+      "picture": "ring_iron",
+      "power": "Soldiers need one swipe",
+      "kind": "oneHitSoldiers",
+      "amount": 1
+    },
+    {
+      "id": "wolf",
+      "picture": "ring_wolf",
+      "power": "Bribers hide no daggers",
+      "kind": "honestBribers",
+      "amount": 1
+    },
+    {
+      "id": "crown",
+      "picture": "ring_crown",
+      "power": "Frenzies last longer",
+      "kind": "frenzySeconds",
+      "amount": 1.5
+    },
+    {
+      "id": "serpent",
+      "picture": "ring_serpent",
+      "power": "The chalice drains slower",
+      "kind": "drain",
+      "amount": 0.7
+    }
+  ]
+}
