@@ -32,14 +32,14 @@ export class TitleScene extends Phaser.Scene
             repeat: -1
         });
 
-        // A tap (or click) anywhere starts the court. An invisible box covers the whole
+        // A tap (or click) anywhere starts the story cards, then the court. An invisible box covers the whole
         // screen to catch it. The GORE button sits on top of this box, so tapping the
         // button changes the setting instead of starting the game.
         const tapArea = this.add.zone(width / 2, height / 2, width, height);
         tapArea.setInteractive();
         tapArea.once(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
         {
-            this.scene.start('Court');
+            this.scene.start('Story');
         });
 
         this.drawGoreButton();

@@ -8,23 +8,23 @@
       "name": "Beggar",
       "chips": 5,
       "pleas": [
-        "Mercy, Voivode! I only begged for bread.",
-        "I have not eaten in three days, lord.",
-        "Every child at the city gate knows my face."
+        "Mercy, lord! I only begged for bread.",
+        "I have not eaten in three days.",
+        "All the children at the gate know me."
       ],
       "plainEvidence": [
-        "A ragged cloak, patched with sackcloth.",
-        "A crust of bread wrapped in a dirty cloth.",
-        "A wooden crutch, worn smooth."
+        "A ragged cloak with patches.",
+        "A crust of bread in a dirty cloth.",
+        "A worn wooden crutch."
       ],
       "answers": {
         "guilty": "Coins? Only our coins... I mean, no coins.",
         "innocent": "Only bread, lord. Nothing else."
       },
       "secrets": [
-        "Once a soldier in your father's army.",
-        "Begged outside the same church for twenty years.",
-        "Knows every rumour in the market."
+        "Once fought in your father's army.",
+        "Begged at the same church for twenty years.",
+        "Hears every rumour in the market."
       ]
     },
     {
@@ -32,23 +32,23 @@
       "name": "Thief",
       "chips": 10,
       "pleas": [
-        "I found the purse in the road, I swear it!",
+        "I found the purse on the road! I swear!",
         "The merchant lies. He owes me money.",
         "One loaf, lord. Only one loaf."
       ],
       "plainEvidence": [
-        "A purse with his own name stitched on it.",
-        "A key to his own door, nothing more.",
-        "A baker's receipt, paid in full."
+        "A purse with his own name on it.",
+        "A key to his own door.",
+        "A paid bill from the baker."
       ],
       "answers": {
         "guilty": "I never touched green wax... I mean, any wax.",
         "innocent": "I took the bread. Nothing more."
       },
       "secrets": [
-        "Stole only to pay a sister's debts.",
-        "Grew up in the same village as your guard captain.",
-        "Has a brother in the city watch."
+        "Stole to pay his sister's debts.",
+        "Grew up with your guard captain.",
+        "His brother is in the city guard."
       ]
     },
     {
@@ -56,42 +56,42 @@
       "name": "Saxon merchant",
       "chips": 15,
       "pleas": [
-        "I pay my tolls to Wallachia, lord.",
-        "Brasov and Targoviste are friends. Let me go home.",
-        "My wagons carry salt, nothing more."
+        "I pay all my tolls, lord.",
+        "Brasov is your friend. Let me go home.",
+        "My wagons carry salt. Nothing more."
       ],
       "plainEvidence": [
-        "A ledger of salt prices.",
-        "Salt sacks, tied with Brasov guild cord.",
+        "A book of salt prices.",
+        "Salt sacks tied with Brasov rope.",
         "A merchant's scales and weights."
       ],
       "answers": {
-        "guilty": "The toll seal fell off... I mean, what seal?",
+        "guilty": "The toll mark rubbed off... I mean, what mark?",
         "innocent": "I paid my toll in Brasov."
       },
       "secrets": [
-        "Lends money to half the boyars in the council.",
+        "Lends money to half your nobles.",
         "Writes home to Brasov every week.",
-        "Paid for the new bell in the market church."
+        "Paid for the new church bell."
       ]
     },
     {
       "id": "boyar",
-      "name": "Boyar",
+      "name": "Noble",
       "chips": 25,
       "pleas": [
-        "My family served your father, Voivode.",
-        "I have lands, gold and men. I am useful to you.",
-        "Ask the council. They will vouch for me."
+        "My family served your father, lord.",
+        "I have land, gold and men. Use me.",
+        "Ask the council. They will speak for me."
       ],
       "plainEvidence": [
         "A silver cup with his family crest.",
-        "A hunting horn of polished bone.",
+        "A hunting horn made of bone.",
         "A fur hat, fit for the council."
       ],
       "answers": {
         "guilty": "That crest is mine... well, my cousin's.",
-        "innocent": "My ring bears my own crest."
+        "innocent": "My ring has my own crest."
       },
       "secrets": [
         "Was at the feast where your father was betrayed.",
@@ -104,47 +104,47 @@
       "name": "Spy",
       "chips": 30,
       "pleas": [
-        "I am a pilgrim, lord, nothing more.",
-        "I only counted the walls because I was afraid.",
-        "I came to sell maps, not to steal them."
+        "I am a pilgrim, lord. Nothing more.",
+        "I counted the walls because I was scared.",
+        "I came to sell maps, not steal them."
       ],
       "plainEvidence": [
         "A worn prayer book with a plain cover.",
-        "A pilgrim's staff and a water skin.",
-        "Three languages' worth of phrase notes."
+        "A walking stick and a water bag.",
+        "A phrase book in three languages."
       ],
       "answers": {
-        "guilty": "I wrote only prayers... and a few notes.",
+        "guilty": "I wrote only prayers... and some notes.",
         "innocent": "I came to pray in your churches."
       },
       "secrets": [
         "Speaks four languages.",
-        "Has walked from Venice to Edirne.",
+        "Has walked from Venice to the Sultan's city.",
         "Was seen at the Hungarian court last spring."
       ]
     },
     {
       "id": "ottoman_envoy",
-      "name": "Ottoman envoy",
+      "name": "Turkish envoy",
       "chips": 40,
       "pleas": [
-        "Harm an envoy and the Sultan will answer.",
-        "I bring peace from Edirne, nothing else.",
-        "I keep my turban on by my own custom, lord."
+        "Hurt me and the Sultan will strike back.",
+        "I bring peace from the Sultan. Nothing else.",
+        "I keep my turban on. It is my custom."
       ],
       "plainEvidence": [
-        "Gifts of silk, listed and counted.",
-        "A prayer rug, rolled tight.",
-        "A turban pin of polished brass."
+        "Gifts of silk, all counted.",
+        "A rolled-up prayer rug.",
+        "A shiny brass turban pin."
       ],
       "answers": {
-        "guilty": "The pasha signed it... I mean, you did.",
+        "guilty": "A Turkish lord signed it... I mean, you did.",
         "innocent": "The Sultan wants peace. That is all."
       },
       "secrets": [
-        "Once a Wallachian boy, taken as tribute.",
+        "Was taken from Wallachia as a boy.",
         "Knew you at the Sultan's court as a child.",
-        "Has a wife waiting in Edirne."
+        "Has a wife waiting at home."
       ]
     },
     {
@@ -152,13 +152,13 @@
       "name": "Priest",
       "chips": 50,
       "pleas": [
-        "God sees what you do here, Voivode.",
-        "I hear confessions. I keep no other secrets.",
-        "My church needs me before Sunday mass."
+        "God sees what you do here, lord.",
+        "I hear sins. I keep no other secrets.",
+        "My church needs me by Sunday."
       ],
       "plainEvidence": [
         "A knotted prayer rope of black wool.",
-        "A stub of beeswax candle.",
+        "A short candle stub.",
         "A flask of holy oil."
       ],
       "answers": {
@@ -166,23 +166,23 @@
         "innocent": "I carry only my prayers."
       },
       "secrets": [
-        "Heard the confession of your brother.",
-        "Hides a fortune in the church crypt.",
-        "Christened half the boyars in this hall."
+        "Your brother told him all his sins.",
+        "Hides a fortune under his church.",
+        "Baptised half the nobles in this hall."
       ]
     },
     {
       "id": "pretenders_man",
-      "name": "Pretender's man",
+      "name": "Rebel's man",
       "chips": 60,
       "pleas": [
-        "I serve no one but you, Voivode.",
-        "Dan's men burned my farm. Why would I serve him?",
-        "I only carried letters. I cannot even read."
+        "I serve no one but you, lord.",
+        "Dan's men burned my farm. Why serve him?",
+        "I only carried letters. I cannot read."
       ],
       "plainEvidence": [
-        "A soldier's knife, notched from use.",
-        "A torn map of the Arges valley.",
+        "A soldier's knife, worn from use.",
+        "A torn map of the river valley.",
         "Boots worn through at the heel."
       ],
       "answers": {
@@ -190,9 +190,9 @@
         "innocent": "I serve you, lord. Only you."
       },
       "secrets": [
-        "Rode with the pretender Dan last winter.",
+        "Rode with the rebel Dan last winter.",
         "His cousin sits on your council.",
-        "Knows where the pretender sleeps."
+        "Knows where the rebel Dan sleeps."
       ]
     }
   ]
