@@ -6,7 +6,8 @@
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
-    "check": "node scripts/checkEvidence.js"
+    "check": "node scripts/checkEvidence.js",
+    "art": "node scripts/buildArt.js"
   },
   "repository": {
     "type": "git",
@@ -20,6 +21,7 @@
     "phaser": "^4.3.0"
   },
   "devDependencies": {
+    "pngjs": "^7.0.0",
     "vite": "^8.4.3"
   },
   "private": true,

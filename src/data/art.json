@@ -1,0 +1,83 @@
+{
+    "about": "Made by npm run art. Size of every image in public/assets, and where the court hall window is.",
+    "images": {
+        "court_hall": {
+            "width": 360,
+            "height": 640
+        },
+        "siege_hill": {
+            "width": 360,
+            "height": 640
+        },
+        "window_hill": {
+            "width": 96,
+            "height": 194
+        },
+        "desk_top": {
+            "width": 360,
+            "height": 320
+        },
+        "pot_red": {
+            "width": 55,
+            "height": 51
+        },
+        "pot_black": {
+            "width": 55,
+            "height": 51
+        },
+        "pot_grey": {
+            "width": 55,
+            "height": 51
+        },
+        "seal_stamp": {
+            "width": 58,
+            "height": 60
+        },
+        "paper": {
+            "width": 105,
+            "height": 131
+        },
+        "rulebook": {
+            "width": 44,
+            "height": 62
+        },
+        "cup": {
+            "width": 44,
+            "height": 74
+        },
+        "hand_left": {
+            "width": 88,
+            "height": 96
+        },
+        "hand_right": {
+            "width": 94,
+            "height": 95
+        },
+        "hand_seal": {
+            "width": 127,
+            "height": 107
+        },
+        "boyar_kneel": {
+            "width": 123,
+            "height": 158
+        },
+        "boyar_jolt": {
+            "width": 159,
+            "height": 174
+        },
+        "boyar_slump": {
+            "width": 134,
+            "height": 137
+        },
+        "boyar_walk": {
+            "width": 114,
+            "height": 177
+        }
+    },
+    "hallWindow": {
+        "x": 133,
+        "y": 24,
+        "width": 94,
+        "height": 185
+    }
+}

@@ -1,0 +1,585 @@
+// npm run art
+//
+// Turns the big painted pictures in art/raw into small pixel art for the game.
+// It reads art/artRecipe.json to know what to make, and writes:
+//   public/assets/<name>.png   one image per picture or per drawing on a sheet
+//   src/data/artPalette.json   the colours the art is allowed to use
+//   src/data/art.json          the size of every image, and where the hall's window is
+//
+// The steps for every picture:
+//   1. Magenta (#FF00FF) background becomes see-through.
+//   2. Sheets are split into one image per drawing.
+//   3. Each image is shrunk to its size in the 360x640 game. Every game pixel is the
+//      average of the square of source pixels it covers, and is either fully solid
+//      or fully see-through, so there are no soft or blurry edges.
+//   4. Every pixel is snapped to the nearest colour of the art palette.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { PNG } from 'pngjs';
+
+const RAW = 'art/raw/';
+const OUT = 'public/assets/';
+const recipe = JSON.parse(readFileSync('art/artRecipe.json', 'utf8'));
+const basePalette = JSON.parse(readFileSync('src/data/palette.json', 'utf8'));
+
+// ---------- Reading and writing pictures ----------
+
+// A picture here is { width, height, data }, where data holds 4 numbers per pixel:
+// red, green, blue and alpha (0 = see-through, 255 = solid), row by row.
+function loadPicture (file)
+{
+    const png = PNG.sync.read(readFileSync(RAW + file));
+
+    return { width: png.width, height: png.height, data: png.data };
+}
+
+function savePicture (picture, name)
+{
+    const png = new PNG({ width: picture.width, height: picture.height });
+    picture.data.copy(png.data);
+    writeFileSync(OUT + name + '.png', PNG.sync.write(png));
+}
+
+function newPicture (width, height)
+{
+    return { width, height, data: Buffer.alloc(width * height * 4) };
+}
+
+// ---------- Step 1: magenta becomes see-through ----------
+
+// Painted magenta is never exactly #FF00FF, and its edges blend into the drawing,
+// so any pixel with much more red and blue than green counts as background.
+function isMagenta (r, g, b)
+{
+    return Math.min(r, b) - g > 80;
+}
+
+function removeMagenta (picture)
+{
+    const d = picture.data;
+
+    for (let i = 0; i < d.length; i += 4)
+    {
+        if (isMagenta(d[i], d[i + 1], d[i + 2]))
+        {
+            d[i + 3] = 0;
+        }
+    }
+}
+
+// A mask is a second picture the same size: wherever it is magenta, the picture
+// becomes see-through. The hall uses one to open its window glass.
+function applyMask (picture, maskFile)
+{
+    const mask = loadPicture(maskFile);
+
+    for (let i = 0; i < picture.data.length; i += 4)
+    {
+        if (isMagenta(mask.data[i], mask.data[i + 1], mask.data[i + 2]))
+        {
+            picture.data[i + 3] = 0;
+        }
+    }
+}
+
+// ---------- Step 2: cutting pictures up ----------
+
+// Copies the rectangle (x, y, width, height) out of a picture.
+function crop (picture, x, y, width, height)
+{
+    const out = newPicture(width, height);
+
+    for (let row = 0; row < height; row++)
+    {
+        const from = ((y + row) * picture.width + x) * 4;
+        picture.data.copy(out.data, row * width * 4, from, from + width * 4);
+    }
+
+    return out;
+}
+
+// Finds each separate drawing on a sheet. The sheet is looked at in squares of
+// CELL pixels: a square is "used" if any pixel in it is solid. Used squares that
+// touch belong to the same drawing (so a drip of wax stays with its pot).
+const CELL = 16;
+
+function findDrawings (sheet)
+{
+    const cols = Math.ceil(sheet.width / CELL);
+    const rows = Math.ceil(sheet.height / CELL);
+    const used = markUsedCells(sheet, cols, rows);
+    const seen = new Uint8Array(cols * rows);
+    const boxes = [];
+
+    for (let start = 0; start < used.length; start++)
+    {
+        if (used[start] && !seen[start])
+        {
+            boxes.push(floodBox(used, seen, start, cols, rows));
+        }
+    }
+
+    // Tiny specks (fewer than 6 squares) are leftover paint, not drawings.
+    return boxes
+        .filter(box => box.cells >= 6)
+        .map(box => clampBox(box, sheet));
+}
+
+function markUsedCells (sheet, cols, rows)
+{
+    const used = new Uint8Array(cols * rows);
+
+    for (let y = 0; y < sheet.height; y++)
+    {
+        for (let x = 0; x < sheet.width; x++)
+        {
+            if (sheet.data[(y * sheet.width + x) * 4 + 3] > 0)
+            {
+                used[Math.floor(y / CELL) * cols + Math.floor(x / CELL)] = 1;
+            }
+        }
+    }
+
+    return used;
+}
+
+// Walks over all used squares touching `start` and returns the box around them.
+function floodBox (used, seen, start, cols, rows)
+{
+    const box = { left: Infinity, top: Infinity, right: -1, bottom: -1, cells: 0 };
+    const todo = [ start ];
+    seen[start] = 1;
+
+    while (todo.length > 0)
+    {
+        const cell = todo.pop();
+        const cx = cell % cols;
+        const cy = Math.floor(cell / cols);
+
+        box.left = Math.min(box.left, cx);
+        box.right = Math.max(box.right, cx);
+        box.top = Math.min(box.top, cy);
+        box.bottom = Math.max(box.bottom, cy);
+        box.cells++;
+
+        // Look at the 8 squares around this one.
+        for (let dy = -1; dy <= 1; dy++)
+        {
+            for (let dx = -1; dx <= 1; dx++)
+            {
+                const nx = cx + dx;
+                const ny = cy + dy;
+                const next = ny * cols + nx;
+
+                if (nx >= 0 && ny >= 0 && nx < cols && ny < rows && used[next] && !seen[next])
+                {
+                    seen[next] = 1;
+                    todo.push(next);
+                }
+            }
+        }
+    }
+
+    return box;
+}
+
+// Turns a box of squares into a box of pixels that stays inside the sheet.
+function clampBox (box, sheet)
+{
+    const x = box.left * CELL;
+    const y = box.top * CELL;
+
+    return {
+        x, y,
+        width: Math.min(sheet.width, (box.right + 1) * CELL) - x,
+        height: Math.min(sheet.height, (box.bottom + 1) * CELL) - y
+    };
+}
+
+// Puts the drawings in reading order and gives them the names from the recipe:
+// the top row first (left to right), then the next row.
+function nameDrawings (boxes, rowsOfNames, sheetName)
+{
+    const total = rowsOfNames.flat().length;
+
+    if (boxes.length !== total)
+    {
+        throw new Error(`${sheetName}: found ${boxes.length} drawings but the recipe names ${total}`);
+    }
+
+    const byHeight = [ ...boxes ].sort((a, b) => (a.y + a.height / 2) - (b.y + b.height / 2));
+    const named = [];
+
+    rowsOfNames.forEach(names =>
+    {
+        const row = byHeight.splice(0, names.length).sort((a, b) => a.x - b.x);
+        row.forEach((box, i) => named.push({ name: names[i], box }));
+    });
+
+    return named;
+}
+
+// ---------- Step 3: shrinking with square pixels ----------
+
+// Shrinks a picture so that every `shrink` x `shrink` square of source pixels
+// becomes one game pixel. The colour is the average of the solid source pixels;
+// the game pixel is solid only if at least half of its square was solid.
+function shrinkPicture (picture, shrink)
+{
+    const width = Math.max(1, Math.round(picture.width / shrink));
+    const height = Math.max(1, Math.round(picture.height / shrink));
+    const out = newPicture(width, height);
+
+    for (let y = 0; y < height; y++)
+    {
+        for (let x = 0; x < width; x++)
+        {
+            averageSquare(picture, out, x, y, picture.width / width, picture.height / height);
+        }
+    }
+
+    return out;
+}
+
+function averageSquare (picture, out, x, y, stepX, stepY)
+{
+    const x0 = Math.floor(x * stepX);
+    const x1 = Math.max(x0 + 1, Math.floor((x + 1) * stepX));
+    const y0 = Math.floor(y * stepY);
+    const y1 = Math.max(y0 + 1, Math.floor((y + 1) * stepY));
+    let r = 0, g = 0, b = 0, solid = 0;
+
+    for (let sy = y0; sy < y1; sy++)
+    {
+        for (let sx = x0; sx < x1; sx++)
+        {
+            const i = (sy * picture.width + sx) * 4;
+
+            if (picture.data[i + 3] > 0)
+            {
+                r += picture.data[i];
+                g += picture.data[i + 1];
+                b += picture.data[i + 2];
+                solid++;
+            }
+        }
+    }
+
+    const o = (y * out.width + x) * 4;
+    const count = (x1 - x0) * (y1 - y0);
+
+    if (solid * 2 >= count)
+    {
+        out.data[o] = Math.round(r / solid);
+        out.data[o + 1] = Math.round(g / solid);
+        out.data[o + 2] = Math.round(b / solid);
+        out.data[o + 3] = 255;
+    }
+}
+
+// "cover": shrink until the picture just covers width x height, then cut off the
+// sides (keeping the part at focusX) or the bottom/top (keeping the middle).
+function coverPicture (picture, width, height, focusX)
+{
+    const shrink = Math.min(picture.width / width, picture.height / height);
+    const cutWidth = Math.round(width * shrink);
+    const cutHeight = Math.round(height * shrink);
+    const x = Math.round((picture.width - cutWidth) * focusX);
+    const y = Math.round((picture.height - cutHeight) / 2);
+    const small = shrinkPicture(crop(picture, x, y, cutWidth, cutHeight), shrink);
+
+    // Rounding can leave the result one pixel off; trim it to the exact size.
+    return crop(small, 0, 0, Math.min(width, small.width), Math.min(height, small.height));
+}
+
+// ---------- Step 4: the art palette ----------
+
+// How different two colours look. Plain RGB distance, with red and blue weighted
+// by how bright the colours are ("redmean"), which matches the eye better.
+function colourDistance (a, b)
+{
+    const meanRed = (a[0] + b[0]) / 2;
+    const dr = a[0] - b[0];
+    const dg = a[1] - b[1];
+    const db = a[2] - b[2];
+
+    return (2 + meanRed / 256) * dr * dr + 4 * dg * dg + (2 + (255 - meanRed) / 256) * db * db;
+}
+
+function hexToRgb (hex)
+{
+    const n = parseInt(hex.slice(1), 16);
+
+    return [ (n >> 16) & 255, (n >> 8) & 255, n & 255 ];
+}
+
+function rgbToHex (rgb)
+{
+    return '#' + rgb.map(v => v.toString(16).padStart(2, '0').toUpperCase()).join('');
+}
+
+// Counts the colours used by all the shrunk images, grouped into small buckets
+// so there are a few thousand to compare instead of hundreds of thousands.
+function countColours (pictures)
+{
+    const counts = new Map();
+
+    pictures.forEach(picture =>
+    {
+        for (let i = 0; i < picture.data.length; i += 4)
+        {
+            if (picture.data[i + 3] === 0) continue;
+
+            const key = ((picture.data[i] >> 2) << 12) | ((picture.data[i + 1] >> 2) << 6) | (picture.data[i + 2] >> 2);
+            counts.set(key, (counts.get(key) || 0) + 1);
+        }
+    });
+
+    return [ ...counts ].map(([ key, count ]) =>
+        ({ rgb: [ ((key >> 12) << 2) + 2, (((key >> 6) & 63) << 2) + 2, ((key & 63) << 2) + 2 ], count }));
+}
+
+// In-between shades: a third, half and two thirds of the way between every two
+// colours of palette.json. These are the only extra colours the art may use.
+function shadeCandidates (base)
+{
+    const shades = [];
+
+    for (let i = 0; i < base.length; i++)
+    {
+        for (let j = i + 1; j < base.length; j++)
+        {
+            [ 1 / 3, 1 / 2, 2 / 3 ].forEach(t =>
+                shades.push(base[i].map((v, k) => Math.round(v + (base[j][k] - v) * t))));
+        }
+    }
+
+    return shades;
+}
+
+// Builds the art palette: the 12 colours of palette.json, then one at a time the
+// in-between shade that makes the art look most like the original, until there
+// are paletteShades extra shades.
+function buildArtPalette (pictures)
+{
+    const base = Object.values(basePalette).map(hexToRgb);
+    const colours = countColours(pictures);
+    const candidates = shadeCandidates(base);
+    const best = colours.map(c => Math.min(...base.map(p => colourDistance(c.rgb, p))));
+    const chosen = [];
+
+    for (let round = 0; round < recipe.paletteShades; round++)
+    {
+        const pick = bestCandidate(candidates, colours, best);
+        chosen.push(pick);
+        colours.forEach((c, i) => { best[i] = Math.min(best[i], colourDistance(c.rgb, pick)); });
+    }
+
+    return [ ...base, ...chosen ];
+}
+
+// The candidate shade that lowers the total colour error the most.
+function bestCandidate (candidates, colours, best)
+{
+    let pick = candidates[0];
+    let pickGain = -1;
+
+    candidates.forEach(shade =>
+    {
+        let gain = 0;
+
+        colours.forEach((c, i) =>
+        {
+            const d = colourDistance(c.rgb, shade);
+            if (d < best[i]) gain += (best[i] - d) * c.count;
+        });
+
+        if (gain > pickGain)
+        {
+            pick = shade;
+            pickGain = gain;
+        }
+    });
+
+    return pick;
+}
+
+// Replaces every solid pixel with the nearest palette colour.
+function snapToPalette (picture, palette)
+{
+    const d = picture.data;
+
+    for (let i = 0; i < d.length; i += 4)
+    {
+        if (d[i + 3] === 0) continue;
+
+        const rgb = [ d[i], d[i + 1], d[i + 2] ];
+        let nearest = palette[0];
+
+        palette.forEach(p =>
+        {
+            if (colourDistance(rgb, p) < colourDistance(rgb, nearest)) nearest = p;
+        });
+
+        d[i] = nearest[0];
+        d[i + 1] = nearest[1];
+        d[i + 2] = nearest[2];
+    }
+}
+
+// ---------- Putting it together ----------
+
+// Makes one whole picture (hall, hill, desk) at its game size.
+function makePicture (entry)
+{
+    let picture = loadPicture(entry.source);
+    removeMagenta(picture);
+
+    if (entry.seeThroughMask)
+    {
+        applyMask(picture, entry.seeThroughMask);
+    }
+
+    if (entry.cropTop)
+    {
+        picture = crop(picture, 0, entry.cropTop, picture.width, picture.height - entry.cropTop);
+    }
+
+    return { name: entry.name, picture: coverPicture(picture, entry.width, entry.height, entry.focusX) };
+}
+
+// Splits a sheet and makes one game-size image per drawing.
+function makeSheet (entry)
+{
+    const sheet = loadPicture(entry.source);
+    removeMagenta(sheet);
+
+    const named = nameDrawings(findDrawings(sheet), entry.rows, entry.source);
+
+    return named.map(({ name, box }) =>
+    {
+        const shrink = (entry.shrinkFor && entry.shrinkFor[name]) || entry.shrink;
+        const drawing = crop(sheet, box.x, box.y, box.width, box.height);
+
+        const small = shrinkPicture(drawing, shrink);
+        removeLonePixels(small);
+
+        return { name, picture: trimEmptyEdges(small) };
+    });
+}
+
+// Clears solid pixels that touch at most one other solid pixel: stray specks of
+// paint that would look like dirt next to a drawing.
+function removeLonePixels (picture)
+{
+    const solid = (x, y) => x >= 0 && y >= 0 && x < picture.width && y < picture.height &&
+        picture.data[(y * picture.width + x) * 4 + 3] > 0;
+    const lonely = [];
+
+    for (let y = 0; y < picture.height; y++)
+    {
+        for (let x = 0; x < picture.width; x++)
+        {
+            if (!solid(x, y)) continue;
+
+            let neighbours = 0;
+            for (let dy = -1; dy <= 1; dy++)
+            {
+                for (let dx = -1; dx <= 1; dx++)
+                {
+                    if ((dx || dy) && solid(x + dx, y + dy)) neighbours++;
+                }
+            }
+
+            if (neighbours <= 1) lonely.push((y * picture.width + x) * 4 + 3);
+        }
+    }
+
+    lonely.forEach(alpha => { picture.data[alpha] = 0; });
+}
+
+// Cuts off fully see-through rows and columns around a drawing.
+function trimEmptyEdges (picture)
+{
+    let left = picture.width, right = -1, top = picture.height, bottom = -1;
+
+    for (let y = 0; y < picture.height; y++)
+    {
+        for (let x = 0; x < picture.width; x++)
+        {
+            if (picture.data[(y * picture.width + x) * 4 + 3] > 0)
+            {
+                left = Math.min(left, x);
+                right = Math.max(right, x);
+                top = Math.min(top, y);
+                bottom = Math.max(bottom, y);
+            }
+        }
+    }
+
+    return crop(picture, left, top, right - left + 1, bottom - top + 1);
+}
+
+// Where the see-through window glass of the hall is, in game pixels, so the
+// court can put the hill picture behind it.
+function findWindow (hall)
+{
+    let left = hall.width, right = -1, top = hall.height, bottom = -1;
+
+    for (let y = 0; y < hall.height; y++)
+    {
+        for (let x = 0; x < hall.width; x++)
+        {
+            if (hall.data[(y * hall.width + x) * 4 + 3] === 0)
+            {
+                left = Math.min(left, x);
+                right = Math.max(right, x);
+                top = Math.min(top, y);
+                bottom = Math.max(bottom, y);
+            }
+        }
+    }
+
+    return { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
+}
+
+function main ()
+{
+    mkdirSync(OUT, { recursive: true });
+
+    const images = [
+        ...recipe.pictures.map(makePicture),
+        ...recipe.sheets.flatMap(makeSheet)
+    ];
+
+    const palette = buildArtPalette(images.map(image => image.picture));
+    const sizes = {};
+
+    images.forEach(({ name, picture }) =>
+    {
+        snapToPalette(picture, palette);
+        savePicture(picture, name);
+        sizes[name] = { width: picture.width, height: picture.height };
+        console.log(`${name}.png  ${picture.width} x ${picture.height}`);
+    });
+
+    const hall = images.find(image => image.name === 'court_hall').picture;
+
+    writeJson('src/data/artPalette.json', {
+        about: 'Made by npm run art. The 12 colours of palette.json, then in-between shades. Art images use only these.',
+        colours: palette.map(rgbToHex)
+    });
+    writeJson('src/data/art.json', {
+        about: 'Made by npm run art. Size of every image in public/assets, and where the court hall window is.',
+        images: sizes,
+        hallWindow: findWindow(hall)
+    });
+
+    console.log(`Art palette: ${palette.length} colours.`);
+}
+
+function writeJson (file, value)
+{
+    writeFileSync(file, JSON.stringify(value, null, 4) + '\n');
+}
+
+main();
