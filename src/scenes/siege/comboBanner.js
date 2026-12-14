@@ -29,7 +29,11 @@ export async function showCombo (scene, step)
     box.setStrokeStyle(3, toNumber(palette.blood));
 
     const name = addPixelText(scene, 180, LAYOUT.bannerY - 17, combo.name, palette.night, 3);
-    const effect = addPixelText(scene, 180, LAYOUT.bannerY + 8, describeEffect(scene, combo.effect), palette.blood, 1);
+    // A real combo is a spectacle: it also gives Grip (gripPerCombo in siege.json).
+    const isCombo = !combo.isRelic && !combo.isNews;
+    const gripGain = isCombo ? siegeRules.gripPerCombo : 0;
+    const words = describeEffect(scene, combo.effect, gripGain);
+    const effect = addPixelText(scene, 180, LAYOUT.bannerY + 8, words, palette.blood, 1);
     const note = addPixelText(scene, 180, LAYOUT.bannerY + 24, combo.description, palette.earth, 1);
 
     const banner = scene.add.container(0, 0, [ box, name, effect, note ]);
@@ -37,7 +41,7 @@ export async function showCombo (scene, step)
 
     showChips(scene, step.chipsAfter);
     showMult(scene, step.multAfter);
-    if (!combo.isRelic && !combo.isNews)
+    if (isCombo)
     {
         rememberBestCombo(scene, combo, step.gain);
     }
@@ -46,8 +50,9 @@ export async function showCombo (scene, step)
     banner.destroy();
 }
 
-// Turns a combo's effect into words, e.g. "+40 CHIPS  X2 MULT  -1 LOYALTY".
-export function describeEffect (scene, effect)
+// Turns a combo's effect into words, e.g. "+40 CHIPS  X2 MULT  +1 GRIP".
+// `gripGain` is Grip the combo gives on top of its own 'grip' (the +1 every combo gives).
+export function describeEffect (scene, effect, gripGain = 0)
 {
     const parts = [];
 
@@ -63,10 +68,11 @@ export function describeEffect (scene, effect)
     {
         parts.push(`X${effect.timesMult} MULT`);
     }
-    if (effect.loyalty)
+    const grip = (effect.grip ?? 0) + gripGain;
+    if (grip)
     {
-        const sign = effect.loyalty > 0 ? '+' : '';
-        parts.push(`${sign}${effect.loyalty} LOYALTY`);
+        const sign = grip > 0 ? '+' : '';
+        parts.push(`${sign}${grip} GRIP`);
     }
 
     return parts.join('  ');

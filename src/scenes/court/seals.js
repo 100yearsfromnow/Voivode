@@ -100,7 +100,7 @@ export function createPot (scene, spot, potImage, verdict, waxColor, label)
 }
 
 // The JAIL pot: grey wax, with iron bars on the seal's face so it reads as a cell door.
-// Jailing gives no stake and no loyalty change, and the prisoner never comes back.
+// Jailing gives no stake and no grip change, and the prisoner never comes back.
 // Only jailCellsPerDay prisoners (court.json) can be jailed each day; then the seal is
 // locked until the next day. The court scene starts afresh each day, so the cells empty at dawn.
 export function createJailPot (scene)

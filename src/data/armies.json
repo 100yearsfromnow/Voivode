@@ -3,17 +3,17 @@
   "_dawnCard": "The card shown at dawn before the first prisoner: 'title' on top, the army's name and 'about' line, then its strength.",
   "dawnCard": { "title": "TONIGHT'S ARMY" },
   "armies": [
-    { "day": 1, "name": "Border raiders", "about": "Raiders from across the river.", "resolve": 60 },
-    { "day": 2, "name": "Danesti rebels", "about": "A rival family that wants your throne.", "resolve": 110 },
-    { "day": 3, "name": "Pasha of the Fog", "about": "A Turkish lord who strikes from the mist.", "resolve": 200 },
-    { "day": 4, "name": "Saxon soldiers", "about": "Soldiers paid by the rich Saxon towns.", "resolve": 400 },
-    { "day": 5, "name": "Turkish horsemen", "about": "Fast riders who burn the farms.", "resolve": 600 },
-    { "day": 6, "name": "Basarab the rival", "about": "A cousin who says the throne is his.", "resolve": 900 },
-    { "day": 7, "name": "Nobles' revolt", "about": "Your own nobles take up arms.", "resolve": 1300 },
-    { "day": 8, "name": "Hired army", "about": "Fighters who serve whoever pays most.", "resolve": 1900 },
-    { "day": 9, "name": "Grand Vizier's army", "about": "The Sultan's right-hand man and his troops.", "resolve": 2800 },
-    { "day": 10, "name": "Janissaries", "about": "The Sultan's best soldiers lead the way.", "resolve": 4000 },
-    { "day": 11, "name": "The Sultan's great army", "about": "The whole Turkish army is here.", "resolve": 5800 },
-    { "day": 12, "name": "Sultan Mehmed II", "about": "The Sultan himself comes for you.", "resolve": 9000 }
+    { "day": 1, "name": "Border raiders", "about": "Raiders from across the river.", "resolve": 300 },
+    { "day": 2, "name": "Danesti rebels", "about": "A rival family that wants your throne.", "resolve": 900 },
+    { "day": 3, "name": "Pasha of the Fog", "about": "A Turkish lord who strikes from the mist.", "resolve": 1600 },
+    { "day": 4, "name": "Saxon soldiers", "about": "Soldiers paid by the rich Saxon towns.", "resolve": 2600 },
+    { "day": 5, "name": "Turkish horsemen", "about": "Fast riders who burn the farms.", "resolve": 4000 },
+    { "day": 6, "name": "Basarab the rival", "about": "A cousin who says the throne is his.", "resolve": 5500 },
+    { "day": 7, "name": "Nobles' revolt", "about": "Your own nobles take up arms.", "resolve": 7000 },
+    { "day": 8, "name": "Hired army", "about": "Fighters who serve whoever pays most.", "resolve": 8500 },
+    { "day": 9, "name": "Grand Vizier's army", "about": "The Sultan's right-hand man and his troops.", "resolve": 10500 },
+    { "day": 10, "name": "Janissaries", "about": "The Sultan's best soldiers lead the way.", "resolve": 13000 },
+    { "day": 11, "name": "The Sultan's great army", "about": "The whole Turkish army is here.", "resolve": 16500 },
+    { "day": 12, "name": "Sultan Mehmed II", "about": "The Sultan himself comes for you.", "resolve": 22000 }
   ]
 }

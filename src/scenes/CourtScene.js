@@ -7,7 +7,7 @@
 //
 // This file only connects the pieces. Each job has its own file in src/scenes/court/:
 //   layout.js         where everything sits on the screen, and draw order
-//   hillStrip.js      the hill of stakes, loyalty pips, day counter and tonight's army
+//   hillStrip.js      the hill of stakes, grip pips, day counter and tonight's army
 //   dayClock.js       the sun bar and sunset
 //   prisonerPanel.js  the prisoner box, and bringing in the next prisoner
 //   evidenceCards.js  the evidence cards, and reading one large
@@ -28,7 +28,7 @@
 //
 // Triple-tap the top-left corner to open the debug menu (src/debug/debugMenu.js).
 //
-// All numbers that tune the game (day length, question cost, jail cells, chances, loyalty)
+// All numbers that tune the game (day length, question cost, jail cells, chances, grip)
 // are in src/data/court.json.
 // All prisoner text is in src/data/prisoners.json, the armies in src/data/armies.json,
 // the decrees (the rules of evidence) in src/data/decrees.json.
@@ -45,7 +45,7 @@ import { drawCourtArt } from './court/courtArt.js';
 import { announceNewDecree, armyCard, showDawnCards } from './court/dawnCards.js';
 import { dayLengthToday, createSunBar, drawSun, sunset } from './court/dayClock.js';
 import { drawTellBorders } from './court/evidenceCards.js';
-import { drawHill, drawArmy, createLoyaltyPips, drawLoyaltyPips } from './court/hillStrip.js';
+import { drawHill, drawArmy, createGripPips, drawGripPips } from './court/hillStrip.js';
 import { LAYOUT } from './court/layout.js';
 import { createQuestionButton } from './court/question.js';
 import { drawRings } from './court/rings.js';
@@ -67,10 +67,11 @@ export class CourtScene extends Phaser.Scene
     {
         this.run = data.run ?? newRun();
         this.day = this.run.day;
-        this.loyalty = this.run.loyalty;
+        this.grip = this.run.grip;
 
         this.prisonerNumber = 0;  // which prisoner of the day (1, 2, 3...)
         this.verdicts = [];       // today's verdicts in order, for the combos at the siege
+        this.spareRun = 0;        // prisoners spared in a row today: every 2 cost Grip (src/court/grip.js)
         this.prisoner = null;     // the prisoner being judged right now
         this.debugMenu = null;    // the debug menu, while it is open (it stops the sun)
 
@@ -98,7 +99,7 @@ export class CourtScene extends Phaser.Scene
         drawCourtArt(this);
 
         drawHill(this);
-        createLoyaltyPips(this);
+        createGripPips(this);
         drawArmy(this);
         createSunBar(this);
         createWarrant(this);
@@ -119,7 +120,7 @@ export class CourtScene extends Phaser.Scene
     }
 
     // Dawn: first the NEWS cards (spared prisoners coming back), then the first prisoner.
-    // News can change loyalty, the hill and tonight's Resolve, so those are drawn again.
+    // News can change grip, the hill and tonight's Resolve, so those are drawn again.
     startDay ()
     {
         const cards = readDawnNews(this.run).concat(this.run.dawnCards);
@@ -128,8 +129,8 @@ export class CourtScene extends Phaser.Scene
         // Last card: who attacks tonight. It comes after the news, which can change their strength.
         cards.push(armyCard(this));
 
-        this.loyalty = this.run.loyalty;
-        drawLoyaltyPips(this);
+        this.grip = this.run.grip;
+        drawGripPips(this);
         drawHill(this);
         drawArmy(this);
 
@@ -156,13 +157,13 @@ export class CourtScene extends Phaser.Scene
         }
     }
 
-    // ---------------------------------------------------------------- Loyalty
+    // ---------------------------------------------------------------- Grip
 
-    // Adds `amount` to loyalty (it can be negative), keeping it between 0 and the max.
-    changeLoyalty (amount)
+    // Adds `amount` to Grip (it can be negative), keeping it between 0 and the max.
+    changeGrip (amount)
     {
-        this.loyalty = Phaser.Math.Clamp(this.loyalty + amount, 0, rules.loyalty.max);
-        drawLoyaltyPips(this);
+        this.grip = Phaser.Math.Clamp(this.grip + amount, 0, rules.grip.max);
+        drawGripPips(this);
     }
 
     // ---------------------------------------------------------------- Debug menu
@@ -191,12 +192,12 @@ export class CourtScene extends Phaser.Scene
         }
     }
 
-    // Starts the court again on another day. The hill, relics and loyalty carry over;
+    // Starts the court again on another day. The hill, relics and grip carry over;
     // today's verdicts so far are dropped.
     jumpToDay (day)
     {
         this.run.day = day;
-        this.run.loyalty = this.loyalty;
+        this.run.grip = this.grip;
         this.scene.start('Court', { run: this.run });
     }
 
@@ -243,16 +244,16 @@ export class CourtScene extends Phaser.Scene
         const card = returnNow(this.run, type, guilty);
         const wasJudging = this.state === 'judging';
 
-        // The news may have changed loyalty, the hill or tonight's Resolve.
-        this.loyalty = this.run.loyalty;
-        drawLoyaltyPips(this);
+        // The news may have changed grip, the hill or tonight's Resolve.
+        this.grip = this.run.grip;
+        drawGripPips(this);
         drawHill(this);
         this.hillDrips.removeAll(true); // the drips belonged to the old stake positions
         drawArmy(this);
 
         showDawnCards(this, [ card ], () =>
         {
-            if (this.loyalty <= 0)
+            if (this.grip <= 0)
             {
                 showRevolt(this);
             }

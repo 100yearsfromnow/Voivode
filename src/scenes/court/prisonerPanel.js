@@ -115,7 +115,7 @@ function artFor (prisoner)
     return type && type.art ? type.art : null;
 }
 
-// The prisoner's name and plea (and their answer, once Vlad has asked a QUESTION) on a
+// The prisoner's name, WORTH and plea (and their answer, once Vlad has asked a QUESTION) on a
 // dark panel, so the words are easy to read over the art. The panel sits just above the
 // evidence cards and grows upwards to fit the words.
 export function drawPrisonerText (scene)
@@ -131,18 +131,22 @@ export function drawPrisonerText (scene)
 
     // Make the words first (at y 0), to find out how tall the panel must be.
     const name = addPixelText(scene, box.x, 0, scene.prisoner.name, palette.gold, 3);
+    // What their stake is worth at the siege (their Chips): higher rank, higher worth.
+    const worth = addPixelText(scene, box.x, 0, `WORTH ${scene.prisoner.chips}`, palette.brass, 1);
+    const worthHeight = worth.height + 6;
     const plea = addPixelParagraph(scene, box.x, 0, scene.prisoner.plea, palette.bone, 1, textWidth);
     const answer = scene.prisonerAnswer
         ? addPixelParagraph(scene, box.x, 0, scene.prisonerAnswer, palette.gold, 1, textWidth)
         : null;
 
     const answerHeight = answer ? answer.height + 8 : 0;
-    const height = pad + name.height * 3 + 6 + plea.height + answerHeight + pad;
+    const height = pad + name.height * 3 + 6 + worthHeight + plea.height + answerHeight + pad;
     const top = LAYOUT.textBottom - height;
 
     // Now put each line in its place, top to bottom.
     name.setY(top + pad + name.height * 3 / 2);
-    plea.setY(top + pad + name.height * 3 + 6);
+    worth.setY(top + pad + name.height * 3 + 6 + worth.height / 2);
+    plea.setY(top + pad + name.height * 3 + 6 + worthHeight);
 
     if (answer)
     {
@@ -152,7 +156,7 @@ export function drawPrisonerText (scene)
     const panel = scene.add.rectangle(box.x, top + height / 2, box.width, height, toNumber(palette.night));
     panel.setStrokeStyle(1, toNumber(palette.wood));
 
-    scene.prisonerText = scene.add.container(0, 0, [ panel, name, plea, answer ].filter(Boolean));
+    scene.prisonerText = scene.add.container(0, 0, [ panel, name, worth, plea, answer ].filter(Boolean));
 }
 
 // The Beggar's rumour: a gold frame around the prisoner box, 2 pixels thick, and a word

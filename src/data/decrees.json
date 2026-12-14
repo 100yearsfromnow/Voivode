@@ -3,7 +3,7 @@
   "_lines": "Each decree has 'lines'. A line is one object a prisoner can carry, in two versions: 'obey' (follows the rule) and 'break' (breaks it). 'types' lists the prisoner ids (from prisoners.json) who can carry it, or 'all'. 'except' leaves some types out (e.g. no gold for priests, because of the priest decree). 'odd': true marks an obey line that looks suspicious but is fine: innocent prisoners get these so that 'anything odd means guilty' fails. Break lines only appear once their decree is active; obey lines can appear any day.",
   "_kinds": {
     "tell": "A normal rule. Guilty evidence breaks it.",
-    "sworn": "The dragon token. It has no break version. While this decree is active, any prisoner (guilty or not) may carry a token card ('swornChance' in court.json). Impaling a token carrier counts as impaling an innocent: lost Loyalty, and an innocent at the siege."
+    "sworn": "The dragon token. It has no break version. While this decree is active, any prisoner (guilty or not) may carry a token card ('swornChance' in court.json). Impaling a token carrier counts as impaling an innocent: lost Grip, and an innocent at the siege."
   },
   "startCount": 2,
   "_dawnCard": "The card shown at dawn when a decree comes into force: 'title' on top, the decree's text, then 'note' underneath.",

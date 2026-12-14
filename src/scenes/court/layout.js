@@ -4,7 +4,7 @@
 // Screen layout (360 x 640), top to bottom. The art (src/scenes/court/courtArt.js) sits
 // behind everything: the throne hall fills the screen, the hill shows in its window, and
 // the desk top fills the bottom half. Text and buttons always sit on top of the art.
-//   dark top bar: loyalty pips and day counter, the hill's stake count and tonight's army,
+//   dark top bar: grip pips and day counter, the hill's stake count and tonight's army,
 //                 then the sun bar (the sun moves left to right; at the right end it sets)
 //   the hall window: the hill, with one small stake per standing stake
 //   the prisoner, standing in the hall in front of the desk

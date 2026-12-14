@@ -1,7 +1,8 @@
-// What happens after a seal is pressed (or the sun sets): loyalty and the hill change,
+// What happens after a seal is pressed (or the sun sets): Grip and the hill change,
 // the truth is shown, and then the next prisoner comes in, the siege starts, or the
 // nobles revolt.
 import { recordSpare } from '../../consequences/consequences.js';
+import { gripForVerdict, gripWords } from '../../court/grip.js';
 import { countsAsInnocent } from '../../court/makePrisoner.js';
 import { makeStake } from '../../court/newRun.js';
 import { addButton } from '../../ui/button.js';
@@ -18,7 +19,7 @@ import { drawQuestionButton } from './question.js';
 import { closeRulebook } from './rulebook.js';
 import { drawJailPot } from './seals.js';
 
-// Applies the verdict to loyalty, then reveals the truth.
+// Applies the verdict to grip, then reveals the truth.
 //   verdict: 'spare', 'impale', 'jail' or 'sunset' (sent away when the sun set)
 export function giveVerdict (scene, verdict)
 {
@@ -34,21 +35,25 @@ export function giveVerdict (scene, verdict)
     const innocent = countsAsInnocent(prisoner);
     scene.verdicts.push({ verdict: verdict, type: prisoner.type, guilty: !innocent });
 
+    // Grip (src/court/grip.js): every 2 spared in a row, or an innocent impaled, costs Grip.
+    const grip = gripForVerdict(scene.spareRun, verdict, innocent);
+    scene.spareRun = grip.spareRun;
+    scene.changeGrip(grip.change);
+    const gripNote = grip.reason ? gripWords(grip.reason, grip.change) : null;
+
     if (verdict === 'spare')
     {
-        scene.changeLoyalty(rules.loyalty.spare);
         recordSpare(scene.run, prisoner, scene.day, false);
     }
     else if (verdict === 'sunset')
     {
         // Sent away at sunset: it counts as sparing them, so they go in the ledger too
         // (unless timeoutsJoinLedger is false in consequences.json).
-        scene.changeLoyalty(rules.loyalty.sunset);
         recordSpare(scene.run, prisoner, scene.day, true);
     }
     else if (verdict === 'jail')
     {
-        // No stake, no loyalty change, and not in the ledger: a jailed prisoner never
+        // No stake, no grip change, and not in the ledger: a jailed prisoner never
         // comes back. One more cell is used; with all full, the JAIL seal locks.
         scene.cellsUsed += 1;
         drawJailPot(scene);
@@ -64,16 +69,16 @@ export function giveVerdict (scene, verdict)
         if (innocent)
         {
             scene.run.stats.innocentsImpaled += 1;
-            scene.changeLoyalty(rules.loyalty.impaleInnocent);
         }
     }
 
-    showTruth(scene, prisoner, verdict);
+    showTruth(scene, prisoner, verdict, gripNote);
 }
 
 // Shows GUILTY or INNOCENT (and the secret, if any) for a moment, then moves on.
 // At sunset and after jailing, a line above says what happened to the prisoner.
-export function showTruth (scene, prisoner, verdict)
+// `gripNote` is a red line below, when the verdict cost Grip (e.g. "-1 GRIP. You look weak.").
+export function showTruth (scene, prisoner, verdict, gripNote = null)
 {
     const notes = { sunset: 'The sun sets. Sent away.', jail: 'Jailed. Gone for good.' };
     const note = notes[verdict];
@@ -87,7 +92,7 @@ export function showTruth (scene, prisoner, verdict)
         secretText = addPixelParagraph(scene, 180, 0, prisoner.secret, palette.gold, 1, 280);
     }
 
-    const height = 93 + (note ? 19 : 0) + (prisoner.sworn ? 19 : 0) + (secretText ? secretText.height + 29 : 0);
+    const height = 93 + (note ? 19 : 0) + (prisoner.sworn ? 19 : 0) + (gripNote ? 19 : 0) + (secretText ? secretText.height + 29 : 0);
     const top = 320 - height / 2;
 
     const panel = scene.add.rectangle(180, 320, 320, height, toNumber(palette.night));
@@ -114,6 +119,12 @@ export function showTruth (scene, prisoner, verdict)
         y += 19;
     }
 
+    if (gripNote)
+    {
+        parts.push(addPixelText(scene, 180, y - 5, gripNote, palette.red, 1));
+        y += 19;
+    }
+
     if (secretText)
     {
         parts.push(addPixelText(scene, 180, y, 'SECRET', palette.brass, 1));
@@ -132,11 +143,11 @@ export function showTruth (scene, prisoner, verdict)
     });
 }
 
-// Either the boyars revolt (loyalty at 0), or the siege starts (the sun has set),
+// Either the boyars revolt (grip at 0), or the siege starts (the sun has set),
 // or the next prisoner comes in.
 export function afterVerdict (scene)
 {
-    if (scene.loyalty <= 0)
+    if (scene.grip <= 0)
     {
         showRevolt(scene);
     }
@@ -150,10 +161,10 @@ export function afterVerdict (scene)
     }
 }
 
-// Leaves the court for the siege, saving today's loyalty into the run first.
+// Leaves the court for the siege, saving today's grip into the run first.
 export function goToSiege (scene)
 {
-    scene.run.loyalty = scene.loyalty;
+    scene.run.grip = scene.grip;
     scene.scene.start('Siege', { run: scene.run, verdicts: scene.verdicts });
 }
 
@@ -165,7 +176,7 @@ export function showRevolt (scene)
 
     const title = addPixelText(scene, 180, 267, 'THE NOBLES REVOLT', palette.red, 3);
 
-    // Start a fresh reign: the story cards, then day 1 with starting loyalty.
+    // Start a fresh reign: the story cards, then day 1 with starting grip.
     const button = addButton(scene, 180, 347, 'RESTART', () => scene.scene.start('Story'));
 
     const revolt = scene.add.container(0, 0, [ shade, title, button ]);

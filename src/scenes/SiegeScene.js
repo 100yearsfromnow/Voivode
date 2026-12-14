@@ -21,8 +21,10 @@
 // Tunable numbers (rot, bonus, animation speed) are in src/data/siege.json.
 import Phaser from 'phaser';
 import { resolveLabel, tonightsResolve, siegeStepsToday } from '../consequences/consequences.js';
-import { ownedRelics, sumOfEffects } from '../relics/relics.js';
+import { clampGrip } from '../court/grip.js';
+import { ownedRelics } from '../relics/relics.js';
 import { scoreSiege, rotStakes } from '../siege/scoreSiege.js';
+import { gripAfterSiege } from '../siege/siegeGrip.js';
 import { addArt } from '../ui/art.js';
 import { addButton } from '../ui/button.js';
 import { toNumber } from '../ui/colors.js';
@@ -30,7 +32,6 @@ import { showHint } from '../ui/hints.js';
 import { addPixelText } from '../ui/pixelFont.js';
 import armyData from '../data/armies.json';
 import comboData from '../data/combos.json';
-import courtRules from '../data/court.json';
 import palette from '../data/palette.json';
 import siegeRules from '../data/siege.json';
 import { showCombo } from './siege/comboBanner.js';
@@ -233,28 +234,18 @@ export class SiegeScene extends Phaser.Scene
             return;
         }
 
-        // Loyalty from combos, plus the bonus for a crushing win.
-        let loyaltyChange = this.plan.loyaltyFromCombos;
-        const crushing = this.plan.score >= this.resolve * siegeRules.bonusAt;
-
-        if (crushing)
-        {
-            loyaltyChange += siegeRules.bonusLoyalty;
-        }
-
-        // The Wallachian Banner relic: loyalty after every siege won.
-        loyaltyChange += sumOfEffects(this.run, 'loyaltyAfterWin', 'loyalty');
-
-        this.run.loyalty = Phaser.Math.Clamp(this.run.loyalty + loyaltyChange, 0, courtRules.loyalty.max);
+        // Grip from combos, the bonus for crushing the army, and the Wallachian Banner.
+        const { change: gripChange, crushing } = gripAfterSiege(this.plan, this.resolve, this.run);
+        this.run.grip = clampGrip(this.run.grip + gripChange);
 
         // The hill rots: every stake has stood one more siege, and the oldest fall.
         this.run.stakes = rotStakes(this.run.stakes, siegeRules.rot);
 
         const isLastArmy = this.run.day >= armyData.armies.length;
 
-        if (this.run.loyalty <= 0)
+        if (this.run.grip <= 0)
         {
-            // The combos cost too much loyalty: the city is safe, but the boyars rise.
+            // The combos cost too much Grip: the city is safe, but the nobles rise.
             showEnding(this, 'THE NOBLES REVOLT', null, palette.red, this.run.day);
         }
         else if (isLastArmy)
@@ -263,12 +254,12 @@ export class SiegeScene extends Phaser.Scene
         }
         else
         {
-            this.showVictory(crushing, loyaltyChange);
+            this.showVictory(crushing, gripChange);
         }
     }
 
-    // The army flees: say so, show any loyalty change, and offer the next day.
-    showVictory (crushing, loyaltyChange)
+    // The army flees: say so, show any Grip change, and offer the next day.
+    showVictory (crushing, gripChange)
     {
         addPixelText(this, 180, LAYOUT.resultY, 'THE ARMY FLEES', palette.gold, 3);
 
@@ -278,10 +269,10 @@ export class SiegeScene extends Phaser.Scene
         {
             lines.push('CRUSHING VICTORY');
         }
-        if (loyaltyChange !== 0)
+        if (gripChange !== 0)
         {
-            const sign = loyaltyChange > 0 ? '+' : '';
-            lines.push(`${sign}${loyaltyChange} LOYALTY`);
+            const sign = gripChange > 0 ? '+' : '';
+            lines.push(`${sign}${gripChange} GRIP`);
         }
         if (lines.length > 0)
         {
