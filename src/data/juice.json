@@ -5,15 +5,15 @@
   "render": {
     "width": 216,
     "height": 384,
-    "gamma": 0.95,
-    "grade": [1.05, 0.97, 0.95],
+    "gamma": 0.88,
+    "grade": [1.03, 1.0, 0.98],
     "posterize": 7,
     "ditherStrength": 0.65,
     "vignette": { "centre": [0.5, 0.42], "inner": 0.3, "outer": 0.95 },
-    "bloodEdge": { "color": [0.7, 0.02, 0.02], "strength": 0.75, "from": 0.3, "to": 0.8 },
+    "bloodEdge": { "color": [0.7, 0.02, 0.02], "strength": 0.45, "from": 0.42, "to": 0.8 },
     "flashColor": [1, 0.95, 0.9],
-    "lightningColor": [0.35, 0.38, 0.55],
-    "greyMost": 0.9,
+    "lightningColor": [0.12, 0.15, 0.22],
+    "greyMost": 0.65,
     "fade": { "flash": 0.78, "red": 0.93, "punch": 0.8, "lightning": 0.85 },
     "shadowMapSize": 512,
     "background": "#0a0606"
@@ -32,8 +32,8 @@
 
   "_lights": "One light casts shadows ('key', a warm light from high in front). 'rim' is the cold light from the window behind. The candles and the brazier are point lights that flicker ('flicker': how much, 'speed'). From stage 4 the candle flames burn 'blue'.",
   "lights": {
-    "ambient": { "color": "#3c3440", "intensity": 2.4 },
-    "key": { "color": "#ffc890", "intensity": 2.2, "position": [-1, 5, 5], "shadow": { "left": -3.5, "right": 3.5, "top": 3.5, "bottom": -2, "far": 20 } },
+    "ambient": { "color": "#554b58", "intensity": 2.6 },
+    "key": { "color": "#ffdbad", "intensity": 2.5, "position": [-1, 5, 5], "shadow": { "left": -3.5, "right": 3.5, "top": 3.5, "bottom": -2, "far": 20 } },
     "rim": { "color": "#6f7cff", "intensity": 1.5, "position": [1.5, 3, -6] },
     "candle": { "color": "#ffb070", "blue": "#5a78ff", "intensity": 9, "distance": 0, "decay": 1.6, "flicker": 2, "speed": 0.013 },
     "brazier": { "color": "#ff6a20", "intensity": 12, "distance": 0, "decay": 1.6, "flicker": 4, "speed": 0.02 }
@@ -77,7 +77,7 @@
     "rain": { "drops": 90, "length": 0.45, "speed": 9, "drift": -1.2, "color": "#9aa8d8", "opacity": 0.45 },
     "danger": { "color": "#c0281e", "from": 0.75, "opacity": 0.35, "pulseMs": 250 },
     "eyes": { "color": "#ff2a1a", "at": [0, 3.3], "gap": 0.32, "size": 0.07, "opacity": 0.6, "breathMs": 1600 },
-    "lightning": { "rim": 6, "backdrop": 2.2, "candleDim": 0.25 }
+    "lightning": { "rim": 2.5, "backdrop": 0.8, "candleDim": 0.13 }
   },
 
   "_prisoner": "A prisoner in 3D. 'height' metres tall. He kneels 'kneelZ' (in front of the desk). His place on screen (the rules' x, 0 to 360) is turned into metres so he shows where the rules say he is. 'dragTilt' leans him back while he is dragged in, 'shake' trembles him while he draws a dagger. A lunging assassin comes from kneelZ to 'lungeZ' (the desk). 'fadeMs' is how long the animations blend into each other. 'leaveSpeed' metres a second for someone walking off.",
@@ -115,7 +115,7 @@
     "wood": "#8a5a32",
     "tip": "#9b1210",
     "gore": "#7a0a08",
-    "flash": 0.6,
+    "flash": 0.28,
     "shake": [150, 0.012],
     "frenzyShake": [90, 0.008],
     "red": 1,
@@ -159,7 +159,7 @@
   },
 
   "_frenzy": "The DRACULA FRENZY: the red in the post shader pulses between 'least' and 'most' every 'pulseMs'.",
-  "frenzy": { "least": 0.35, "most": 0.8, "pulseMs": 700 },
+  "frenzy": { "least": 0.22, "most": 0.55, "pulseMs": 700 },
 
   "_wither": "How fast the grey of withering comes in and goes ('seconds' to full grey).",
   "wither": { "seconds": 1.5 },
