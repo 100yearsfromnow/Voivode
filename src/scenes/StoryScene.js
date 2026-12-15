@@ -31,7 +31,7 @@ export class StoryScene extends Phaser.Scene
         tapArea.setInteractive();
         tapArea.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.showCard(this.cardIndex + 1));
 
-        addButton(this, 304, 32, 'SKIP', () => this.startReign(), 1);
+        addButton(this, 304, 32, 'SKIP', () => this.startReign(), 1, { width: 84 }).setDepth(10);
 
         // Phaser reuses this scene object, so clear what an earlier visit left behind.
         this.started = false;
