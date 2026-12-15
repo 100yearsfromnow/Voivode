@@ -3,6 +3,7 @@
 // Vlad's forest (one per impaling this run), rain, and lightning. And the signs: the glass
 // pulses red when the army is near, two red eyes at stage 4, the blood moon at stage 5.
 import * as THREE from 'three';
+import { buildVillage, updateVillage } from './village3d.js';
 import { picture, color } from '../../three/textures.js';
 import { soldiersFor } from '../../game/army.js';
 import { fire } from '../../game/gameEvents.js';
@@ -28,6 +29,7 @@ export function buildWindow (world, run)
     scene.add(board);
     view.board = board;
 
+    buildVillage(scene, view, run);
     addArmy(scene, view, run);
     addForest(scene, view, run.forest);
     addRain(scene, view);
@@ -74,6 +76,7 @@ export function moveArmy (view, place, stage, dt)
 {
     const a = W.army;
     const share = Math.min(1, Math.max(0, place));
+    updateVillage(view, share, dt);
     const x = a.far[0] + (a.near[0] - a.far[0]) * share;
     const y = a.far[1] + (a.near[1] - a.far[1]) * share + view.stumble;
     const size = a.sizeFar + (a.sizeNear - a.sizeFar) * share * share;
@@ -98,7 +101,7 @@ export function moveArmy (view, place, stage, dt)
     // The glass pulses red when the army is close.
     const d = W.danger;
     const on = share >= d.from && Math.floor(performance.now() / d.pulseMs) % 2 === 0;
-    view.glass.material.opacity = on ? d.opacity : 0;
+    view.glass.material.opacity = on ? d.opacity * 0.42 : 0;
 }
 
 // An impaling knocks the army back: it hops up the hill a little.
