@@ -70,7 +70,7 @@
         "briber": 1.5,
         "armoured": 1.6
       },
-      "creep": 0.067
+      "creep": 0.08
     },
     {
       "from": 10,
@@ -85,7 +85,7 @@
         "briber": 1.6,
         "armoured": 1.8
       },
-      "creep": 0.073
+      "creep": 0.087
     }
   ],
   "_places": "Where the prisoners kneel (x of their middle): one place for one prisoner, and so on.",
@@ -103,5 +103,5 @@
       288
     ]
   },
-  "creepGrowth": 0.004
+  "creepGrowth": 0.003
 }
