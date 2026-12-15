@@ -37,22 +37,26 @@ export function impaleSeconds (run)
 }
 
 // Which painted character a prisoner of this kind is.
-function typeForKind (kind)
+function typesForKind (kind)
 {
-    if (kind === 'noble') return pickOne(cast.nobleTypes);
-    if (kind === 'armoured') return 'pretenders_man';
-    if (kind === 'messenger') return pickOne(cast.messengerTypes);
-    if (kind === 'civilian') return pickOne(cast.civilianTypes);
-    if (kind === 'briber') return pickOne(cast.briberTypes);
-
-    return pickOne(cast.commonTypes);
+    if (kind === 'armoured') return [ 'pretenders_man' ];
+    if (kind === 'noble') return cast.nobleTypes;
+    if (kind === 'messenger') return cast.messengerTypes;
+    if (kind === 'civilian') return cast.civilianTypes;
+    if (kind === 'briber') return cast.briberTypes;
+    if (kind === 'assassin') return cast.assassinTypes;
+    return cast.commonTypes;
 }
 
 // A new prisoner of `kind`, dragged in towards `homeX` from `fromSide` (-1 left, 1 right).
 export function makePrisoner (kind, homeX, fromSide, run)
 {
     const settings = cast.kinds[kind];
-    const typeId = typeForKind(kind);
+    const types = typesForKind(kind);
+    const previous = run.lastCharacterType;
+    const alternatives = types.filter((id) => id !== previous);
+    const typeId = pickOne(alternatives.length ? alternatives : types);
+    run.lastCharacterType = typeId;
     const prisoner = {
         id: ++lastId,
         kind,

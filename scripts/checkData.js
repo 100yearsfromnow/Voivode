@@ -47,7 +47,7 @@ days.days.forEach((entry) =>
     });
 });
 
-[ 'commonTypes', 'nobleTypes', 'messengerTypes', 'briberTypes', 'civilianTypes' ].forEach((list) =>
+[ 'commonTypes', 'nobleTypes', 'messengerTypes', 'briberTypes', 'civilianTypes', 'assassinTypes' ].forEach((list) =>
 {
     cast[list].forEach((id) => { if (!cast.types[id]) problems.push(`cast.json ${list}: unknown type '${id}'`); });
 });
@@ -138,10 +138,23 @@ const readGlbJson = (name) =>
 models.characters.filter((name) => modelFiles.includes(name)).forEach((name) =>
 {
     const has = (readGlbJson(name)?.animations ?? []).map((animation) => animation.name);
-    models.animations.forEach((animation) =>
+    const legacy = models.legacy?.[name];
+    const required = legacy ? Object.values(legacy.clips) : models.animations;
+    required.forEach((animation) =>
     {
         if (!has.includes(animation)) problems.push(`public/${models.folder}/${name}.glb has no '${animation}' animation`);
     });
+    if (legacy)
+    {
+        [ 'kneel_beg', 'impaled_spasm', 'flee' ].forEach((clip) =>
+        {
+            if (!legacy.clips[clip]) problems.push(`Legacy model '${name}' has no alias for '${clip}'`);
+        });
+        [ ...cast.assassinTypes, ...cast.briberTypes ].forEach((id) =>
+        {
+            if (cast.types[id]?.model === name && !legacy.clips.slash) problems.push(`Legacy model '${name}' cannot be used for an attacker without slash`);
+        });
+    }
 });
 modelFiles.forEach((name) =>
 {

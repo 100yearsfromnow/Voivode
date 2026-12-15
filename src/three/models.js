@@ -36,7 +36,21 @@ export function loadModels ()
                 makeRetro(gltf.scene);
                 const clips = {};
                 gltf.animations.forEach((clip) => { clips[clip.name] = clip; });
-                loaded.set(name, { scene: gltf.scene, clips });
+                const legacy = cast.models.legacy?.[name];
+                if (legacy)
+                {
+                    Object.entries(legacy.clips).forEach(([current, original]) =>
+                    {
+                        if (clips[original]) clips[current] = clips[original];
+                    });
+                }
+                let height = 1;
+                if (legacy?.normalize)
+                {
+                    const box = new THREE.Box3().setFromObject(gltf.scene, true);
+                    height = Math.max(0.001, box.max.y - box.min.y);
+                }
+                loaded.set(name, { scene: gltf.scene, clips, height });
             })
             .catch((error) => console.warn(`Model ${name} did not load`, error))
     ));
@@ -76,6 +90,79 @@ function makeRetro (root)
     });
 }
 
+// Recolour only saturated crimson textile pixels, preserving skin, gold embroidery,
+// leather, shadows and all the sculpted detail. Cache each look across the whole game.
+const clothMaterials = new WeakMap();
+function clothMaterial (material, tint)
+{
+    if (!material?.map?.image || !tint) return material;
+    let cache = clothMaterials.get(material);
+    if (!cache) { cache = new Map(); clothMaterials.set(material, cache); }
+    if (cache.has(tint)) return cache.get(tint);
+
+    try
+    {
+        const base = material.map;
+        const image = base.image;
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(image, 0, 0);
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = pixels.data;
+        const target = [1, 3, 5].map((i) => parseInt(tint.slice(i, i + 2), 16));
+        const peak = Math.max(...target, 1);
+        for (let i = 0; i < data.length; i += 4)
+        {
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            if (r < 32 || g > r * 0.48 || b > r * 0.67) continue;
+            const blend = Math.min(1, (r - g * 2) / 24, (r - b * 1.4) / 24);
+            const light = r / peak;
+            for (let channel = 0; channel < 3; channel++)
+                data[i + channel] = Math.round(data[i + channel] * (1 - blend) + Math.min(255, target[channel] * light) * blend);
+        }
+        ctx.putImageData(pixels, 0, 0);
+        const map = new THREE.CanvasTexture(canvas);
+        map.colorSpace = base.colorSpace;
+        map.flipY = base.flipY;
+        map.magFilter = base.magFilter;
+        map.minFilter = base.minFilter;
+        map.wrapS = base.wrapS;
+        map.wrapT = base.wrapT;
+        map.channel = base.channel;
+        map.offset.copy(base.offset);
+        map.repeat.copy(base.repeat);
+        map.center.copy(base.center);
+        map.rotation = base.rotation;
+        map.needsUpdate = true;
+        const result = material.clone();
+        result.map = map;
+        cache.set(tint, result);
+        return result;
+    }
+    catch (error)
+    {
+        console.warn('Could not recolour character cloth', error);
+        cache.set(tint, material);
+        return material;
+    }
+}
+
+export function applyCharacterCloth (body, typeId, seed)
+{
+    const choices = cast.types[typeId]?.clothTints;
+    if (!body || !choices?.length) return;
+    const tint = choices[seed % choices.length];
+    body.traverse((part) =>
+    {
+        if (!part.isMesh) return;
+        part.material = Array.isArray(part.material)
+            ? part.material.map((m) => clothMaterial(m, tint))
+            : clothMaterial(part.material, tint);
+    });
+}
+
 // The character model for a prisoner type (cast.json types.<id>.model, or the fallback).
 export function modelForType (typeId)
 {
@@ -110,7 +197,7 @@ export function makeCharacter (name, height)
     // Skinned: its box moves with the pose, so never cull it. No shadow: the shadows are drawn
     // once per shot (src/three/world.js), and skinning each prisoner twice would cost too much.
     body.traverse((part) => { if (part.isMesh) { part.frustumCulled = false; part.castShadow = false; } });
-    body.scale.setScalar(height);       // the models are 1 unit tall
+    body.scale.setScalar(height / model.height); // legacy models are measured on load
     body.rotation.y = -Math.PI / 2;     // the models face +x; turn them to face the camera
     root.add(body);
 
