@@ -3,7 +3,7 @@
 // flies across the sky now and then. Its pieces live in src/scenes/title/;
 // its numbers in src/data/title.json.
 import Phaser from 'phaser';
-import { playSceneLoops, loadSounds, muteAll } from '../sound/sound.js';
+import { playSceneLoops, loadSounds, muteAll, readySounds } from '../sound/sound.js';
 import { fire } from '../game/gameEvents.js';
 import { loadArt } from '../ui/art.js';
 import { addPixelText } from '../ui/pixelFont.js';
@@ -34,7 +34,8 @@ export class TitleScene extends Phaser.Scene
 
     create ()
     {
-        // The loops sound.json lists for this scene, if any (src/sound/sound.js).
+        // The sounds are loaded: trim and level them once, then start the title's rain.
+        readySounds(this.game);
         playSceneLoops(this);
 
         const { width, height } = this.scale;

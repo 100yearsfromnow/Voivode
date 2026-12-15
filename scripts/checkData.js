@@ -127,9 +127,9 @@ soundNames.forEach((name) =>
 {
     if (!audioFiles.includes(name)) console.log(`Warning: sound.json names '${name}' but there is no audio/raw/${name}.mp3 (it stays silent)`);
 });
-Object.entries(sound.groups).forEach(([ group, names ]) =>
+Object.entries(sound.groups).forEach(([ group, { effects } ]) =>
 {
-    names.forEach((name) => { if (!sound.effects[name]) problems.push(`sound.json group ${group}: '${name}' is not in "effects"`); });
+    effects.forEach((name) => { if (!sound.effects[name]) problems.push(`sound.json group ${group}: '${name}' is not in "effects"`); });
 });
 Object.entries(sound.on).forEach(([ event, entries ]) =>
 {
