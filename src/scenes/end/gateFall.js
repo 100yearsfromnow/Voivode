@@ -1,5 +1,7 @@
-// The fall of the gate, when the army reaches the castle: Vlad's castle on its crag at
-// dusk, the gate in front of it, and the army charging the door. The first charge cracks
+// The fall of the gate, when the army reaches the castle: Vlad's castle seen close up,
+// its own gate filling the lower screen, and the army charging the door. The door is
+// painted over the castle's own door (cut from gate_sheet to the same size), so it can
+// crack and then smash. The first charge cracks
 // the gate, the second smashes it open. Every number is in src/data/ending.json "gate".
 import Phaser from 'phaser';
 import { soldiersFor } from '../../game/army.js';
@@ -14,10 +16,11 @@ const gate = ending.gate;
 // Plays the whole fall, then calls `then` (the black and the blade).
 export function gateFalls (scene, run, then)
 {
-    // The castle, a little darker, and the gate in front of it.
+    // The castle's gate, and the door picture laid exactly over its painted door. Both
+    // are darkened together by the dusk sheet on top.
     scene.add.image(0, 0, gate.background).setOrigin(0, 0).setDepth(0);
-    scene.add.rectangle(0, 0, 360, 640, toNumber(palette.night), gate.shade).setOrigin(0, 0).setDepth(1);
-    const door = scene.add.image(gate.x, gate.bottom, gate.pictures[0]).setOrigin(0, 1).setDepth(2);
+    const door = scene.add.image(gate.x, gate.y, gate.pictures[0]).setOrigin(0, 0).setDepth(1);
+    scene.add.rectangle(0, 0, 360, 640, toNumber(palette.night), gate.shade).setOrigin(0, 0).setDepth(2);
 
     // Today's army, in rows below the gate.
     const today = soldiersFor(run.day);
@@ -29,7 +32,8 @@ export function gateFalls (scene, run, then)
     scene.time.delayedCall(gate.hornsMs, () => charge(scene, soldiers, door, 1, then));
 }
 
-// The soldiers in rows at the bottom of the screen, marching on the spot.
+// The soldiers in rows at the bottom of the screen, marching on the spot. They use the
+// big soldier pictures (charge_...), so they read as men, not specks.
 function lineUp (scene, kinds)
 {
     const soldiers = [];
@@ -44,7 +48,7 @@ function lineUp (scene, kinds)
             const kind = kinds[(i + row) % kinds.length];
             const x = Math.round(first + i * gate.columnGap);
             const y = gate.startY + row * gate.rowGap;
-            const soldier = scene.add.image(x, y, `march_${kind}_a`).setOrigin(0.5, 1).setDepth(10 + row);
+            const soldier = scene.add.image(x, y, `${gate.soldier}${kind}_a`).setOrigin(0.5, 1).setDepth(10 + row);
             soldier.setFlipX(x < 180).setData({ kind, step: 'a', homeX: x, homeY: y });
             soldiers.push(soldier);
         }
@@ -58,7 +62,7 @@ function lineUp (scene, kinds)
         {
             if (!s.scene) return; // gone with the black and the blade
             const step = s.getData('step') === 'a' ? 'b' : 'a';
-            s.setData('step', step).setTexture(`march_${s.getData('kind')}_${step}`);
+            s.setData('step', step).setTexture(`${gate.soldier}${s.getData('kind')}_${step}`);
         })
     });
 
@@ -76,7 +80,8 @@ function charge (scene, soldiers, door, hit, then)
         scene.tweens.add({
             targets: soldier,
             x,
-            y: gate.door.y + Phaser.Math.Between(-4, 4),
+            // Back rows stay a little behind the front ones, so the charge stays a crowd.
+            y: gate.door.y + (soldier.getData('homeY') - gate.startY) / 2 + Phaser.Math.Between(-4, 4),
             duration: gate.chargeMs,
             delay: (index % 5) * 30,
             ease: 'Quad.easeIn',
@@ -126,7 +131,7 @@ function throwStones (scene)
 {
     for (let i = 0; i < gate.stones; i++)
     {
-        const stone = scene.add.image(gate.door.x, gate.door.y - 30, `stone_${(i % 4) + 1}`).setDepth(20);
+        const stone = scene.add.image(gate.door.x, gate.door.y - 40, `stone_${(i % 4) + 1}`).setDepth(20);
         scene.tweens.add({
             targets: stone,
             x: stone.x + Phaser.Math.Between(-120, 120),

@@ -1,5 +1,5 @@
 {
-  "_about": "Vlad's rings. After each day he picks 1 of 3 (tap one), plus 1 more pick for every 'coinsPerPick' coins on the desk (those coins are spent). Each ring is worn for the rest of the run. 'picture' is the ring's picture from rings_sheet.png (npm run art; the small one on his finger is picture + '_small'). 'power' is the 3-5 words shown when choosing. 'kind' says what it does (the code reads it) and 'amount' how much. The sheet's sapphire, emerald, bone, eagle, thorn, pearl and amber rings are spare.",
+  "_about": "Vlad's rings. After each day he picks 1 of 3 (tap one), plus 1 more pick for every 'coinsPerPick' coins on the desk (those coins are spent). Each ring is worn for the rest of the run. 'picture' is the ring's picture from rings_sheet.png (npm run art; the small one on his finger is picture + '_small', the big one in the gold frame at sunset picture + '_big'). 'power' is the 3-4 words shown when choosing: at most 2 short lines (npm run check counts them). 'kind' says what it does (the code reads it) and 'amount' how much. The sheet's sapphire, emerald, bone, eagle, thorn, pearl and amber rings are spare.",
   "coinsPerPick": 3,
   "offered": 3,
   "rings": [
@@ -13,14 +13,14 @@
     {
       "id": "onyx",
       "picture": "ring_onyx",
-      "power": "Time slows for assassins",
+      "power": "Assassins lunge slower",
       "kind": "assassinSlow",
       "amount": 0.7
     },
     {
       "id": "dragon",
       "picture": "ring_dragon",
-      "power": "Impalings knock armies further",
+      "power": "Armies fall back further",
       "kind": "knock",
       "amount": 1.2
     },
@@ -34,7 +34,7 @@
     {
       "id": "blood",
       "picture": "ring_blood",
-      "power": "The chalice fills faster",
+      "power": "Chalice fills faster",
       "kind": "pour",
       "amount": 1.25
     },
@@ -62,7 +62,7 @@
     {
       "id": "serpent",
       "picture": "ring_serpent",
-      "power": "The chalice drains slower",
+      "power": "Chalice drains slower",
       "kind": "drain",
       "amount": 0.7
     }

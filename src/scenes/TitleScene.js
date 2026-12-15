@@ -1,11 +1,13 @@
-// The title screen: the throne hall at night with the VOIVODE logo dripping blood,
-// "TAP TO BEGIN" and the GORE option. A bat flies past the window now and then. Its pieces live in src/scenes/title/;
+// The title screen: Vlad's castle in a thunderstorm (rain, lightning flashes) with the
+// VOIVODE logo dripping blood, a bright pulsing "TAP TO BEGIN" and the GORE option. A bat
+// flies across the sky now and then. Its pieces live in src/scenes/title/;
 // its numbers in src/data/title.json.
 import Phaser from 'phaser';
 import { loadArt } from '../ui/art.js';
 import { addPixelText } from '../ui/pixelFont.js';
 import { addButton } from '../ui/button.js';
 import { toNumber } from '../ui/colors.js';
+import { outlineTexture } from '../ui/outline.js';
 import { getGore, setGore } from '../settings.js';
 import { drawTitleArt } from './title/titleArt.js';
 import { startLogoDrips } from './title/logoDrips.js';
@@ -36,7 +38,7 @@ export class TitleScene extends Phaser.Scene
         // Phaser reuses this scene object, so forget a button from an earlier visit.
         this.goreButton = null;
 
-        // The hall, the hill and its stakes, candles and bats.
+        // The castle, the rain, the lightning and the bats.
         drawTitleArt(this);
 
         // The logo, centred, in the upper part of the screen, with blood running off it.
@@ -59,25 +61,33 @@ export class TitleScene extends Phaser.Scene
         this.drawGoreButton();
     }
 
-    // "TAP TO BEGIN" under the logo, on a dark strip so it reads well over the carpet.
-    // It gently fades down and back up, over and over.
+    // "TAP TO BEGIN" under the logo: big and bright, on a dark strip, with a red pixel
+    // outline. It pulses (no smooth fading, to keep it pixel art): the words and their
+    // outline switch between two bright looks.
     drawTapToBegin ()
     {
         const tap = title.tap;
-        const words = addPixelText(this, this.scale.width / 2, tap.y, tap.text, palette[tap.color], tap.size);
-        const backing = this.add.rectangle(this.scale.width / 2, tap.y, words.displayWidth + 16, words.displayHeight + 10,
-            toNumber(palette[tap.backing]), tap.backingAlpha);
+        const x = this.scale.width / 2;
+        const bright = addPixelText(this, x, tap.y, tap.text, palette[tap.color], tap.size).setDepth(DEPTH.text);
+        const pulse = addPixelText(this, x, tap.y, tap.text, palette[tap.pulseColor], tap.size).setDepth(DEPTH.text).setVisible(false);
+        const outline = this.add.image(x, tap.y, outlineTexture(this, bright.texture.key, tap.outline)).setScale(tap.size).setDepth(DEPTH.text);
+        const pulseOutline = this.add.image(x, tap.y, outlineTexture(this, pulse.texture.key, tap.pulseOutline)).setScale(tap.size)
+            .setDepth(DEPTH.text).setVisible(false);
+        this.add.rectangle(x, tap.y, bright.displayWidth + 24, bright.displayHeight + 16, toNumber(palette[tap.backing]), tap.backingAlpha)
+            .setDepth(DEPTH.text - 0.1);
 
-        backing.setDepth(DEPTH.text);
-        words.setDepth(DEPTH.text);
-
-        this.tweens.add({
-            targets: words,
-            alpha: tap.lowAlpha,
-            duration: tap.pulseMs,
-            ease: 'Sine.easeInOut',
-            yoyo: true,
-            repeat: -1
+        let on = true;
+        this.time.addEvent({
+            delay: tap.pulseMs,
+            loop: true,
+            callback: () =>
+            {
+                on = !on;
+                bright.setVisible(on);
+                pulse.setVisible(!on);
+                outline.setVisible(on);
+                pulseOutline.setVisible(!on);
+            }
         });
     }
 

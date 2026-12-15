@@ -1,52 +1,12 @@
 {
   "_about": "The title screen (TitleScene). Positions are in 360 x 640 game pixels. Times are in milliseconds. A pair like [2, 3] means 'a random whole number from 2 to 3'. Colours are names from palette.json.",
-  "_dim": "How dark the throne hall is drawn: 1 = as painted, 0 = black. Only the hall is dimmed; the dusk hill in its window stays bright.",
-  "dim": 0.5,
-  "_logo": "The VOIVODE logo (public/assets/title_logo.png, 300 x 131): the y of its top edge. The window's lower part hides behind the eagle, so the stakes stand higher up the hill.",
+  "_background": "The picture behind everything: Vlad's castle on its crag at dusk.",
+  "background": "castle_exterior",
+  "_dim": "How dark the castle is drawn: 1 = as painted, 0 = black. A lightning flash lights it up fully for a blink.",
+  "dim": 0.6,
+  "_logo": "The VOIVODE logo (public/assets/title_logo.png, 300 x 131): the y of its top edge. It sits over the dark crag under the castle, so the castle stays in view.",
   "logo": {
-    "top": 128
-  },
-  "_stakes": "Stakes already standing on the hill in the window: where each one's foot is. 'fresh' stakes are pale bone, the others old brown wood.",
-  "stakes": [
-    {
-      "x": 146,
-      "y": 118,
-      "fresh": false
-    },
-    {
-      "x": 155,
-      "y": 113,
-      "fresh": true
-    },
-    {
-      "x": 166,
-      "y": 109,
-      "fresh": false
-    },
-    {
-      "x": 178,
-      "y": 104,
-      "fresh": true
-    },
-    {
-      "x": 189,
-      "y": 99,
-      "fresh": true
-    },
-    {
-      "x": 201,
-      "y": 95,
-      "fresh": false
-    },
-    {
-      "x": 213,
-      "y": 90,
-      "fresh": true
-    }
-  ],
-  "stakeColors": {
-    "fresh": "bone",
-    "old": "wood"
+    "top": 318
   },
   "_drips": "Blood running from the logo's bottom edge, one drip every 'everyMs'. Each is 'width' pixels wide and grows 'length' pixels in 'growMs', its drop falls 'fall' pixels in 'fallMs', then the trail fades away in 'fadeSteps' steps over 'fadeMs'. With GORE: REDUCED, 'dust' specks of dark dust ('dustSize' pixels, in 'dustColors', a little lighter than the court's dust so they show on the dim hall) drift down 'dustFall' pixels instead.",
   "drips": {
@@ -97,50 +57,25 @@
       2200
     ]
   },
-  "_candles": "The candle flames painted in the hall that the logo does not cover (the two candlesticks either side of the window stand behind it): x of each flame and y of the top of its candle. Each flame is redrawn every 'stepMs' with a height from 'height', and sometimes leans one pixel. Colours: outer, inner, tip.",
-  "candles": {
-    "flames": [
-      {
-        "x": 8,
-        "y": 192
-      },
-      {
-        "x": 352,
-        "y": 197
-      }
-    ],
-    "stepMs": [
-      70,
-      160
-    ],
-    "height": [
-      3,
-      6
-    ],
-    "leanChance": 0.25,
-    "colors": {
-      "outer": "fire",
-      "inner": "gold",
-      "tip": "bone"
-    }
-  },
-  "_tap": "TAP TO BEGIN under the logo: it fades down to 'lowAlpha' and back up, taking 'pulseMs' each way.",
+  "_tap": "TAP TO BEGIN under the logo: big and bright on a dark strip, with a one-pixel outline. It pulses: every 'pulseMs' it switches between 'color' with an 'outline' outline and 'pulseColor' with a 'pulseOutline' outline, so it can't be missed.",
   "tap": {
-    "y": 300,
+    "y": 480,
     "text": "TAP TO BEGIN",
     "color": "bone",
+    "pulseColor": "gold",
+    "outline": "red",
     "size": 3,
-    "pulseMs": 1100,
-    "lowAlpha": 0.35,
+    "pulseMs": 450,
     "backing": "night",
-    "backingAlpha": 0.6
+    "backingAlpha": 0.7,
+    "pulseOutline": "blood"
   },
   "_gore": "The GORE: FULL / REDUCED button near the bottom.",
   "gore": {
     "y": 590,
     "size": 2
   },
-  "_bats": "Now and then a bat flies past the window: the next one comes after 'everyMs', flying at 'speed' pixels a second.",
+  "_bats": "Now and then a bat flies across the sky ('sky': the area it crosses): the next one comes after 'everyMs', flying at 'speed' pixels a second.",
   "bats": {
     "everyMs": [
       2500,
@@ -150,6 +85,65 @@
       40,
       70
     ],
-    "firstAfterMs": 900
+    "firstAfterMs": 900,
+    "sky": {
+      "x": 0,
+      "y": 60,
+      "width": 360,
+      "height": 120
+    }
+  },
+  "_rain": "Rain over the whole screen: the 'picture' repeated, falling 'fallSpeed' and blowing 'drift' pixels a second, 'alpha' see-through.",
+  "rain": {
+    "picture": "rain_heavy",
+    "fallSpeed": 480,
+    "drift": -140,
+    "alpha": 0.35
+  },
+  "_storm": "Lightning like the hill_storm painting (src/scenes/title/titleArt.js): the first strike after 'firstAfterMs', then one every 'everyMs'. A bolt from 'bolts' (blown up 'boltScale' times) hangs from the top of one of the 'skySpots' (x of its middle, top), flickering on and off for the times in 'flicker' (on, off, on...). While it is on, the castle is lit fully and the screen flashes 'flashColor' ('flashAlpha' on the first blink, a third of it after). Thunder 'thunderAfterMs' later.",
+  "storm": {
+    "firstAfterMs": 900,
+    "everyMs": [
+      3500,
+      7000
+    ],
+    "bolts": [
+      "lightning_1",
+      "lightning_2",
+      "lightning_3",
+      "lightning_4"
+    ],
+    "boltScale": 2,
+    "skySpots": [
+      {
+        "x": 70,
+        "top": 0
+      },
+      {
+        "x": 300,
+        "top": 0
+      },
+      {
+        "x": 40,
+        "top": 10
+      },
+      {
+        "x": 330,
+        "top": -10
+      }
+    ],
+    "flicker": [
+      70,
+      50,
+      110,
+      40,
+      60
+    ],
+    "flashColor": "bone",
+    "flashAlpha": 0.55,
+    "thunderAfterMs": [
+      350,
+      900
+    ]
   }
 }

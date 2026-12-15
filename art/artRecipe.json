@@ -73,11 +73,409 @@
         {
             "source": "castle_exterior.png",
             "name": "castle_exterior",
-            "about": "The end, when the army breaks in: Vlad's castle on its crag at dusk, stakes along the road. Full screen, behind the gate.",
+            "about": "The title screen: Vlad's castle on its crag at dusk, stakes along the road. Full screen.",
             "fit": "cover",
             "width": 360,
             "height": 640,
             "focusX": 0.5
+        },
+        {
+            "source": "castle_exterior.png",
+            "name": "castle_gate",
+            "about": "The end, when the army breaks in: the same painting, cut close round the castle's own gate (no shrinking: one source pixel is one game pixel), so the gate fills the lower screen. The gate_door_ pictures fit over its door exactly (ending.json gate.door).",
+            "crop": [
+                532,
+                260,
+                360,
+                640
+            ],
+            "fit": "cover",
+            "width": 360,
+            "height": 640
+        },
+        {
+            "source": "gate_sheet.png",
+            "name": "gate_door_whole",
+            "about": "The end: the middle of the gate_sheet door (closed), cut to the pointed arch of the castle's own door and sized to it, drawn over the castle_gate door.",
+            "keepShape": [
+                [
+                    249,
+                    296
+                ],
+                [
+                    250,
+                    281
+                ],
+                [
+                    253,
+                    267
+                ],
+                [
+                    258,
+                    253
+                ],
+                [
+                    264,
+                    241
+                ],
+                [
+                    273,
+                    229
+                ],
+                [
+                    283,
+                    218
+                ],
+                [
+                    294,
+                    209
+                ],
+                [
+                    307,
+                    201
+                ],
+                [
+                    320,
+                    196
+                ],
+                [
+                    334,
+                    192
+                ],
+                [
+                    348,
+                    190
+                ],
+                [
+                    363,
+                    190
+                ],
+                [
+                    363,
+                    190
+                ],
+                [
+                    378,
+                    190
+                ],
+                [
+                    392,
+                    192
+                ],
+                [
+                    406,
+                    196
+                ],
+                [
+                    419,
+                    201
+                ],
+                [
+                    432,
+                    209
+                ],
+                [
+                    443,
+                    218
+                ],
+                [
+                    453,
+                    229
+                ],
+                [
+                    462,
+                    241
+                ],
+                [
+                    468,
+                    253
+                ],
+                [
+                    473,
+                    267
+                ],
+                [
+                    476,
+                    281
+                ],
+                [
+                    477,
+                    296
+                ],
+                [
+                    477,
+                    625
+                ],
+                [
+                    249,
+                    625
+                ]
+            ],
+            "crop": [
+                249,
+                190,
+                229,
+                435
+            ],
+            "fit": "cover",
+            "width": 82,
+            "height": 156
+        },
+        {
+            "source": "gate_sheet.png",
+            "name": "gate_door_cracked",
+            "about": "The end: the middle of the gate_sheet door (cracking), cut to the pointed arch of the castle's own door and sized to it, drawn over the castle_gate door.",
+            "keepShape": [
+                [
+                    973,
+                    296
+                ],
+                [
+                    974,
+                    281
+                ],
+                [
+                    977,
+                    267
+                ],
+                [
+                    982,
+                    253
+                ],
+                [
+                    988,
+                    241
+                ],
+                [
+                    997,
+                    229
+                ],
+                [
+                    1007,
+                    218
+                ],
+                [
+                    1018,
+                    209
+                ],
+                [
+                    1031,
+                    201
+                ],
+                [
+                    1044,
+                    196
+                ],
+                [
+                    1058,
+                    192
+                ],
+                [
+                    1072,
+                    190
+                ],
+                [
+                    1087,
+                    190
+                ],
+                [
+                    1087,
+                    190
+                ],
+                [
+                    1102,
+                    190
+                ],
+                [
+                    1116,
+                    192
+                ],
+                [
+                    1130,
+                    196
+                ],
+                [
+                    1143,
+                    201
+                ],
+                [
+                    1156,
+                    209
+                ],
+                [
+                    1167,
+                    218
+                ],
+                [
+                    1177,
+                    229
+                ],
+                [
+                    1186,
+                    241
+                ],
+                [
+                    1192,
+                    253
+                ],
+                [
+                    1197,
+                    267
+                ],
+                [
+                    1200,
+                    281
+                ],
+                [
+                    1201,
+                    296
+                ],
+                [
+                    1201,
+                    625
+                ],
+                [
+                    973,
+                    625
+                ]
+            ],
+            "crop": [
+                973,
+                190,
+                229,
+                435
+            ],
+            "fit": "cover",
+            "width": 82,
+            "height": 156
+        },
+        {
+            "source": "gate_sheet.png",
+            "name": "gate_door_broken",
+            "about": "The end: the middle of the gate_sheet door (smashed open), cut to the pointed arch of the castle's own door and sized to it, drawn over the castle_gate door.",
+            "keepShape": [
+                [
+                    1697,
+                    296
+                ],
+                [
+                    1698,
+                    281
+                ],
+                [
+                    1701,
+                    267
+                ],
+                [
+                    1706,
+                    253
+                ],
+                [
+                    1712,
+                    241
+                ],
+                [
+                    1721,
+                    229
+                ],
+                [
+                    1731,
+                    218
+                ],
+                [
+                    1742,
+                    209
+                ],
+                [
+                    1755,
+                    201
+                ],
+                [
+                    1768,
+                    196
+                ],
+                [
+                    1782,
+                    192
+                ],
+                [
+                    1796,
+                    190
+                ],
+                [
+                    1811,
+                    190
+                ],
+                [
+                    1811,
+                    190
+                ],
+                [
+                    1826,
+                    190
+                ],
+                [
+                    1840,
+                    192
+                ],
+                [
+                    1854,
+                    196
+                ],
+                [
+                    1867,
+                    201
+                ],
+                [
+                    1880,
+                    209
+                ],
+                [
+                    1891,
+                    218
+                ],
+                [
+                    1901,
+                    229
+                ],
+                [
+                    1910,
+                    241
+                ],
+                [
+                    1916,
+                    253
+                ],
+                [
+                    1921,
+                    267
+                ],
+                [
+                    1924,
+                    281
+                ],
+                [
+                    1925,
+                    296
+                ],
+                [
+                    1925,
+                    625
+                ],
+                [
+                    1697,
+                    625
+                ]
+            ],
+            "crop": [
+                1697,
+                190,
+                229,
+                435
+            ],
+            "fit": "cover",
+            "width": 82,
+            "height": 156
         },
         {
             "source": "vlad_portrait.png",
@@ -575,6 +973,37 @@
         },
         {
             "source": "rings_sheet.png",
+            "about": "The 9 rings in use, big, inside the round gold frame when choosing a ring at sunset.",
+            "shrink": 2.7,
+            "rows": [
+                [
+                    "ring_ruby_big",
+                    "ring_onyx_big",
+                    null,
+                    null
+                ],
+                [
+                    "ring_iron_big",
+                    null,
+                    "ring_dragon_big",
+                    "ring_crown_big"
+                ],
+                [
+                    "ring_skull_big",
+                    "ring_blood_big",
+                    "ring_wolf_big",
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    "ring_serpent_big"
+                ]
+            ]
+        },
+        {
+            "source": "rings_sheet.png",
             "about": "The same rings, tiny, as worn on Vlad's fingers.",
             "shrink": 24,
             "rows": [
@@ -648,6 +1077,31 @@
                     "march_janissary_b",
                     "march_saxon_b",
                     "march_rebel_b"
+                ]
+            ],
+            "grid": [
+                5,
+                2
+            ]
+        },
+        {
+            "source": "soldiers_march.png",
+            "about": "The marching soldiers again, big, for the army charging the castle gate at the end (src/scenes/end/gateFall.js).",
+            "shrink": 5,
+            "rows": [
+                [
+                    "charge_raider_a",
+                    "charge_horseman_a",
+                    "charge_janissary_a",
+                    "charge_saxon_a",
+                    "charge_rebel_a"
+                ],
+                [
+                    "charge_raider_b",
+                    "charge_horseman_b",
+                    "charge_janissary_b",
+                    "charge_saxon_b",
+                    "charge_rebel_b"
                 ]
             ],
             "grid": [
@@ -805,7 +1259,7 @@
         },
         {
             "source": "gate_sheet.png",
-            "about": "The castle gate whole, cracking and smashed open, for the end when the army breaks in.",
+            "about": "Spare: the whole castle gate (wall, banners, torches) closed, cracking and smashed. The end uses only its door, cut to fit the castle's own gate (gate_door_ pictures).",
             "shrink": 3,
             "rows": [
                 [
@@ -813,7 +1267,8 @@
                     "gate_cracked",
                     "gate_broken"
                 ]
-            ]
+            ],
+            "spare": true
         },
         {
             "source": "fire_sheet.png",
@@ -934,15 +1389,9 @@
         },
         {
             "source": "menu_pieces.png",
-            "about": "Menu frames the game uses: the wooden plaque as a ring card at sunset, the red plaque as the PLAY AGAIN button, the red ribbon as the TAKE A RING banner. Each has its own shrink so its text fits inside.",
+            "about": "Menu frames the game uses: the red plaque as the PLAY AGAIN button, the red ribbon as the TAKE A RING banner, the round gold frame round each ring on offer at sunset. Each has its own shrink.",
             "shrink": 3,
             "boxes": {
-                "ring_card": [
-                    24,
-                    0,
-                    550,
-                    211
-                ],
                 "button_red": [
                     24,
                     211,
@@ -954,12 +1403,18 @@
                     40,
                     956,
                     368
+                ],
+                "ring_frame": [
+                    1066,
+                    440,
+                    430,
+                    480
                 ]
             },
             "shrinkFor": {
-                "ring_card": 1.6,
                 "button_red": 1.8,
-                "banner_take": 3
+                "banner_take": 3,
+                "ring_frame": 2.6
             }
         },
         {
