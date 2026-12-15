@@ -8,6 +8,7 @@ import Phaser from 'phaser';
 import * as THREE from 'three';
 import { newDay, updateDay, swipeUp, swipeAside, drink, daySpeed } from '../game/day.js';
 import { fire } from '../game/gameEvents.js';
+import { scoreStage } from '../sound/score.js';
 import { playSceneLoops, setDanger, dangerOf } from '../sound/sound.js';
 import days from '../data/days.json';
 import cast from '../data/cast.json';
@@ -344,6 +345,7 @@ DayScene.prototype.shows = {
 
     stage (event)
     {
+        scoreStage(event.stage);
         if (event.stage === 3) darkFlash(this);
         drawHands(this);
         refreshCourtHand(this);
