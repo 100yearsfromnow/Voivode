@@ -1,13 +1,13 @@
 // The title screen's background: the throne hall (dimmed), the dusk hill in its window
-// with a few stakes on it, candle flames that flicker, and now and then a crow flying
+// with a few stakes on it, candle flames that flicker, and now and then a bat flying
 // past the window. All numbers are in src/data/title.json.
 import Phaser from 'phaser';
-import { drawHallWithWindow } from '../court/courtArt.js';
+import { drawHallWithWindow } from '../day/hallArt.js';
 import { hallWindow } from '../../ui/art.js';
 import { toNumber } from '../../ui/colors.js';
 import { pick } from '../../effects/blood.js';
 import { addCandleFlame } from '../../effects/candleFlame.js';
-import { flyPast } from '../../effects/crows.js';
+import { batFlyPast } from '../../effects/bats.js';
 import title from '../../data/title.json';
 import palette from '../../data/palette.json';
 import { DEPTH } from './layout.js';
@@ -24,7 +24,7 @@ export function drawTitleArt (scene)
     drawStakes(scene);
     // Candle flames that flicker, drawn over the painted ones (src/effects/candleFlame.js).
     title.candles.flames.forEach((spot) => addCandleFlame(scene, spot, title.candles, DEPTH.flames));
-    startCrows(scene);
+    startBats(scene);
 }
 
 // ---------------------------------------------------------------- Stakes
@@ -39,23 +39,22 @@ function drawStakes (scene)
     });
 }
 
-// ---------------------------------------------------------------- Crows
+// ---------------------------------------------------------------- Bats
 
-// Now and then one crow flies past the window. The crows sit behind the hall, so the
-// hall's walls hide them and they only show through the window glass.
-function startCrows (scene)
+// Now and then a bat flies past the window. The bats sit behind the hall, so the hall's
+// walls hide them and they only show through the window glass.
+function startBats (scene)
 {
     const glass = hallWindow();
-    const layer = scene.add.container(0, 0).setDepth(DEPTH.crows);
 
     const next = (delay) =>
     {
         scene.time.delayedCall(delay, () =>
         {
-            flyPast(scene, layer, glass, pick(title.crows.speed));
-            next(pick(title.crows.everyMs));
+            batFlyPast(scene, { x: glass.x, y: glass.y + 10, width: glass.width, height: 60 }, DEPTH.crows, pick(title.bats.speed));
+            next(pick(title.bats.everyMs));
         });
     };
 
-    next(title.crows.firstAfterMs);
+    next(title.bats.firstAfterMs);
 }

@@ -1,0 +1,91 @@
+{
+  "_about": "The army marching on the castle, seen through the hall window. Its place is a number from 0 (far away over the hill) to 1 (at the gate: the castle falls). It starts each day at 'start' and creeps forward by itself (how fast is 'creep' in days.json). Every impaling knocks it back 'knock' (a noble 'nobleKnock' times that). An escaped runner, or a prisoner you swipe aside who should have been impaled, brings it forward 'escape'. Impaling your own messenger makes it lurch forward 'lurch'. While Vlad withers (the chalice is empty) it marches 'witherSpeed' times faster.",
+  "start": 0.2,
+  "knock": 0.05,
+  "nobleKnock": 2,
+  "escape": 0.1,
+  "lurch": 0.14,
+  "witherSpeed": 2.2,
+  "_soldiers": "Which soldiers march in the army (pictures from soldiers_march.png): the list from a day on. 'count' is how many are drawn in the window.",
+  "soldiers": [
+    {
+      "from": 1,
+      "kinds": [
+        "raider"
+      ],
+      "count": 9
+    },
+    {
+      "from": 3,
+      "kinds": [
+        "raider",
+        "horseman"
+      ],
+      "count": 11
+    },
+    {
+      "from": 5,
+      "kinds": [
+        "janissary",
+        "horseman"
+      ],
+      "count": 13
+    },
+    {
+      "from": 7,
+      "kinds": [
+        "janissary",
+        "saxon",
+        "horseman"
+      ],
+      "count": 14
+    },
+    {
+      "from": 9,
+      "kinds": [
+        "janissary",
+        "rebel",
+        "horseman",
+        "saxon"
+      ],
+      "count": 16
+    }
+  ],
+  "_window": "How the army is drawn in the hall window. It walks down the hill from 'far' (place 0) to 'near' (place 1): x and y of the middle of the crowd, in screen pixels. Before 'bigFrom' the soldiers are the small far-away pictures (far_...), after it the full-size ones (march_...). They stand in a loose crowd 'spread' pixels wide, 'rows' rows deep, 'rowGap' apart. They step every 'stepMs'. Each impaling makes them stumble back with a hop of 'stumble' pixels. From 'dangerFrom' the window glass pulses red.",
+  "window": {
+    "far": {
+      "x": 205,
+      "y": 94
+    },
+    "near": {
+      "x": 186,
+      "y": 170
+    },
+    "bigFrom": 0.62,
+    "spread": 70,
+    "rows": 3,
+    "rowGap": 6,
+    "stepMs": 380,
+    "stumble": 3,
+    "dangerFrom": 0.75
+  },
+  "_hill": "The army on the big hill (the sunset victory and the fall of the gate): 'perRow' soldiers in a row, 'columnGap' and 'rowGap' apart, the front row's feet at 'bottom'. Vlad's forest stands below them: one stake per impaling, at most 'mostStakes', 'perRow' in a row. The castle wall's top is at 'wallTop', the gate 'gateWidth' wide.",
+  "hill": {
+    "perRow": 12,
+    "columnGap": 24,
+    "rowGap": 15,
+    "bottom": 300,
+    "shade": 0.35,
+    "stakes": {
+      "bottom": 540,
+      "rowGap": 16,
+      "columnGap": 13,
+      "perRow": 26,
+      "height": 20,
+      "scale": 2,
+      "mostStakes": 130
+    },
+    "wallTop": 566,
+    "gateWidth": 54
+  }
+}

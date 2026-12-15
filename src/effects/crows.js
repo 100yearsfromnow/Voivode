@@ -1,165 +1,77 @@
-// Crows circling the hill in the hall window. The bigger the BLOODLUST streak, the more
-// crows come. Each crow is a picture from crows.png (made by npm run art): three flying
-// pictures that take turns as it flaps, and one perched. It flies across the window, then
-// comes back in from the other side. The siege has bigger crows (addSiegeCrows).
-// Numbers are in src/data/effects.json under "bloodlust" > "crows".
+// Crows (crows.png, made by npm run art): three flying pictures that take turns as it
+// flaps, and one perched. They burst off when someone is impaled, and circle over the hill
+// at sunset. Numbers in src/data/effects.json "crows".
 import Phaser from 'phaser';
 import { pick } from './blood.js';
 import effects from '../data/effects.json';
 
-const settings = effects.bloodlust.crows;
+const settings = effects.crows;
 
 // The flying pictures in the order they are shown: wings up, level, down, level, again.
 const FLAP = [ 1, 2, 3, 2 ];
 
-// How many crows a streak brings.
-export function crowsForStreak (streak)
-{
-    return Math.min(settings.max, Math.floor(streak * settings.perStreak));
-}
-
-// Makes the crows in `area` ({ x, y, width, height }) match `count`: adds new ones or
-// sends some away. They live in `parent` (a Container), so they can sit behind the hall
-// and only show through the window glass.
-export function setCrows (scene, parent, area, count)
-{
-    if (!scene.crows)
-    {
-        scene.crows = [];
-    }
-
-    while (scene.crows.length < count)
-    {
-        scene.crows.push(addCrow(scene, parent, area));
-    }
-
-    while (scene.crows.length > count)
-    {
-        removeCrow(scene.crows.pop());
-    }
-}
-
-// One crow: both pictures drawn from pixels, flying left or right across the area.
-function addCrow (scene, parent, area)
-{
-    const crow = makeCrow(scene, parent);
-    flyAcross(scene, crow, area, true);
-    return crow;
-}
-
-// One crow that flies past once, from one side of the area to the other, at `speed`
-// pixels a second, and is then removed. The title screen uses it now and then.
-export function flyPast (scene, parent, area, speed)
-{
-    const crow = makeCrow(scene, parent);
-    const goRight = Phaser.Math.Between(0, 1) === 0;
-    const left = area.x - 8;
-    const right = area.x + area.width + 8;
-    const y = Phaser.Math.Between(area.y + 4, area.y + Math.floor(area.height * 0.6));
-
-    crow.setPosition(goRight ? left : right, y);
-    crow.setFlipX(!goRight);
-
-    scene.tweens.add({
-        targets: crow,
-        x: goRight ? right : left,
-        duration: (right - left) / speed * 1000,
-        ease: 'Linear',
-        onUpdate: () =>
-        {
-            crow.x = Math.round(crow.x);
-            crow.y = y + Math.round(Math.sin(crow.x / 9) * 2);
-        },
-        onComplete: () => removeCrow(crow)
-    });
-}
-
-// Adds a crow picture to `parent` and starts it flapping. `big` crows are for the siege.
-// The pictures face right; flip it (setFlipX) to fly left.
-function makeCrow (scene, parent, big = false)
+// A crow picture that flaps. `big` crows are for the sunset hill.
+export function makeCrow (scene, x, y, depth, big = false)
 {
     const name = big ? 'crow_big_fly_' : 'crow_fly_';
-    const crow = scene.add.image(0, 0, name + FLAP[0]);
-    parent.add(crow);
-
-    // Flap: show the next flying picture every so often.
+    const crow = scene.add.image(x, y, name + FLAP[0]).setDepth(depth);
     let frame = 0;
+
     const flap = scene.time.addEvent({
         delay: pick(settings.flapMs),
         loop: true,
         callback: () =>
         {
             frame = (frame + 1) % FLAP.length;
-            crow.setTexture(name + FLAP[frame]);
+            if (crow.scene) crow.setTexture(name + FLAP[frame]);
         }
     });
 
-    crow.setData('flap', flap);
+    crow.once(Phaser.GameObjects.Events.DESTROY, () => flap.remove());
     return crow;
 }
 
-// The crow flies from one side of the area to the other, at a random height, then again.
-// `firstTime`: start somewhere in the middle, so new crows show up at once.
-function flyAcross (scene, crow, area, firstTime)
+// A crow bursts up from (x, y) and flies off up and away, then is removed.
+export function crowBurst (scene, x, y, depth)
 {
-    if (!crow.scene)
-    {
-        return; // the crow was sent away
-    }
+    const goRight = Math.random() < 0.5;
+    const crow = makeCrow(scene, x + Phaser.Math.Between(-8, 8), y, depth).setFlipX(!goRight);
 
-    const goRight = Phaser.Math.Between(0, 1) === 0;
-    const left = area.x - 8;
-    const right = area.x + area.width + 8;
-    const startX = firstTime ? Phaser.Math.Between(area.x, area.x + area.width) : (goRight ? left : right);
-    const endX = goRight ? right : left;
-    const y = Phaser.Math.Between(area.y + 4, area.y + Math.floor(area.height * 0.6));
-    const speed = pick(settings.speed);
-
-    crow.setPosition(startX, y);
-    crow.setFlipX(!goRight);
-
-    // A gentle up-and-down bob while it flies, in whole pixels.
-    const tween = scene.tweens.add({
+    scene.tweens.add({
         targets: crow,
-        x: endX,
-        duration: Math.abs(endX - startX) / speed * 1000,
-        ease: 'Linear',
-        onUpdate: () =>
-        {
-            crow.x = Math.round(crow.x);
-            crow.y = y + Math.round(Math.sin(crow.x / 9) * 2);
-        },
-        onComplete: () => flyAcross(scene, crow, area, false)
+        x: crow.x + (goRight ? 1 : -1) * Phaser.Math.Between(90, 200),
+        y: y - Phaser.Math.Between(120, 220),
+        duration: pick(settings.burstMs),
+        ease: 'Quad.easeIn',
+        onUpdate: () => crow.setPosition(Math.round(crow.x), Math.round(crow.y)),
+        onComplete: () => crow.destroy()
     });
-
-    crow.setData('tween', tween);
 }
 
-// Sends a crow away: stops its flapping and flying, and removes it.
-function removeCrow (crow)
+// A crow that flies across `area` ({ x, y, width, height }) again and again.
+export function crowCircling (scene, area, depth, big = false)
 {
-    crow.getData('flap')?.remove();
-    crow.getData('tween')?.stop();
-    crow.destroy();
-}
+    const crow = makeCrow(scene, area.x, area.y, depth, big);
 
-// ---------------------------------------------------------------- At the siege
-
-// Big crows over the siege hill: `flying` of them circling across `area`, and one perched
-// on each spot in `perches` ([{ x, y }], the tops of stakes), facing a random way.
-// They live in `parent`.
-export function addSiegeCrows (scene, parent, area, flying, perches)
-{
-    for (let i = 0; i < flying; i++)
+    const across = () =>
     {
-        const crow = makeCrow(scene, parent, true);
-        flyAcross(scene, crow, area, true);
-    }
+        if (!crow.scene) return;
 
-    perches.forEach((spot) =>
-    {
-        const crow = scene.add.image(spot.x, spot.y, 'crow_big_perch').setOrigin(0.5, 1);
-        crow.setFlipX(Phaser.Math.Between(0, 1) === 0);
-        parent.add(crow);
-    });
+        const goRight = Math.random() < 0.5;
+        const left = area.x - 20;
+        const right = area.x + area.width + 20;
+        const y = Phaser.Math.Between(area.y, area.y + area.height);
+        crow.setPosition(goRight ? left : right, y).setFlipX(!goRight);
+
+        scene.tweens.add({
+            targets: crow,
+            x: goRight ? right : left,
+            duration: (right - left) / pick(settings.speed) * 1000,
+            onUpdate: () => crow.setPosition(Math.round(crow.x), y + Math.round(Math.sin(crow.x / 9) * 2)),
+            onComplete: across
+        });
+    };
+
+    across();
+    return crow;
 }

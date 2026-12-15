@@ -1,381 +1,187 @@
-// Plays thousands of reigns with three simple strategies, to see how hard the game is.
-// Run it with:  npm run sim
-// (or:  npm run sim -- 5000   to play 5,000 reigns per strategy instead of 2,000)
+// npm run sim
 //
-// It uses the real game rules (the same code the game runs): making prisoners, Grip,
-// stakes, combos, scoring, relics, the Feast and spared prisoners coming back. Only the player is pretend.
+// Plays many runs with pretend players, using the real game rules (src/game/), and
+// prints how long they survive and how far Vlad gets into Dracula. Use it after changing
+// numbers in cast.json, days.json, army.json, dracula.json, feel.json, effects.json "impale" or rings.json.
 //
-// Every pretend player ("a decent player on a first try"):
-//   - takes THINK_SECONDS to judge each prisoner, plus ANIMATION_SECONDS for the walk-in,
-//     the verdict animation and the GUILTY / INNOCENT stamp (the sun never stops).
-//     The day ends at sunset or after prisonersPerDay prisoners (court.json), whichever is first.
-//   - can only impale while stakes are left (court.json stakesPerDay, the Forest Axe, bought stakes)
-//   - reads a prisoner's evidence when it matters: spots a guilty prisoner's broken rule
-//     SPOT_CHANCE of the time (always, with the Golden Cup), and wrongly thinks an innocent
-//     is guilty FALSE_ALARM of the time
-//   - never impales someone carrying a dragon token (spares them)
-//   - at THE FEAST, buys the dearest relic it can afford while a ring is free, then extra
-//     stakes with the gold left over; never rerolls
+// The pretend players see a prisoner, take a moment to react, then swipe. They watch one
+// thing at a time, most urgent first: a lunging assassin, then one pulling a dagger, a
+// runner, then whoever kneels longest. They drink the chalice when it is full and pick a
+// random ring after each day.
 //
-// The three strategies (see STRATEGIES below):
-//   CAREFUL  reads the clues: impales those who look guilty, fines those who look innocent
-//   GREEDY   impales the valuable ones (worth VALUABLE or more), guilty or not
-//   BUTCHER  impales everyone while stakes last
+//   NOVICE   slow, and gets the messenger and the bribers wrong quite often
+//   AVERAGE  an ordinary player (target: survives about 5-8 days, reaches stage 3 or 4)
+//   SHARP    quick and careful (target: 15+ days, DRACULA around day 10)
 //
-// For each strategy it prints, for each day: how many reigns got there, how many beat that
-// night's army, and how the others ended (the army broke through, or the nobles overthrew Vlad).
+// npm run sim -- 500   plays 500 runs each (the default is 1000).
 import { createServer } from 'vite';
 
-// ---------------------------------------------------------------- The pretend players
+const RUNS = Number(process.argv[2]) || 1000;
+const LAST_DAY = 30;  // a run that gets this far stops counting
+const TICK = 1 / 30;  // steps of game time (the game itself runs at 60 frames a second)
 
-const REIGNS = Number(process.argv[2]) || 2000;
-const THINK_SECONDS = [ 7, 11 ];  // each prisoner takes between these many seconds to judge
-const ANIMATION_SECONDS = 2.5;    // walk-in + verdict animation + stamp, measured in the game
-const SPOT_CHANCE = 0.85;         // chance to spot a guilty prisoner's broken rule (if the card is showing)
-const FALSE_ALARM = 0.08;         // chance to think an innocent prisoner is guilty
-const VALUABLE = 50;              // GREEDY impales those worth this much or more (Noble and up: the top half)
-
-// ---------------------------------------------------------------- The game rules
+// reaction: seconds from seeing something new to starting the swipe
+// swipeGap: seconds between two swipes
+// slipMessenger: chance to impale the messenger anyway; slipAside: chance to send away a
+//   kneeler by mistake; miss: chance a swipe goes wide; takeGold: chance to take a bribe;
+// drinkDelay: seconds before tapping a full chalice; lapse: chance of not noticing something
+//   new at once (looking elsewhere), for lapseSeconds
+const PLAYERS = {
+    NOVICE: { reaction: [ 0.55, 1.1 ], swipeGap: [ 0.3, 0.55 ], slipMessenger: 0.25, slipAside: 0.04, miss: 0.1, takeGold: 0.5, drinkDelay: 2.5, lapse: 0.12, lapseSeconds: [ 0.6, 1.8 ] },
+    AVERAGE: { reaction: [ 0.38, 0.8 ], swipeGap: [ 0.22, 0.4 ], slipMessenger: 0.14, slipAside: 0.02, miss: 0.06, takeGold: 0.6, drinkDelay: 1.5, lapse: 0.08, lapseSeconds: [ 0.5, 1.4 ] },
+    SHARP: { reaction: [ 0.22, 0.45 ], swipeGap: [ 0.15, 0.25 ], slipMessenger: 0.03, slipAside: 0.005, miss: 0.02, takeGold: 0.7, drinkDelay: 0.6, lapse: 0.03, lapseSeconds: [ 0.3, 0.8 ] }
+};
 
 // The game code imports JSON the way Vite allows, which plain Node can't, so Vite loads it.
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 const load = (path) => vite.ssrLoadModule(path);
-
-const { newRun, makeStake } = await load('/src/court/newRun.js');
-const { makePrisoner, countsAsInnocent } = await load('/src/court/makePrisoner.js');
-const { gripForVerdict, changeGripBy } = await load('/src/court/grip.js');
-const { bloodlustAfterVerdict, bannerAt, rememberBanner, bloodlustSteps } = await load('/src/court/bloodlust.js');
-const { fineFor, goldAfterSiege } = await load('/src/gold/gold.js');
-const { newFeast, priceOf, canAfford, buy, canBuyStake, buyStake } = await load('/src/feast/feast.js');
-const { fillStakes, canImpale, useStake, stakesLeft } = await load('/src/court/stakes.js');
-const { readDawnNews, recordSpare, tonightsResolve, siegeStepsToday, hiddenCardsToday } = await load('/src/consequences/consequences.js');
-const { scoreSiege, rotStakes } = await load('/src/siege/scoreSiege.js');
-const { gripAfterSiege } = await load('/src/siege/siegeGrip.js');
-const { ownedRelics, ownedEffects, sumOfEffects, ringsAreFull } = await load('/src/relics/relics.js');
-const prisonerData = (await load('/src/data/prisoners.json')).default;
-const rules = (await load('/src/data/court.json')).default;
-const armies = (await load('/src/data/armies.json')).default.armies;
-const comboData = (await load('/src/data/combos.json')).default;
-const siegeRules = (await load('/src/data/siege.json')).default;
+const { newRun, ringOffer, spendCoinsOnPicks } = await load('/src/game/run.js');
+const { newDay, updateDay, swipeUp, swipeAside, drink } = await load('/src/game/day.js');
+const { isAlive } = await load('/src/game/prisoner.js');
 await vite.close();
 
-// A random number between low and high.
-function between (low, high)
+const between = ([ low, high ]) => low + Math.random() * (high - low);
+
+// How urgent a prisoner is to the player: lower = deal with first.
+function urgency (prisoner)
 {
-    return low + Math.random() * (high - low);
+    if (prisoner.state === 'lunging') return 0 - prisoner.lunge;
+    if (prisoner.state === 'drawing' || prisoner.state === 'glint') return 1;
+    if (prisoner.state === 'bolting') return 2;
+    return 3;
 }
 
-// Does the pretend player think this prisoner is guilty (from the evidence)?
-function looksGuilty (run, prisoner)
+// What the player does to this prisoner: 'up', 'aside' or 'wait'.
+function decide (player, prisoner, mind)
 {
-    const cardShowing = prisoner.tellIndex !== null && prisoner.tellIndex !== undefined;
-    const hasCup = ownedEffects(run, 'tellBorder').length > 0;
+    if ([ 'drawing', 'glint', 'lunging', 'bolting' ].includes(prisoner.state)) return 'up';
 
-    if (prisoner.guilty && cardShowing)
+    if (!mind.has(prisoner.id))
     {
-        return hasCup || Math.random() < SPOT_CHANCE;
+        let choice = 'up';
+
+        if (prisoner.kind === 'messenger') choice = Math.random() < player.slipMessenger ? 'up' : 'aside';
+        else if (prisoner.kind === 'briber') choice = Math.random() < player.takeGold ? 'aside' : 'up';
+        else if (Math.random() < player.slipAside) choice = 'aside';
+
+        mind.set(prisoner.id, choice);
     }
 
-    return Math.random() < FALSE_ALARM;
+    return mind.get(prisoner.id);
 }
 
-// True if one more spare (or fine) now would be the 2nd in a row, which costs Grip.
-function wouldLookWeak (day)
+// Plays one day. Returns 'sunset', 'assassin' or 'army'.
+function playDay (run, player)
 {
-    return (day.spareRun + 1) % rules.grip.sparedInARow === 0;
+    const day = newDay(run);
+    const seenAt = new Map();   // 'id:state' -> when the player has taken it in
+    const mind = new Map();     // prisoner id -> what the player decided
+    let nextSwipe = 0;
+    let drinkAt = null;
+
+    while (!day.over)
+    {
+        updateDay(day, TICK);
+        const now = day.clock;
+
+        // Taking in what is new.
+        day.prisoners.filter(isAlive).forEach((p) =>
+        {
+            const key = `${p.id}:${p.state === 'arriving' ? 'kneeling' : p.state}`;
+            if (!seenAt.has(key)) seenAt.set(key, now + between(player.reaction) + (Math.random() < player.lapse ? between(player.lapseSeconds) : 0));
+        });
+
+        // Drinking.
+        if (run.chalice >= 1 && day.frenzyLeft <= 0)
+        {
+            drinkAt = drinkAt ?? now + player.drinkDelay;
+            if (now >= drinkAt) { drink(day); drinkAt = null; }
+        }
+
+        if (now < nextSwipe) continue;
+
+        // In a frenzy any swipe up gets them all.
+        if (day.frenzyLeft > 0 && day.prisoners.some((p) => isAlive(p) && p.kind !== 'messenger'))
+        {
+            swipeUp(day, 180);
+            nextSwipe = now + between(player.swipeGap);
+            continue;
+        }
+
+        const ready = day.prisoners.filter((p) =>
+        {
+            const key = `${p.id}:${p.state === 'arriving' ? 'kneeling' : p.state}`;
+            return isAlive(p) && seenAt.get(key) <= now && decide(player, p, mind) !== 'wait';
+        });
+
+        if (ready.length === 0) continue;
+
+        ready.sort((a, b) => urgency(a) - urgency(b));
+        const target = ready[0];
+        const choice = decide(player, target, mind);
+        const aim = Math.random() < player.miss ? target.x + 150 : target.x;
+
+        if (choice === 'up') swipeUp(day, aim);
+        else swipeAside(day, aim, target.x < 180 ? -1 : 1);
+
+        if (choice === 'aside') mind.set(target.id, 'wait');
+        nextSwipe = now + between(player.swipeGap);
+    }
+
+    return day.over;
 }
 
-// What to do with a prisoner Vlad doesn't want on a stake: fine them, but never twice in a
-// row (that looks weak): then jail them while cells last, or impale them if a stake is left.
-function letOff (run, day)
-{
-    if (!wouldLookWeak(day))
-    {
-        return 'fine';
-    }
-    if (day.cellsUsed < rules.jailCellsPerDay)
-    {
-        return 'jail';
-    }
-    return canImpale(run) ? 'impale' : 'fine';
-}
-
-// A prisoner who looks guilty but can't go on a stake: jail them (so they never betray), else fine.
-function lockUp (run, day)
-{
-    return day.cellsUsed < rules.jailCellsPerDay ? 'jail' : letOff(run, day);
-}
-
-// The three strategies. Each gives the verdict for one prisoner.
-//   day: { spareRun, cellsUsed, prisonersLeft } for today so far
-const STRATEGIES = {
-    // Reads the clues: stakes for those who look guilty, fines for those who look innocent.
-    CAREFUL: (run, prisoner, day) =>
-    {
-        if (looksGuilty(run, prisoner))
-        {
-            return canImpale(run) ? 'impale' : lockUp(run, day);
-        }
-        return letOff(run, day);
-    },
-
-    // Impales the most valuable ones, guilty or not: the top half (worth VALUABLE or more),
-    // and anyone at all once there are as many stakes left as prisoners it can still judge
-    // today (an unused stake is wasted). Cheap ones who look guilty are jailed.
-    GREEDY: (run, prisoner, day) =>
-    {
-        const stakeWouldBeWasted = stakesLeft(run) >= day.prisonersLeft;
-
-        if ((prisoner.chips >= VALUABLE || stakeWouldBeWasted) && canImpale(run))
-        {
-            return 'impale';
-        }
-        if (looksGuilty(run, prisoner))
-        {
-            return lockUp(run, day);
-        }
-        return letOff(run, day);
-    },
-
-    // Impales everyone while stakes last; after that, jails, then fines.
-    BUTCHER: (run, prisoner, day) =>
-    {
-        if (canImpale(run))
-        {
-            return 'impale';
-        }
-        return lockUp(run, day);
-    }
-};
-
-// The pretend player's verdict: a dragon token is easy to see, so a sworn man is always spared.
-function choose (strategy, run, prisoner, day)
-{
-    return prisoner.sworn ? 'spare' : strategy(run, prisoner, day);
-}
-
-// ---------------------------------------------------------------- One day
-
-// Plays one day in court. Returns false if the nobles overthrew Vlad.
-function playCourt (strategy, run, day)
-{
-    let timeLeft = rules.dayLengthSeconds + sumOfEffects(run, 'extraDaySeconds', 'seconds');
-    fillStakes(run); // dawn: the day's stakes
-
-    for (let number = 1; number <= rules.prisonersPerDay; number++)
-    {
-        const prisoner = makePrisoner(prisonerData, rules, run.day, hiddenCardsToday(run));
-        const think = between(THINK_SECONDS[0], THINK_SECONDS[1]);
-
-        // How many prisoners (this one included) the player can still judge before sunset,
-        // as far as they can tell from the queue and the sun.
-        const perPrisoner = (THINK_SECONDS[0] + THINK_SECONDS[1]) / 2 + ANIMATION_SECONDS;
-        day.prisonersLeft = Math.min(rules.prisonersPerDay - number + 1, Math.ceil(timeLeft / perPrisoner));
-
-        // The sun sets while this prisoner is at the desk: they are sent away.
-        const verdict = think > timeLeft ? 'sunset' : choose(strategy, run, prisoner, day);
-        timeLeft -= think + ANIMATION_SECONDS;
-
-        const innocent = countsAsInnocent(prisoner);
-        day.verdicts.push({ verdict: verdict, type: prisoner.type, guilty: !innocent });
-
-        // Bloodlust: impalings in a row (carries over between days). Banners give siege bonuses.
-        run.bloodlust = bloodlustAfterVerdict(run.bloodlust, verdict);
-        const banner = verdict === 'impale' ? bannerAt(run.bloodlust) : null;
-        if (banner)
-        {
-            rememberBanner(run, banner);
-        }
-
-        const grip = gripForVerdict(day.spareRun, verdict, innocent);
-        day.spareRun = grip.spareRun;
-        run.grip = changeGripBy(run, run.grip, grip.change);
-
-        if (verdict === 'spare' || verdict === 'sunset')
-        {
-            recordSpare(run, prisoner, run.day, verdict === 'sunset');
-        }
-        else if (verdict === 'fine')
-        {
-            run.gold += fineFor(prisoner);
-            recordSpare(run, prisoner, run.day, false, true);
-        }
-        else if (verdict === 'jail')
-        {
-            day.cellsUsed += 1;
-        }
-        else
-        {
-            useStake(run);
-            run.stakes.push(makeStake(prisoner, run.day));
-        }
-
-        if (run.grip <= 0)
-        {
-            return false;
-        }
-        // The sun set (while they were at the desk, or during the animation): the day is over.
-        if (verdict === 'sunset' || timeLeft <= 0)
-        {
-            return true;
-        }
-    }
-
-    // The queue is empty.
-    return true;
-}
-
-// Plays the siege. Returns 'won', 'army' (the army broke through) or 'grip' (overthrown).
-function playSiege (run, day, tally)
-{
-    const army = armies[run.day - 1];
-    const resolve = tonightsResolve(run, army);
-    const bonusSteps = siegeStepsToday(run).concat(bloodlustSteps(run));
-    const plan = scoreSiege(run.stakes, day.verdicts, comboData.combos, siegeRules, ownedRelics(run), bonusSteps, run.bloodlust);
-
-    if (run.day === 1)
-    {
-        tally.day1Scores.push(plan.score);
-    }
-
-    if (plan.score < resolve)
-    {
-        return 'army';
-    }
-
-    run.grip = changeGripBy(run, run.grip, gripAfterSiege(plan, resolve, run).change);
-    run.stakes = rotStakes(run.stakes, siegeRules.rot);
-    goldAfterSiege(run); // interest, and the Tax Collector
-
-    if (run.grip <= 0)
-    {
-        return 'grip';
-    }
-
-    // THE FEAST: the dearest relic on the table that Vlad can afford, while a ring is free,
-    // then extra stakes with what is left.
-    const feast = newFeast(run);
-    const affordable = feast.wares.filter((relic) => canAfford(run, relic));
-    affordable.sort((a, b) => priceOf(b) - priceOf(a));
-
-    if (affordable.length > 0 && !ringsAreFull(run))
-    {
-        buy(run, feast, affordable[0]);
-    }
-    while (canBuyStake(run, feast))
-    {
-        buyStake(run, feast);
-    }
-
-    return 'won';
-}
-
-// Plays one whole reign. Returns { lastDay, ending }: the day it ended on, and how
-// ('army', 'grip', or 'won' for beating the last army).
-function playReign (strategy, tally)
+// Plays one run to the end. Returns { days, stage, draculaDay, cause, impaled }.
+function playRun (player)
 {
     const run = newRun();
 
-    for (run.day = 1; run.day <= armies.length; run.day++)
+    while (run.day <= LAST_DAY)
     {
-        readDawnNews(run); // spared prisoners come back
-        if (run.grip <= 0)
+        const end = playDay(run, player);
+
+        if (end !== 'sunset')
         {
-            return { lastDay: run.day, ending: 'grip' };
+            return { days: run.day - 1, stage: run.stage, draculaDay: run.stageDays[5] ?? null, cause: end, impaled: run.impaled, stageDays: run.stageDays };
         }
 
-        // For the GOLD and RINGS columns: what Vlad holds at the start of the day.
-        tally.goldAtDawn[run.day] += run.gold;
-        tally.ringsAtDawn[run.day] += run.relics.length;
-
-        const day = { verdicts: [], spareRun: 0, cellsUsed: 0 };
-        run.bloodlustBanners = []; // banners reached today (the streak itself carries over)
-
-        if (!playCourt(strategy, run, day))
+        const picks = spendCoinsOnPicks(run);
+        for (let i = 0; i < picks; i++)
         {
-            return { lastDay: run.day, ending: 'grip' };
+            const offer = ringOffer(run);
+            if (offer.length > 0) run.rings.push(offer[Math.floor(Math.random() * offer.length)].id);
         }
 
-        const result = playSiege(run, day, tally);
-        if (result !== 'won')
-        {
-            return { lastDay: run.day, ending: result };
-        }
+        run.day += 1;
     }
 
-    return { lastDay: armies.length, ending: 'won' };
+    return { days: LAST_DAY, stage: run.stage, draculaDay: run.stageDays[5] ?? null, cause: 'lasted', impaled: run.impaled, stageDays: run.stageDays };
 }
 
-// ---------------------------------------------------------------- Play and print
+const median = (list) => { const s = [ ...list ].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
+const share = (count) => `${Math.round(100 * count / RUNS)}%`.padStart(4);
 
-const average = (total, count) => (count === 0 ? '-' : (total / count).toFixed(1));
-const percent = (part, whole) => (whole === 0 ? '   -' : `${Math.round(100 * part / whole)}%`.padStart(4));
-const summary = [];
+console.log(`\n${RUNS} runs for each pretend player.\n`);
+console.log('PLAYER   | DAYS survived: median  avg | reach day 6  day 15 | STAGE at end: 1   2   3   4   5 | DRACULA by day (median) | died to: assassin army');
 
-// Plays REIGNS reigns with one strategy and prints its table.
-function playStrategy (name, strategy)
+Object.entries(PLAYERS).forEach(([ name, player ]) =>
 {
-    const days = armies.length + 2;
-    const tally = {
-        reached: new Array(days).fill(0),     // reached[d]: reigns that started day d
-        lostToArmy: new Array(days).fill(0),
-        lostToGrip: new Array(days).fill(0),
-        goldAtDawn: new Array(days).fill(0),  // gold held at dawn, added up over all reigns
-        ringsAtDawn: new Array(days).fill(0), // relics worn at dawn, added up
-        day1Scores: []                        // the day 1 siege score of every reign
-    };
+    const results = Array.from({ length: RUNS }, () => playRun(player));
+    const days = results.map((r) => r.days);
+    const stages = [ 1, 2, 3, 4, 5 ].map((s) => share(results.filter((r) => r.stage === s).length));
+    const draculaDays = results.map((r) => r.draculaDay).filter((d) => d !== null);
+    const avg = (days.reduce((a, b) => a + b, 0) / RUNS).toFixed(1);
 
-    for (let i = 0; i < REIGNS; i++)
-    {
-        const { lastDay, ending } = playReign(strategy, tally);
-
-        for (let d = 1; d <= lastDay; d++)
-        {
-            tally.reached[d] += 1;
-        }
-        if (ending === 'army')
-        {
-            tally.lostToArmy[lastDay] += 1;
-        }
-        else if (ending === 'grip')
-        {
-            tally.lostToGrip[lastDay] += 1;
-        }
-    }
-
-    console.log(`\n${name}: ${REIGNS} reigns. "Won" = beat that night's army, out of the reigns that reached the day.`);
-    console.log('DAY  STRENGTH  REACHED  WON   ARMY  OVERTHROWN  GOLD  RINGS   (GOLD, RINGS: average at dawn)');
-
-    armies.forEach((army, index) =>
-    {
-        const d = index + 1;
-        const won = tally.reached[d] - tally.lostToArmy[d] - tally.lostToGrip[d];
-
-        console.log(
-            String(d).padStart(3),
-            String(army.resolve).padStart(9),
-            percent(tally.reached[d], REIGNS).padStart(8),
-            percent(won, tally.reached[d]).padStart(5),
-            String(tally.lostToArmy[d]).padStart(6),
-            String(tally.lostToGrip[d]).padStart(11),
-            average(tally.goldAtDawn[d], tally.reached[d]).padStart(5),
-            average(tally.ringsAtDawn[d], tally.reached[d]).padStart(6)
-        );
-    });
-
-    const last = armies.length;
-    const allWon = tally.reached[last] - tally.lostToArmy[last] - tally.lostToGrip[last];
-    const scores = tally.day1Scores.sort((a, b) => a - b);
-    const median = scores[Math.floor(scores.length / 2)];
-
-    summary.push({ name, day6: percent(tally.reached[6], REIGNS).trim(), sultan: percent(allWon, REIGNS).trim(), median });
-}
-
-Object.entries(STRATEGIES).forEach(([ name, strategy ]) => playStrategy(name, strategy));
-
-console.log('\nSTRATEGY  REACHED DAY 6  BEAT THE SULTAN (DAY 12)  DAY 1 SCORE (MEDIAN)');
-summary.forEach((row) =>
-{
-    console.log(row.name.padEnd(9), row.day6.padStart(13), row.sultan.padStart(25), String(row.median).padStart(21));
+    console.log(
+        `${name.padEnd(8)} | ${String(median(days)).padStart(20)} ${avg.padStart(4)} |` +
+        ` ${share(results.filter((r) => r.days >= 5).length).padStart(11)} ${share(results.filter((r) => r.days >= 14).length).padStart(6)} |` +
+        `              ${stages.join('')} |` +
+        ` ${String(median(draculaDays) ?? '-').padStart(10)} (${share(draculaDays.length)} get there) |` +
+        ` ${share(results.filter((r) => r.cause === 'assassin').length).padStart(16)} ${share(results.filter((r) => r.cause === 'army').length)}`
+    );
+    const stageDay = (s) => median(results.map((r) => r.stageDays[s]).filter(Boolean)) ?? '-';
+    console.log(`         | impaled a day: ${(results.reduce((a, r) => a + r.impaled, 0) / Math.max(1, days.reduce((a, b) => a + b + 1, 0))).toFixed(1)}` +
+        ` | median day each stage is reached: 2 on ${stageDay(2)}, 3 on ${stageDay(3)}, 4 on ${stageDay(4)}, 5 on ${stageDay(5)}`);
 });
-console.log('Targets: GREEDY reaches day 6 about 60%; BUTCHER does worse than GREEDY; under 10% beat the Sultan.');
+
+console.log('\nDays survived = days won before the fall. "reach day 6" = survived 5+ days; "day 15" = 14+.');

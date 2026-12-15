@@ -1,0 +1,113 @@
+{
+  "_about": "The end of a run. First how Vlad fell (the assassin's dagger and the screen cracking red, or the army's horns and the gate breaking), then a black flash and a blade, then his head on a stake outside the Sultan's palace at dusk, with 'sentText'. If he had become DRACULA (stage 5), after 'eyesAfterMs' bats circle the stake, the head opens its red eyes and the words change to 'draculaText'. Then the end screen: the forest on the hill, the days and the dead, his hand, and PLAY AGAIN.",
+  "sentText": "Your head was sent to the Sultan.",
+  "draculaText": "But Dracula never dies.",
+  "daysText": "Days survived: ",
+  "impaledText": "Impaled: ",
+  "playAgain": "PLAY AGAIN",
+  "strikeMs": 500,
+  "gateMs": 1600,
+  "blackMs": 450,
+  "headMs": 2600,
+  "eyesAfterMs": 1600,
+  "eyesMs": 1800,
+  "bats": 6,
+  "_head": "Vlad's head on the stake, drawn as pixels ('pixels' rows, each letter a colour from 'colors'; '.' is see-through), blown up 'scale' times. 'eyes' are the pixels that open red.",
+  "head": {
+    "scale": 7,
+    "colors": {
+      "h": "blood",
+      "g": "gold",
+      "b": "night",
+      "s": "bone",
+      "d": "wood",
+      "m": "iron"
+    },
+    "pixels": [
+      "...hhhhhh...",
+      "..hhgghhhh..",
+      ".hhhhhhhhhh.",
+      ".bbbbbbbbbb.",
+      ".bsssssssb..",
+      ".bsbsssbsb..",
+      ".bsssdsssb..",
+      ".bsmmmmmsb..",
+      "..mm.s.mm...",
+      "..ssssss....",
+      "...dddd.....",
+      "....hh......"
+    ],
+    "eyes": [
+      [
+        3,
+        5
+      ],
+      [
+        7,
+        5
+      ]
+    ]
+  },
+  "_palace": "The Sultan's palace at dusk: bands of sky from the top down (palette names and how tall), then the palace in black: domes (x, width, height) and minarets (x, width, height) on a wall 'wallTop'.",
+  "palace": {
+    "sky": [
+      [
+        "sky",
+        140
+      ],
+      [
+        "dusk",
+        120
+      ],
+      [
+        "blood",
+        90
+      ],
+      [
+        "fire",
+        40
+      ]
+    ],
+    "wallTop": 400,
+    "domes": [
+      [
+        180,
+        120,
+        70
+      ],
+      [
+        90,
+        60,
+        36
+      ],
+      [
+        270,
+        60,
+        36
+      ]
+    ],
+    "minarets": [
+      [
+        40,
+        10,
+        150
+      ],
+      [
+        320,
+        10,
+        150
+      ],
+      [
+        130,
+        8,
+        110
+      ],
+      [
+        230,
+        8,
+        110
+      ]
+    ],
+    "ground": "night"
+  }
+}

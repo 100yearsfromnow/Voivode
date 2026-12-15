@@ -1,57 +1,37 @@
-// The edges of the screen pulse red while the BLOODLUST streak is high.
-// The red band is made of single red pixels in an even pattern (dithering, see redDither.js),
-// so no new colours are mixed and nothing is blurred. The pulse steps through a few
-// "how many red pixels" levels in turn.
-// Numbers are in src/data/effects.json under "bloodlust" > "edgePulse".
+// Red bands round the edges of the screen, made of single red pixels in an even pattern
+// (dithering, see redDither.js), so no new colours are mixed and nothing is blurred.
+// Used for the assassin's red flash and the heartbeat in the last seconds of a day.
 import { ditherTexture } from './redDither.js';
-import effects from '../data/effects.json';
 
-const settings = effects.bloodlust.edgePulse;
-
-// Turns the pulse on or off. While on, four bands (top, bottom, left, right) sit at `depth`.
-export function setEdgePulse (scene, on, depth)
+// Makes four bands (top, bottom, left, right), `width` pixels wide, at `depth`. They
+// start hidden; setEdges shows them.
+export function makeEdges (scene, width, depth)
 {
-    if (on && !scene.edgePulse)
-    {
-        startPulse(scene, depth);
-    }
-    else if (!on && scene.edgePulse)
-    {
-        scene.edgePulse.timer.remove();
-        scene.edgePulse.bands.forEach((band) => band.destroy());
-        scene.edgePulse = null;
-    }
-}
+    const w = scene.scale.width;
+    const h = scene.scale.height;
+    const key = ditherTexture(scene, 0, '#000000');
 
-function startPulse (scene, depth)
-{
-    const w = settings.width;
-    const width = scene.scale.width;
-    const height = scene.scale.height;
-    const first = ditherTexture(scene, settings.levels[0], settings.color);
-
-    // Each band is a tiled picture of the 4 x 4 dither square.
     const bands = [
-        scene.add.tileSprite(0, 0, width, w, first),             // top
-        scene.add.tileSprite(0, height - w, width, w, first),    // bottom
-        scene.add.tileSprite(0, w, w, height - 2 * w, first),    // left
-        scene.add.tileSprite(width - w, w, w, height - 2 * w, first) // right
+        scene.add.tileSprite(0, 0, w, width, key),
+        scene.add.tileSprite(0, h - width, w, width, key),
+        scene.add.tileSprite(0, width, width, h - 2 * width, key),
+        scene.add.tileSprite(w - width, width, width, h - 2 * width, key)
     ];
 
-    bands.forEach((band) => band.setOrigin(0, 0).setDepth(depth));
+    bands.forEach((band) => band.setOrigin(0, 0).setDepth(depth).setVisible(false));
+    return { bands, level: 0, color: null };
+}
 
-    // Step to the next level every stepMs, round and round: the pulse.
-    let step = 0;
-    const timer = scene.time.addEvent({
-        delay: settings.stepMs,
-        loop: true,
-        callback: () =>
-        {
-            step = (step + 1) % settings.levels.length;
-            const key = ditherTexture(scene, settings.levels[step], settings.color);
-            bands.forEach((band) => band.setTexture(key));
-        }
-    });
+// Shows the bands with `level` red pixels out of every 16 (0 hides them), in `color`.
+export function setEdges (scene, edges, level, color)
+{
+    if (edges.level === level && edges.color === color)
+    {
+        return;
+    }
 
-    scene.edgePulse = { bands, timer };
+    edges.level = level;
+    edges.color = color;
+    const key = ditherTexture(scene, level, color);
+    edges.bands.forEach((band) => band.setTexture(key).setVisible(level > 0));
 }

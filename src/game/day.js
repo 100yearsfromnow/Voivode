@@ -1,0 +1,460 @@
+// The rules of one day in court, with no drawing: prisoners coming in, swipes, the
+// chalice, the frenzy, the army and the sunset. The court scene (src/scenes/DayScene.js)
+// calls these and draws what they report; `npm run sim` calls the very same functions
+// with a pretend player.
+//
+// Every function returns a list of events ({ type: 'impale', prisoner, ... }) saying
+// what happened, so the scene can show it and fire it for sound (src/game/gameEvents.js).
+import days from '../data/days.json';
+import dracula from '../data/dracula.json';
+import feel from '../data/feel.json';
+import armyData from '../data/army.json';
+import { inRange, pickWeighted } from './random.js';
+import { ringAmount, nextStage } from './run.js';
+import { makePrisoner, stepPrisoner, isAlive, shouldDie, setState, leave, reveal, impaleSeconds } from './prisoner.js';
+import { armyCreeps, knockArmyBack, bringArmyCloser } from './army.js';
+import { pourIntoChalice, drainChalice, frenzySeconds } from './chalice.js';
+
+// What day `number` is like: the last entry of days.json "days" that has begun.
+export function planFor (number)
+{
+    return days.days.filter((entry) => entry.from <= number).pop();
+}
+
+// A new day for `run`.
+export function newDay (run)
+{
+    return {
+        run,
+        plan: planFor(run.day),
+        time: 0,                 // game seconds since dawn
+        clock: 0,                // real seconds since dawn (slow motion doesn't slow it)
+        prisoners: [],
+        spawnIn: 0.4,            // seconds until the next prisoner may be dragged in
+        count: 0,                // prisoners dragged in today
+        army: armyData.start,    // 0 far away ... 1 at the gate (src/game/army.js)
+        streak: 0,
+        recentImpales: [],       // real times of the last impalings (DOUBLE, TRIPLE)
+        frenzyLeft: 0,
+        slowLeft: 0,             // real seconds of slow motion left (CLAWS, DOUBLE...)
+        slowSpeed: 1,
+        withered: false,
+        forgiven: 0,             // escapes forgiven today (silver skull ring)
+        lastSecondsSaid: false,
+        impaledToday: 0,
+        lastImpaleAt: -99,       // game time of the last impaling
+        over: null               // 'sunset', 'assassin' or 'army' once the day ends
+    };
+}
+
+// ---------------------------------------------------------------- Time passing
+
+// How fast game time runs right now: 1 normally, slower in a frenzy, in slow motion,
+// or while an assassin lunges with the onyx ring on.
+export function daySpeed (day)
+{
+    let speed = 1;
+
+    if (day.frenzyLeft > 0) speed = Math.min(speed, dracula.frenzy.speed);
+    if (day.slowLeft > 0) speed = Math.min(speed, day.slowSpeed);
+    if (day.prisoners.some((p) => p.state === 'lunging'))
+    {
+        speed *= ringAmount(day.run, 'assassinSlow', 1);
+    }
+
+    return speed;
+}
+
+// Moves the day on by `realDt` real seconds. Returns the events.
+export function updateDay (day, realDt)
+{
+    if (day.over)
+    {
+        return [];
+    }
+
+    const events = [];
+    const dt = realDt * daySpeed(day);
+
+    day.clock += realDt;
+    day.time += dt;
+    day.slowLeft = Math.max(0, day.slowLeft - realDt);
+
+    stepFrenzy(day, dt, events);
+    stepPrisoners(day, dt, events);
+    spawnPrisoners(day, dt, events);
+    stepChaliceAndArmy(day, dt, events);
+    stepClock(day, events);
+
+    return events;
+}
+
+function stepFrenzy (day, dt, events)
+{
+    if (day.frenzyLeft <= 0)
+    {
+        return;
+    }
+
+    day.frenzyLeft = Math.max(0, day.frenzyLeft - dt);
+    day.run.chalice = day.frenzyLeft / day.frenzyLength;
+
+    if (day.frenzyLeft === 0)
+    {
+        day.run.chalice = 0;
+        events.push({ type: 'frenzyEnd' });
+    }
+}
+
+function stepPrisoners (day, dt, events)
+{
+    day.prisoners.forEach((prisoner) =>
+    {
+        stepPrisoner(prisoner, dt, day).forEach((what) => react(day, prisoner, what, events));
+    });
+
+    day.prisoners = day.prisoners.filter((prisoner) => prisoner.state !== 'gone');
+}
+
+// What a prisoner did by himself leads to.
+function react (day, prisoner, what, events)
+{
+    if (what === 'escape')
+    {
+        events.push({ type: 'escape', prisoner });
+        const forgive = day.forgiven < ringAmount(day.run, 'forgiveEscape', 0);
+        mistake(day, events, forgive ? 0 : 'escape');
+        return;
+    }
+
+    if (what === 'strike')
+    {
+        endDay(day, 'assassin', events, prisoner);
+        return;
+    }
+
+    if (what === 'gone')
+    {
+        day.spawnIn = Math.max(day.spawnIn, inRange(day.plan.gap) * (day.frenzyLeft > 0 ? dracula.frenzy.gapTimes : 1));
+    }
+
+    events.push({ type: what, prisoner });
+}
+
+// A mistake: the streak ends, and the army comes closer (`armyStep`: 'escape', 'lurch',
+// or 0 for none, when the silver skull ring forgives the day's first escape).
+function mistake (day, events, armyStep)
+{
+    if (armyStep === 0)
+    {
+        day.forgiven += 1;
+        events.push({ type: 'forgiven' });
+        return;
+    }
+
+    day.streak = 0;
+    bringArmyCloser(day, armyStep);
+}
+
+// ---------------------------------------------------------------- Prisoners coming in
+
+// Where a new prisoner may kneel: a place of today's layout that nobody is near.
+function freePlace (day)
+{
+    const most = Math.min(3, day.plan.atOnce + (day.frenzyLeft > 0 ? 1 : 0));
+    const taken = day.prisoners.map((p) => p.homeX);
+
+    if (day.prisoners.length >= most)
+    {
+        return null;
+    }
+
+    const places = days.places[String(most)].filter((x) => taken.every((other) => Math.abs(other - x) > 60));
+
+    return places.length > 0 ? places[Math.floor(Math.random() * places.length)] : null;
+}
+
+// Which kind the next prisoner is. On day 1 the first runner comes at a set number.
+function nextKind (day)
+{
+    if (day.run.day === 1 && day.count + 1 === days.firstRunnerAt)
+    {
+        return 'runner';
+    }
+
+    if (day.run.day === 1 && day.count + 1 < days.firstRunnerAt)
+    {
+        return 'kneeler';
+    }
+
+    return pickWeighted(day.plan.mix);
+}
+
+function spawnPrisoners (day, dt, events)
+{
+    day.spawnIn -= dt;
+
+    if (day.spawnIn > 0 || day.time > days.daySeconds - 1)
+    {
+        return;
+    }
+
+    const x = freePlace(day);
+
+    if (x === null)
+    {
+        return;
+    }
+
+    const fromSide = x < 180 ? -1 : x > 180 ? 1 : (Math.random() < 0.5 ? -1 : 1);
+    const prisoner = makePrisoner(nextKind(day), x, fromSide, day.run);
+
+    day.prisoners.push(prisoner);
+    day.count += 1;
+    day.spawnIn = day.frenzyLeft > 0 ? 0.15 : 0.35;
+    events.push({ type: 'arrive', prisoner });
+}
+
+// ---------------------------------------------------------------- The chalice, the army, the sun
+
+function stepChaliceAndArmy (day, dt, events)
+{
+    if (day.frenzyLeft <= 0)
+    {
+        drainChalice(day.run, dt);
+    }
+
+    // Empty, and nobody impaled for a moment (so the end of a frenzy doesn't wither him at once).
+    const empty = day.run.chalice <= 0 && day.frenzyLeft <= 0 && day.time - day.lastImpaleAt > dracula.chalice.witherAfterSeconds;
+
+    if (empty !== day.withered)
+    {
+        day.withered = empty;
+        events.push({ type: empty ? 'wither' : 'unwither' });
+    }
+
+    armyCreeps(day, dt);
+
+    if (day.army >= 1)
+    {
+        endDay(day, 'army', events);
+    }
+}
+
+function stepClock (day, events)
+{
+    if (!day.lastSecondsSaid && day.time >= days.daySeconds - days.lastSeconds)
+    {
+        day.lastSecondsSaid = true;
+        events.push({ type: 'lastSeconds' });
+    }
+
+    if (day.time >= days.daySeconds)
+    {
+        endDay(day, 'sunset', events);
+    }
+}
+
+function endDay (day, why, events, prisoner)
+{
+    if (day.over)
+    {
+        return;
+    }
+
+    day.over = why;
+    events.push(why === 'sunset' ? { type: 'sunset' } : { type: 'gameOver', cause: why, prisoner });
+}
+
+// ---------------------------------------------------------------- Swipes
+
+// The prisoner a swipe starting at `x` is aimed at: the nearest one still alive within
+// the hit width (wider from stage 2, PALE). Null if there is none.
+export function prisonerAt (day, x)
+{
+    const width = day.run.stage >= 2 ? dracula.stages.hitWidth['2'] : dracula.stages.hitWidth['1'];
+    const near = day.prisoners.filter((p) => isAlive(p) && Math.abs(p.x - x) <= width);
+
+    near.sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
+    return near[0] ?? null;
+}
+
+// SWIPE UP starting at `x`: impale him. In a frenzy: impale everyone at once.
+export function swipeUp (day, x)
+{
+    const events = [];
+
+    if (day.over)
+    {
+        return events;
+    }
+
+    if (day.frenzyLeft > 0)
+    {
+        day.prisoners.filter(isAlive).forEach((prisoner) =>
+        {
+            if (prisoner.kind === 'messenger')
+            {
+                leave(prisoner);
+                events.push({ type: 'dismiss', prisoner });
+            }
+            else
+            {
+                impale(day, prisoner, events);
+            }
+        });
+
+        return events;
+    }
+
+    const prisoner = prisonerAt(day, x);
+
+    if (!prisoner)
+    {
+        events.push({ type: 'miss' });
+        return events;
+    }
+
+    if (prisoner.hitsLeft > 1)
+    {
+        prisoner.hitsLeft -= 1;
+        events.push({ type: 'clang', prisoner });
+        return events;
+    }
+
+    impale(day, prisoner, events);
+    return events;
+}
+
+// Puts him on a stake: blood into the chalice, the army knocked back, the streak grows.
+// Impaling Vlad's own messenger is a mistake: the army lurches forward.
+function impale (day, prisoner, events)
+{
+    setState(prisoner, 'impaled', impaleSeconds(day.run));
+
+    const run = day.run;
+    run.impaled += 1;
+    run.forest += 1;
+    day.impaledToday += 1;
+    day.lastImpaleAt = day.time;
+
+    // DOUBLE, TRIPLE: impalings within a second of each other.
+    day.recentImpales = day.recentImpales.filter((at) => day.clock - at <= feel.multi.withinMs / 1000);
+    day.recentImpales.push(day.clock);
+    const multi = day.recentImpales.length;
+
+    if (multi >= 2)
+    {
+        startSlowMotion(day, feel.multi.slow, feel.multi.slowMs / 1000);
+    }
+    else if (run.stage >= 3)
+    {
+        startSlowMotion(day, dracula.stages.impaleSlow, dracula.stages.impaleSlowSeconds);
+    }
+
+    const wasFull = run.chalice >= 1;
+
+    if (day.frenzyLeft <= 0)
+    {
+        pourIntoChalice(run, prisoner.noble, day.streak);
+    }
+
+    if (prisoner.kind === 'messenger')
+    {
+        events.push({ type: 'impale', prisoner, multi, streak: day.streak, frenzy: day.frenzyLeft > 0 });
+        events.push({ type: 'wrongImpale', prisoner });
+        mistake(day, events, 'lurch');
+    }
+    else
+    {
+        day.streak += 1;
+        knockArmyBack(day, prisoner.noble);
+        events.push({ type: 'impale', prisoner, multi, streak: day.streak, frenzy: day.frenzyLeft > 0 });
+
+        const banner = feel.streaks.find((entry) => entry.at === day.streak);
+        if (banner) events.push({ type: 'streak', count: day.streak, words: banner.words, shake: banner.shake });
+    }
+
+    if (multi >= 2) events.push({ type: 'multi', count: multi });
+    if (!wasFull && run.chalice >= 1) events.push({ type: 'chaliceFull' });
+}
+
+function startSlowMotion (day, speed, seconds)
+{
+    day.slowSpeed = day.slowLeft > 0 ? Math.min(day.slowSpeed, speed) : speed;
+    day.slowLeft = Math.max(day.slowLeft, seconds);
+}
+
+// SWIPE ASIDE starting at `x`, towards `direction` (-1 left, 1 right): send him away.
+// Right for Vlad's messenger and an honest briber (who pays a coin). A disguised briber
+// shows his dagger. Anyone else sent away is a mistake, like an escape.
+export function swipeAside (day, x, direction)
+{
+    const events = [];
+    const prisoner = day.over ? null : prisonerAt(day, x);
+
+    if (!prisoner || [ 'drawing', 'glint', 'lunging' ].includes(prisoner.state))
+    {
+        return events;
+    }
+
+    prisoner.runDir = direction;
+
+    if (prisoner.kind === 'briber' && prisoner.disguised)
+    {
+        reveal(prisoner);
+        events.push({ type: 'reveal', prisoner });
+        return events;
+    }
+
+    leave(prisoner);
+
+    if (prisoner.kind === 'messenger')
+    {
+        events.push({ type: 'dismiss', prisoner });
+    }
+    else if (prisoner.kind === 'briber')
+    {
+        day.run.coins += 1;
+        events.push({ type: 'bribe', prisoner });
+    }
+    else
+    {
+        events.push({ type: 'release', prisoner });
+        mistake(day, events, 'escape');
+    }
+
+    return events;
+}
+
+// ---------------------------------------------------------------- Drinking
+
+// TAP THE CHALICE when it is full: a DRACULA FRENZY, and one stage further into Dracula.
+export function drink (day)
+{
+    const run = day.run;
+
+    if (day.over || run.chalice < 1 || day.frenzyLeft > 0)
+    {
+        return [];
+    }
+
+    run.drinks += 1;
+    day.frenzyLength = frenzySeconds(run);
+    day.frenzyLeft = day.frenzyLength;
+    day.spawnIn = 0;
+
+    const events = [ { type: 'drink' }, { type: 'frenzy', seconds: day.frenzyLength } ];
+
+    if (nextStage(run))
+    {
+        events.push({ type: 'stage', stage: run.stage });
+        day.frenzyLength = frenzySeconds(run);
+        day.frenzyLeft = day.frenzyLength;
+    }
+
+    return events;
+}
+
+// True while the prisoner should not be impaled (the tutorial and the sim use it).
+export { shouldDie };

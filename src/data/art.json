@@ -25,30 +25,6 @@
             "width": 360,
             "height": 117
         },
-        "pot_red": {
-            "width": 47,
-            "height": 44
-        },
-        "pot_black": {
-            "width": 47,
-            "height": 44
-        },
-        "pot_grey": {
-            "width": 47,
-            "height": 44
-        },
-        "seal_stamp": {
-            "width": 43,
-            "height": 45
-        },
-        "paper": {
-            "width": 90,
-            "height": 111
-        },
-        "rulebook": {
-            "width": 44,
-            "height": 62
-        },
         "cup": {
             "width": 44,
             "height": 74
@@ -77,6 +53,30 @@
             "width": 174,
             "height": 149
         },
+        "vamp_left": {
+            "width": 117,
+            "height": 156
+        },
+        "vamp_right": {
+            "width": 118,
+            "height": 157
+        },
+        "vamp_reach": {
+            "width": 145,
+            "height": 159
+        },
+        "vamp_hold": {
+            "width": 140,
+            "height": 158
+        },
+        "vamp_press": {
+            "width": 142,
+            "height": 139
+        },
+        "vamp_letter": {
+            "width": 161,
+            "height": 152
+        },
         "boyar_kneel": {
             "width": 146,
             "height": 188
@@ -93,65 +93,17 @@
             "width": 137,
             "height": 212
         },
-        "obj_letter": {
-            "width": 47,
-            "height": 33
-        },
-        "obj_scroll": {
-            "width": 51,
-            "height": 43
-        },
         "obj_purse": {
             "width": 50,
             "height": 43
         },
         "obj_coin": {
-            "width": 31,
-            "height": 30
-        },
-        "obj_ring": {
-            "width": 33,
-            "height": 27
-        },
-        "obj_map": {
-            "width": 56,
-            "height": 27
-        },
-        "obj_rosary": {
-            "width": 37,
-            "height": 41
-        },
-        "obj_coins": {
-            "width": 44,
-            "height": 31
-        },
-        "obj_stakes": {
-            "width": 49,
-            "height": 36
+            "width": 11,
+            "height": 11
         },
         "hourglass": {
             "width": 43,
             "height": 78
-        },
-        "rulebook_open": {
-            "width": 72,
-            "height": 44
-        },
-        "clue_sultan_coin": {
-            "width": 36,
-            "height": 36
-        },
-        "clue_dragon": {
-            "width": 37,
-            "height": 43
-        },
-        "clue_pass": {
-            "width": 59,
-            "height": 32
-        },
-        "clue_toll_tag": {
-            "width": 40,
-            "height": 45
         },
         "beggar_kneel": {
             "width": 127,
@@ -312,18 +264,6 @@
         "boyar_cower": {
             "width": 150,
             "height": 134
-        },
-        "seal_lying": {
-            "width": 35,
-            "height": 33
-        },
-        "seal_upright": {
-            "width": 21,
-            "height": 40
-        },
-        "seal_tilted": {
-            "width": 32,
-            "height": 42
         },
         "ring_ruby": {
             "width": 51,
@@ -525,6 +465,178 @@
             "width": 25,
             "height": 28
         },
+        "bat_fly_1": {
+            "width": 26,
+            "height": 26
+        },
+        "bat_fly_2": {
+            "width": 41,
+            "height": 13
+        },
+        "bat_fly_3": {
+            "width": 26,
+            "height": 22
+        },
+        "bat_hang": {
+            "width": 10,
+            "height": 22
+        },
+        "bat_big_fly_1": {
+            "width": 46,
+            "height": 47
+        },
+        "bat_big_fly_2": {
+            "width": 75,
+            "height": 25
+        },
+        "bat_big_fly_3": {
+            "width": 47,
+            "height": 40
+        },
+        "bat_big_hang": {
+            "width": 19,
+            "height": 40
+        },
+        "far_raider_a": {
+            "width": 10,
+            "height": 10
+        },
+        "far_horseman_a": {
+            "width": 14,
+            "height": 13
+        },
+        "far_janissary_a": {
+            "width": 7,
+            "height": 13
+        },
+        "far_saxon_a": {
+            "width": 7,
+            "height": 12
+        },
+        "far_rebel_a": {
+            "width": 10,
+            "height": 14
+        },
+        "far_raider_b": {
+            "width": 11,
+            "height": 12
+        },
+        "far_horseman_b": {
+            "width": 14,
+            "height": 14
+        },
+        "far_janissary_b": {
+            "width": 7,
+            "height": 14
+        },
+        "far_saxon_b": {
+            "width": 8,
+            "height": 14
+        },
+        "far_rebel_b": {
+            "width": 12,
+            "height": 15
+        },
+        "stake_tip": {
+            "width": 23,
+            "height": 56
+        },
+        "stone_1": {
+            "width": 18,
+            "height": 11
+        },
+        "stone_2": {
+            "width": 12,
+            "height": 9
+        },
+        "stake_clean": {
+            "width": 23,
+            "height": 185
+        },
+        "stake_bloody": {
+            "width": 23,
+            "height": 185
+        },
+        "stone_3": {
+            "width": 13,
+            "height": 10
+        },
+        "stone_4": {
+            "width": 15,
+            "height": 9
+        },
+        "dust_1": {
+            "width": 23,
+            "height": 15
+        },
+        "dust_2": {
+            "width": 42,
+            "height": 27
+        },
+        "dust_3": {
+            "width": 67,
+            "height": 40
+        },
+        "splat_1": {
+            "width": 26,
+            "height": 26
+        },
+        "splat_2": {
+            "width": 24,
+            "height": 21
+        },
+        "splat_3": {
+            "width": 21,
+            "height": 26
+        },
+        "splat_4": {
+            "width": 19,
+            "height": 17
+        },
+        "splat_5": {
+            "width": 11,
+            "height": 12
+        },
+        "splat_6": {
+            "width": 21,
+            "height": 25
+        },
+        "spray_1": {
+            "width": 28,
+            "height": 11
+        },
+        "spray_2": {
+            "width": 35,
+            "height": 20
+        },
+        "spray_3": {
+            "width": 48,
+            "height": 38
+        },
+        "spray_4": {
+            "width": 78,
+            "height": 47
+        },
+        "drip_1": {
+            "width": 10,
+            "height": 10
+        },
+        "drip_2": {
+            "width": 13,
+            "height": 18
+        },
+        "drip_3": {
+            "width": 13,
+            "height": 31
+        },
+        "pool_1": {
+            "width": 51,
+            "height": 20
+        },
+        "pool_2": {
+            "width": 76,
+            "height": 28
+        },
         "title_logo": {
             "width": 300,
             "height": 131
@@ -609,45 +721,89 @@
             "width": 19,
             "height": 7
         },
-        "pot_gold": {
-            "width": 47,
-            "height": 44
-        },
         "hourglass_empty": {
             "width": 43,
             "height": 78
         },
-        "obj_letter_green": {
-            "width": 47,
-            "height": 33
+        "pale_left": {
+            "width": 126,
+            "height": 143
         },
-        "obj_letter_black": {
-            "width": 47,
-            "height": 33
+        "pale_right": {
+            "width": 123,
+            "height": 143
         },
-        "obj_ring_other": {
-            "width": 33,
-            "height": 27
+        "pale_reach": {
+            "width": 150,
+            "height": 150
         },
-        "obj_coin_copper": {
-            "width": 31,
-            "height": 30
+        "ash_splat_1": {
+            "width": 26,
+            "height": 26
         },
-        "obj_rosary_silver": {
-            "width": 37,
-            "height": 41
+        "ash_splat_2": {
+            "width": 24,
+            "height": 21
         },
-        "clue_toll_tag_blank": {
-            "width": 40,
-            "height": 45
+        "ash_splat_3": {
+            "width": 21,
+            "height": 26
         },
-        "clue_pass_unsigned": {
-            "width": 59,
-            "height": 32
+        "ash_splat_4": {
+            "width": 19,
+            "height": 17
         },
-        "clue_pass_real": {
-            "width": 59,
-            "height": 32
+        "ash_splat_5": {
+            "width": 11,
+            "height": 12
+        },
+        "ash_splat_6": {
+            "width": 21,
+            "height": 25
+        },
+        "ash_spray_1": {
+            "width": 28,
+            "height": 11
+        },
+        "ash_spray_2": {
+            "width": 35,
+            "height": 20
+        },
+        "ash_spray_3": {
+            "width": 48,
+            "height": 38
+        },
+        "ash_spray_4": {
+            "width": 78,
+            "height": 47
+        },
+        "ash_drip_1": {
+            "width": 10,
+            "height": 10
+        },
+        "ash_drip_2": {
+            "width": 13,
+            "height": 18
+        },
+        "ash_drip_3": {
+            "width": 13,
+            "height": 31
+        },
+        "ash_pool_1": {
+            "width": 51,
+            "height": 20
+        },
+        "ash_pool_2": {
+            "width": 76,
+            "height": 28
+        },
+        "ash_stake_tip": {
+            "width": 23,
+            "height": 56
+        },
+        "ash_stake_bloody": {
+            "width": 23,
+            "height": 185
         }
     },
     "hallWindow": {

@@ -1,5 +1,5 @@
 {
-  "_about": "How each prisoner who walks in looks a little different: the colour of their main clothes, their hair and skin, which way they face (mirrored), sometimes a bruise, dirt or a bandage, and a name. Picked at random for each prisoner (src/court/prisonerLook.js) and drawn by recolouring their pictures (src/effects/prisonerLooks.js). No two prisoners in one day look the same. Colours are palette.json names; the result is snapped to the art palette, so the art keeps its colours.",
+  "_about": "How each prisoner who walks in looks a little different: the colour of their main clothes, their hair and skin, which way they face (mirrored), sometimes a bruise, dirt or a bandage. (The names are not shown any more.) Picked at random for each prisoner (src/effects/prisonerLook.js) and drawn by recolouring their pictures (src/effects/prisonerLooks.js). No two prisoners in one day look the same. Colours are palette.json names; the result is snapped to the art palette, so the art keeps its colours.",
 
   "_ramps": "A ramp is a list of palette.json colours from dark to light. The picked pixels are painted along it by how bright they were (darkest to the first colour, brightest to the last).",
 
@@ -45,53 +45,64 @@
   "mirrorChance": 0.5,
 
   "_types": "Per prisoner type (ids from prisoners.json): which pixels are the clothes, the colours they may wear, and names to pick from.",
+  "_stake": "Impaling 2.0: where the stake goes through each character's jolted picture (types below, 'stake'), in pixels from the middle of the picture's bottom edge (y up is minus): 'entry' between the knees, 'exit' on the shoulder, where the bloody tip bursts out. For a mirrored prisoner x is flipped. The shaft is drawn along the line from entry to exit, behind the body.",
   "types": {
     "beggar": {
+      "stake": { "entry": [ 1, -12 ], "exit": [ -35, -145 ] },
       "clothes": { "hue": [ 10, 45 ], "minSaturation": 0.25, "maxBrightness": 0.5 },
       "colours": [ "as painted", "brown", "black", "green", "ochre" ],
       "names": [ "Old Ion", "Dumitru", "Gheorghe", "Petru the Lame", "Toma", "Vasile", "Costin", "Ilie" ]
     },
     "thief": {
+      "stake": { "entry": [ -3, -12 ], "exit": [ -38, -148 ] },
       "clothes": { "hue": [ 10, 45 ], "minSaturation": 0.25, "maxBrightness": 0.55 },
       "colours": [ "as painted", "black", "green", "blue", "brown" ],
       "names": [ "Sly Nicu", "Marin", "Florin", "Lupu", "Stan", "Andrei", "Dragos", "Pavel" ]
     },
     "saxon_merchant": {
+      "stake": { "entry": [ 3, -12 ], "exit": [ -48, -144 ] },
       "clothes": { "hue": [ 340, 15 ], "minSaturation": 0.35 },
       "colours": [ "as painted", "blue", "green", "black", "purple" ],
       "names": [ "Hans", "Johann", "Klaus", "Georg", "Michael", "Lukas", "Andreas", "Martin" ]
     },
     "boyar": {
+      "stake": { "entry": [ -2, -12 ], "exit": [ -45, -151 ] },
       "clothes": { "hue": [ 340, 15 ], "minSaturation": 0.35 },
       "colours": [ "as painted", "blue", "green", "purple", "black" ],
       "names": [ "Lord Albu", "Lord Manea", "Lord Cazan", "Lord Stoica", "Lord Dobrin", "Lord Turcu", "Lord Udriste", "Lord Codrea" ]
     },
     "spy": {
+      "stake": { "entry": [ 5, -12 ], "exit": [ -30, -139 ] },
       "clothes": { "hue": [ 0, 360 ], "maxSaturation": 0.28, "minBrightness": 0.12 },
       "colours": [ "as painted", "brown", "blue", "green", "black" ],
       "names": [ "Brother Paolo", "Pilgrim Jakob", "Pilgrim Anselm", "Brother Matteo", "Pilgrim Ludovic", "Brother Ivo" ]
     },
     "ottoman_envoy": {
+      "stake": { "entry": [ -4, -12 ], "exit": [ -46, -147 ] },
       "clothes": { "hue": [ 340, 15 ], "minSaturation": 0.35 },
       "colours": [ "as painted", "green", "blue", "purple" ],
       "names": [ "Hamza Bey", "Yusuf Bey", "Murad Agha", "Kasim Pasha", "Selim Efendi", "Ahmed Bey" ]
     },
     "priest": {
+      "stake": { "entry": [ -5, -12 ], "exit": [ -50, -150 ] },
       "clothes": { "hue": [ 0, 40 ], "maxBrightness": 0.4, "minSaturation": 0.15 },
       "colours": [ "as painted", "black", "purple", "blue" ],
       "names": [ "Father Matei", "Father Grigore", "Father Simion", "Father Teodor", "Father Varlaam", "Father Nifon" ]
     },
     "pretenders_man": {
+      "stake": { "entry": [ 0, -12 ], "exit": [ -39, -150 ] },
       "clothes": { "hue": [ 340, 15 ], "minSaturation": 0.35 },
       "colours": [ "as painted", "blue", "green", "black", "brown" ],
       "names": [ "Mihnea", "Radu Black", "Basarab", "Neagu", "Aldea", "Calin", "Bogdan", "Oprea" ]
     },
     "peasant_woman": {
+      "stake": { "entry": [ -2, -12 ], "exit": [ -44, -149 ] },
       "clothes": { "hue": [ 340, 15 ], "minSaturation": 0.35 },
       "colours": [ "as painted", "blue", "green", "brown", "ochre" ],
       "names": [ "Ana", "Maria", "Ioana", "Floarea", "Smaranda", "Stana", "Vica", "Paraschiva" ]
     },
     "noblewoman": {
+      "stake": { "entry": [ 1, -12 ], "exit": [ -46, -150 ] },
       "clothes": { "hue": [ 270, 355 ], "minSaturation": 0.25 },
       "colours": [ "as painted", "blue", "green", "red", "black" ],
       "names": [ "Lady Ilona", "Lady Despina", "Lady Ruxandra", "Lady Elena", "Lady Chiajna", "Lady Zamfira" ]

@@ -2,9 +2,9 @@
 import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene.js';
 import { StoryScene } from './scenes/StoryScene.js';
-import { CourtScene } from './scenes/CourtScene.js';
-import { SiegeScene } from './scenes/SiegeScene.js';
-import { FeastScene } from './scenes/FeastScene.js';
+import { DayScene } from './scenes/DayScene.js';
+import { SunsetScene } from './scenes/SunsetScene.js';
+import { EndScene } from './scenes/EndScene.js';
 import palette from './data/palette.json';
 
 // The size of the game in game pixels. Every scene lays itself out inside this.
@@ -20,6 +20,9 @@ const game = new Phaser.Game({
     pixelArt: true,
     roundPixels: true,
 
+    // Up to 3 fingers at once (a swipe with each).
+    input: { activePointers: 3 },
+
     scale: {
         width: GAME_WIDTH,       // the game is drawn at 360 x 640 (portrait)...
         height: GAME_HEIGHT,
@@ -28,7 +31,7 @@ const game = new Phaser.Game({
     },
 
     // The first scene in the list starts first.
-    scene: [ TitleScene, StoryScene, CourtScene, SiegeScene, FeastScene ]
+    scene: [ TitleScene, StoryScene, DayScene, SunsetScene, EndScene ]
 });
 
 // Makes every game pixel exactly the same size on screen: a square of 1, 2, 3... real screen
@@ -82,7 +85,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD)
 }
 
 // While developing (npm run dev), let the browser console reach the game: handy for testing.
-// For example: game.scene.start('Siege', { run: ..., verdicts: [...] })
+// For example: game.scene.getScene('Day').run.stage = 4
 if (import.meta.env.DEV)
 {
     window.game = game;

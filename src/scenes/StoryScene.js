@@ -1,11 +1,11 @@
-// The story at the start of every new reign: a few short cards that say who you are
-// and how the game works. Tap anywhere to go to the next card. SKIP goes straight
-// to the court. The words live in src/data/story.json.
+// The story at the start of a new run from the title screen: two short cards. Tap
+// anywhere for the next card; SKIP goes straight to the court. Words in src/data/story.json.
 import Phaser from 'phaser';
 import { toNumber } from '../ui/colors.js';
 import { addPixelText, addPixelParagraph } from '../ui/pixelFont.js';
 import { addButton } from '../ui/button.js';
 import storyData from '../data/story.json';
+import { newRun } from '../game/run.js';
 import palette from '../data/palette.json';
 
 export class StoryScene extends Phaser.Scene
@@ -68,7 +68,7 @@ export class StoryScene extends Phaser.Scene
         return this.add.container(0, 0, [ paper, words, counter, hint ]);
     }
 
-    // Starts a fresh reign in the court. Passing {} means "no old run: make a new one".
+    // Starts a new run in the court.
     startReign ()
     {
         if (this.started)
@@ -77,6 +77,6 @@ export class StoryScene extends Phaser.Scene
         }
 
         this.started = true;
-        this.scene.start('Court', {});
+        this.scene.start('Day', { run: newRun() });
     }
 }
