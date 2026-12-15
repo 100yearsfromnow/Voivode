@@ -25,6 +25,14 @@ export class SunsetScene extends Phaser.Scene
     create (data)
     {
         this.run = data.run;
+
+        // Phaser keeps the same scene object from one sunset to the next, so the flags
+        // from the last sunset must be cleared here, or nextDay() and pick() would think
+        // they had already run (this froze the game after the 2nd sunset).
+        this.leaving = false;
+        this.picking = false;
+        this.offer = null;
+
         this.cameras.main.setBackgroundColor(palette.night);
         fire(this, 'sunset');
 

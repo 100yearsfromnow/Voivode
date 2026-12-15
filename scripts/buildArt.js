@@ -20,6 +20,8 @@
 //      wax on a letter, which becomes green or black wax), and pastes (recipe "pastes") copy
 //      a round part of one image onto another (the letter's wax seal onto the travel pass).
 //   5. Every pixel is snapped to the nearest colour of the art palette.
+//   (Spare art, "spare": true on a recipe entry, is made too but the game doesn't use it
+//    yet: it doesn't load it, and its colours don't change the art palette.)
 //   6. App icons (recipe "icons"): a drawing shrunk onto a square of one palette colour,
 //      given a dark outline, then blown up by a whole number to each icon size.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -470,7 +472,7 @@ function makePicture (entry)
         darkenPicture(small, entry.darken);
     }
 
-    return { name: entry.name, picture: small };
+    return { name: entry.name, picture: small, spare: entry.spare };
 }
 
 // grid: [columns, rows]. For a sheet whose drawings are too close to find one by one (a
@@ -636,7 +638,9 @@ function makeSheet (entry)
     const sheet = loadPicture(entry.source);
     removeMagenta(sheet);
 
-    const named = entry.grid ? cutGrid(sheet, entry) : nameDrawings(findDrawings(sheet), entry.rows, entry.source);
+    const named = entry.boxes ? namedBoxes(entry.boxes)
+        : entry.grid ? cutGrid(sheet, entry)
+        : nameDrawings(findDrawings(sheet), entry.rows, entry.source);
 
     // A name of null in the recipe: a drawing on the sheet that the game doesn't use.
     return named.filter(({ name }) => name !== null).map(({ name, box }) =>
@@ -658,8 +662,16 @@ function makeSheet (entry)
             dropEdgeBits(small);
         }
 
-        return { name, picture: trimEmptyEdges(small) };
+        return { name, picture: trimEmptyEdges(small), spare: entry.spare };
     });
+}
+
+// boxes: { name: [x, y, width, height] } in source pixels. For a sheet whose drawings
+// touch or are too tiny to be found one by one (a plaque's eagle touching the plaque
+// above it, little sparks): each drawing is cut out of its own box.
+function namedBoxes (boxes)
+{
+    return Object.entries(boxes).map(([ name, [ x, y, width, height ] ]) => ({ name, box: { x, y, width, height } }));
 }
 
 // Makes a cutout: a picture that already has a see-through background (no magenta),
@@ -672,7 +684,7 @@ function makeCutout (entry)
     const small = shrinkPicture(picture, picture.width / entry.width, solidAlpha);
     removeLonePixels(small);
 
-    return { name: entry.name, picture: trimEmptyEdges(small) };
+    return { name: entry.name, picture: trimEmptyEdges(small), spare: entry.spare };
 }
 
 // Makes the app icons from one drawing (on magenta). The drawing is shrunk to fit a
@@ -1135,7 +1147,8 @@ function main ()
     (recipe.repaints ?? []).forEach(entry => addImage(makeRepaint(entry, images)));
     (recipe.pastes ?? []).forEach(entry => addImage(makePaste(entry, images)));
 
-    const palette = buildArtPalette(images.map(image => image.picture));
+    // Only the art the game uses picks the palette, so spare art can't change its look.
+    const palette = buildArtPalette(images.filter(image => !image.spare).map(image => image.picture));
     const sizes = {};
 
     images.forEach(({ name, picture }) =>
@@ -1155,8 +1168,9 @@ function main ()
         colours: palette.map(rgbToHex)
     });
     writeJson('src/data/art.json', {
-        about: 'Made by npm run art. Size of every image in public/assets, and where the court hall window is.',
+        about: 'Made by npm run art. Size of every image in public/assets, the spare ones the game does not load yet, and where the court hall window is.',
         images: sizes,
+        spare: images.filter(image => image.spare).map(image => image.name),
         hallWindow: findWindow(hall)
     });
 

@@ -44,6 +44,11 @@ export class DayScene extends Phaser.Scene
         this.shadowShown = false;
         this.moonShown = false;
         this.hangingBats = [];
+        // Phaser reuses this scene object every day: forget yesterday's tutorial arrow,
+        // banner and bat timer, which were destroyed with yesterday's hall.
+        this.arrow = null;
+        this.banner = null;
+        this.batTimer = null;
         this.cameras.main.setBackgroundColor(palette.night);
 
         prepareLooks(this);

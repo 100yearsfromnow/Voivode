@@ -10,7 +10,9 @@
 import { readFileSync } from 'node:fs';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../src/data/${name}`, import.meta.url)));
-const art = read('art.json').images;
+const artJson = read('art.json');
+const art = artJson.images;
+const spare = new Set(artJson.spare ?? []);
 const cast = read('cast.json');
 const days = read('days.json');
 const rings = read('rings.json');
@@ -21,6 +23,8 @@ const problems = [];
 const needPicture = (name, where) =>
 {
     if (!art[name]) problems.push(`${where}: no picture called '${name}' (run npm run art?)`);
+    // Spare art is not loaded by the game: take "spare" off its recipe entry first.
+    else if (spare.has(name)) problems.push(`${where}: '${name}' is spare art, the game doesn't load it`);
 };
 
 // The cast's pictures.
