@@ -42,6 +42,7 @@ export function newDay (run)
         forgiven: 0,             // escapes forgiven today (silver skull ring)
         lastSecondsSaid: false,
         impaledToday: 0,
+        judgement: { spared: 0, wrong: 0, drinks: 0 },
         lastImpaleAt: -99,       // game time of the last impaling
         over: null               // 'sunset', 'assassin' or 'army' once the day ends
     };
@@ -265,6 +266,7 @@ function endDay (day, why, events, prisoner)
     }
 
     day.over = why;
+    day.run.lastCourtDay = { ...day.judgement };
     events.push(why === 'sunset' ? { type: 'sunset' } : { type: 'gameOver', cause: why, prisoner });
 }
 
@@ -362,6 +364,7 @@ function impale (day, prisoner, events)
 
     if (prisoner.kind === 'messenger' || prisoner.kind === 'civilian')
     {
+        day.judgement.wrong += 1;
         events.push({ type: 'impale', prisoner, multi, streak: day.streak, frenzy: day.frenzyLeft > 0 });
         events.push({ type: 'wrongImpale', prisoner });
         mistake(day, events, 'lurch');
@@ -438,6 +441,7 @@ function spare (day, prisoner, events)
     {
         day.army = Math.max(0, day.army - armyData.mercyKnock);
         day.run.spared = (day.run.spared ?? 0) + 1;
+        day.judgement.spared += 1;
     }
     events.push({ type: 'dismiss', prisoner });
 }
@@ -455,6 +459,7 @@ export function drink (day)
     }
 
     run.drinks += 1;
+    day.judgement.drinks += 1;
     day.frenzyLength = frenzySeconds(run);
     day.frenzyLeft = day.frenzyLength;
     day.spawnIn = 0;
