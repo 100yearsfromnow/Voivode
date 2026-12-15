@@ -17,6 +17,7 @@ import palette from '../data/palette.json';
 import { LAYOUT, DEPTH } from './day/layout.js';
 import { drawHands, reach } from './day/hands.js';
 import { royalText, ink } from '../ui/royalUI.js';
+import { chapterFor } from '../game/campaign.js';
 import { refreshCourtHand, updateCourtHand, removeCourtHand } from './day/courtHand3d.js';
 import { createChalice, drawChalice, drinkAnimation, createHourglass, drawHourglass } from './day/deskThings.js';
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
@@ -97,7 +98,8 @@ export class DayScene extends Phaser.Scene
 
         createChalice(this, () => this.handle(drink(this.day)));
         createHourglass(this);
-        royalText(this, 180, 20, `DAY ${this.run.day}`, { size: 15, color: ink.gold }).setDepth(DEPTH.shout);
+        const chapter = chapterFor(this.run.day);
+        royalText(this, 180, 20, `DAY ${this.run.day}${chapter ? ' · ' + chapter.title : ''}`, { size: 15, maxWidth: 328, color: ink.gold }).setDepth(DEPTH.shout);
         drawHands(this);
         refreshCourtHand(this);
         createScreenFx(this);
@@ -234,7 +236,7 @@ DayScene.prototype.shows = {
         const p = event.prisoner;
         view = addView(this, p);
         const disguise = { runner: 'kneeler', assassin: 'assassin' }[p.kind] ?? p.kind;
-        shout(this, view, disguise);
+        shout(this, view, disguise, true);
 
         if (p.kind === 'messenger' || p.kind === 'briber' || p.kind === 'civilian')
         {

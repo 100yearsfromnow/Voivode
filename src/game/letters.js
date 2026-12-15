@@ -1,6 +1,7 @@
 // Narrative only: choose one short dispatch after a completed day.
 // Later runs are not interrupted every day, and no game rules change.
 import letters from '../data/letters.json';
+import { campaignResponse } from './campaign.js';
 
 export function letterFor (run)
 {
@@ -12,5 +13,5 @@ export function letterFor (run)
     else if (daily.wrong > 0) response = letters.responses.cruelty;
     else if (daily.spared > 0) response = letters.responses.mercy;
     else if (daily.drinks > 0) response = letters.responses.curse;
-    return { ...(chapter ?? letters.later), response };
+    return { ...(chapter ?? letters.later), response: campaignResponse(run) || response };
 }

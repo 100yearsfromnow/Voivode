@@ -11,7 +11,7 @@ import { characterHeight, characterLook } from '../../game/characterLooks.js';
 import { roleEquipment } from './characterEquipment.js';
 import { color } from '../../three/textures.js';
 import { world } from '../../three/world.js';
-import { royalText, ink } from '../../ui/royalUI.js';
+import { royalText, royalParagraph, ink } from '../../ui/royalUI.js';
 import { toNumber } from '../../ui/colors.js';
 import { pickOne } from '../../game/random.js';
 import { fire } from '../../game/gameEvents.js';
@@ -246,7 +246,7 @@ export function kneelDown (scene, view)
 // ---------------------------------------------------------------- Shouts
 
 // He shouts a line (cast.json "shouts"): pixel words above the desk, over his place.
-export function shout (scene, view, kind)
+export function shout (scene, view, kind, initial = false)
 {
     const lines = cast.shouts[kind];
 
@@ -257,17 +257,22 @@ export function shout (scene, view, kind)
 
     view.shout?.destroy();
 
-    const words = royalText(scene, 0, 0, pickOne(lines), { size: 16, minSize: 14, maxWidth: 170, color: kind === 'civilian' ? ink.gold : ink.ivory });
-    const x = Phaser.Math.Clamp(Math.round(view.prisoner.homeX), words.displayWidth / 2 + 12, 348 - words.displayWidth / 2);
-    const backing = scene.add.rectangle(0, 0, words.displayWidth + 16, words.displayHeight + 8, toNumber(ink.dark), 0.94).setStrokeStyle(1, toNumber(ink.dim));
+    const message = initial && view.prisoner.testimony ? view.prisoner.testimony : pickOne(lines);
+    const named = initial && view.prisoner.name;
+    const words = royalParagraph(scene, 0, 0, message, { size: 15, maxWidth: 184, color: kind === 'civilian' ? ink.gold : ink.ivory, lineSpacing: 2 });
+    words.setOrigin(0.5, 0.5);
+    const label = named ? royalText(scene, 0, -words.displayHeight / 2 - 9, view.prisoner.name, { size: 12, maxWidth: 184, color: ink.gold }) : null;
+    const x = Phaser.Math.Clamp(Math.round(view.prisoner.homeX), Math.max(words.displayWidth, label?.displayWidth ?? 0) / 2 + 12, 348 - Math.max(words.displayWidth, label?.displayWidth ?? 0) / 2);
+    const backing = scene.add.rectangle(0, 0, Math.max(words.displayWidth, label?.displayWidth ?? 0) + 16, words.displayHeight + (named ? 29 : 10), toNumber(ink.dark), 0.94).setStrokeStyle(1, toNumber(ink.dim));
     // Each place has its own height, so shouts side by side don't cover each other.
     const home = view.prisoner.homeX;
     const y = LAYOUT.shoutY - (home < 140 ? 0 : home < 220 ? 18 : 36);
-    const bubble = scene.add.container(x, y, [ backing, words ]).setDepth(DEPTH.shout);
+    if (named) backing.y = -9;
+    const bubble = scene.add.container(x, y, label ? [backing, label, words] : [backing, words]).setDepth(DEPTH.shout);
 
     view.shout = bubble;
     // Keep the protected subject's golden plea readable until a verdict or departure.
-    if (kind !== 'civilian')
+    if (kind !== 'civilian' && !initial)
     {
         scene.tweens.add({ targets: bubble, alpha: 0, delay: cast.shoutSeconds * 1000, duration: 200, onComplete: () => bubble.destroy() });
     }

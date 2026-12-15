@@ -10,6 +10,7 @@ import dracula from '../data/dracula.json';
 import feel from '../data/feel.json';
 import armyData from '../data/army.json';
 import { inRange, pickWeighted } from './random.js';
+import { caseFor, rememberCase } from './campaign.js';
 import { ringAmount, nextStage } from './run.js';
 import { makePrisoner, stepPrisoner, isAlive, shouldDie, setState, leave, reveal, impaleSeconds } from './prisoner.js';
 import { armyCreeps, knockArmyBack, bringArmyCloser } from './army.js';
@@ -122,6 +123,7 @@ function react (day, prisoner, what, events)
 {
     if (what === 'escape')
     {
+        rememberCase(day.run, prisoner, 'escaped');
         events.push({ type: 'escape', prisoner });
         const forgive = day.forgiven < ringAmount(day.run, 'forgiveEscape', 0);
         mistake(day, events, forgive ? 0 : 'escape');
@@ -133,6 +135,8 @@ function react (day, prisoner, what, events)
         endDay(day, 'assassin', events, prisoner);
         return;
     }
+
+    if (what === 'leave' && (prisoner.kind === 'civilian' || prisoner.kind === 'messenger')) rememberCase(day.run, prisoner, 'spared');
 
     if (what === 'gone')
     {
@@ -210,7 +214,8 @@ function spawnPrisoners (day, dt, events)
     }
 
     const fromSide = x < 180 ? -1 : x > 180 ? 1 : (Math.random() < 0.5 ? -1 : 1);
-    const prisoner = makePrisoner(nextKind(day), x, fromSide, day.run);
+    const storyCase = caseFor(day.run, day.count);
+    const prisoner = makePrisoner(storyCase?.kind ?? nextKind(day), x, fromSide, day.run, storyCase);
 
     day.prisoners.push(prisoner);
     day.count += 1;
@@ -336,6 +341,7 @@ function impale (day, prisoner, events)
     setState(prisoner, 'impaled', impaleSeconds(day.run));
 
     const run = day.run;
+    rememberCase(run, prisoner, 'condemned');
     run.impaled += 1;
     run.forest += 1;
     day.impaledToday += 1;
@@ -422,11 +428,13 @@ export function swipeAside (day, x, direction)
 
     if (prisoner.kind === 'briber')
     {
+        rememberCase(day.run, prisoner, 'paid');
         day.run.coins += 1;
         events.push({ type: 'bribe', prisoner });
     }
     else
     {
+        rememberCase(day.run, prisoner, 'released');
         events.push({ type: 'release', prisoner });
         mistake(day, events, 'escape');
     }
@@ -437,6 +445,7 @@ export function swipeAside (day, x, direction)
 // A protected subject leaves unharmed. Their help supports the defence of Wallachia.
 function spare (day, prisoner, events)
 {
+    rememberCase(day.run, prisoner, 'spared');
     leave(prisoner);
     if (prisoner.kind === 'civilian')
     {

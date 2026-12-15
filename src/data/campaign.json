@@ -1,0 +1,285 @@
+{
+  "_about": "Fictional court cases inspired by 1462 Wallachia. First encounters of each chapter have continuity; later encounters use the existing survival rules. Short testimony is the clue, not a separate dialogue system.",
+  "chapters": [
+    {
+      "day": 1,
+      "title": "The stolen grain",
+      "cases": [
+        {
+          "id": "grain_thief",
+          "kind": "kneeler",
+          "type": "thief",
+          "name": "Radu · granary guard",
+          "line": "I sold the winter grain."
+        },
+        {
+          "id": "grain_buyer",
+          "kind": "kneeler",
+          "type": "saxon_merchant",
+          "name": "Johann · grain buyer",
+          "line": "The Sultan paid me for it."
+        },
+        {
+          "id": "grain_runner",
+          "kind": "runner",
+          "type": "spy",
+          "name": "Mircea · courier",
+          "line": "I carried their orders."
+        },
+        {
+          "id": "mara",
+          "kind": "civilian",
+          "type": "peasant_woman",
+          "name": "Mara · miller's daughter",
+          "line": "My village has no bread."
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "title": "The price of loyalty",
+      "cases": [
+        {
+          "id": "mara_return",
+          "kind": "civilian",
+          "type": "peasant_woman",
+          "name": "Mara · miller's daughter",
+          "requires": {
+            "id": "mara",
+            "outcome": "spared"
+          },
+          "line": "We brought grain for your men."
+        },
+        {
+          "id": "mara_neighbor",
+          "kind": "civilian",
+          "type": "beggar",
+          "name": "Ilie · miller",
+          "otherwise": {
+            "id": "mara",
+            "outcome": "spared"
+          },
+          "line": "The village needs your mercy."
+        },
+        {
+          "id": "border_spy",
+          "kind": "assassin",
+          "type": "spy",
+          "name": "Dan · border scout",
+          "line": "I bring news from the pass."
+        },
+        {
+          "id": "border_message",
+          "kind": "messenger",
+          "type": "messenger",
+          "name": "Toma · royal courier",
+          "line": "Enemy riders crossed the river."
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "title": "The broken oath",
+      "cases": [
+        {
+          "id": "boyar",
+          "kind": "noble",
+          "type": "boyar",
+          "name": "Vornic · rebel boyar",
+          "line": "I swore allegiance to Radu."
+        },
+        {
+          "id": "rebel",
+          "kind": "armoured",
+          "type": "pretenders_man",
+          "name": "Stoica · rebel captain",
+          "line": "Your throne belongs to Radu."
+        },
+        {
+          "id": "tribute",
+          "kind": "briber",
+          "type": "saxon_merchant",
+          "name": "Andrei · trader",
+          "line": "Silver for safe passage."
+        },
+        {
+          "id": "priest",
+          "kind": "civilian",
+          "type": "priest",
+          "name": "Father Petru",
+          "line": "I tend the wounded, my prince."
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "title": "The blood bargain",
+      "cases": [
+        {
+          "id": "priest_return",
+          "kind": "civilian",
+          "type": "priest",
+          "name": "Father Petru",
+          "requires": {
+            "id": "priest",
+            "outcome": "spared"
+          },
+          "line": "You saved lives. Resist the cup."
+        },
+        {
+          "id": "priest_successor",
+          "kind": "civilian",
+          "type": "beggar",
+          "name": "Nicolae · pilgrim",
+          "otherwise": {
+            "id": "priest",
+            "outcome": "spared"
+          },
+          "line": "I pray for your people."
+        },
+        {
+          "id": "envoy",
+          "kind": "briber",
+          "type": "ottoman_envoy",
+          "name": "Kemal · envoy",
+          "line": "The Sultan offers you gold."
+        },
+        {
+          "id": "betrayal",
+          "kind": "assassin",
+          "type": "thief",
+          "name": "Sorin · former guard",
+          "line": "I seek to serve you again."
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "title": "The night of the dragon",
+      "cases": [
+        {
+          "id": "toma_return",
+          "kind": "messenger",
+          "type": "messenger",
+          "name": "Toma · royal courier",
+          "line": "The enemy camps below the hill.",
+          "requires": {
+            "id": "border_message",
+            "outcome": "spared"
+          }
+        },
+        {
+          "id": "replacement_courier",
+          "kind": "messenger",
+          "type": "messenger",
+          "name": "Matei · royal courier",
+          "otherwise": {
+            "id": "border_message",
+            "outcome": "spared"
+          },
+          "line": "I carry the missing courier's report."
+        },
+        {
+          "id": "last_rebel",
+          "kind": "armoured",
+          "type": "pretenders_man",
+          "name": "Mihai · rebel knight",
+          "line": "Your own men will turn on you."
+        },
+        {
+          "id": "last_civilian",
+          "kind": "civilian",
+          "type": "peasant_woman",
+          "name": "Elena · refugee",
+          "line": "Let our children live in peace."
+        }
+      ]
+    }
+  ],
+  "testimony": {
+    "kneeler": [
+      "I opened the enemy's gates.",
+      "I stole grain from the army.",
+      "I sold their prisoners.",
+      "I gave away the watchword.",
+      "I burned the storehouse.",
+      "I took silver for your maps.",
+      "I guided their riders here.",
+      "I broke my oath to the crown.",
+      "I sold the horses to the enemy.",
+      "I hid their scouts in my barn.",
+      "I robbed your supply wagons.",
+      "I cut the bridge ropes."
+    ],
+    "civilian": [
+      "I bring bread for the guards.",
+      "My family seeks shelter.",
+      "I tend the wounded.",
+      "Our fields were burned.",
+      "We will stand with Wallachia.",
+      "I brought wool for your men.",
+      "My children need a home.",
+      "I have no quarrel with you.",
+      "We kept the village safe.",
+      "I carried water to your soldiers."
+    ],
+    "runner": [
+      "I know where the gold is.",
+      "The orders were mine.",
+      "I sold the watchman's keys.",
+      "I carried their secret letters.",
+      "I helped them cross the river.",
+      "I led them through the woods.",
+      "I hid the stolen tribute.",
+      "I bribed the border guard."
+    ],
+    "assassin": [
+      "I seek an audience, my lord.",
+      "I have news of the frontier.",
+      "I ask for a place in your guard.",
+      "I come with an urgent report.",
+      "I have a message for your eyes.",
+      "I seek your protection.",
+      "I was sent from the south.",
+      "Let me approach the throne."
+    ],
+    "noble": [
+      "My estate paid the enemy.",
+      "I backed your rival's claim.",
+      "I sheltered the Sultan's riders.",
+      "My silver bought their swords.",
+      "I sold the crown's secrets.",
+      "I promised Radu my banners.",
+      "The boyars chose another prince.",
+      "My oath was never yours."
+    ],
+    "messenger": [
+      "Your scouts await your orders.",
+      "The northern pass is clear.",
+      "Your troops need supplies.",
+      "Our riders found their camp.",
+      "The bridge remains ours.",
+      "The border guard sends word.",
+      "Your men hold the river.",
+      "A dispatch from the frontier."
+    ],
+    "armoured": [
+      "Radu is the rightful prince.",
+      "I will not swear to you.",
+      "My sword serves your rival.",
+      "The boyars will take the throne.",
+      "I fight for your brother.",
+      "My captain refuses your rule."
+    ],
+    "briber": [
+      "A purse for your treasury.",
+      "I offer silver for passage.",
+      "Accept this gift, my prince.",
+      "Gold from my trading house.",
+      "A tribute from the caravan.",
+      "I bring coin for your court.",
+      "Let my goods pass unharmed.",
+      "Silver for your soldiers."
+    ]
+  }
+}

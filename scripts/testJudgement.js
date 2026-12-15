@@ -143,6 +143,23 @@ try
         assert.ok(characterLook('saxon_merchant').build > characterLook('thief').build);
         assert.notEqual(characterLook('priest').idle, characterLook('thief').idle);
     }
+    // Scripted chapters branch on verdicts without changing swipe controls.
+    {
+        const { caseFor, testimonyFor, rememberCase } = await vite.ssrLoadModule('/src/game/campaign.js');
+        const run = newRun();
+        assert.equal(caseFor(run, 0).id, 'grain_thief');
+        assert.equal(caseFor(run, 2).kind, 'runner');
+        const mara = makePrisoner('civilian', 180, 1, run, caseFor(run, 3));
+        assert.equal(mara.name, "Mara · miller's daughter");
+        rememberCase(run, mara, 'spared');
+        run.day = 2;
+        assert.equal(caseFor(run, 0).id, 'mara_return');
+        assert.equal(caseFor(run, 1).id, 'border_spy');
+        run.caseOutcomes.mara = 'condemned';
+        assert.equal(caseFor(run, 0).id, 'mara_neighbor');
+        assert.equal(new Set(Array.from({length: 10}, () => testimonyFor(run, 'civilian'))).size, 10);
+        assert.equal(caseFor({...run, day: 8}, 0), null);
+    }
     console.log('Court judgement regression checks passed.');
 }
 finally
