@@ -90,7 +90,7 @@ export class TitleScene extends Phaser.Scene
     drawScoreButton (loaded)
     {
         this.scoreButton?.destroy();
-        this.scoreButton = addButton(this, 180, 617, loaded ? 'SCORE LOADED · CHANGE' : 'LOAD YOUR SCORE', () =>
+        this.scoreButton = addButton(this, 180, 617, loaded ? 'PERSONAL SCORE · CHANGE' : 'ORIGINAL SCORE · CHANGE', () =>
         {
             chooseScore(this.game, (ok, message) =>
             {
