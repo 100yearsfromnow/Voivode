@@ -7,6 +7,7 @@ try
 {
     const { newRun } = await vite.ssrLoadModule('/src/game/run.js');
     const { newDay, updateDay, swipeUp, swipeAside, shouldDie } = await vite.ssrLoadModule('/src/game/day.js');
+    const { legacyFor } = await vite.ssrLoadModule('/src/game/legacy.js');
     const { letterFor } = await vite.ssrLoadModule('/src/game/letters.js');
     const { makePrisoner } = await vite.ssrLoadModule('/src/game/prisoner.js');
     function encounter (kind)
@@ -43,6 +44,7 @@ try
         assert.ok(day.army > 0.5);
         assert.equal(run.spared, 0);
         assert.equal(day.judgement.wrong, 1);
+        assert.equal(run.wrongfulVerdicts, 1);
     }
 
     // Frenzy retains simple swipe controls and automatically lets protected subjects go.
@@ -98,6 +100,21 @@ try
         assert.equal(letterFor(run), null);
         run.day = 9;
         assert.ok(letterFor(run));
+    }
+    // Legacies use the entire reign; the last day's events cannot reset it.
+    {
+        const run = newRun();
+        assert.equal(legacyFor(run).id, 'unfinished');
+        run.spared = 3;
+        assert.equal(legacyFor(run).id, 'protector');
+        run.wrongfulVerdicts = 1;
+        assert.equal(legacyFor(run).id, 'protector');
+        run.wrongfulVerdicts = 3;
+        assert.equal(legacyFor(run).id, 'tyrant');
+        run.lastCourtDay = { spared: 12, wrong: 0, drinks: 0 };
+        assert.equal(legacyFor(run).id, 'tyrant');
+        run.stage = 5;
+        assert.equal(legacyFor(run).id, 'dracula');
     }
     console.log('Court judgement regression checks passed.');
 }
