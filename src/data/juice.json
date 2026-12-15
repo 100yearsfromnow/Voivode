@@ -55,7 +55,7 @@
       },
       "masonry": { "stone": "#72614e", "gold": "#ad8149" },
       "flame": { "gold": "#ffd47c", "blue": "#8ac7ff", "size": 0.065 },
-      "deskBand": { "picture": "desk_front", "width": 3.6, "height": 0.23 }
+      "deskBand": { "picture": "desk_front", "width": 1.65, "height": 0.58 }
     },
     "dais": { "color": "#2e2420", "width": 2.6, "depth": 1.6, "height": 0.35, "z": -6.6 },
     "throne": { "at": [0, 0.35, -6.7], "size": 2.4, "turn": 0 },
