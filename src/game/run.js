@@ -16,6 +16,7 @@ export function newRun ()
         impaled: 0,                         // everyone impaled this run
         forest: 0,                          // stakes on the hill (one per impaling)
         drinks: 0,
+        spared: 0,                         // loyal civilians granted protection
         stageDays: { 1: 1 },                // the day he reached each stage
         tutorial: {}                        // which tutorial arrows have been shown
     };

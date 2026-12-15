@@ -47,7 +47,7 @@ days.days.forEach((entry) =>
     });
 });
 
-[ 'commonTypes', 'nobleTypes', 'messengerTypes', 'briberTypes' ].forEach((list) =>
+[ 'commonTypes', 'nobleTypes', 'messengerTypes', 'briberTypes', 'civilianTypes' ].forEach((list) =>
 {
     cast[list].forEach((id) => { if (!cast.types[id]) problems.push(`cast.json ${list}: unknown type '${id}'`); });
 });

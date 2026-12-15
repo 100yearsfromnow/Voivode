@@ -32,5 +32,8 @@ jobs:
       - name: Validate game data and assets
         run: npm run check
 
+      - name: Test court judgement
+        run: node scripts/testJudgement.js
+
       - name: Build the game
         run: npm run build

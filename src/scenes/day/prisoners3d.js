@@ -243,7 +243,7 @@ export function shout (scene, view, kind)
 
     view.shout?.destroy();
 
-    const words = addPixelText(scene, 0, 0, pickOne(lines), palette.bone, 2);
+    const words = addPixelText(scene, 0, 0, pickOne(lines), kind === 'civilian' ? palette.gold : palette.bone, 2);
     const x = Phaser.Math.Clamp(Math.round(view.prisoner.homeX), words.displayWidth / 2 + 6, 354 - words.displayWidth / 2);
     const backing = scene.add.rectangle(0, 0, words.displayWidth + 8, words.displayHeight + 6, toNumber(palette.night), 0.75);
     // Each place has its own height, so shouts side by side don't cover each other.
@@ -252,5 +252,9 @@ export function shout (scene, view, kind)
     const bubble = scene.add.container(x, y, [ backing, words ]).setDepth(DEPTH.shout);
 
     view.shout = bubble;
-    scene.tweens.add({ targets: bubble, alpha: 0, delay: cast.shoutSeconds * 1000, duration: 200, onComplete: () => bubble.destroy() });
+    // Keep the protected subject's golden plea readable until a verdict or departure.
+    if (kind !== 'civilian')
+    {
+        scene.tweens.add({ targets: bubble, alpha: 0, delay: cast.shoutSeconds * 1000, duration: 200, onComplete: () => bubble.destroy() });
+    }
 }

@@ -85,5 +85,6 @@
       "scale": 2,
       "mostStakes": 130
     }
-  }
+  },
+  "mercyKnock": 0.05
 }
