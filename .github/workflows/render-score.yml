@@ -1,0 +1,35 @@
+name: Render chamber orchestra score
+on:
+  push:
+    branches: [chatgpt/chamber-orchestra-score]
+    paths: ['.github/workflows/render-score.yml']
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install free audio tools
+        run: |
+          python -m pip install numpy scipy
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Render and verify all four movements
+        run: |
+          python scripts/renderOrchestralScore.py
+          for movement in royal court dragon elegy; do
+            test -s public/audio/score/$movement.mp3
+            ffprobe -v error -show_entries format=duration,size -of json public/audio/score/$movement.mp3
+          done
+      - name: Commit the four rendered scores
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/audio/score/*.mp3
+          git commit -m 'Render four original chamber orchestra movements'
+          git push origin HEAD:chatgpt/chamber-orchestra-score
