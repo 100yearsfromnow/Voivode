@@ -16,6 +16,14 @@
     "messenger":      { "art": { "kneel": "messenger_kneel", "walk": "messenger_walk", "jolt": "messenger_kneel", "run": "messenger_run" }, "male": true, "raise": 30 }
   },
 
+  "_models": "The 3D models in public/models (GLB files). The game loads every name in 'characters' by its file name (public/models/<name>.glb), so a new character is added by dropping its file there and writing its name here. Every character has the animations in 'animations'; 'props' are still objects with no animation (listed, not loaded yet). npm run check makes sure every file is here and every character has all its animations.",
+  "models": {
+    "folder": "models",
+    "animations": ["kneel_beg", "impaled_spasm", "flee", "slash"],
+    "characters": ["nobleman", "noblewoman"],
+    "props": ["banner", "block_axe", "brazier", "cage", "candelabra", "coins", "gate", "pillar", "quill_scroll", "severed_head", "throne", "window"]
+  },
+
   "_commonTypes": "The everyday prisoners kneelers, runners, assassins and bribers are made from.",
   "commonTypes": ["beggar", "thief", "saxon_merchant", "spy", "ottoman_envoy", "priest", "peasant_woman"],
   "nobleTypes": ["boyar", "noblewoman"],

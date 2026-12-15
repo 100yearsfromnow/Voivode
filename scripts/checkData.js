@@ -7,6 +7,8 @@
 //   - every ring's 'kind' is one the code knows
 //   - every character has stake points (variants.json) and the impaling's pictures exist
 //   - the scenery's pictures exist (storm, torches, sunset, gate, head on the stake)
+//   - every 3D model listed in cast.json "models" is in public/models, and every character
+//     has all its animations
 //   - every sound named in sound.json has its file in audio/raw, and every file there is used
 // Run it after editing any of those files. It prints what is wrong, or "All good".
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -115,6 +117,37 @@ const ending = read('ending.json');
     if (!read('palette.json')[ending.head[key]]) problems.push(`ending.json head.${key}: '${ending.head[key]}' is not a palette.json colour`);
 });
 
+// The 3D models (cast.json "models"): every listed file is in public/models, every character
+// has each animation in "animations", and every .glb in the folder is listed.
+// A GLB file starts with 20 bytes of header, then its description as JSON.
+const models = cast.models;
+const modelFolder = new URL(`../public/${models.folder}/`, import.meta.url);
+const modelFiles = existsSync(modelFolder) ? readdirSync(modelFolder).filter((file) => file.endsWith('.glb')).map((file) => file.slice(0, -4)) : [];
+const readGlbJson = (name) =>
+{
+    const bytes = readFileSync(new URL(`${name}.glb`, modelFolder));
+    if (bytes.toString('latin1', 0, 4) !== 'glTF') return null;
+    const jsonLength = bytes.readUInt32LE(12);
+    return JSON.parse(bytes.toString('utf8', 20, 20 + jsonLength));
+};
+[ ...models.characters, ...models.props ].forEach((name) =>
+{
+    if (!modelFiles.includes(name)) problems.push(`cast.json models: no file public/${models.folder}/${name}.glb`);
+    else if (!readGlbJson(name)) problems.push(`public/${models.folder}/${name}.glb is not a GLB file`);
+});
+models.characters.filter((name) => modelFiles.includes(name)).forEach((name) =>
+{
+    const has = (readGlbJson(name)?.animations ?? []).map((animation) => animation.name);
+    models.animations.forEach((animation) =>
+    {
+        if (!has.includes(animation)) problems.push(`public/${models.folder}/${name}.glb has no '${animation}' animation`);
+    });
+});
+modelFiles.forEach((name) =>
+{
+    if (!models.characters.includes(name) && !models.props.includes(name)) problems.push(`public/${models.folder}/${name}.glb is not listed in cast.json "models"`);
+});
+
 // Sound (src/data/sound.json): every effect and loop has its file in audio/raw, every name an
 // event plays is an effect or a group, and every file in audio/raw is used somewhere.
 const sound = read('sound.json');
@@ -150,4 +183,4 @@ if (problems.length > 0)
     process.exit(1);
 }
 
-console.log('All good: pictures, kinds, shouts, rings and sounds all fit together.');
+console.log('All good: pictures, kinds, shouts, rings, models and sounds all fit together.');
