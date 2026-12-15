@@ -365,6 +365,7 @@ function impale (day, prisoner, events)
     if (prisoner.kind === 'messenger' || prisoner.kind === 'civilian')
     {
         day.judgement.wrong += 1;
+        run.wrongfulVerdicts = (run.wrongfulVerdicts ?? 0) + 1;
         events.push({ type: 'impale', prisoner, multi, streak: day.streak, frenzy: day.frenzyLeft > 0 });
         events.push({ type: 'wrongImpale', prisoner });
         mistake(day, events, 'lurch');
