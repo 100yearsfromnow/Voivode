@@ -25,3 +25,18 @@ export function addButton (scene, x, y, label, onTap, size = 3)
 
     return button;
 }
+
+// A button drawn on one of the painted plaques (menu_pieces.png, such as 'button_red'):
+// the plaque picture centred on (x, y) with the label in the middle of its panel (a little
+// below the picture's middle, as the eagle sits on top). `textDrop` moves the label down.
+export function addPlaqueButton (scene, x, y, picture, label, onTap, size = 3, textDrop = 6)
+{
+    const plaque = scene.add.image(0, 0, picture);
+    const text = addPixelText(scene, 0, textDrop, label, palette.bone, size);
+    const button = scene.add.container(x, y, [ plaque, text ]);
+
+    plaque.setInteractive();
+    plaque.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap);
+
+    return button;
+}

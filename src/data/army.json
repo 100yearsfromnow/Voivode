@@ -69,7 +69,7 @@
     "stumble": 3,
     "dangerFrom": 0.75
   },
-  "_hill": "The army on the big hill (the sunset victory and the fall of the gate): 'perRow' soldiers in a row, 'columnGap' and 'rowGap' apart, the front row's feet at 'bottom'. Vlad's forest stands below them: one stake per impaling, at most 'mostStakes', 'perRow' in a row. The castle wall's top is at 'wallTop', the gate 'gateWidth' wide.",
+  "_hill": "The army on the big hill (the sunset victory and the end screen): 'perRow' soldiers in a row, 'columnGap' and 'rowGap' apart, the front row's feet at 'bottom'. Vlad's forest stands below them: one stake per impaling, at most 'mostStakes', 'perRow' in a row.",
   "hill": {
     "perRow": 12,
     "columnGap": 24,
@@ -84,8 +84,6 @@
       "height": 20,
       "scale": 2,
       "mostStakes": 130
-    },
-    "wallTop": 566,
-    "gateWidth": 54
+    }
   }
 }

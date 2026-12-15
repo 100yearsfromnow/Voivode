@@ -9,11 +9,10 @@ import { addPixelText, addPixelParagraph } from '../ui/pixelFont.js';
 import { toNumber } from '../ui/colors.js';
 import { crowCircling } from '../effects/crows.js';
 import palette from '../data/palette.json';
+import sunset from '../data/sunset.json';
 import { drawHillBackground, drawForest, addArmy, armyFlees } from './hill/hillArt.js';
 import { drawHands, drawRings } from './day/hands.js';
 import { LAYOUT } from './day/layout.js';
-
-const VICTORY_MS = 2000;
 
 export class SunsetScene extends Phaser.Scene
 {
@@ -36,23 +35,25 @@ export class SunsetScene extends Phaser.Scene
         this.cameras.main.setBackgroundColor(palette.night);
         fire(this, 'sunset');
 
-        // The victory: the forest, the army fleeing, crows over the hill.
-        drawHillBackground(this);
-        drawForest(this, this.run.forest, 5, 600);
+        // The victory: the forest, the army fleeing, crows over the rainy dusk hill.
+        drawHillBackground(this, sunset.background, sunset.shade);
+        drawForest(this, this.run.forest, 5, sunset.forestGrowMs);
         const today = soldiersFor(this.run.day);
         const soldiers = addArmy(this, today.count * 3, today.kinds, 2);
-        this.time.delayedCall(300, () => armyFlees(this, soldiers, 900));
-        for (let i = 0; i < 3; i++) crowCircling(this, { x: 0, y: 120, width: 360, height: 120 }, 3, true);
+        this.time.delayedCall(sunset.fleeAfterMs, () => armyFlees(this, soldiers, sunset.fleeWithinMs));
+        for (let i = 0; i < sunset.crows; i++) crowCircling(this, { x: 0, y: 120, width: 360, height: 120 }, 3, true);
 
         this.picksLeft = spendCoinsOnPicks(this.run);
-        this.time.delayedCall(VICTORY_MS, () => this.startPicking());
+        this.time.delayedCall(sunset.victoryMs, () => this.startPicking());
     }
 
-    // A dark sheet over the hill, Vlad's hands at the bottom, and the first offer.
+    // A dark sheet over the hill, the TAKE A RING ribbon, Vlad's hands at the bottom, and
+    // the first offer. The words sit on the ribbon either side of its eagle.
     startPicking ()
     {
-        this.add.rectangle(0, 0, 360, 640, toNumber(palette.night), 0.78).setOrigin(0, 0).setDepth(20);
-        addPixelText(this, 180, 70, 'TAKE A RING', palette.gold, 3).setDepth(21);
+        this.add.rectangle(0, 0, 360, 640, toNumber(palette.night), sunset.sheetAlpha).setOrigin(0, 0).setDepth(20);
+        this.add.image(sunset.bannerX, sunset.bannerY, sunset.banner).setDepth(21);
+        sunset.words.forEach((part) => addPixelText(this, sunset.bannerX + part.x, sunset.bannerY + part.y, part.text, palette.bone, 2).setDepth(21));
         drawHands(this, 21);
         this.showOffer();
     }
@@ -64,24 +65,26 @@ export class SunsetScene extends Phaser.Scene
 
         if (offer.length === 0)
         {
-            this.time.delayedCall(500, () => this.nextDay());
+            this.time.delayedCall(sunset.leaveMs, () => this.nextDay());
             return;
         }
 
         this.offer?.destroy();
         this.offer = this.add.container(0, 0).setDepth(22);
 
+        // Each ring on a wooden plaque: its picture on the left, what it does on the right.
         offer.forEach((ring, index) =>
         {
-            const y = 150 + index * 104;
-            const box = this.add.rectangle(180, y, 330, 92, toNumber(palette.earth)).setStrokeStyle(2, toNumber(palette.brass));
-            const picture = this.add.image(72, y, ring.picture).setScale(2);
-            const words = addPixelParagraph(this, 250, 0, ring.power, palette.bone, 2, 180);
-            words.setY(Math.round(y - words.height / 2));
+            const y = sunset.firstCardY + index * sunset.cardGap;
+            const middle = y + sunset.contentDrop;
+            const card = this.add.image(180, y, sunset.card);
+            const picture = this.add.image(sunset.ringX, middle, ring.picture).setScale(sunset.ringScale);
+            const words = addPixelParagraph(this, sunset.powerX, 0, ring.power, palette.bone, 2, sunset.powerWidth);
+            words.setY(Math.round(middle - words.height / 2));
 
-            box.setInteractive();
-            box.once(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.pick(ring, picture));
-            this.offer.add([ box, picture, words ]);
+            card.setInteractive();
+            card.once(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.pick(ring, picture));
+            this.offer.add([ card, picture, words ]);
         });
     }
 
@@ -103,7 +106,7 @@ export class SunsetScene extends Phaser.Scene
             targets: picture,
             x: target.x + 80,
             y: target.y + 30,
-            duration: 380,
+            duration: sunset.flyMs,
             ease: 'Quad.easeIn',
             onComplete: () =>
             {
@@ -111,7 +114,7 @@ export class SunsetScene extends Phaser.Scene
                 drawRings(this);
                 this.picksLeft -= 1;
                 this.picking = false;
-                this.time.delayedCall(700, () => this.showOffer());
+                this.time.delayedCall(sunset.nextOfferMs, () => this.showOffer());
             }
         });
     }

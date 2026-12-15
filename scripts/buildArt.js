@@ -92,6 +92,41 @@ function applyMask (picture, maskFile)
     }
 }
 
+// Makes every pixel outside the shape (a list of [x, y] corners) see-through.
+function keepInsideShape (picture, corners)
+{
+    for (let y = 0; y < picture.height; y++)
+    {
+        for (let x = 0; x < picture.width; x++)
+        {
+            if (!insideShape(x + 0.5, y + 0.5, corners))
+            {
+                picture.data[(y * picture.width + x) * 4 + 3] = 0;
+            }
+        }
+    }
+}
+
+// Is the point (x, y) inside the shape? Counts how many of the shape's edges a line
+// from the point to the right crosses: an odd number means inside.
+function insideShape (x, y, corners)
+{
+    let inside = false;
+
+    for (let i = 0, j = corners.length - 1; i < corners.length; j = i++)
+    {
+        const [ xi, yi ] = corners[i];
+        const [ xj, yj ] = corners[j];
+
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)
+        {
+            inside = !inside;
+        }
+    }
+
+    return inside;
+}
+
 // ---------- Step 2: cutting pictures up ----------
 
 // Copies the rectangle (x, y, width, height) out of a picture.
@@ -450,6 +485,14 @@ function makePicture (entry)
     if (entry.seeThroughMask)
     {
         applyMask(picture, entry.seeThroughMask);
+    }
+
+    // keepShape: a list of [x, y] corners in source pixels. Only the part of the painting
+    // inside that shape is kept; the rest becomes see-through (Vlad's head cut out of
+    // his portrait).
+    if (entry.keepShape)
+    {
+        keepInsideShape(picture, entry.keepShape);
     }
 
     if (entry.cropTop)

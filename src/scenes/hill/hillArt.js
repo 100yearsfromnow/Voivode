@@ -1,7 +1,6 @@
-// The big hill at dusk, shared by the sunset victory (SunsetScene), the fall of the gate
-// and the end screen (EndScene): the hill picture, Vlad's forest of stakes on the near
-// slope (one per impaling), the army on the hill (marching, fleeing or charging), and the
-// castle wall with its gate. Numbers in src/data/army.json "hill" and effects.json "flee".
+// The big hill at dusk, shared by the sunset victory (SunsetScene) and the end screen
+// (EndScene): the hill picture, Vlad's forest of stakes on the near slope (one per
+// impaling), and the army on the hill (marching, or fleeing in panic). Numbers in src/data/army.json "hill" and effects.json "flee".
 import Phaser from 'phaser';
 import { pick } from '../../effects/blood.js';
 import { toNumber } from '../../ui/colors.js';
@@ -12,11 +11,12 @@ import palette from '../../data/palette.json';
 const hill = armyData.hill;
 const flee = effects.flee;
 
-// The hill picture, a little darker (dusk), at the back.
-export function drawHillBackground (scene)
+// The hill picture (`picture`: 'siege_hill', or 'hill_dusk_rain' at sunset), darkened by
+// `shade` (0..1, dusk), at the back.
+export function drawHillBackground (scene, picture = 'siege_hill', shade = hill.shade)
 {
-    scene.add.image(0, 0, 'siege_hill').setOrigin(0, 0).setDepth(-10);
-    scene.add.rectangle(0, 0, 360, 640, toNumber(palette.night), hill.shade).setOrigin(0, 0).setDepth(-9);
+    scene.add.image(0, 0, picture).setOrigin(0, 0).setDepth(-10);
+    scene.add.rectangle(0, 0, 360, 640, toNumber(palette.night), shade).setOrigin(0, 0).setDepth(-9);
 }
 
 // Vlad's forest: `count` stakes on the near slope, each with a body on top, in rows from
@@ -54,31 +54,6 @@ export function drawForest (scene, count, depth, growMs = 0)
     }
 
     return stakes;
-}
-
-// The castle wall along the bottom, with battlements and the gate in the middle.
-// Returns the gate's planks, so they can burst apart.
-export function drawWall (scene, depth)
-{
-    const top = hill.wallTop;
-    const stone = toNumber(palette.earth);
-    const add = (x, y, width, height, color) => scene.add.rectangle(x, y, width, height, color).setOrigin(0, 0).setDepth(depth);
-
-    add(0, top, 360, 640 - top, stone);
-    for (let x = 0; x < 360; x += 24) add(x, top - 8, 14, 8, stone);
-    add(0, top, 360, 1, toNumber(palette.night));
-
-    const left = 180 - hill.gateWidth / 2;
-    add(left - 4, top + 6, hill.gateWidth + 8, 640 - top - 6, toNumber(palette.night));
-
-    const planks = [];
-    for (let x = left; x < left + hill.gateWidth; x += 9)
-    {
-        planks.push(add(x, top + 10, 8, 640 - top - 10, toNumber(palette.wood)));
-    }
-    [ 24, 52 ].forEach((dy) => planks.push(add(left, top + dy, hill.gateWidth, 3, toNumber(palette.iron))));
-
-    return planks;
 }
 
 // ---------------------------------------------------------------- The army
@@ -150,28 +125,4 @@ function run (scene, soldier)
         onUpdate: () => soldier.setPosition(Math.round(soldier.x), Math.round(soldier.y)),
         onComplete: () => { stride.remove(); soldier.setVisible(false); }
     });
-}
-
-// The army charges down at the gate. Calls `onArrive` as the first ones reach it.
-export function armyCharges (scene, soldiers, onArrive)
-{
-    const gateY = hill.wallTop + 4;
-
-    soldiers.forEach((soldier, index) =>
-    {
-        const targetX = 180 + Phaser.Math.Between(-60, 60);
-        soldier.setFlipX(targetX > soldier.x).setDepth(30);
-        scene.time.addEvent({ delay: flee.chargeStepMs, loop: true, callback: () => { if (soldier.scene) nextStep(soldier, 'march'); } });
-        scene.tweens.add({
-            targets: soldier,
-            x: targetX,
-            y: gateY + Phaser.Math.Between(-6, 6),
-            duration: flee.chargeMs + Phaser.Math.Between(0, 300),
-            delay: (index % 8) * 40,
-            ease: 'Quad.easeIn',
-            onUpdate: () => soldier.setPosition(Math.round(soldier.x), Math.round(soldier.y))
-        });
-    });
-
-    scene.time.delayedCall(flee.chargeMs, onArrive);
 }
