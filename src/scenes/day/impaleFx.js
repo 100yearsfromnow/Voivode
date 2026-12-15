@@ -1,18 +1,17 @@
-// Impaling 2.0: every impaling plays in six beats (about 1 second in all), with every
+// The impaling, brutal and quick (under 600 ms from the swipe until he is gone), with every
 // time and size in src/data/effects.json "impale":
 //   1 WARNING   the floor cracks under him, a dust puff, a tiny tremor
-//   2 BURST     the clean stake shoots up from below in a few jumps, with speed lines,
-//               and stone chunks fly out of the floor
-//   3 IMPACT    a hit-stop freeze, he flashes white, the camera punches in and back
-//   4 THROUGH   he is lifted on the stake in his jolted pose, tilted a little; the shaft
-//               is behind him and the bloody tip bursts out above his shoulder in front,
-//               with the blood spray
-//   5 AFTERMATH the blood (impaleBlood.js): a blood-stained stake, streams, drips, a pool,
-//               splatters; he sags and twitches once
-//   6 TO THE HILL a blink of darkness, he fades, and his silhouette pops up on the hill
-//               in the window
-// The rules free his place soon after THROUGH, so the aftermath never blocks the next
-// swipe: it plays on by itself, behind the next prisoner (see hurryToHill).
+//   2 BURST     the stake shoots up from below the desk edge, in front of him, in a few
+//               jumps with speed lines, and stone chunks fly out of the floor
+//   3 IMPACT    a hit-stop of 2-3 frames, he flashes white, the camera punches in, a small shake
+//   4 THROUGH   the shaft runs from the desk edge into his belly, the bloody tip bursts out
+//               of his shoulder; he is jolted up the stake, shakes, his arms spasm, and the
+//               blood bursts out (impaleBlood.js): a big splash from the exit wound, streams
+//               down the shaft, a splash and a pool at its base
+//   5 OFF       he sinks down behind the desk still on his stake, or slides off its side
+//               and the bare bloody stake sinks after him; his stake pops up on the hill
+// The rules free his place soon after the impact, so the next prisoner is never blocked:
+// the rest plays on by itself (and a prisoner kneeling on his spot hurries him off).
 // Also the armoured soldier's CLANG: the same warning and burst, but the stake glances off.
 import Phaser from 'phaser';
 import { crowBurst } from '../../effects/crows.js';
@@ -27,7 +26,7 @@ import palette from '../../data/palette.json';
 import { DEPTH } from './layout.js';
 import { addWindowStake } from './hallArt.js';
 import { stumbleArmy } from './armyView.js';
-import { gore, burstSpray, startAftermath, toWorld } from './impaleBlood.js';
+import { gore, burstSpray, bleed, toWorld } from './impaleBlood.js';
 
 const settings = effects.impale;
 
@@ -115,26 +114,28 @@ function warning (scene, view)
 
 // ---------------------------------------------------------------- 2 BURST
 
-// The stake shoots up from below the desk in a few jumps (no smooth slide: it is too
-// fast for that), with speed lines beside it, and stone chunks fly from the floor.
+// The stake shoots up from below the desk edge, in front of him, in a few jumps (no smooth
+// slide: it is too fast for that), with speed lines beside it, and stones fly from the floor.
 function burst (scene, view, ms, look)
 {
     const fx = view.fx;
     const { exit, dir, angle } = fx.line;
-    const travel = 170;
+    const travel = 120;
 
     // The stake's point ends a little past his shoulder (the bloody tip will cover it).
     const end = { x: exit.x + dir.x * 4, y: exit.y + dir.y * 4 };
     const stake = scene.add.image(end.x - dir.x * travel, end.y - dir.y * travel, gore('stake_' + look))
         .setOrigin(0.5, 0).setAngle(angle);
-    view.figure.addAt(stake, 0);
+    view.figure.add(stake);
     fx.stake = stake;
+    fx.stakeEnd = end;
 
     const frames = settings.burstFrames;
     for (let f = 1; f <= frames; f++)
     {
         const share = f / frames;
-        later(scene, view, (ms * f) / frames, () => stake.setPosition(
+        // (A jump that comes late, once the stake is already through him, is skipped.)
+        later(scene, view, (ms * f) / frames, () => fx.through || stake.setPosition(
             Math.round(end.x - dir.x * travel * (1 - share)),
             Math.round(end.y - dir.y * travel * (1 - share))));
     }
@@ -143,7 +144,7 @@ function burst (scene, view, ms, look)
     flyStones(scene, view.figure.x);
     fx.dust?.setTexture(gore('dust_2'));
     later(scene, view, ms, () => fx.dust?.setTexture(gore('dust_3')));
-    later(scene, view, ms + 160, () => fadeAway(scene, fx.dust));
+    later(scene, view, ms + 60, () => fadeAway(scene, fx.dust, 120));
 }
 
 // Thin pale lines streaking beside the stake, fading fast.
@@ -196,28 +197,27 @@ function impact (scene, view, event)
     const fig = view.figure;
     const picture = view.picture.setTexture(view.art.jolt).setFlipX(view.mirrored).setY(0);
 
-    // Hit-stop: everything stops for a blink. He flashes white for one frame or two
-    // (real time, as the game clock is stopped), and the camera punches in and back.
+    // Hit-stop: everything stops for 2-3 frames. He flashes white for one frame (real
+    // time, as the game clock is stopped), the camera punches in, and a small shake.
     scene.freeze(settings.freezeMs);
     picture.setTint(toNumber(palette.bone)).setTintMode(Phaser.TintModes.FILL);
     scene.realLater(settings.flashMs, () => picture.scene && picture.clearTint());
     punchZoom(scene);
 
-    const streakShake = Math.min(0.02, (event.streak ?? 0) * 0.001);
-    scene.cameras.main.shake(settings.shakeMs, settings.shake + streakShake + (fx.frenzy ? 0.01 : 0));
+    const streakShake = Math.min(0.01, (event.streak ?? 0) * 0.0005);
+    scene.cameras.main.shake(settings.shakeMs, settings.shake + streakShake + (fx.frenzy ? 0.006 : 0));
 
-    // The bloody tip bursts out above his shoulder, in front of him, with the spray.
-    const { exit, dir, angle } = fx.line;
-    fx.tip = scene.add.image(Math.round(exit.x + dir.x * 6), Math.round(exit.y + dir.y * 6), gore('stake_tip'))
-        .setOrigin(0.5, 0.8).setAngle(angle);
-    fig.add(fx.tip);
+    showThrough(scene, view);
     burstSpray(scene, view);
 
-    // He is lifted up the stake and tilted, and stays behind the next prisoner.
+    // He is jolted up the stake and tilted, then shakes and spasms. From now on he is
+    // drawn behind the next prisoner.
     fig.setDepth(DEPTH.dyingBody + view.prisoner.id * 0.0001);
     scene.tweens.add({ targets: fig, y: fig.y - fx.lift, angle: fx.tilt, duration: settings.throughMs, ease: 'Back.easeOut' });
+    later(scene, view, settings.throughMs, () => spasm(scene, view));
+    later(scene, view, settings.throughMs, () => bleed(scene, view));
 
-    const top = toWorld(fig, exit.x, exit.y - 30);
+    const top = toWorld(fig, fx.line.exit.x, fx.line.exit.y - 30);
     for (let i = 0; i < settings.crows; i++) crowBurst(scene, top.x, top.y, DEPTH.flyers);
     if (scene.run.stage >= 4)
     {
@@ -226,8 +226,52 @@ function impact (scene, view, event)
 
     stumbleArmy(scene, view.prisoner.noble ? 2 : 1);
 
-    later(scene, view, settings.throughMs, () => startAftermath(scene, view));
-    later(scene, view, settings.throughMs + settings.aftermathMs, () => toTheHill(scene, view));
+    later(scene, view, settings.holdMs, () => offTheStake(scene, view));
+}
+
+// The stake is now through him: the shaft shows in front of him from the desk edge up to
+// the wound in his belly (the rest of it is inside him), and the bloody tip bursts out of
+// his shoulder, in front.
+function showThrough (scene, view)
+{
+    const fx = view.fx;
+    const { entry, exit, dir, angle } = fx.line;
+    // The stake has finished its jump: its point is just past his shoulder.
+    fx.through = true;
+    const stake = fx.stake.setPosition(Math.round(fx.stakeEnd.x), Math.round(fx.stakeEnd.y));
+
+    // The wound where the shaft goes into him, part of the way from the entry to the exit.
+    const share = settings.woundShare;
+    fx.wound = { x: entry.x + (exit.x - entry.x) * share, y: entry.y + (exit.y - entry.y) * share };
+
+    // Hide the part of the stake picture above the wound (it is measured from the point).
+    const hidden = Math.round(Math.hypot(stake.x - fx.wound.x, stake.y - fx.wound.y));
+    stake.setCrop(0, hidden, stake.width, stake.height - hidden);
+
+    fx.tip = scene.add.image(Math.round(exit.x + dir.x * 6), Math.round(exit.y + dir.y * 6), gore('stake_tip'))
+        .setOrigin(0.5, 0.8).setAngle(angle);
+    view.figure.add(fx.tip);
+}
+
+// He shakes on the stake and his arms jerk: his arms snap in (the kneeling picture, for a
+// moment) and fling out again (the jolted one), twice, then he shudders a pixel or two
+// either way and goes still.
+function spasm (scene, view)
+{
+    const picture = view.picture;
+
+    for (let i = 1; i <= settings.spasms; i++)
+    {
+        later(scene, view, settings.spasmMs * i, () =>
+        {
+            const last = i === settings.spasms;
+            const side = i % 2 ? 1 : -1;
+            const armsIn = i <= 3 && i % 2 === 1;
+            picture.setTexture(armsIn ? view.art.kneel : view.art.jolt)
+                .setPosition(last ? 0 : side * settings.shakePx, last ? 0 : -Phaser.Math.Between(0, settings.shakePx))
+                .setAngle(last ? 0 : side * 2);
+        });
+    }
 }
 
 // The camera zooms in a little and back (real time: it plays through the freeze).
@@ -242,11 +286,12 @@ function punchZoom (scene)
     });
 }
 
-// ---------------------------------------------------------------- 6 TO THE HILL
+// ---------------------------------------------------------------- 5 OFF THE STAKE
 
-// A blink of darkness, he and his stake fade out, and his silhouette pops up on the hill
-// in the window with a small red drip.
-function toTheHill (scene, view)
+// He leaves the stake: he sinks down behind the desk still on it, or slides off its side
+// and the bare bloody stake sinks after him. His stake pops up on the hill in the window.
+// `fast`: a new prisoner is kneeling on his spot, so he drops out of sight at once.
+function offTheStake (scene, view, fast = false)
 {
     const fx = view.fx;
 
@@ -258,31 +303,43 @@ function toTheHill (scene, view)
     fx.gone = true;
     fx.timers.forEach((timer) => timer.remove(false));
     fx.finishBlood?.();
-    fadeAway(scene, fx.cracks, settings.fadeMs);
+    fadeAway(scene, fx.cracks, settings.offMs);
+    addWindowStake(scene, fx.forestIndex, true, showBlood());
 
     const fig = view.figure;
+    const ms = fast ? 80 : settings.offMs;
+    view.picture.setTexture(view.art.jolt).setPosition(0, 0).setAngle(0);
+    const done = () => { fig.destroy(); view.shout?.destroy(); scene.views.delete(view.prisoner.id); };
     scene.tweens.killTweensOf(fig);
-    fig.each((part) => part.setTint?.(toNumber(palette.night))?.setTintMode?.(Phaser.TintModes.FILL));
 
-    scene.time.delayedCall(settings.blinkMs, () =>
+    if (fast || Math.random() >= settings.slideChance)
     {
-        scene.tweens.add({
-            targets: fig, alpha: 0, duration: settings.fadeMs,
-            onComplete: () => { fig.destroy(); view.shout?.destroy(); scene.views.delete(view.prisoner.id); }
-        });
-        addWindowStake(scene, fx.forestIndex, true, showBlood());
+        // Down he goes, still on his stake, behind the desk.
+        scene.tweens.add({ targets: fig, y: fig.y + settings.sinkPx, duration: ms, ease: 'Quad.easeIn', onComplete: done });
+        return;
+    }
+
+    // He slides off the side of the stake and drops behind the desk; the whole bloody
+    // stake shows for a moment, then sinks into the floor.
+    const side = fx.tilt < 0 ? -1 : 1;
+    fx.stake?.setCrop().setTexture(gore('stake_bloody'));
+    scene.tweens.add({
+        targets: view.picture,
+        x: side * settings.slidePx, y: settings.slideDrop, angle: side * settings.slideTurn,
+        duration: ms, ease: 'Quad.easeIn'
     });
+    scene.tweens.add({ targets: fig, y: fig.y + settings.sinkPx, delay: ms * 0.6, duration: ms * 0.6, ease: 'Quad.easeIn', onComplete: done });
 }
 
-// A new prisoner kneels where this body still hangs: it goes to the hill at once, so
+// A new prisoner kneels where this body still hangs: it drops out of sight at once, so
 // the two never stand in each other's way.
-export function hurryToHill (scene, x)
+export function hurryOff (scene, x)
 {
     scene.views.forEach((view) =>
     {
         if (view.dying && view.fx && !view.fx.gone && Math.abs(view.figure.x - x) < 60)
         {
-            toTheHill(scene, view);
+            offTheStake(scene, view, true);
         }
     });
 }

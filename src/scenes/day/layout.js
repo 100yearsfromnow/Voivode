@@ -52,6 +52,6 @@ export const LAYOUT = {
 export const DEPTH = {
     windowHill: -9, moon: -8.9, windowStakes: -8.6, windowArmy: -8.4, windowCrows: -8.3, eyes: -8.1,
     hall: -7, candles: -6.5, floorBlood: -6.2, bats: -6, dyingBody: -5.5, stage: -5, dust: -4.6, desk: -4, deskBlood: -3.6,
-    objects: -3, hands: -1, rings: -0.9, sleeveBlood: -0.8, flyers: 2, shout: 5, spray: 20,
-    frenzy: 30, crack: 32, banner: 40, edge: 45, tutorial: 46, flash: 60
+    objects: -3, frenzy: -1.5, hands: -1, rings: -0.9, sleeveBlood: -0.8, flyers: 2, shout: 5, spray: 20,
+    crack: 32, banner: 40, edge: 45, tutorial: 46, flash: 60
 };
