@@ -21,6 +21,7 @@ import dracula from '../data/dracula.json';
 import effects from '../data/effects.json';
 import { inRange, chance, pickOne } from './random.js';
 import { hasRing, ringAmount } from './run.js';
+import { testimonyFor } from './campaign.js';
 
 let lastId = 0;
 
@@ -49,7 +50,7 @@ function typesForKind (kind)
 }
 
 // A new prisoner of `kind`, dragged in towards `homeX` from `fromSide` (-1 left, 1 right).
-export function makePrisoner (kind, homeX, fromSide, run)
+export function makePrisoner (kind, homeX, fromSide, run, storyCase = null)
 {
     const settings = cast.kinds[kind];
     const types = typesForKind(kind);
@@ -68,13 +69,16 @@ export function makePrisoner (kind, homeX, fromSide, run)
         bag = [...types];
         alternatives = bag.filter((id) => id !== previous);
     }
-    const typeId = pickOne(alternatives.length ? alternatives : bag);
+    const typeId = storyCase && types.includes(storyCase.type) ? storyCase.type : pickOne(alternatives.length ? alternatives : bag);
     bags[key] = bag.filter((id) => id !== typeId);
     run.lastCharacterType = typeId;
     const prisoner = {
         id: ++lastId,
         kind,
         typeId,
+        caseId: storyCase?.id ?? null,
+        name: storyCase?.name ?? '',
+        testimony: storyCase?.line ?? testimonyFor(run, kind),
         noble: Boolean(cast.types[typeId].noble),
         homeX,
         x: homeX + fromSide * 240,
