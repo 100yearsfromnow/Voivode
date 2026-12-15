@@ -31,6 +31,7 @@ export function drawHands (scene, depth = DEPTH.hands)
     scene.leftHand = scene.add.image(h.left.x, h.left.y, pictures.left).setOrigin(0, 0).setDepth(depth);
     scene.rightHand = scene.add.image(h.right.x, h.right.y, pictures.right).setOrigin(0, 0).setDepth(depth);
     scene.handDepth = depth;
+    scene.handReaching = false;
 
     drawRings(scene);
 }
@@ -41,9 +42,14 @@ export function reach (scene, on)
     const pictures = handPictures(scene.run.stage);
     const h = LAYOUT.hands.right;
 
+    if (!scene.rightHand?.active || scene.handReaching === on) return;
+    scene.handReaching = on;
     scene.rightHand.setTexture(on ? pictures.reach : pictures.right);
     // The reaching picture is bigger: lift it so the wrist stays in the same place.
     scene.rightHand.setPosition(on ? h.x - 14 : h.x, on ? h.y - 8 : h.y);
+    // The two painted poses have different finger placements. Hide right-hand rings
+    // during the brief reach rather than leave them floating in the resting pose.
+    scene.rightHandRings?.forEach((ring) => ring.setVisible(!on));
 }
 
 // The rings on his fingers, in the order he put them on. A ring he has not worn on his
@@ -57,6 +63,7 @@ export function drawRings (scene)
     const spots = LAYOUT.ringSpots[run.stage >= 3 ? 'claws' : 'own'];
     run.ringsOnHand = run.ringsOnHand ?? [];
     let newOnes = 0;
+    scene.rightHandRings = [];
 
     run.rings.forEach((id, slot) =>
     {
@@ -70,6 +77,7 @@ export function drawRings (scene)
         const y = hand.y + spot.y;
         const ring = scene.add.image(x, y, `${ringById(id).picture}_small`);
         scene.handRings.add(ring);
+        if (!onLeft) { scene.rightHandRings.push(ring); ring.setVisible(!scene.handReaching); }
 
         if (!run.ringsOnHand.includes(id))
         {
