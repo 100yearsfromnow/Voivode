@@ -10,6 +10,6 @@ export function legacyFor (run)
     const judged = spared + wrong;
     if (spared >= legacies.protector.minimumSpared && wrong / judged <= legacies.protector.maxWrongShare)
         return { id: 'protector', ...legacies.protector };
-    if (wrong > 0 || run.stage >= 3) return { id: 'tyrant', ...legacies.tyrant };
+    if (wrong > 0) return { id: 'tyrant', ...legacies.tyrant };
     return { id: 'unfinished', ...legacies.unfinished };
 }
