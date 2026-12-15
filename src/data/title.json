@@ -154,10 +154,77 @@
       60
     ],
     "flashColor": "bone",
-    "flashAlpha": 0.55,
+    "flashAlpha": 0.18,
     "thunderAfterMs": [
       350,
       900
     ]
+  },
+  "cinematic": {
+    "camera": [
+      6.4,
+      5.3,
+      18.5
+    ],
+    "lookAt": [
+      0,
+      0.5,
+      0
+    ],
+    "fov": 40,
+    "orbit": 0.9,
+    "orbitSpeed": 0.24,
+    "logoDistance": 4,
+    "logoWidth": 0.86,
+    "logoCenter": 373,
+    "logoDepth": 0.042,
+    "logoSpeed": 0.8,
+    "logoTurn": 0.12,
+    "ambient": 2,
+    "key": 3.1,
+    "rim": 2,
+    "colors": {
+      "ambient": "#656078",
+      "key": "#ffbc82",
+      "rim": "#8295df",
+      "star": "#b2a1b1",
+      "trim": "#5e4030",
+      "roof": "#70332c",
+      "rock": "#3b343f",
+      "darkRock": "#292738",
+      "gate": "#27180f",
+      "window": "#ffd08a",
+      "logoEdge": "#c58c36"
+    },
+    "sky": [
+      "#171932",
+      "#222341",
+      "#302c4c",
+      "#49334c",
+      "#63404a",
+      "#854c4a",
+      "#9c5e4b",
+      "#b07958",
+      "#795a58",
+      "#50465a",
+      "#302e46",
+      "#191d32"
+    ],
+    "clouds": [
+      "#39334d",
+      "#4f384d",
+      "#694152",
+      "#93594f"
+    ],
+    "stone": {
+      "base": "#51464c",
+      "dark": "#322b32",
+      "light": "#79666a",
+      "mortar": "#24212a",
+      "block": [
+        0.7,
+        0.36
+      ]
+    }
   }
 }
