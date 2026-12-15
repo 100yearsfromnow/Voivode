@@ -16,7 +16,7 @@
   ],
 
   "_banner": "Big pixel words slamming onto the hall: they start 'startExtraSize' sizes too big and step down one size every 'slamStepMs', then hold for 'holdMs'. 'maxSize' is the biggest letter size; long words get a smaller one.",
-  "banner": { "maxSize": 6, "startExtraSize": 3, "slamStepMs": 40, "holdMs": 650, "y": 130, "color": "red", "shadow": "night" },
+  "banner": { "maxSize": 6, "startExtraSize": 3, "slamStepMs": 40, "holdMs": 650, "y": 130, "color": "gold", "shadow": "night" },
 
   "_danger": "An assassin lunging: the screen edges flash red ('level' red pixels out of 16, 'width' wide). The last 'lastSeconds' of a day (days.json): the hourglass glows and a heartbeat pulse runs round the edges, one beat every 'beatMs'.",
   "danger": { "width": 16, "level": 8, "flashMs": 140 },

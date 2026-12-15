@@ -6,7 +6,7 @@
 // Every place and size is in juice.json "hall"; the lights are juice.json "lights".
 import * as THREE from 'three';
 import { makeProp } from '../../three/models.js';
-import { color, stoneMaterial, woodTexture } from '../../three/textures.js';
+import { color, stoneMaterial, picture } from '../../three/textures.js';
 import { aimCamera } from '../../three/world.js';
 import juice from '../../data/juice.json';
 
@@ -27,6 +27,7 @@ export function buildHall (world, stage)
     addLights(scene, hall, stage);
     addThrone(scene);
     addPillarsAndBanners(scene);
+    addWallArt(scene);
     addCandelabras(scene, hall, stage);
     addBrazier(scene, hall);
     addCage(scene);
@@ -171,6 +172,38 @@ function addPillarsAndBanners (scene)
     }));
 }
 
+// Reuse the existing hand-painted icons as texture panels within the 3D architecture.
+// Frames are real geometry; the small source crops keep the look of the original art.
+function addWallArt (scene)
+{
+    const a = H.wallArt;
+    const [w, h] = a.size;
+    const [sourceW, sourceH] = a.pictureSize;
+    const frame = new THREE.MeshStandardMaterial({ color: color(a.frameColor), roughness: 0.65, metalness: 0.25 });
+    const back = new THREE.MeshStandardMaterial({ color: color(a.backColor), roughness: 0.9 });
+
+    a.panels.forEach(({ at, crop }) =>
+    {
+        const group = new THREE.Group();
+        group.position.fromArray(at);
+        const surround = new THREE.Mesh(new THREE.BoxGeometry(w + 2 * a.frame, h + 2 * a.frame, 0.06), frame);
+        group.add(surround);
+
+        const inset = new THREE.Mesh(new THREE.PlaneGeometry(w, h), back);
+        inset.position.z = 0.031;
+        group.add(inset);
+
+        const [x, y, cw, ch] = crop;
+        const map = picture(a.picture).clone();
+        map.repeat.set(cw / sourceW, ch / sourceH);
+        map.offset.set(x / sourceW, 1 - (y + ch) / sourceH);
+        const painting = new THREE.Mesh(new THREE.PlaneGeometry(w - a.frame, h - a.frame), new THREE.MeshStandardMaterial({ map, roughness: 0.95 }));
+        painting.position.z = 0.034;
+        group.add(painting);
+        scene.add(group);
+    });
+}
+
 // Candelabras, each with a flickering point light over its candles (blue from stage 4).
 function addCandelabras (scene, hall, stage)
 {
@@ -221,8 +254,7 @@ function addDesk (scene, hall)
     const depth = d.near - d.far;
     // The top: dark polished planks, lit by Vlad's own desk candle (below), so it never goes
     // muddy in the hall's shadows.
-    const planks = woodTexture(d.wood);
-    planks.repeat.set(d.width / d.plank, depth / d.plank);
+    const planks = picture(d.surfaceArt);
     const wood = new THREE.MeshLambertMaterial({ map: planks });
     const edge = new THREE.MeshStandardMaterial({ color: color(d.edge), roughness: 0.8 });
 

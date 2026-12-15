@@ -208,9 +208,14 @@ function makePostShader ()
                 c = pow(c, vec3(${f(R.gamma)})) * vec3(${R.grade.map(f).join(', ')});    // warm grade
                 c += vec3(${R.lightningColor.map(f).join(', ')}) * lightning;              // a lightning flash
                 c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))), grey * ${f(R.greyMost)}); // withering
-                c = floor(c * ${f(R.posterize)} + 0.5) / ${f(R.posterize)};                // posterize: retro colour steps
+                // A fixed 2x2 Bayer pattern: hard pixels, no noise flicker or extra texture reads.
+                vec2 pixel = mod(floor(gl_FragCoord.xy), 2.0);
+                float threshold = mod(2.0 * pixel.x + 3.0 * pixel.y, 4.0);
+                float dither = ((threshold + 0.5) / 4.0 - 0.5) * ${f(R.ditherStrength)};
+                c = floor(clamp(c, 0.0, 1.0) * ${f(R.posterize)} + 0.5 + dither) / ${f(R.posterize)};
                 float d = distance(v, vec2(${f(v.centre[0])}, ${f(v.centre[1])}));
-                c *= smoothstep(${f(v.outer)}, ${f(v.inner)}, d);                         // vignette
+                // GLSL smoothstep requires increasing bounds; invert its output for dark corners.
+                c *= 1.0 - smoothstep(${f(v.inner)}, ${f(v.outer)}, d);
                 c = mix(c, vec3(${e.color.map(f).join(', ')}), red * ${f(e.strength)} * smoothstep(${f(e.from)}, ${f(e.to)}, d)); // blood edge
                 c = mix(c, vec3(${R.flashColor.map(f).join(', ')}), flash);                // white flash
                 c *= 1.0 - black;                                                          // fade to black
