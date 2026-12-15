@@ -11,7 +11,7 @@ import { showBlood } from '../../settings.js';
 import { inRange } from '../../game/random.js';
 import effects from '../../data/effects.json';
 import { LAYOUT, DEPTH } from './layout.js';
-import { addBlood, stampBlood } from './bloodPool.js';
+import { addBlood, stampBlood, deskHasRoom } from './bloodPool.js';
 
 const settings = effects.impale;
 
@@ -174,7 +174,7 @@ function streams (scene, view)
 }
 
 // Where the shaft comes up past the desk edge, blood splashes up and pools on the desk.
-// The pool is stamped into the desk when he leaves, and stays till dawn.
+// This fresh pool goes when he leaves; the day's own pool there has grown (bloodPool.js).
 function baseSplash (scene, view)
 {
     const fx = view.fx;
@@ -194,11 +194,7 @@ function baseSplash (scene, view)
     const pool = scene.add.image(base.x, y + 4, key).setDepth(DEPTH.deskBlood + 0.05).setAlpha(0);
     scene.tweens.add({ targets: pool, alpha: 1, duration: 80, delay: 60 });
 
-    fx.finishBlood = () =>
-    {
-        stampBlood(scene, 'desk', key, pool.x, pool.y);
-        pool.destroy();
-    };
+    fx.finishBlood = () => scene.tweens.add({ targets: pool, alpha: 0, duration: 200, onComplete: () => pool.destroy() });
 }
 
 // Drops fall from the wound to the floor, stretching as they fall.
@@ -240,9 +236,11 @@ function splatters (scene, view)
         landings.push({ where: 'floor', x: x + (i % 2 ? 1 : -1) * Phaser.Math.Between(30, 80), y: inRange([ 266, settings.floorY ]) });
     }
 
+    // A few land on the desk; once the desk has had its share today, on the floor.
     for (let i = 0; i < howMany(settings.deskSplats, fx.bleed); i++)
     {
-        landings.push({ where: 'desk', x: x + Phaser.Math.Between(-90, 90), y: inRange([ LAYOUT.deskTop + 8, LAYOUT.deskTop + 60 ]) });
+        if (deskHasRoom(scene)) landings.push({ where: 'desk', x: x + Phaser.Math.Between(-90, 90), y: inRange([ LAYOUT.deskTop + 8, LAYOUT.deskTop + 60 ]) });
+        else landings.push({ where: 'floor', x: x + Phaser.Math.Between(-90, 90), y: inRange([ 266, settings.floorY ]) });
     }
 
     landings.forEach((land, i) =>

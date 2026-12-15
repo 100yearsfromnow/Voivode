@@ -19,8 +19,9 @@ function rollLook (typeId)
     return {
         name: pickOne(type.names),
         clothes: pickOne(type.colours),
-        hair: pickOne(Object.keys(variants.hair.colours)),
-        skin: pickOne(Object.keys(variants.skin.tones)),
+        // A type can keep to a few hair colours and skin tones (variants.json types.<type>.hair / .skin).
+        hair: pickOne(type.hair ?? Object.keys(variants.hair.colours)),
+        skin: pickOne(type.skin ?? Object.keys(variants.skin.tones)),
         mirrored: Math.random() < variants.mirrorChance,
         mark: Math.random() < variants.markChance ? pickOne(marks) : null
     };

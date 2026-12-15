@@ -1,5 +1,5 @@
-// The impaling, brutal and quick (under 600 ms from the swipe until he is gone), with every
-// time and size in src/data/effects.json "impale":
+// The impaling, brutal and quick (the stake is through him 80 ms after the swipe), with
+// every time and size in src/data/effects.json "impale":
 //   1 WARNING   the floor cracks under him, a dust puff, a tiny tremor
 //   2 BURST     the stake shoots up from below the desk edge, in front of him, in a few
 //               jumps with speed lines, and stone chunks fly out of the floor
@@ -8,10 +8,11 @@
 //               of his shoulder; he is jolted up the stake, shakes, his arms spasm, and the
 //               blood bursts out (impaleBlood.js): a big splash from the exit wound, streams
 //               down the shaft, a splash and a pool at its base
-//   5 OFF       he sinks down behind the desk still on his stake, or slides off its side
-//               and the bare bloody stake sinks after him; his stake pops up on the hill
+//   5 OFF       after hanging there about 1.2 s, twitching then still, he sinks down
+//               behind the desk still on his stake, or slides off its side and the bare
+//               bloody stake sinks after him; his stake pops up on the hill
 // The rules free his place soon after the impact, so the next prisoner is never blocked:
-// the rest plays on by itself (and a prisoner kneeling on his spot hurries him off).
+// the rest plays on by itself, and the next prisoner kneels in front of the body.
 // Also the armoured soldier's CLANG: the same warning and burst, but the stake glances off.
 import Phaser from 'phaser';
 import { crowBurst } from '../../effects/crows.js';
@@ -35,10 +36,10 @@ const settings = effects.impale;
 export function playImpale (scene, view, event)
 {
     view.dying = true;
+    clearClang(view);
     view.extras.dagger?.destroy();
     view.extras.purse?.destroy();
     view.shout?.destroy();
-    dropBanner(scene, view);
 
     // This impaling's own variety: a tilt, a spray direction, how much he bleeds.
     const fx = view.fx = {
@@ -253,23 +254,28 @@ function showThrough (scene, view)
     view.figure.add(fx.tip);
 }
 
-// He shakes on the stake and his arms jerk: his arms snap in (the kneeling picture, for a
-// moment) and fling out again (the jolted one), twice, then he shudders a pixel or two
-// either way and goes still.
+// He twitches on the stake, then goes still: his arms snap in (the kneeling picture, for
+// a moment) and fling out again (the jolted one), and he shudders a pixel or two either
+// way. Each twitch comes a little later and smaller than the one before ('spasmGrowth'),
+// so the life runs out of him; after the last one he hangs still until he comes off.
 function spasm (scene, view)
 {
     const picture = view.picture;
+    let at = 0;
 
     for (let i = 1; i <= settings.spasms; i++)
     {
-        later(scene, view, settings.spasmMs * i, () =>
+        at += settings.spasmMs * settings.spasmGrowth ** (i - 1);
+        later(scene, view, at, () =>
         {
             const last = i === settings.spasms;
             const side = i % 2 ? 1 : -1;
-            const armsIn = i <= 3 && i % 2 === 1;
+            const armsIn = !last && i % 2 === 1;
+            // The shudder shrinks from 'shakePx' to 1 pixel as he dies.
+            const px = Math.max(1, Math.round(settings.shakePx * (1 - i / settings.spasms)));
             picture.setTexture(armsIn ? view.art.kneel : view.art.jolt)
-                .setPosition(last ? 0 : side * settings.shakePx, last ? 0 : -Phaser.Math.Between(0, settings.shakePx))
-                .setAngle(last ? 0 : side * 2);
+                .setPosition(last ? 0 : side * px, last ? 0 : -Phaser.Math.Between(0, px))
+                .setAngle(last ? 0 : side * Math.min(2, px));
         });
     }
 }
@@ -290,8 +296,9 @@ function punchZoom (scene)
 
 // He leaves the stake: he sinks down behind the desk still on it, or slides off its side
 // and the bare bloody stake sinks after him. His stake pops up on the hill in the window.
-// `fast`: a new prisoner is kneeling on his spot, so he drops out of sight at once.
-function offTheStake (scene, view, fast = false)
+// He hangs there 'holdMs' first; the next prisoner can kneel on his spot meanwhile, in
+// front of him (a dying body is drawn behind the living), so nobody waits.
+function offTheStake (scene, view)
 {
     const fx = view.fx;
 
@@ -307,12 +314,12 @@ function offTheStake (scene, view, fast = false)
     addWindowStake(scene, fx.forestIndex, true, showBlood());
 
     const fig = view.figure;
-    const ms = fast ? 80 : settings.offMs;
+    const ms = settings.offMs;
     view.picture.setTexture(view.art.jolt).setPosition(0, 0).setAngle(0);
     const done = () => { fig.destroy(); view.shout?.destroy(); scene.views.delete(view.prisoner.id); };
     scene.tweens.killTweensOf(fig);
 
-    if (fast || Math.random() >= settings.slideChance)
+    if (Math.random() >= settings.slideChance)
     {
         // Down he goes, still on his stake, behind the desk.
         scene.tweens.add({ targets: fig, y: fig.y + settings.sinkPx, duration: ms, ease: 'Quad.easeIn', onComplete: done });
@@ -331,38 +338,11 @@ function offTheStake (scene, view, fast = false)
     scene.tweens.add({ targets: fig, y: fig.y + settings.sinkPx, delay: ms * 0.6, duration: ms * 0.6, ease: 'Quad.easeIn', onComplete: done });
 }
 
-// A new prisoner kneels where this body still hangs: it drops out of sight at once, so
-// the two never stand in each other's way.
-export function hurryOff (scene, x)
-{
-    scene.views.forEach((view) =>
-    {
-        if (view.dying && view.fx && !view.fx.gone && Math.abs(view.figure.x - x) < 60)
-        {
-            offTheStake(scene, view, true);
-        }
-    });
-}
-
 // Fades a game object out and removes it.
 function fadeAway (scene, thing, ms = 200)
 {
     if (!thing || !thing.scene) return;
     scene.tweens.add({ targets: thing, alpha: 0, duration: ms, onComplete: () => thing.destroy() });
-}
-
-// The messenger's banner falls to the floor when he is impaled.
-function dropBanner (scene, view)
-{
-    const banner = view.extras.banner;
-
-    if (!banner)
-    {
-        return;
-    }
-
-    scene.tweens.killTweensOf(banner);
-    scene.tweens.add({ targets: banner, y: 80, alpha: 0, duration: 400, ease: 'Quad.easeIn' });
 }
 
 // ---------------------------------------------------------------- CLANG
@@ -373,13 +353,15 @@ function dropBanner (scene, view)
 export function playClang (scene, view)
 {
     const c = settings.clang;
-    view.fx = { timers: [], line: stakeLine(view), forestIndex: -1 };
+    // Kept here too: if a second swipe impales him before the clang is over, view.fx
+    // becomes that impaling's, and this clang must still finish with its own stake.
+    const fx = view.fx = { timers: [], line: stakeLine(view), forestIndex: -1 };
 
     warning(scene, view);
     later(scene, view, settings.warningMs, () => burst(scene, view, settings.burstMs, 'clean'));
     later(scene, view, settings.warningMs + settings.burstMs, () =>
     {
-        const { exit } = view.fx.line;
+        const { exit } = fx.line;
         const hit = toWorld(view.figure, exit.x, exit.y);
 
         scene.cameras.main.shake(c.shakeMs, c.shake);
@@ -389,12 +371,30 @@ export function playClang (scene, view)
         scene.tweens.add({ targets: view.picture, y: -6, duration: 70, yoyo: true });
 
         // The stake drops back down out of sight.
-        const stake = view.fx.stake;
+        const stake = fx.stake;
+        if (!stake) return;
         scene.tweens.add({
             targets: stake, y: stake.y + 200, duration: 220, ease: 'Quad.easeIn',
-            onComplete: () => { stake.destroy(); fadeAway(scene, view.fx.cracks, 400); }
+            onComplete: () => { stake.destroy(); fadeAway(scene, fx.cracks, 400); }
         });
     });
+}
+
+// A second swipe impaled him while the first one's clang was still playing: that clang
+// stops here, and its stake and cracks go, so the impaling starts clean.
+function clearClang (view)
+{
+    const old = view.fx;
+
+    if (!old)
+    {
+        return;
+    }
+
+    old.timers.forEach((timer) => timer.remove(false));
+    old.stake?.destroy();
+    old.cracks?.destroy();
+    old.dust?.destroy();
 }
 
 // Gold and white sparks flying out from (x, y).

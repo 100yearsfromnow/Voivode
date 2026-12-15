@@ -12,7 +12,7 @@
     ]
   },
   "impale": {
-    "_about": "The impaling, brutal and quick: under 600 ms from the swipe until he is gone, and it never blocks the next swipe. Times are milliseconds of game time (slow motion stretches them), except freezeMs and flashMs (real time). Ranges are [smallest, biggest], picked fresh for each impaling.",
+    "_about": "The impaling, brutal and quick: the stake is through him 80 ms after the swipe, he hangs on it about 1.2 s, and it never blocks the next swipe. Times are milliseconds of game time (slow motion stretches them), except freezeMs and flashMs (real time). Ranges are [smallest, biggest], picked fresh for each impaling.",
     "_warning": "1 WARNING: the floor cracks under him ('cracks' dark lines up to 'crackLength' long, on the floor at 'floorY'), a dust puff, a tiny tremor.",
     "warningMs": 40,
     "cracks": [
@@ -57,7 +57,7 @@
     "zoomMs": 120,
     "shakeMs": 150,
     "shake": 0.008,
-    "_through": "4 THROUGH: the shaft runs in front of him from the desk edge into his belly ('woundShare' of the way from the stake's entry to its exit, variants.json 'stake'), the bloody tip bursts out of his shoulder. He is jolted 'lift' px up the stake and tilted 'tilt' degrees over 'throughMs', then shakes 'shakePx' px and his arms spasm 'spasms' times, 'spasmMs' apart.",
+    "_through": "4 THROUGH: the shaft runs in front of him from the desk edge into his belly ('woundShare' of the way from the stake's entry to its exit, variants.json 'stake'), the bloody tip bursts out of his shoulder. He is jolted 'lift' px up the stake and tilted 'tilt' degrees over 'throughMs', then twitches 'spasms' times (shaking up to 'shakePx' px, his arms jerking), the first 'spasmMs' after the jolt and each gap 'spasmGrowth' times longer than the one before, smaller each time, until he hangs still.",
     "woundShare": 0.55,
     "throughMs": 70,
     "lift": [
@@ -69,8 +69,9 @@
       6
     ],
     "shakePx": 2,
-    "spasms": 4,
+    "spasms": 7,
     "spasmMs": 45,
+    "spasmGrowth": 1.25,
     "_blood": "The blood: from the exit wound a big burst (the splash 'spray' frames at 'sprayScale' times, changing every 'sprayFrameMs', turned 'sprayAngle' degrees off the stake's line) and 'burstSplats' splatters at 'splatScale' times flying 'splatReach' px. Then 'streams' streams run down the shaft to the desk edge over 'streamMs', 'drips' drops fall, a splash and a pool at the stake's base, and 'floorSplats' and 'deskSplats' splatters land (they stay till dawn).",
     "sprayScale": 2,
     "sprayAngle": [
@@ -104,15 +105,15 @@
       1,
       3
     ],
-    "_off": "5 OFF THE STAKE: 'holdMs' after the impact he either sinks down behind the desk still on his stake ('sinkPx'), or slides off the side of it ('slidePx' sideways, 'slideDrop' down, turning 'slideTurn' degrees) and the bare bloody stake sinks after him; 'slideChance' picks which. It takes 'offMs'. His stake pops up on the hill in the window.",
-    "holdMs": 220,
+    "_off": "5 OFF THE STAKE: 'holdMs' after the impact (twitching, then still) he either sinks down behind the desk still on his stake ('sinkPx'), or slides off the side of it ('slidePx' sideways, 'slideDrop' down, turning 'slideTurn' degrees) and the bare bloody stake sinks after him; 'slideChance' picks which. It takes 'offMs'. His stake pops up on the hill in the window.",
+    "holdMs": 1200,
     "offMs": 180,
     "sinkPx": 120,
     "slideChance": 0.5,
     "slidePx": 46,
     "slideDrop": 90,
     "slideTurn": 40,
-    "_place": "The rules free his place 'placeFreeMs' after the swipe, so the next prisoner comes in while he leaves. When a new prisoner kneels on the same spot, the old body drops out of sight at once.",
+    "_place": "The rules free his place 'placeFreeMs' after the swipe, so the next prisoner comes in while he still hangs there. A new prisoner kneeling on the same spot kneels in front of the body (dying bodies are drawn behind the living).",
     "placeFreeMs": 330,
     "_bigger": "Nobles bleed more ('noble' times as many streams, drips and splatters, the big pool). In a Dracula frenzy there is more of everything ('frenzy' times as much, the spray drawn 'frenzySprayScale' times), and 'toChalice' drops fly up into the chalice.",
     "noble": 1.6,
