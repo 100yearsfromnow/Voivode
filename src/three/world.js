@@ -22,6 +22,8 @@ export const world = {
     renderer: null,
     canvas: null,
     scene: new THREE.Scene(),
+    foreground: new THREE.Scene(),
+    foregroundCamera: new THREE.OrthographicCamera(0, 360, 640, 0, 0.1, 2000),
     camera: new THREE.PerspectiveCamera(juice.camera.fov, R.width / R.height, juice.camera.near, juice.camera.far),
     base: { position: new THREE.Vector3(), lookAt: new THREE.Vector3(), roll: 0 },
     // Screen effects, each from 0 (none) to 1, set by the scenes and faded here.
@@ -65,6 +67,7 @@ export function createWorld (parent)
     postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
 
+    world.foregroundCamera.position.z = 1000;
     world.renderer = renderer;
     world.canvas = canvas;
     return world;
@@ -103,6 +106,7 @@ function clearWorld ()
 {
     world.onFrame = null;
     world.scene.clear();
+    world.foreground.clear();
     world.scene.background = null;
     world.scene.fog = null;
     Object.keys(world.fx).forEach((key) => { world.fx[key] = 0; });
@@ -140,6 +144,19 @@ export function renderWorld (phaserCamera, deltaMs)
 
     world.renderer.setRenderTarget(target);
     world.renderer.render(world.scene, world.camera);
+    // First-person props use game-pixel coordinates; composite into the same low-res
+    // render target and grade as the hall, before Phaser draws its HUD.
+    if (world.foreground.children.length)
+    {
+        const autoClear = world.renderer.autoClear;
+        try
+        {
+            world.renderer.autoClear = false;
+            world.renderer.clearDepth();
+            world.renderer.render(world.foreground, world.foregroundCamera);
+        }
+        finally { world.renderer.autoClear = autoClear; }
+    }
     world.renderer.setRenderTarget(null);
     world.renderer.render(postScene, postCamera);
 }
