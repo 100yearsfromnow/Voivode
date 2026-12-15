@@ -130,11 +130,26 @@ const readGlbJson = (name) =>
     const jsonLength = bytes.readUInt32LE(12);
     return JSON.parse(bytes.toString('utf8', 20, 20 + jsonLength));
 };
-[ ...models.characters, ...models.props ].forEach((name) =>
+[ ...models.characters, ...models.props, ...(models.heroes ?? []) ].forEach((name) =>
 {
     if (!modelFiles.includes(name)) problems.push(`cast.json models: no file public/${models.folder}/${name}.glb`);
     else if (!readGlbJson(name)) problems.push(`public/${models.folder}/${name}.glb is not a GLB file`);
 });
+// Hero rigs are procedurally posed rather than using prisoner animation clips.
+for (const name of models.heroes ?? [])
+{
+    if (!modelFiles.includes(name)) continue;
+    const glb = readGlbJson(name);
+    if (!glb) continue;
+    const joints = new Set((glb.skins ?? []).flatMap(skin => skin.joints.map(index => glb.nodes[index]?.name)));
+    for (const side of ['L','R'])
+    {
+        for (const bone of ['Upperarm','Forearm','Hand',...['Index','Mid','Ring','Pinky','Thumb'].flatMap(finger => [1,2,3].map(n => finger+n))])
+        {
+            if (!joints.has(side+'_'+bone)) problems.push(`Hero '${name}' missing skeletal joint ${side}_${bone}`);
+        }
+    }
+}
 models.characters.filter((name) => modelFiles.includes(name)).forEach((name) =>
 {
     const has = (readGlbJson(name)?.animations ?? []).map((animation) => animation.name);
@@ -172,7 +187,7 @@ if (modelFiles.includes('nobleman'))
 }
 modelFiles.forEach((name) =>
 {
-    if (!models.characters.includes(name) && !models.props.includes(name)) problems.push(`public/${models.folder}/${name}.glb is not listed in cast.json "models"`);
+    if (!models.characters.includes(name) && !models.props.includes(name) && !(models.heroes ?? []).includes(name)) problems.push(`public/${models.folder}/${name}.glb is not listed in cast.json "models"`);
 });
 
 // Sound (src/data/sound.json): every effect and loop has its file in audio/raw, every name an

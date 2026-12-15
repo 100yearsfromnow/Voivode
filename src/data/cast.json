@@ -239,6 +239,9 @@
       "severed_head",
       "throne",
       "window"
+    ],
+    "heroes": [
+      "vlad_dracula_fullbody"
     ]
   },
   "_commonTypes": "The everyday prisoners kneelers, runners, assassins and bribers are made from.",

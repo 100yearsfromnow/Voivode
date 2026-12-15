@@ -10,7 +10,7 @@ const ART_FILES = Object.keys(JSON.parse(readFileSync('src/data/art.json', 'utf8
 
 // The 3D models in public/models, as listed in src/data/cast.json "models".
 const MODELS = JSON.parse(readFileSync('src/data/cast.json', 'utf8')).models;
-const MODEL_FILES = [ ...MODELS.characters, ...MODELS.props ].map((name) => `${MODELS.folder}/${name}.glb`);
+const MODEL_FILES = [ ...MODELS.characters, ...MODELS.props, ...(MODELS.heroes ?? []) ].map((name) => `${MODELS.folder}/${name}.glb`);
 
 // Files in the "public" folder that the offline cache should also keep.
 const PUBLIC_FILES = [

@@ -1,4 +1,4 @@
-// First-person arms cut from the existing skinned, textured nobleman model. The source
+// First-person arms extracted from the dedicated Vlad model; nobleman is the fallback. The source
 // retains the real shoulder, elbow, wrist and three joints of each finger. No rigid
 // detached hand sprites: the visible mesh follows the skeleton, from below the frame.
 import * as THREE from 'three';
@@ -55,9 +55,9 @@ function armGeometry (mesh, side)
     return result;
 }
 
-function arm (side, run, owned)
+function arm (side, run, owned, model)
 {
-    const character = makeCharacter('nobleman', 1);
+    const character = makeCharacter(model, 1);
     if (!character.body) return null;
     const root = character.root;
     const bone = (name) => character.body.getObjectByName(side + '_' + name);
@@ -221,8 +221,16 @@ export function refreshCourtHand (scene)
     const owned = [];
     try
     {
-        const left = arm('L', scene.run, owned), right = arm('R', scene.run, owned);
-        if (!left || !right) { owned.forEach((item) => item.dispose()); return; }
+        // Use both arms from the same hero mesh and rig; never mix costumes.
+        let left, right, model;
+        for (const name of ['vlad_dracula_fullbody', 'nobleman'])
+        {
+            left = arm('L', scene.run, owned, name);
+            right = arm('R', scene.run, owned, name);
+            if (left && right) { model = name; break; }
+            owned.splice(0).forEach(item => item.dispose());
+        }
+        if (!left || !right) return;
         const root = new THREE.Group();
         const warm = new THREE.DirectionalLight(0xffdab5, 2.3);
         warm.position.set(-100, 150, 220);
@@ -232,7 +240,7 @@ export function refreshCourtHand (scene)
         pose(left, 0, 0, scene.run.stage);
         pose(right, 0, 0, scene.run.stage);
         world.foreground.add(root);
-        scene.courtHand = { root, owned, left, right, reach: 0, time: 0 };
+        scene.courtHand = { root, owned, left, right, model, reach: 0, time: 0 };
         scene.leftHand?.setVisible(false);
         scene.rightHand?.setVisible(false);
         scene.handRings?.setVisible(false);
