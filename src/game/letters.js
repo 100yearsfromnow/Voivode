@@ -1,10 +1,11 @@
 // Narrative only: choose one short dispatch after a completed day.
 // Later runs are not interrupted every day, and no game rules change.
 import letters from '../data/letters.json';
-import { campaignResponse } from './campaign.js';
+import { campaignResponse, chronicleEnding } from './campaign.js';
 
 export function letterFor (run)
 {
+    if (run.day === 5) return { ...chronicleEnding(run), response: 'The siege continues. Defend your realm.' };
     const chapter = letters.chapters.find((entry) => entry.day === run.day);
     if (!chapter && (run.day <= letters.showThroughDay || run.day % letters.laterEvery !== 0)) return null;
     const daily = run.lastCourtDay ?? {};
