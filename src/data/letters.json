@@ -1,0 +1,55 @@
+{
+  "_about": "Short fictional royal dispatches, shown once between days. The first five are chapters; later dispatches occur at the configured interval. No effect on game balance.",
+  "showThroughDay": 5,
+  "laterEvery": 3,
+  "autoMs": 6000,
+  "chapters": [
+    {
+      "day": 1,
+      "title": "THE PEOPLE'S PLEA",
+      "body": "The villages ask for shelter. Protect those who stand with us."
+    },
+    {
+      "day": 2,
+      "title": "GOLD AND BETRAYAL",
+      "body": "Gifts arrive from strangers. Gold can conceal a dagger."
+    },
+    {
+      "day": 3,
+      "title": "THE SULTAN'S SHADOW",
+      "body": "Our scouts see more riders on the road. Hold the court."
+    },
+    {
+      "day": 4,
+      "title": "THE BLOOD CURSE",
+      "body": "The cup promises strength. What will it take in return?"
+    },
+    {
+      "day": 5,
+      "title": "THE DRAGON AWAKENS",
+      "body": "The enemy fears your name. Your people must not fear it too."
+    }
+  ],
+  "later": {
+    "title": "WORDS FROM THE FRONT",
+    "body": "The roads grow dangerous. Every judgement shapes our kingdom."
+  },
+  "responses": {
+    "mercy": "The villages remember your mercy.",
+    "cruelty": "The villages whisper of your cruelty.",
+    "mixed": "Mercy and fear travel together.",
+    "curse": "The darkness grows within you."
+  },
+  "layout": {
+    "x": 180,
+    "y": 315,
+    "width": 310,
+    "height": 250,
+    "headerY": 222,
+    "bodyY": 274,
+    "responseY": 374,
+    "hintY": 416,
+    "sealY": 192,
+    "sealScale": 1
+  }
+}
