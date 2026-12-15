@@ -6,6 +6,7 @@
 //   - every kind of prisoner in days.json is described in cast.json, with shouts
 //   - every ring's 'kind' is one the code knows
 //   - every character has stake points (variants.json) and the impaling's pictures exist
+//   - the scenery's pictures exist (storm, torches, sunset, gate, head on the stake)
 // Run it after editing any of those files. It prints what is wrong, or "All good".
 import { readFileSync } from 'node:fs';
 
@@ -81,6 +82,21 @@ const bloody = [ 'stake_tip', 'stake_bloody', 'pool_1', 'pool_2' ];
 [ 1, 2, 3 ].forEach((n) => bloody.push(`drip_${n}`));
 bloody.forEach((name) => { needPicture(name, 'impaling'); needPicture(`ash_${name}`, 'impaling'); });
 [ 'stake_clean', 'stone_1', 'stone_2', 'stone_3', 'stone_4', 'dust_1', 'dust_2', 'dust_3' ].forEach((name) => needPicture(name, 'impaling'));
+
+// The scenery: the storm and torches in court, the sunset hill and its menu pieces, the
+// fall of the gate, the head on the stake and the end screen.
+const effects = read('effects.json');
+const sunset = read('sunset.json');
+const ending = read('ending.json');
+[ effects.storm.rain, ...effects.storm.bolts, ...effects.torches.pictures ].forEach((name) => needPicture(name, 'effects.json storm / torches'));
+[ sunset.background, sunset.banner, sunset.card ].forEach((name) => needPicture(name, 'sunset.json'));
+[ ending.gate.background, ...ending.gate.pictures ].forEach((name) => needPicture(name, 'ending.json gate'));
+[ ending.head.background, ending.head.picture, ending.head.stake, ending.head.reducedStake ].forEach((name) => needPicture(name, 'ending.json head'));
+[ ending.endScreen.background, ending.endScreen.button ].forEach((name) => needPicture(name, 'ending.json endScreen'));
+[ 'lid', 'lash', 'open', 'openGlint' ].forEach((key) =>
+{
+    if (!read('palette.json')[ending.head[key]]) problems.push(`ending.json head.${key}: '${ending.head[key]}' is not a palette.json colour`);
+});
 
 if (problems.length > 0)
 {

@@ -1,5 +1,5 @@
 {
-  "_about": "The end of a run. First how Vlad fell (the assassin's dagger and the screen cracking red, or the army's horns and the gate breaking), then a black flash and a blade, then his head on a stake outside the Sultan's palace at dusk, with 'sentText'. If he had become DRACULA (stage 5), after 'eyesAfterMs' bats circle the stake, the head opens its red eyes and the words change to 'draculaText'. Then the end screen: the forest on the hill, the days and the dead, his hand, and PLAY AGAIN.",
+  "_about": "The end of a run. First how Vlad fell (the assassin's dagger and the screen cracking red, or the army's horns and the gate breaking), then a black flash and a blade, then his head on a stake under the blood moon, with 'sentText'. If he had become DRACULA (stage 5), after 'eyesAfterMs' bats circle the stake, the head opens its red eyes and the words change to 'draculaText'. Then the end screen: the forest on the hill, the days and the dead, his hand, and PLAY AGAIN.",
   "sentText": "Your head was sent to the Sultan.",
   "draculaText": "But Dracula never dies.",
   "daysText": "Days survived: ",
@@ -12,102 +12,100 @@
   "eyesAfterMs": 1600,
   "eyesMs": 1800,
   "bats": 6,
-  "_head": "Vlad's head on the stake, drawn as pixels ('pixels' rows, each letter a colour from 'colors'; '.' is see-through), blown up 'scale' times. 'eyes' are the pixels that open red.",
-  "head": {
-    "scale": 7,
-    "colors": {
-      "h": "blood",
-      "g": "gold",
-      "b": "night",
-      "s": "bone",
-      "d": "wood",
-      "m": "iron"
-    },
-    "pixels": [
-      "...hhhhhh...",
-      "..hhgghhhh..",
-      ".hhhhhhhhhh.",
-      ".bbbbbbbbbb.",
-      ".bsssssssb..",
-      ".bsbsssbsb..",
-      ".bsssdsssb..",
-      ".bsmmmmmsb..",
-      "..mm.s.mm...",
-      "..ssssss....",
-      "...dddd.....",
-      "....hh......"
+  "_gate": "When the army reaches the gate (src/scenes/end/gateFall.js): Vlad's castle ('background', darkened by 'shade' 0..1) with the gate drawn in front, its bottom-left corner at 'x', 'bottom'. The army ('rows' rows of 'perRow' soldiers, 'columnGap' and 'rowGap' apart, the first row at 'startY') charges at the door ('door': x, y and how far either side they spread) in 'chargeMs'. The 'hits' are the gate's pictures after each charge (closed, then cracking, then smashed): after each hit the soldiers fall back 'recoil' pixels over 'recoilMs' and charge again. Each hit shakes the screen ('shakeMs', 'shake'; 'smashShake' for the last) and throws 'stones' stone chunks out from the door. 'afterMs' after the smash comes the black and the blade.",
+  "gate": {
+    "background": "castle_exterior",
+    "shade": 0.25,
+    "pictures": [
+      "gate_whole",
+      "gate_cracked",
+      "gate_broken"
     ],
+    "x": 68,
+    "bottom": 600,
+    "door": {
+      "x": 180,
+      "y": 590,
+      "spread": 34
+    },
+    "perRow": 9,
+    "rows": 3,
+    "columnGap": 38,
+    "rowGap": 16,
+    "startY": 626,
+    "chargeMs": 650,
+    "recoil": 26,
+    "recoilMs": 260,
+    "shakeMs": 200,
+    "shake": 0.012,
+    "smashShake": 0.03,
+    "stones": 8,
+    "afterMs": 800,
+    "hornsMs": 700
+  },
+  "_head": "Vlad's head on a stake against the blood moon (src/scenes/end/headOnStake.js). 'background' is the hill. The stake ('stake'; 'reducedStake' with GORE: REDUCED) stands at 'stakeX', its foot at 'stakeBottom', blown up 'stakeScale' times. The head ('picture') is blown up 'scale' times and centred on 'x', its top at 'y'; the stake's tip goes 'stakeInto' pixels up into it. 'eyes' are the two eyes on the head picture (left, top, in head pixels); until stage 5 they are shut ('lid' and 'lash' palette colours), then open red ('open'). 'drip' is the blood under the neck (x on the head picture, longest drip, ms). 'textY' is where the words sit, on a dark band 'bandHeight' tall.",
+  "head": {
+    "background": "hill_bloodmoon",
+    "picture": "vlad_head",
+    "scale": 3,
+    "x": 180,
+    "y": 150,
+    "stake": "stake_bloody",
+    "reducedStake": "stake_clean",
+    "stakeX": 180,
+    "stakeBottom": 640,
+    "stakeScale": 2,
+    "stakeInto": 30,
     "eyes": [
       [
-        3,
-        5
+        12,
+        49
       ],
       [
-        7,
-        5
+        25,
+        48
       ]
+    ],
+    "eyeSize": [
+      3,
+      2
+    ],
+    "lid": "fire",
+    "lash": "earth",
+    "open": "red",
+    "openGlint": "fire",
+    "drips": [
+      [
+        22,
+        16,
+        900
+      ],
+      [
+        30,
+        26,
+        1300
+      ],
+      [
+        37,
+        12,
+        700
+      ]
+    ],
+    "textY": 520,
+    "bandHeight": 70,
+    "batsY": 230,
+    "batsRadius": [
+      130,
+      80
     ]
   },
-  "_palace": "The Sultan's palace at dusk: bands of sky from the top down (palette names and how tall), then the palace in black: domes (x, width, height) and minarets (x, width, height) on a wall 'wallTop'.",
-  "palace": {
-    "sky": [
-      [
-        "sky",
-        140
-      ],
-      [
-        "dusk",
-        120
-      ],
-      [
-        "blood",
-        90
-      ],
-      [
-        "fire",
-        40
-      ]
-    ],
-    "wallTop": 400,
-    "domes": [
-      [
-        180,
-        120,
-        70
-      ],
-      [
-        90,
-        60,
-        36
-      ],
-      [
-        270,
-        60,
-        36
-      ]
-    ],
-    "minarets": [
-      [
-        40,
-        10,
-        150
-      ],
-      [
-        320,
-        10,
-        150
-      ],
-      [
-        130,
-        8,
-        110
-      ],
-      [
-        230,
-        8,
-        110
-      ]
-    ],
-    "ground": "night"
+  "_endScreen": "The end screen: the hill ('background'), the forest, the days and the dead on a dark band at 'statsY', PLAY AGAIN on the red plaque ('button') centred at 'buttonX', 'buttonY'.",
+  "endScreen": {
+    "background": "siege_hill",
+    "statsY": 87,
+    "button": "button_red",
+    "buttonX": 180,
+    "buttonY": 440,
+    "textDrop": 6
   }
 }

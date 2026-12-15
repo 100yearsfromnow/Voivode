@@ -21,8 +21,10 @@
 //   unwither      blood again                           lastSeconds the last 10 seconds (heartbeat)
 //   heartbeat     one beat                              sunset     the day is won
 //   ringPicked    a ring chosen (data.ring)             dawn       a new day starts (data.day)
+//   lightning     lightning strikes in the window       thunder    its thunder, a moment later
 //   gameOver      Vlad falls (data.cause: 'assassin' or 'army')
-//   daggerStrike, hornsSound, gateBreaks, blade, headOnStake, draculaEyes, playAgain: the ending
+//   daggerStrike, hornsSound, gateCracks, gateBreaks, blade, headOnStake, draculaEyes,
+//   playAgain: the ending
 
 // Fires event `type` with `data`.
 export function fire (scene, type, data = {})

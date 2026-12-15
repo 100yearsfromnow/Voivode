@@ -269,14 +269,41 @@
     ]
   },
   "flee": {
-    "_about": "The army on the big hill (src/scenes/hill/hillArt.js): standing, they march on the spot (a new picture every 'marchStepMs'). At sunset they run off in panic in 'runMs' (a new running picture every 'runStepMs'), dropping their weapons. When they reach the gate they charge down in 'chargeMs' (a new picture every 'chargeStepMs').",
+    "_about": "The army on the big hill (src/scenes/hill/hillArt.js): standing, they march on the spot (a new picture every 'marchStepMs'). At sunset they run off in panic in 'runMs' (a new running picture every 'runStepMs'), dropping their weapons. When they charge the castle gate at the end (src/scenes/end/gateFall.js), they take a new picture every 'chargeStepMs'.",
     "marchStepMs": 380,
     "runMs": [
       700,
       1200
     ],
     "runStepMs": 110,
-    "chargeMs": 900,
     "chargeStepMs": 120
-  }
+  },
+    "_storm": "The storm in the court window (src/scenes/day/weather.js). Rain: the 'rain' picture, repeated across the window glass only, falls 'fallSpeed' pixels a second and drifts 'drift' pixels a second sideways, at 'rainAlpha'. Lightning: the first strike comes 'firstAfter' seconds into the day ([min, max]), then one every 'every' seconds. A strike shows one of the 'bolts' (its top 'boltTop' pixels below the top of the glass, anywhere across it) flickering on and off ('flicker': ms on, ms off, ms on, ...); on the first flicker the glass goes white ('windowFlashAlpha') and the whole screen flashes 'bone' ('screenFlashAlpha') for 'screenFlashMs'. The candle flames drop to 'dimTo' (0..1) and the torches are tinted 'torchDim' (a palette colour), and they come back over 'dimMs'. Thunder (an event for sound) follows 'thunderAfterMs' later.",
+    "storm": {
+        "rain": "rain_medium",
+        "fallSpeed": 420,
+        "drift": -120,
+        "rainAlpha": 0.75,
+        "firstAfter": [3, 6],
+        "every": [8, 15],
+        "bolts": ["lightning_1", "lightning_2", "lightning_3", "lightning_4"],
+        "boltTop": 4,
+        "flicker": [70, 50, 110, 40, 60],
+        "windowFlashAlpha": 0.85,
+        "screenFlashAlpha": 0.22,
+        "screenFlashMs": 50,
+        "dimTo": 0.2,
+        "torchDim": "dusk",
+        "dimMs": 800,
+        "thunderAfterMs": [350, 900]
+    },
+    "_torches": "Burning torches on the hall's pillars (src/scenes/day/weather.js): the torch pictures, one after another, each shown for 'frameMs' ([min, max]) milliseconds. Each spot is where the torch's bracket meets the pillar, at the torch's bottom ('x', 'bottom'); 'flip' turns it to face the other way (the bracket then on its right).",
+    "torches": {
+        "pictures": ["torch_1", "torch_2", "torch_3", "torch_4"],
+        "frameMs": [90, 150],
+        "spots": [
+            { "x": 93, "bottom": 150, "flip": false },
+            { "x": 267, "bottom": 150, "flip": true }
+        ]
+    }
 }

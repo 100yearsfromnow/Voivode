@@ -1,5 +1,6 @@
 // The court's art: the throne hall, the hill seen through its window (with a small stake
-// for every stake in Vlad's forest), the desk, and the hall's candles. And the signs of
+// for every stake in Vlad's forest), the desk, the hall's candles, and the storm and the
+// torches (weather.js). And the signs of
 // his descent: blue candle flames, bats on the ceiling and red eyes in the window glass
 // (stage 4, SHADOW), a blood moon and many bats (stage 5, DRACULA).
 import { addArt, hallWindow } from '../../ui/art.js';
@@ -11,6 +12,7 @@ import effects from '../../data/effects.json';
 import dracula from '../../data/dracula.json';
 import palette from '../../data/palette.json';
 import { LAYOUT, DEPTH } from './layout.js';
+import { createWeather } from './weather.js';
 
 // Draws the hall, the window hill, the desk and the candles, and the stage's signs.
 export function drawHall (scene)
@@ -22,6 +24,7 @@ export function drawHall (scene)
     addArt(scene, 'desk_near', 0, LAYOUT.deskNear, DEPTH.desk);
 
     drawCandles(scene);
+    createWeather(scene);
     drawWindowStakes(scene);
     showStageSigns(scene);
 }

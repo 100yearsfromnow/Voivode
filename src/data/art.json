@@ -33,6 +33,10 @@
             "width": 360,
             "height": 480
         },
+        "vlad_head": {
+            "width": 56,
+            "height": 82
+        },
         "hill_storm": {
             "width": 360,
             "height": 640
@@ -702,32 +706,32 @@
             "height": 210
         },
         "gate_whole": {
-            "width": 168,
-            "height": 162
+            "width": 224,
+            "height": 216
         },
         "gate_cracked": {
-            "width": 168,
-            "height": 162
+            "width": 223,
+            "height": 216
         },
         "gate_broken": {
-            "width": 167,
-            "height": 162
+            "width": 223,
+            "height": 216
         },
         "torch_1": {
-            "width": 34,
-            "height": 66
+            "width": 29,
+            "height": 57
         },
         "torch_2": {
-            "width": 34,
-            "height": 68
+            "width": 28,
+            "height": 59
         },
         "torch_3": {
-            "width": 33,
-            "height": 71
+            "width": 28,
+            "height": 60
         },
         "torch_4": {
-            "width": 33,
-            "height": 69
+            "width": 29,
+            "height": 59
         },
         "campfire_1": {
             "width": 43,
@@ -781,6 +785,18 @@
             "width": 28,
             "height": 52
         },
+        "ring_card": {
+            "width": 330,
+            "height": 123
+        },
+        "button_red": {
+            "width": 296,
+            "height": 111
+        },
+        "banner_take": {
+            "width": 311,
+            "height": 114
+        },
         "plaque_wood": {
             "width": 176,
             "height": 65
@@ -817,25 +833,61 @@
             "width": 107,
             "height": 67
         },
-        "cloud_big": {
-            "width": 344,
-            "height": 77
-        },
         "moon_pale": {
             "width": 58,
             "height": 56
         },
-        "cloud_small_a": {
-            "width": 183,
-            "height": 53
-        },
-        "cloud_small_b": {
-            "width": 118,
-            "height": 34
-        },
         "moon_blood": {
             "width": 61,
             "height": 61
+        },
+        "rain_light": {
+            "width": 181,
+            "height": 184
+        },
+        "rain_medium": {
+            "width": 193,
+            "height": 191
+        },
+        "rain_heavy": {
+            "width": 194,
+            "height": 195
+        },
+        "glass_drops_1": {
+            "width": 132,
+            "height": 139
+        },
+        "glass_drops_2": {
+            "width": 136,
+            "height": 140
+        },
+        "glass_streams": {
+            "width": 155,
+            "height": 143
+        },
+        "cloud_big": {
+            "width": 370,
+            "height": 70
+        },
+        "cloud_mid": {
+            "width": 332,
+            "height": 52
+        },
+        "cloud_small": {
+            "width": 238,
+            "height": 36
+        },
+        "puff_1": {
+            "width": 68,
+            "height": 39
+        },
+        "puff_2": {
+            "width": 88,
+            "height": 62
+        },
+        "puff_3": {
+            "width": 105,
+            "height": 102
         },
         "mist_1": {
             "width": 187,
@@ -844,10 +896,6 @@
         "mist_2": {
             "width": 221,
             "height": 29
-        },
-        "rain": {
-            "width": 145,
-            "height": 90
         },
         "mist_3": {
             "width": 234,
@@ -1023,13 +1071,10 @@
         }
     },
     "spare": [
-        "castle_exterior",
         "vlad_portrait",
         "hill_storm",
         "window_hill_storm",
-        "hill_dusk_rain",
         "window_hill_dusk_rain",
-        "hill_bloodmoon",
         "window_hill_bloodmoon",
         "guard_stand",
         "guard_walk",
@@ -1039,13 +1084,6 @@
         "messenger_stand",
         "messenger_run",
         "messenger_walk",
-        "gate_whole",
-        "gate_cracked",
-        "gate_broken",
-        "torch_1",
-        "torch_2",
-        "torch_3",
-        "torch_4",
         "campfire_1",
         "campfire_2",
         "campfire_3",
@@ -1064,18 +1102,19 @@
         "banner_ribbon",
         "frame_parchment",
         "frame_round",
-        "lightning_1",
-        "lightning_2",
-        "lightning_3",
-        "lightning_4",
-        "cloud_big",
         "moon_pale",
-        "cloud_small_a",
-        "cloud_small_b",
         "moon_blood",
+        "glass_drops_1",
+        "glass_drops_2",
+        "glass_streams",
+        "cloud_big",
+        "cloud_mid",
+        "cloud_small",
+        "puff_1",
+        "puff_2",
+        "puff_3",
         "mist_1",
         "mist_2",
-        "rain",
         "mist_3"
     ],
     "hallWindow": {

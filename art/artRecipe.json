@@ -73,8 +73,7 @@
         {
             "source": "castle_exterior.png",
             "name": "castle_exterior",
-            "about": "Spare: Vlad's castle on its crag at dusk, stakes along the road. Full screen.",
-            "spare": true,
+            "about": "The end, when the army breaks in: Vlad's castle on its crag at dusk, stakes along the road. Full screen, behind the gate.",
             "fit": "cover",
             "width": 360,
             "height": 640,
@@ -89,6 +88,150 @@
             "width": 360,
             "height": 480,
             "focusX": 0.5
+        },
+        {
+            "source": "vlad_portrait.png",
+            "name": "vlad_head",
+            "about": "The end: Vlad's severed head, cut out of his portrait along 'keepShape' (a list of [x, y] corners in source pixels; outside it is see-through), from the feather on his cap down to the cut at his neck, then shrunk to a small pixel head the game blows up 2x.",
+            "keepShape": [
+                [
+                    470,
+                    135
+                ],
+                [
+                    470,
+                    60
+                ],
+                [
+                    520,
+                    25
+                ],
+                [
+                    600,
+                    20
+                ],
+                [
+                    660,
+                    45
+                ],
+                [
+                    670,
+                    75
+                ],
+                [
+                    620,
+                    70
+                ],
+                [
+                    575,
+                    100
+                ],
+                [
+                    560,
+                    160
+                ],
+                [
+                    660,
+                    165
+                ],
+                [
+                    715,
+                    200
+                ],
+                [
+                    735,
+                    270
+                ],
+                [
+                    742,
+                    340
+                ],
+                [
+                    752,
+                    400
+                ],
+                [
+                    748,
+                    450
+                ],
+                [
+                    738,
+                    480
+                ],
+                [
+                    770,
+                    560
+                ],
+                [
+                    785,
+                    640
+                ],
+                [
+                    750,
+                    685
+                ],
+                [
+                    690,
+                    700
+                ],
+                [
+                    610,
+                    705
+                ],
+                [
+                    540,
+                    700
+                ],
+                [
+                    460,
+                    690
+                ],
+                [
+                    380,
+                    685
+                ],
+                [
+                    320,
+                    650
+                ],
+                [
+                    325,
+                    575
+                ],
+                [
+                    345,
+                    500
+                ],
+                [
+                    360,
+                    430
+                ],
+                [
+                    365,
+                    365
+                ],
+                [
+                    400,
+                    300
+                ],
+                [
+                    415,
+                    230
+                ],
+                [
+                    455,
+                    175
+                ]
+            ],
+            "crop": [
+                315,
+                15,
+                475,
+                695
+            ],
+            "fit": "cover",
+            "width": 56,
+            "height": 82
         },
         {
             "source": "hill_storm.png",
@@ -113,8 +256,7 @@
         {
             "source": "hill_dusk_rain.png",
             "name": "hill_dusk_rain",
-            "about": "Spare: the hill at dusk in the rain. Full screen, like siege_hill.",
-            "spare": true,
+            "about": "The sunset hill: the hill at dusk in the rain, behind Vlad's forest of stakes and the fleeing army. Full screen.",
             "fit": "cover",
             "width": 360,
             "height": 640,
@@ -133,8 +275,7 @@
         {
             "source": "hill_bloodmoon.png",
             "name": "hill_bloodmoon",
-            "about": "Spare: the hill under a blood moon (stage 5?). Full screen, kept on the lightning / moon, like siege_hill.",
-            "spare": true,
+            "about": "The end: the hill under a blood moon, behind Vlad's head on its stake. Full screen, kept on the moon.",
             "fit": "cover",
             "width": 360,
             "height": 640,
@@ -666,9 +807,8 @@
         },
         {
             "source": "gate_sheet.png",
-            "about": "Spare: the castle gate whole, cracked and broken open.",
-            "spare": true,
-            "shrink": 4,
+            "about": "The castle gate whole, cracking and smashed open, for the end when the army breaks in.",
+            "shrink": 3,
             "rows": [
                 [
                     "gate_whole",
@@ -679,9 +819,8 @@
         },
         {
             "source": "fire_sheet.png",
-            "about": "Spare: 4 frames of a wall torch, 4 of a campfire, 6 sparks and 3 puffs of smoke. Cut by boxes, as the sparks are too small to be found.",
-            "spare": true,
-            "shrink": 6,
+            "about": "The 4 frames of the wall torch that burns on the hall's pillars. Each frame is trimmed to its bracket's left and bottom edge, so the frames line up at their bottom-left corner.",
+            "shrink": 7,
             "boxes": {
                 "torch_1": [
                     48,
@@ -706,7 +845,15 @@
                     32,
                     208,
                     432
-                ],
+                ]
+            }
+        },
+        {
+            "source": "fire_sheet.png",
+            "about": "Spare: 4 frames of a campfire, 6 sparks and 3 puffs of smoke. Cut by boxes, as the sparks are too small to be found.",
+            "spare": true,
+            "shrink": 6,
+            "boxes": {
                 "campfire_1": [
                     48,
                     560,
@@ -789,6 +936,36 @@
         },
         {
             "source": "menu_pieces.png",
+            "about": "Menu frames the game uses: the wooden plaque as a ring card at sunset, the red plaque as the PLAY AGAIN button, the red ribbon as the TAKE A RING banner. Each has its own shrink so its text fits inside.",
+            "shrink": 3,
+            "boxes": {
+                "ring_card": [
+                    24,
+                    0,
+                    550,
+                    211
+                ],
+                "button_red": [
+                    24,
+                    211,
+                    550,
+                    205
+                ],
+                "banner_take": [
+                    580,
+                    40,
+                    956,
+                    368
+                ]
+            },
+            "shrinkFor": {
+                "ring_card": 1.6,
+                "button_red": 1.8,
+                "banner_take": 3
+            }
+        },
+        {
+            "source": "menu_pieces.png",
             "about": "Spare: menu frames: a wooden plaque, a red plaque, a red ribbon banner, a big parchment frame and a round gold frame. Cut by boxes, as the red plaque's eagle touches the wooden plaque.",
             "spare": true,
             "shrink": 3,
@@ -827,8 +1004,7 @@
         },
         {
             "source": "sky_pieces.png",
-            "about": "Spare: 4 lightning bolts, 3 storm clouds, a pale moon and a blood moon.",
-            "spare": true,
+            "about": "The 4 lightning bolts that strike in the hall window now and then.",
             "shrink": 4,
             "rows": [
                 [
@@ -838,19 +1014,138 @@
                     "lightning_4"
                 ],
                 [
-                    "cloud_big",
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        },
+        {
+            "source": "sky_pieces.png",
+            "about": "Spare: a pale moon and a blood moon. The lightning is cut by the entry above; the storm clouds are not used (clouds_smoke.png replaces them).",
+            "spare": true,
+            "shrink": 4,
+            "rows": [
+                [
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
                     "moon_pale"
                 ],
                 [
-                    "cloud_small_a",
-                    "cloud_small_b",
+                    null,
+                    null,
                     "moon_blood"
                 ]
             ]
         },
         {
+            "source": "rain.png",
+            "about": "Rain streaks, light, medium and heavy. The medium rain falls behind the hall window's glass; the others are spare until a heavier storm needs them. Cut by boxes, as each patch is many separate streaks.",
+            "shrink": 3,
+            "boxes": {
+                "rain_light": [
+                    40,
+                    20,
+                    660,
+                    680
+                ],
+                "rain_medium": [
+                    770,
+                    20,
+                    620,
+                    680
+                ],
+                "rain_heavy": [
+                    1480,
+                    20,
+                    650,
+                    680
+                ]
+            }
+        },
+        {
+            "source": "glass_drops.png",
+            "about": "Spare: rain on the window glass: scattered drops, drops running down, and streams. Cut by boxes.",
+            "spare": true,
+            "shrink": 3,
+            "boxes": {
+                "glass_drops_1": [
+                    30,
+                    290,
+                    440,
+                    460
+                ],
+                "glass_drops_2": [
+                    530,
+                    290,
+                    440,
+                    460
+                ],
+                "glass_streams": [
+                    1020,
+                    290,
+                    490,
+                    460
+                ]
+            }
+        },
+        {
+            "source": "clouds_smoke.png",
+            "about": "Spare: 3 storm clouds (big, middle, small) and 3 puffs of smoke growing. Cut by boxes; dropEdgeBits clears a cloud's tail caught in the big puff's box.",
+            "spare": true,
+            "shrink": 4,
+            "dropEdgeBits": true,
+            "boxes": {
+                "cloud_big": [
+                    20,
+                    20,
+                    1490,
+                    280
+                ],
+                "cloud_mid": [
+                    90,
+                    300,
+                    1330,
+                    220
+                ],
+                "cloud_small": [
+                    150,
+                    524,
+                    950,
+                    150
+                ],
+                "puff_1": [
+                    120,
+                    790,
+                    270,
+                    200
+                ],
+                "puff_2": [
+                    530,
+                    740,
+                    350,
+                    250
+                ],
+                "puff_3": [
+                    1010,
+                    570,
+                    430,
+                    420
+                ]
+            }
+        },
+        {
             "source": "sky_rain_glass.png",
-            "about": "Spare: 3 wisps of mist and a patch of rain. The 3 rain-on-glass panels (bottom row) are null: they have a painted background and will be replaced.",
+            "about": "Spare: 3 wisps of mist. Its rain and its rain-on-glass panels are not used: rain.png and glass_drops.png replace them.",
             "spare": true,
             "shrink": 4,
             "rows": [
@@ -859,7 +1154,7 @@
                 ],
                 [
                     "mist_2",
-                    "rain"
+                    null
                 ],
                 [
                     "mist_3"

@@ -1,0 +1,29 @@
+{
+  "_about": "Sunset (src/scenes/SunsetScene.js): 'victoryMs' of victory on the hill ('background', darkened by 'shade' 0..1), Vlad's forest growing in 'forestGrowMs' and the army fleeing 'fleeAfterMs' in, within 'fleeWithinMs'; 'crows' crows circle over the hill. Then a dark sheet ('sheetAlpha') and TAKE A RING: the words sit on the red ribbon ('banner', its middle at 'bannerX', 'bannerY'), split either side of its eagle ('words': each part's words and x, y from the ribbon's middle). The ring cards are the wooden plaque ('card'): 3 of them, the first centred at 'firstCardY', each 'cardGap' below the last; on each the ring picture sits at 'ringX' (blown up 'ringScale' times) and its power at 'powerX', 'powerWidth' wide, all 'contentDrop' below the card's middle (the eagle sits on top). After a pick the ring flies to the hand in 'flyMs' and the next offer comes 'nextOfferMs' later; with no picks left the next day starts 'leaveMs' later.",
+  "background": "hill_dusk_rain",
+  "victoryMs": 2000,
+  "forestGrowMs": 600,
+  "fleeAfterMs": 300,
+  "fleeWithinMs": 900,
+  "crows": 3,
+  "sheetAlpha": 0.78,
+  "banner": "banner_take",
+  "bannerX": 180,
+  "bannerY": 62,
+  "words": [
+    { "text": "TAKE A", "x": -75, "y": -17 },
+    { "text": "RING", "x": 75, "y": -17 }
+  ],
+  "card": "ring_card",
+  "firstCardY": 190,
+  "cardGap": 120,
+  "ringX": 100,
+  "ringScale": 1,
+  "powerX": 210,
+  "powerWidth": 152,
+  "contentDrop": 21,
+  "flyMs": 380,
+  "nextOfferMs": 700,
+  "leaveMs": 500,
+  "shade": 0.1
+}

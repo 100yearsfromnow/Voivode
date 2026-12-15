@@ -13,6 +13,7 @@ import feel from '../data/feel.json';
 import palette from '../data/palette.json';
 import { LAYOUT, DEPTH } from './day/layout.js';
 import { drawHall, showStageSigns, darkFlash } from './day/hallArt.js';
+import { updateWeather } from './day/weather.js';
 import { drawHands, reach } from './day/hands.js';
 import { createArmyView, drawArmy } from './day/armyView.js';
 import { createChalice, drawChalice, drinkAnimation, drawCoins, nextCoinSpot, createHourglass, drawHourglass } from './day/deskThings.js';
@@ -114,6 +115,7 @@ export class DayScene extends Phaser.Scene
         drawChalice(this);
         drawHourglass(this, 1 - this.day.time / days.daySeconds, this.day.lastSecondsSaid && !this.day.over);
         updateScreenFx(this, this.day, realDt);
+        updateWeather(this, realDt * speed);
         this.heartbeat();
     }
 
