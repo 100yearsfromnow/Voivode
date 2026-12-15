@@ -160,6 +160,24 @@ try
         assert.equal(new Set(Array.from({length: 10}, () => testimonyFor(run, 'civilian'))).size, 10);
         assert.equal(caseFor({...run, day: 8}, 0), null);
     }
+    // Chapter decisions produce a measurable defence advantage/disadvantage, once per dawn.
+    {
+        const { campaignAid, chronicleEnding } = await vite.ssrLoadModule('/src/game/campaign.js');
+        const run = newRun();
+        run.day = 2;
+        const neutral = newDay(run).army;
+        run.caseOutcomes = { mara: 'spared' };
+        assert.ok(newDay(run).army < neutral);
+        assert.equal(newDay(run).army, newDay(run).army);
+        assert.match(campaignAid(run).message, /supplies/);
+        run.caseOutcomes.mara = 'condemned';
+        assert.ok(newDay(run).army > neutral);
+        run.day = 5;
+        run.spared = 3;
+        assert.equal(chronicleEnding(run).title, 'THE PEOPLE STAND');
+        run.stage = 5;
+        assert.equal(letterFor(run).title, 'THE DRAGON RISES');
+    }
     console.log('Court judgement regression checks passed.');
 }
 finally
