@@ -27,6 +27,9 @@ export class StoryScene extends Phaser.Scene
 
         addButton(this, 304, 32, 'SKIP', () => this.startReign(), 1);
 
+        // Phaser reuses this scene object, so clear what an earlier visit left behind.
+        this.started = false;
+        this.card = null;
         this.cardIndex = -1;
         this.showCard(0);
     }

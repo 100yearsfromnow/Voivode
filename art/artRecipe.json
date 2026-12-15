@@ -69,6 +69,86 @@
             "width": 360,
             "height": 117,
             "darken": 0.6
+        },
+        {
+            "source": "castle_exterior.png",
+            "name": "castle_exterior",
+            "about": "Spare: Vlad's castle on its crag at dusk, stakes along the road. Full screen.",
+            "spare": true,
+            "fit": "cover",
+            "width": 360,
+            "height": 640,
+            "focusX": 0.5
+        },
+        {
+            "source": "vlad_portrait.png",
+            "name": "vlad_portrait",
+            "about": "Spare: Vlad's portrait (fur, red cap with pearls), for a story card or the title.",
+            "spare": true,
+            "fit": "cover",
+            "width": 360,
+            "height": 480,
+            "focusX": 0.5
+        },
+        {
+            "source": "hill_storm.png",
+            "name": "hill_storm",
+            "about": "Spare: the hill in a thunderstorm. Full screen, kept on the lightning / moon, like siege_hill.",
+            "spare": true,
+            "fit": "cover",
+            "width": 360,
+            "height": 640,
+            "focusX": 0.33
+        },
+        {
+            "source": "hill_storm.png",
+            "name": "window_hill_storm",
+            "about": "Spare: the hill in a thunderstorm. Window size, like window_hill.",
+            "spare": true,
+            "fit": "cover",
+            "width": 96,
+            "height": 194,
+            "focusX": 0.55
+        },
+        {
+            "source": "hill_dusk_rain.png",
+            "name": "hill_dusk_rain",
+            "about": "Spare: the hill at dusk in the rain. Full screen, like siege_hill.",
+            "spare": true,
+            "fit": "cover",
+            "width": 360,
+            "height": 640,
+            "focusX": 0.6
+        },
+        {
+            "source": "hill_dusk_rain.png",
+            "name": "window_hill_dusk_rain",
+            "about": "Spare: the hill at dusk in the rain. Window size, like window_hill.",
+            "spare": true,
+            "fit": "cover",
+            "width": 96,
+            "height": 194,
+            "focusX": 0.55
+        },
+        {
+            "source": "hill_bloodmoon.png",
+            "name": "hill_bloodmoon",
+            "about": "Spare: the hill under a blood moon (stage 5?). Full screen, kept on the lightning / moon, like siege_hill.",
+            "spare": true,
+            "fit": "cover",
+            "width": 360,
+            "height": 640,
+            "focusX": 0.33
+        },
+        {
+            "source": "hill_bloodmoon.png",
+            "name": "window_hill_bloodmoon",
+            "about": "Spare: the hill under a blood moon (stage 5?). Window size, like window_hill.",
+            "spare": true,
+            "fit": "cover",
+            "width": 96,
+            "height": 194,
+            "focusX": 0.55
         }
     ],
     "sheets": [
@@ -553,6 +633,243 @@
                 "pool_1": 6,
                 "pool_2": 6
             }
+        },
+        {
+            "source": "guards_sheet.png",
+            "about": "Spare: the guard who drags prisoners in: standing, walking, dragging, pushing. Same size as the prisoners.",
+            "spare": true,
+            "shrink": 3.2,
+            "rows": [
+                [
+                    "guard_stand",
+                    "guard_walk",
+                    "guard_drag",
+                    "guard_push"
+                ]
+            ],
+            "dropEdgeBits": true
+        },
+        {
+            "source": "messenger_sheet.png",
+            "about": "Spare: a messenger with Vlad's eagle banner: kneeling, standing, running, walking. Same size as the prisoners.",
+            "spare": true,
+            "shrink": 3.2,
+            "rows": [
+                [
+                    "messenger_kneel",
+                    "messenger_stand",
+                    "messenger_run",
+                    "messenger_walk"
+                ]
+            ],
+            "dropEdgeBits": true
+        },
+        {
+            "source": "gate_sheet.png",
+            "about": "Spare: the castle gate whole, cracked and broken open.",
+            "spare": true,
+            "shrink": 4,
+            "rows": [
+                [
+                    "gate_whole",
+                    "gate_cracked",
+                    "gate_broken"
+                ]
+            ]
+        },
+        {
+            "source": "fire_sheet.png",
+            "about": "Spare: 4 frames of a wall torch, 4 of a campfire, 6 sparks and 3 puffs of smoke. Cut by boxes, as the sparks are too small to be found.",
+            "spare": true,
+            "shrink": 6,
+            "boxes": {
+                "torch_1": [
+                    48,
+                    32,
+                    224,
+                    432
+                ],
+                "torch_2": [
+                    352,
+                    32,
+                    208,
+                    432
+                ],
+                "torch_3": [
+                    640,
+                    16,
+                    224,
+                    448
+                ],
+                "torch_4": [
+                    944,
+                    32,
+                    208,
+                    432
+                ],
+                "campfire_1": [
+                    48,
+                    560,
+                    256,
+                    240
+                ],
+                "campfire_2": [
+                    336,
+                    512,
+                    272,
+                    288
+                ],
+                "campfire_3": [
+                    640,
+                    480,
+                    256,
+                    320
+                ],
+                "campfire_4": [
+                    928,
+                    496,
+                    272,
+                    304
+                ],
+                "spark_1": [
+                    1360,
+                    144,
+                    32,
+                    48
+                ],
+                "spark_2": [
+                    1488,
+                    128,
+                    32,
+                    48
+                ],
+                "spark_3": [
+                    1600,
+                    128,
+                    48,
+                    48
+                ],
+                "spark_4": [
+                    1344,
+                    288,
+                    32,
+                    32
+                ],
+                "spark_5": [
+                    1472,
+                    256,
+                    48,
+                    48
+                ],
+                "spark_6": [
+                    1600,
+                    256,
+                    48,
+                    48
+                ],
+                "smoke_1": [
+                    1280,
+                    560,
+                    64,
+                    192
+                ],
+                "smoke_2": [
+                    1392,
+                    480,
+                    128,
+                    288
+                ],
+                "smoke_3": [
+                    1552,
+                    416,
+                    192,
+                    368
+                ]
+            }
+        },
+        {
+            "source": "menu_pieces.png",
+            "about": "Spare: menu frames: a wooden plaque, a red plaque, a red ribbon banner, a big parchment frame and a round gold frame. Cut by boxes, as the red plaque's eagle touches the wooden plaque.",
+            "spare": true,
+            "shrink": 3,
+            "boxes": {
+                "plaque_wood": [
+                    24,
+                    0,
+                    550,
+                    211
+                ],
+                "plaque_red": [
+                    24,
+                    211,
+                    550,
+                    205
+                ],
+                "banner_ribbon": [
+                    580,
+                    40,
+                    956,
+                    368
+                ],
+                "frame_parchment": [
+                    40,
+                    420,
+                    1000,
+                    560
+                ],
+                "frame_round": [
+                    1066,
+                    440,
+                    430,
+                    480
+                ]
+            }
+        },
+        {
+            "source": "sky_pieces.png",
+            "about": "Spare: 4 lightning bolts, 3 storm clouds, a pale moon and a blood moon.",
+            "spare": true,
+            "shrink": 4,
+            "rows": [
+                [
+                    "lightning_1",
+                    "lightning_2",
+                    "lightning_3",
+                    "lightning_4"
+                ],
+                [
+                    "cloud_big",
+                    "moon_pale"
+                ],
+                [
+                    "cloud_small_a",
+                    "cloud_small_b",
+                    "moon_blood"
+                ]
+            ]
+        },
+        {
+            "source": "sky_rain_glass.png",
+            "about": "Spare: 3 wisps of mist and a patch of rain. The 3 rain-on-glass panels (bottom row) are null: they have a painted background and will be replaced.",
+            "spare": true,
+            "shrink": 4,
+            "rows": [
+                [
+                    "mist_1"
+                ],
+                [
+                    "mist_2",
+                    "rain"
+                ],
+                [
+                    "mist_3"
+                ],
+                [
+                    null,
+                    null,
+                    null
+                ]
+            ]
         }
     ],
     "recolours": [],

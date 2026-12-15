@@ -33,6 +33,9 @@ export class TitleScene extends Phaser.Scene
 
         this.cameras.main.setBackgroundColor(palette.night);
 
+        // Phaser reuses this scene object, so forget a button from an earlier visit.
+        this.goreButton = null;
+
         // The hall, the hill and its stakes, candles and bats.
         drawTitleArt(this);
 
