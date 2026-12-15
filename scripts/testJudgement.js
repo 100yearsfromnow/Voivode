@@ -59,6 +59,25 @@ try
         const events = updateDay(day, 0.5);
         assert.equal(events.find((event) => event.type === 'arrive').prisoner.kind, 'civilian');
     }
+    // Repeated encounters should avoid repeating a character when alternatives exist.
+    {
+        const run = newRun();
+        let previous = null;
+        for (let i = 0; i < 60; i++)
+        {
+            const p = makePrisoner('civilian', 180, 1, run);
+            assert.notEqual(p.typeId, previous);
+            previous = p.typeId;
+        }
+    }
+    // The restored peasant model has no attack clip: never cast her as an assassin.
+    {
+        const run = newRun();
+        for (let i = 0; i < 60; i++)
+        {
+            assert.notEqual(makePrisoner('assassin', 180, 1, run).typeId, 'peasant_woman');
+        }
+    }
     console.log('Court judgement regression checks passed.');
 }
 finally
