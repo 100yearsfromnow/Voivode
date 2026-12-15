@@ -96,8 +96,8 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         for(let i=0;i<count;i++)
         {
             const side=i%2===0?-1:1, row=Math.floor(i/8), lane=Math.floor(i/2)%4;
-            const x=side*(2.25+lane*.99+Math.sin(i*3.17)*.21);
-            const z=4.1-row*1.54-lane*.46+Math.cos(i*1.9)*.24;
+            const x=side*(1.78+lane*.68+Math.sin(i*3.17)*.13);
+            const z=2.65-row*1.50-lane*2.55+Math.cos(i*1.9)*.22;
             const ground=terrain(x,z), height=2.9+(i%4)*.15, lift=ground+.92+(i%3)*.1;
             dummy.position.set(x,ground+height/2,z);dummy.rotation.set(0,0,0);dummy.scale.set(.065,height,.065);dummy.updateMatrix();poles.setMatrixAt(i,dummy.matrix);
             // The near bodies are actual character models, posed once, never animated
@@ -150,7 +150,10 @@ export function showSunsetBattlefield (scene, run, retreat = true)
             const clip=c.clips.flee;
             if(!c.body||!clip)continue;
             const x=(i%3-1)*.8+Math.sin(i*4)*.26,z=-4-i*.92;
-            c.root.position.set(x,terrain(x,z),z);
+            c.root.updateMatrixWorld(true);
+            const bounds = new THREE.Box3().setFromObject(c.root,true);
+            const footOffset = Number.isFinite(bounds.min.y) ? -bounds.min.y : 0;
+            c.root.position.set(x,terrain(x,z)+footOffset,z);
             // Remove planar root motion from the clip; world translation and heading
             // are controlled by the retreat path so feet do not slide sideways.
             const tracks=clip.tracks.map(track=>{
@@ -162,7 +165,7 @@ export function showSunsetBattlefield (scene, run, retreat = true)
             const action=c.mixer.clipAction(new THREE.AnimationClip(clip.name+'-retreat',clip.duration,tracks));
             action.play();action.time=clip.duration*(i/6);action.setEffectiveTimeScale(.91+i*.035);
             c.root.rotation.y=Math.PI+(i%2?-.13:.13);
-            w.scene.add(c.root);runners.push({c,speed:1.15+i*.12,drift:(i%2?1:-1)*(.07+i*.014)});
+            w.scene.add(c.root);runners.push({c,footOffset,speed:1.15+i*.12,drift:(i%2?1:-1)*(.07+i*.014)});
         }
         // A few circling birds as small dark wing silhouettes.
         const birdMat=own(new THREE.MeshBasicMaterial({color:0x211d26,side:THREE.DoubleSide}));
@@ -175,9 +178,9 @@ export function showSunsetBattlefield (scene, run, retreat = true)
             elapsed+=dt;
             const t=Math.min(8,elapsed);
             aimCamera([Math.sin(t*.15)*.55,4.5+t*.022,12.5-t*.075],[0,1.9,-9],46);
-            runners.forEach(({c,speed,drift})=>{
+            runners.forEach(({c,speed,drift,footOffset})=>{
                 c.mixer.update(dt);c.root.position.z-=dt*speed;c.root.position.x+=drift*dt;
-                c.root.position.y=terrain(c.root.position.x,c.root.position.z);
+                c.root.position.y=terrain(c.root.position.x,c.root.position.z)+footOffset;
             });
             birds.forEach((bird,i)=>{const a=elapsed*.19+i*1.6;bird.position.set(Math.sin(a)*6,4.7+i*.19+Math.sin(a*2)*.25,-10+Math.cos(a)*4);bird.rotation.y=-a;bird.rotation.z=Math.sin(elapsed*4+i)*.12;});
         };
