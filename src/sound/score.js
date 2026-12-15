@@ -2,7 +2,7 @@
 import { arrangement } from './composition.js';
 // Music bypasses the short-effect normaliser and retains its original dynamics.
 // Web Audio lets us control volume reliably on mobile; use HTML audio as a fallback.
-const LEVELS = { Title: 0.30, Story: 0.26, Day: 0.16, Sunset: 0.24, End: 0.25 };
+const LEVELS = { Title: 0.48, Story: 0.35, Day: 0.25, Sunset: 0.44, End: 0.37, Trophies: 0.24 };
 const DB = 'voivode-personal-score';
 const KEY = 'score';
 let audio = null, objectUrl = null, context = null, gain = null, filter = null;
@@ -40,8 +40,9 @@ function initAudio (game)
     if (audio) return;
     audio = new Audio();
     audio.loop = true;
-    audio.preload = 'metadata';
+    audio.preload = 'auto';
     audio.playsInline = true;
+    audio.addEventListener('canplay', () => syncPlayback());
     // Route the music separately, so SFX master-volume and limiter remain unchanged.
     context = game?.sound?.context ?? null;
     if (!context)
