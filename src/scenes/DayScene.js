@@ -227,7 +227,7 @@ DayScene.prototype.shows = {
         const disguise = { runner: 'kneeler', assassin: 'assassin' }[p.kind] ?? p.kind;
         shout(this, view, disguise);
 
-        if (p.kind === 'messenger' || p.kind === 'briber')
+        if (p.kind === 'messenger' || p.kind === 'briber' || p.kind === 'civilian')
         {
             this.time.delayedCall(350, () => showArrow(this, 'aside', p.homeX, 244, 'sideways'));
         }
@@ -269,7 +269,10 @@ DayScene.prototype.shows = {
         this.cameras.main.shake(300, 0.03);
     },
 
-    dismiss () { doneArrow(this, 'aside'); },
+    dismiss (event) {
+        doneArrow(this, 'aside');
+        if (event.prisoner?.kind === 'civilian') slamBanner(this, 'SPARED', 0, palette.gold);
+    },
 
     bribe (event, view)
     {
