@@ -19,6 +19,7 @@ import { LAYOUT, DEPTH } from './day/layout.js';
 import { drawHands, reach } from './day/hands.js';
 import { royalText, ink } from '../ui/royalUI.js';
 import { chapterFor } from '../game/campaign.js';
+import { kingdomState } from '../game/kingdom.js';
 import { refreshCourtHand, updateCourtHand, removeCourtHand, playCourtGesture } from './day/courtHand3d.js';
 import { createChalice, drawChalice, drinkAnimation, createHourglass, drawHourglass } from './day/deskThings.js';
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
@@ -101,6 +102,8 @@ export class DayScene extends Phaser.Scene
         createHourglass(this);
         const chapter = chapterFor(this.run.day);
         royalText(this, 180, 20, `DAY ${this.run.day}${chapter ? ' · ' + chapter.title : ''}`, { size: 15, maxWidth: 328, color: ink.gold }).setDepth(DEPTH.shout);
+        this.kingdomStatus = royalText(this, 180, 40, '', { size: 12, maxWidth: 300, color: ink.ivory }).setDepth(DEPTH.shout);
+        this.kingdomSeverity = -1;
         drawHands(this);
         refreshCourtHand(this);
         createScreenFx(this);
@@ -177,6 +180,12 @@ export class DayScene extends Phaser.Scene
         updateBlood(this.blood, dt);
         updateBlood(this.sparks, dt);
         moveArmy(this.view3d, this.day.army, this.run.stage, dt);
+        const kingdom = kingdomState(this.run, this.day.army);
+        if (kingdom.severity !== this.kingdomSeverity)
+        {
+            this.kingdomSeverity = kingdom.severity;
+            this.kingdomStatus.setText(kingdom.mood).setColor(kingdom.severity === 2 ? '#ffae8c' : kingdom.severity === 1 ? '#e0bd7c' : ink.ivory);
+        }
         drawChalice(this);
         drawHourglass(this, 1 - this.day.time / days.daySeconds, this.day.lastSecondsSaid && !this.day.over);
         updateScreenFx(this, this.day, realDt);
