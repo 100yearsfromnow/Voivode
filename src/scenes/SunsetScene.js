@@ -15,6 +15,7 @@ import sunset from '../data/sunset.json';
 import { drawHillBackground, drawForest, addArmy, armyFlees } from './hill/hillArt.js';
 import { drawHands, drawRings } from './day/hands.js';
 import { LAYOUT } from './day/layout.js';
+import { hideWorld } from '../three/world.js';
 
 export class SunsetScene extends Phaser.Scene
 {
@@ -25,6 +26,7 @@ export class SunsetScene extends Phaser.Scene
 
     create (data)
     {
+        hideWorld();   // a 2D screen: no 3D world under it
         // The loops sound.json lists for this scene, if any (src/sound/sound.js).
         playSceneLoops(this);
 

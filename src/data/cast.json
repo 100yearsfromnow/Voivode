@@ -1,19 +1,28 @@
 {
   "_about": "Who is dragged in front of Vlad's desk. 'types' are the painted characters (their pictures come from npm run art; their colours and looks from variants.json). 'kinds' are how a prisoner behaves. The player learns every kind from what it does, never from words. Times are in seconds of game time (they slow down in slow motion). A pair like [0.6, 1.6] means 'a random number from 0.6 to 1.6'.",
 
-  "_types": "art: the picture for each pose (kneel = waiting, walk = walking in or running off, jolt = on the stake, run = Vlad's messenger hurrying away with his banner). raise: kneels that many pixels higher (the messenger is painted smaller than the rest).. noble: worth more blood and knocks the army back further. male: can be Vlad's messenger. soldier: the armoured rebel.",
+  "_types": "model: the 3D character (a file name from 'models'; until that file arrives the fallback is used). art: the 2D picture for each pose (kneel = waiting, walk = walking in or running off, jolt = on the stake, run = Vlad's messenger hurrying away with his banner). raise: kneels that many pixels higher (the messenger is painted smaller than the rest).. noble: worth more blood and knocks the army back further. male: can be Vlad's messenger. soldier: the armoured rebel.",
   "types": {
-    "beggar":         { "art": { "kneel": "beggar_kneel", "walk": "beggar_walk", "jolt": "beggar_jolt" }, "male": true },
-    "thief":          { "art": { "kneel": "thief_kneel", "walk": "thief_walk", "jolt": "thief_jolt" }, "male": true },
-    "saxon_merchant": { "art": { "kneel": "merchant_kneel", "walk": "merchant_walk", "jolt": "merchant_jolt" }, "male": true },
-    "spy":            { "art": { "kneel": "spy_kneel", "walk": "spy_walk", "jolt": "spy_jolt" }, "male": true },
-    "ottoman_envoy":  { "art": { "kneel": "envoy_kneel", "walk": "envoy_walk", "jolt": "envoy_jolt" } },
-    "priest":         { "art": { "kneel": "priest_kneel", "walk": "priest_walk", "jolt": "priest_jolt" } },
-    "peasant_woman":  { "art": { "kneel": "peasant_woman_kneel", "walk": "peasant_woman_walk", "jolt": "peasant_woman_jolt" } },
-    "pretenders_man": { "art": { "kneel": "soldier_kneel", "walk": "soldier_walk", "jolt": "soldier_jolt" }, "soldier": true },
-    "boyar":          { "art": { "kneel": "boyar_kneel", "walk": "boyar_walk", "jolt": "boyar_jolt", "steps": ["boyar_walk_a", "boyar_walk_b"], "fear": "boyar_fear" }, "noble": true },
-    "noblewoman":     { "art": { "kneel": "noblewoman_kneel", "walk": "noblewoman_walk", "jolt": "noblewoman_jolt" }, "noble": true, "female": true },
-    "messenger":      { "art": { "kneel": "messenger_kneel", "walk": "messenger_walk", "jolt": "messenger_kneel", "run": "messenger_run" }, "male": true, "raise": 30 }
+    "beggar":         { "model": "nobleman", "art": { "kneel": "beggar_kneel", "walk": "beggar_walk", "jolt": "beggar_jolt" }, "male": true },
+    "thief":          { "model": "nobleman", "art": { "kneel": "thief_kneel", "walk": "thief_walk", "jolt": "thief_jolt" }, "male": true },
+    "saxon_merchant": { "model": "nobleman", "art": { "kneel": "merchant_kneel", "walk": "merchant_walk", "jolt": "merchant_jolt" }, "male": true },
+    "spy":            { "model": "nobleman", "art": { "kneel": "spy_kneel", "walk": "spy_walk", "jolt": "spy_jolt" }, "male": true },
+    "ottoman_envoy":  { "model": "nobleman", "art": { "kneel": "envoy_kneel", "walk": "envoy_walk", "jolt": "envoy_jolt" } },
+    "priest":         { "model": "nobleman", "art": { "kneel": "priest_kneel", "walk": "priest_walk", "jolt": "priest_jolt" } },
+    "peasant_woman":  { "model": "peasant_woman", "female": true, "art": { "kneel": "peasant_woman_kneel", "walk": "peasant_woman_walk", "jolt": "peasant_woman_jolt" } },
+    "pretenders_man": { "model": "nobleman", "art": { "kneel": "soldier_kneel", "walk": "soldier_walk", "jolt": "soldier_jolt" }, "soldier": true },
+    "boyar":          { "model": "nobleman", "art": { "kneel": "boyar_kneel", "walk": "boyar_walk", "jolt": "boyar_jolt", "steps": ["boyar_walk_a", "boyar_walk_b"], "fear": "boyar_fear" }, "noble": true },
+    "noblewoman":     { "model": "noblewoman", "art": { "kneel": "noblewoman_kneel", "walk": "noblewoman_walk", "jolt": "noblewoman_jolt" }, "noble": true, "female": true },
+    "messenger":      { "model": "nobleman", "art": { "kneel": "messenger_kneel", "walk": "messenger_walk", "jolt": "messenger_kneel", "run": "messenger_run" }, "male": true, "raise": 30 }
+  },
+
+  "_models": "The 3D models in public/models (GLB files). The game loads every name in 'characters' by its file name (public/models/<name>.glb), so a new character is added by dropping its file there and writing its name here. Every character has the animations in 'animations'; 'props' are still objects with no animation. Each type in 'types' names its character in 'model'; a model that isn't in 'characters' yet falls back to 'fallback' (by the type's 'female'). npm run check makes sure every file is here and every character has all its animations.",
+  "models": {
+    "folder": "models",
+    "animations": ["kneel_beg", "impaled_spasm", "flee", "slash"],
+    "characters": ["nobleman", "noblewoman"],
+    "fallback": { "male": "nobleman", "female": "noblewoman" },
+    "props": ["banner", "block_axe", "brazier", "cage", "candelabra", "coins", "gate", "pillar", "quill_scroll", "severed_head", "throne", "window"]
   },
 
   "_commonTypes": "The everyday prisoners kneelers, runners, assassins and bribers are made from.",

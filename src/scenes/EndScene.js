@@ -1,8 +1,8 @@
 // The end of a run. If the army reached the gate: its horns sound, it charges, the gate
-// cracks and then smashes (src/scenes/end/gateFall.js), then a black flash and a blade.
+// cracks and then smashes (src/scenes/end/gate3d.js), then a black flash and a blade.
 // (If an assassin reached Vlad, the hall already showed his dagger, the blood on his eyes,
 // his fall and the red and black: src/scenes/day/deathFall.js.) Then
-// Vlad's head on a stake under the blood moon (src/scenes/end/headOnStake.js). If he had
+// Vlad's head on a stake under the blood moon (src/scenes/end/head3d.js). If he had
 // become DRACULA, bats circle the stake and the head opens its red eyes: "But Dracula
 // never dies." Then the end screen: his forest on the hill, the tally (a stake for each
 // day survived, a pile of skulls for the dead: src/scenes/end/tally.js), his hands, and PLAY AGAIN. Words and times in src/data/ending.json.
@@ -16,8 +16,9 @@ import { toNumber } from '../ui/colors.js';
 import ending from '../data/ending.json';
 import palette from '../data/palette.json';
 import { drawHillBackground, drawForest } from './hill/hillArt.js';
-import { gateFalls } from './end/gateFall.js';
-import { drawHeadOnStake, openEyes, circlingBats } from './end/headOnStake.js';
+import { gateFalls } from './end/gate3d.js';
+import { drawHeadOnStake, openEyes, circlingBats } from './end/head3d.js';
+import { hideWorld } from '../three/world.js';
 import { drawHands } from './day/hands.js';
 import { drawTally } from './end/tally.js';
 
@@ -35,7 +36,8 @@ export class EndScene extends Phaser.Scene
         playSceneLoops(this);
 
         this.run = data.run;
-        this.cameras.main.setBackgroundColor(palette.night);
+        // See-through, so the 3D gate and head show (the end screen sets its own colour).
+        this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
         fire(this, 'gameOver', { cause: data.cause });
 
         if (data.cause === 'army')
@@ -56,6 +58,7 @@ export class EndScene extends Phaser.Scene
     {
         this.tweens.killAll();
         this.children.removeAll(true);
+        hideWorld();
         fire(this, 'blade');
 
         const slash = this.add.rectangle(180, 320, 420, 2, toNumber(palette.bone)).setAngle(-28);
@@ -112,8 +115,10 @@ export class EndScene extends Phaser.Scene
 
     endScreen ()
     {
+        hideWorld();
         this.children.removeAll(true);
         this.tweens.killAll();
+        this.cameras.main.setBackgroundColor(palette.night);
         const screen = ending.endScreen;
         drawHillBackground(this, screen.background);
         drawForest(this, this.run.forest, 5);

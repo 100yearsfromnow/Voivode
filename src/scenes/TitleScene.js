@@ -16,6 +16,7 @@ import { startLogoDrips } from './title/logoDrips.js';
 import { DEPTH } from './title/layout.js';
 import title from '../data/title.json';
 import palette from '../data/palette.json';
+import { hideWorld } from '../three/world.js';
 
 export class TitleScene extends Phaser.Scene
 {
@@ -25,7 +26,8 @@ export class TitleScene extends Phaser.Scene
     }
 
     // Loads the art pictures (public/assets) and the sounds (audio/raw) once, before the game
-    // starts. Every later scene can then use them by name.
+    // starts. Every later scene can then use them by name. (The 3D models load by
+    // themselves from the moment the game starts: src/three/models.js.)
     preload ()
     {
         loadArt(this);
@@ -34,6 +36,7 @@ export class TitleScene extends Phaser.Scene
 
     create ()
     {
+        hideWorld();   // a 2D screen: no 3D world under it
         // The sounds are loaded: trim and level them once, then start the title's rain.
         readySounds(this.game);
         playSceneLoops(this);

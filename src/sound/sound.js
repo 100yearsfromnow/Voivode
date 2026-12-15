@@ -49,7 +49,7 @@ export function startSound (game)
 
     game.events.on('voivode', (event) =>
     {
-        (sound.on[event.type] ?? []).forEach((entry) => playEntry(game, entry));
+        (sound.on[event.type] ?? []).filter((entry) => matches(entry, event)).forEach((entry) => playEntry(game, entry));
         armyMarch(game, event.type);
     });
 }
@@ -89,6 +89,15 @@ function addLimiter (game)
 export function muteAll (game, off)
 {
     game.sound.mute = off;
+}
+
+// True if an entry's "when" fits the event (every key the same, a missing value counts as
+// false), so { "female": true } plays only for a woman. An entry with no "when" always fits.
+function matches (entry, event)
+{
+    if (typeof entry === 'string' || !entry.when) return true;
+
+    return Object.entries(entry.when).every(([ key, value ]) => Boolean(event[key]) === value);
 }
 
 // One entry from sound.json "on": a name, or { play: name, afterMs: wait }.

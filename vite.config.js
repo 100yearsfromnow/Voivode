@@ -8,13 +8,18 @@ import { readFileSync } from 'node:fs';
 const ART_FILES = Object.keys(JSON.parse(readFileSync('src/data/art.json', 'utf8')).images)
     .map((name) => `assets/${name}.png`);
 
+// The 3D models in public/models, as listed in src/data/cast.json "models".
+const MODELS = JSON.parse(readFileSync('src/data/cast.json', 'utf8')).models;
+const MODEL_FILES = [ ...MODELS.characters, ...MODELS.props ].map((name) => `${MODELS.folder}/${name}.glb`);
+
 // Files in the "public" folder that the offline cache should also keep.
 const PUBLIC_FILES = [
     'manifest.webmanifest',
     'icons/icon-192.png',
     'icons/icon-512.png',
     'icons/apple-touch-icon.png',
-    ...ART_FILES
+    ...ART_FILES,
+    ...MODEL_FILES
 ];
 
 // A tiny home-made plugin: after building, it writes sw.js (the service worker)
