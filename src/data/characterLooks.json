@@ -1,0 +1,89 @@
+{
+  "_about": "Visual-only differences applied to the three existing skinned models. Height is a multiplier and build is local horizontal scaling. Timing does not change game rules.",
+  "profiles": {
+    "beggar": {
+      "height": 0.92,
+      "build": 0.88,
+      "idle": 0.82
+    },
+    "thief": {
+      "height": 0.97,
+      "build": 0.91,
+      "idle": 1.12
+    },
+    "saxon_merchant": {
+      "height": 1.02,
+      "build": 1.12,
+      "idle": 0.92
+    },
+    "spy": {
+      "height": 1.01,
+      "build": 0.92,
+      "idle": 1.04
+    },
+    "ottoman_envoy": {
+      "height": 1.04,
+      "build": 1.02,
+      "idle": 0.88
+    },
+    "priest": {
+      "height": 0.94,
+      "build": 0.96,
+      "idle": 0.78
+    },
+    "peasant_woman": {
+      "height": 0.93,
+      "build": 0.99,
+      "idle": 0.85
+    },
+    "pretenders_man": {
+      "height": 1.07,
+      "build": 1.12,
+      "idle": 1.03
+    },
+    "boyar": {
+      "height": 1.04,
+      "build": 1.08,
+      "idle": 0.9
+    },
+    "noblewoman": {
+      "height": 0.97,
+      "build": 1,
+      "idle": 0.87
+    },
+    "messenger": {
+      "height": 1,
+      "build": 0.94,
+      "idle": 1.09
+    }
+  },
+  "equipment": {
+    "shield": {
+      "wood": "#3f211a",
+      "rim": "#b08c52",
+      "boss": "#998d72",
+      "width": 0.28,
+      "height": 0.38,
+      "at": [
+        0.28,
+        0.75,
+        0.3
+      ]
+    },
+    "pennant": {
+      "cloth": "#6e1618",
+      "pole": "#7d5735",
+      "gold": "#e0b35e",
+      "at": [
+        -0.28,
+        0.64,
+        0.18
+      ],
+      "height": 0.78
+    },
+    "purse": {
+      "leather": "#76502d",
+      "cord": "#d5a65e"
+    }
+  }
+}

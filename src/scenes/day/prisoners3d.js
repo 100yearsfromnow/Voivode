@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 import Phaser from 'phaser';
 import { makeCharacter, modelForType, applyCharacterCloth } from '../../three/models.js';
+import { characterHeight, characterLook } from '../../game/characterLooks.js';
+import { roleEquipment } from './characterEquipment.js';
 import { color } from '../../three/textures.js';
 import { world } from '../../three/world.js';
 import { addPixelText } from '../../ui/pixelFont.js';
@@ -48,11 +50,14 @@ export function worldX (scene, x)
 // A new prisoner's model (on 'arrive').
 export function addView (scene, prisoner)
 {
-    const character = makeCharacter(modelForType(prisoner.typeId), P.height);
+    const look = characterLook(prisoner.typeId);
+    const character = makeCharacter(modelForType(prisoner.typeId), characterHeight(prisoner.typeId));
+    if (character.body) { character.body.scale.z *= look.build; character.body.scale.x *= Math.sqrt(look.build); }
     applyCharacterCloth(character.body, prisoner.typeId, prisoner.id);
     const view = {
         prisoner,
         ...character,
+        look,
         actions: {},
         playing: null,
         dying: false,
@@ -63,8 +68,10 @@ export function addView (scene, prisoner)
     world.scene.add(view.root);
 
     if (prisoner.kind === 'briber') addPurse(view);
+    if (prisoner.kind === 'armoured') view.root.add(roleEquipment('shield'));
+    if (prisoner.kind === 'messenger') view.root.add(roleEquipment('pennant'));
 
-    play(view, prisoner.kind === 'messenger' ? 'flee' : 'kneel_beg');
+    play(view, prisoner.kind === 'messenger' ? 'flee' : 'kneel_beg', prisoner.kind === 'messenger' ? 1 : P.kneelSpeed * look.idle);
     scene.views.set(prisoner.id, view);
     return view;
 }
@@ -72,7 +79,12 @@ export function addView (scene, prisoner)
 // Plays animation `name` (looping), blending from the one before.
 export function play (view, name, speed = 1, once = false)
 {
-    if (!view.mixer || view.playing === name) return null;
+    if (!view.mixer) return null;
+    if (view.playing === name)
+    {
+        view.actions[name]?.setEffectiveTimeScale(speed);
+        return null;
+    }
 
     const clip = view.clips[name];
     if (!clip) return null;
@@ -81,6 +93,7 @@ export function play (view, name, speed = 1, once = false)
     view.actions[name] = action;
     action.reset();
     action.setEffectiveTimeScale(speed);
+    if (name === 'kneel_beg') action.time = clip.duration * (view.prisoner.id % 5) * 0.025;
     action.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
     action.clampWhenFinished = once;
     action.play();
@@ -96,7 +109,7 @@ export function play (view, name, speed = 1, once = false)
 function addPurse (view)
 {
     const p = P.purse;
-    view.purse = new THREE.Mesh(new THREE.DodecahedronGeometry(p.size, 0), new THREE.MeshStandardMaterial({ color: color(p.color), metalness: 0.6, roughness: 0.4 }));
+    view.purse = roleEquipment('purse');
     view.purse.position.fromArray(p.at);
     view.purse.castShadow = true;
     view.root.add(view.purse);
@@ -163,13 +176,13 @@ function syncView (scene, view, dt)
             }
             else
             {
-                play(view, 'kneel_beg');     // dragged in on his knees, leaning back
+                play(view, 'kneel_beg', P.kneelSpeed * view.look.idle);     // dragged in on his knees, leaning back
                 tilt = -P.dragTilt * Math.min(1, Math.abs(p.x - p.homeX) / 120);
             }
             break;
 
         case 'kneeling':
-            play(view, 'kneel_beg', P.kneelSpeed);
+            play(view, 'kneel_beg', P.kneelSpeed * view.look.idle);
             break;
 
         case 'bolting':
@@ -227,7 +240,7 @@ export function kneelDown (scene, view)
 {
     fire(scene, 'shove');
     view.playing = null;
-    play(view, 'kneel_beg', P.kneelSpeed);
+    play(view, 'kneel_beg', P.kneelSpeed * view.look.idle);
 }
 
 // ---------------------------------------------------------------- Shouts

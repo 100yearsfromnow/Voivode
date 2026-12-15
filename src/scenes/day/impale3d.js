@@ -22,6 +22,7 @@ import juice from '../../data/juice.json';
 import { DEPTH } from './layout.js';
 import { play } from './prisoners3d.js';
 import { posedHeight, modelForType } from '../../three/models.js';
+import { characterHeight } from '../../game/characterLooks.js';
 import { stumbleArmy, addWindowStake } from './window3d.js';
 
 const I = juice.impale;
@@ -94,7 +95,7 @@ export function impaledHeight (view)
 {
     const clip = view.clips.impaled_spasm;
     const at = clip ? (clip.duration / 2) * (I.riseSeconds / I.spasmSeconds) : 0;
-    return posedHeight(modelForType(view.prisoner.typeId), 'impaled_spasm', at, juice.prisoner.height);
+    return posedHeight(modelForType(view.prisoner.typeId), 'impaled_spasm', at, characterHeight(view.prisoner.typeId));
 }
 
 // The stake: a rough wooden shaft, a blood-red point, and a sleeve of gore that grows down
