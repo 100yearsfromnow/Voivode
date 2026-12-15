@@ -20,7 +20,10 @@
   "models": {
     "folder": "models",
     "animations": ["kneel_beg", "impaled_spasm", "flee", "slash"],
-    "characters": ["nobleman", "noblewoman"],
+    "characters": ["nobleman", "noblewoman", "peasant_woman"],
+    "legacy": {
+      "peasant_woman": { "normalize": true, "clips": { "kneel_beg": "frightened", "impaled_spasm": "hit_to_body_01", "flee": "flee_01" } }
+    },
     "fallback": { "male": "nobleman", "female": "noblewoman" },
     "props": ["banner", "block_axe", "brazier", "cage", "candelabra", "coins", "gate", "pillar", "quill_scroll", "severed_head", "throne", "window"]
   },
@@ -29,6 +32,7 @@
   "commonTypes": ["beggar", "thief", "saxon_merchant", "spy", "ottoman_envoy", "priest", "peasant_woman"],
   "nobleTypes": ["boyar", "noblewoman"],
   "civilianTypes": ["peasant_woman", "beggar", "priest"],
+  "assassinTypes": ["thief", "spy", "saxon_merchant", "ottoman_envoy"],
   "messengerTypes": ["messenger"],
   "briberTypes": ["saxon_merchant", "ottoman_envoy", "spy", "thief"],
 
