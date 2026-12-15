@@ -28,10 +28,9 @@ export function createBlood (scene, surfaces = [], look = {})
 
     const pools = new THREE.InstancedMesh(
         new THREE.CircleGeometry(1, 7).rotateX(-Math.PI / 2),
-        new THREE.MeshStandardMaterial({ color: color(reduced ? B.dustPool : B.pool), roughness: 0.3, transparent: true, opacity: 0.92, depthWrite: false }),
+        new THREE.MeshBasicMaterial({ color: color(reduced ? B.dustPool : B.pool), transparent: true, opacity: 0.92, depthWrite: false }),
         B.mostPools);
     pools.frustumCulled = false;
-    pools.receiveShadow = true;
 
     for (let i = 0; i < B.most; i++) drops.setMatrixAt(i, hidden);
     for (let i = 0; i < B.mostPools; i++) pools.setMatrixAt(i, hidden);

@@ -48,6 +48,8 @@ function startImpale (scene, view, event)
     const entry = new THREE.Vector3(root.position.x, root.position.y, root.position.z - I.entryBack);
     // ... to just in front of his chest.
     const exit = new THREE.Vector3(root.position.x, root.position.y + H * I.exitHeight, root.position.z + I.exitForward);
+    // A slight slant to one side, so the spike out of his chest reads as a line, not a dot.
+    entry.x += (Math.random() * 2 - 1) * I.lean * H * I.exitHeight;
     const dir = exit.clone().sub(entry);
     const length = dir.length();
     dir.normalize();
@@ -196,7 +198,7 @@ function hang (scene, view, im, dt)
     if (dt > 0 && Math.random() < I.gushChance) spray(scene.blood, tipOf(im), I.gush, I.gushPower);
 
     const gore = im.stake.userData.gore;
-    gore.scale.y = Math.max(0.001, Math.min(I.goreGrow, u * I.goreGrow));
+    gore.scale.y = Math.max(I.tipOut, Math.min(I.goreGrow, I.tipOut + u * I.goreGrow));
     gore.position.y = im.stake.userData.shaftLength - gore.scale.y / 2;
 
     im.limp = Math.min(1, Math.max(0, (im.t - I.spasmSeconds) / I.limpSeconds));
