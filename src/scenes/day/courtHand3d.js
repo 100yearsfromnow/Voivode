@@ -76,7 +76,7 @@ function arm (side, run, owned, model)
         part.receiveShadow = false;
         const clone = material => {
             const copy = material.clone();
-            if (run.stage >= 2 && copy.color) copy.color.set(run.stage >= 3 ? 0xb4bfce : 0xd6d3cd);
+            if (model !== 'vlad_vampire_upperbody' && run.stage >= 2 && copy.color) copy.color.set(run.stage >= 3 ? 0xb4bfce : 0xd6d3cd);
             owned.push(copy);
             return copy;
         };
@@ -88,7 +88,7 @@ function arm (side, run, owned, model)
     if (digits.some((chain) => chain.length !== 3)) return null;
 
     // Claws are attached to the actual distal finger bones and inherit each joint's motion.
-    if (run.stage >= 3)
+    if (run.stage >= 3 && model !== 'vlad_vampire_upperbody')
     {
         const black = new THREE.MeshStandardMaterial({ color: 0x201a21, roughness: 0.32, metalness: 0.12 });
         const clawGeometry = new THREE.ConeGeometry(0.004, 0.017, 7);
@@ -125,7 +125,12 @@ function arm (side, run, owned, model)
 
     // Capture rest transforms once; pose from them each frame to avoid accumulated rotation.
     const rest = [shoulder, elbow, wrist, ...digits.flat()].map((b) => [b, b.quaternion.clone()]);
-    root.scale.setScalar(670);
+    // Normalize arm length rather than body height: the transformed model is an upper body.
+    root.updateMatrixWorld(true);
+    const upper = shoulder.getWorldPosition(new THREE.Vector3()).distanceTo(elbow.getWorldPosition(new THREE.Vector3()));
+    const lower = elbow.getWorldPosition(new THREE.Vector3()).distanceTo(wrist.getWorldPosition(new THREE.Vector3()));
+    const length = upper + lower;
+    root.scale.setScalar(length > 0.001 ? THREE.MathUtils.clamp(207 / length, 300, 1000) : 670);
     root.updateMatrixWorld(true);
     shoulder.getWorldPosition(V);
     const left = side === 'L';
@@ -223,7 +228,8 @@ export function refreshCourtHand (scene)
     {
         // Use both arms from the same hero mesh and rig; never mix costumes.
         let left, right, model;
-        for (const name of ['vlad_dracula_fullbody', 'nobleman'])
+        const candidates = scene.run.stage >= 3 ? ['vlad_vampire_upperbody', 'vlad_dracula_fullbody', 'nobleman'] : ['vlad_dracula_fullbody', 'nobleman'];
+        for (const name of candidates)
         {
             left = arm('L', scene.run, owned, name);
             right = arm('R', scene.run, owned, name);
