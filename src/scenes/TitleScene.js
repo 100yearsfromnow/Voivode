@@ -6,7 +6,6 @@ import Phaser from 'phaser';
 import { playSceneLoops, loadSounds, muteAll, readySounds } from '../sound/sound.js';
 import { fire } from '../game/gameEvents.js';
 import { loadArt } from '../ui/art.js';
-import { loadModels } from '../ui/models.js';
 import { addPixelText } from '../ui/pixelFont.js';
 import { addButton } from '../ui/button.js';
 import { toNumber } from '../ui/colors.js';
@@ -25,14 +24,13 @@ export class TitleScene extends Phaser.Scene
         super('Title');
     }
 
-    // Loads the art pictures (public/assets), the sounds (audio/raw) and the 3D character
-    // models (public/models, listed in cast.json "models") once, before the game starts.
-    // Every later scene can then use them by name.
+    // Loads the art pictures (public/assets) and the sounds (audio/raw) once, before the game
+    // starts. Every later scene can then use them by name. (The 3D models load by
+    // themselves from the moment the game starts: src/three/models.js.)
     preload ()
     {
         loadArt(this);
         loadSounds(this);
-        loadModels(this);
     }
 
     create ()

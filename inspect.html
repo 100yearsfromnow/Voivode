@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><body style="margin:0;background:#333"><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder);
+const names=(new URLSearchParams(location.search).get('n')||'nobleman').split(',');
+const anim=new URLSearchParams(location.search).get('a');
+const t=+(new URLSearchParams(location.search).get('t')||1);
+const r=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true}); r.autoClear=false; r.setClearColor(0x333333); (()=>{}); r.setSize(200*4,200*names.length); document.body.appendChild(r.domElement); r.setScissorTest(true);
+let row=0;
+for(const n of names){ const g=await l.loadAsync('models/'+n+'.glb'); const sc=new THREE.Scene(); sc.add(new THREE.AmbientLight(0xffffff,1.5)); const d=new THREE.DirectionalLight(0xffffff,2); d.position.set(1,2,1); sc.add(d); sc.add(g.scene);
+ if(anim&&g.animations.length){const m=new THREE.AnimationMixer(g.scene); m.clipAction(g.animations.find(a=>a.name===anim)).play(); m.update(t);}
+ const dirs=[[3,0.5,0],[-3,0.5,0],[0,0.5,3],[0,0.5,-3]];
+ dirs.forEach((dd,i)=>{const c=new THREE.PerspectiveCamera(30,1,0.1,20); c.position.set(dd[0],dd[1],dd[2]); c.lookAt(0,0.45,0); r.setViewport(i*200,(names.length-1-row)*200,200,200); r.setScissor(i*200,(names.length-1-row)*200,200,200); r.clear(); r.render(sc,c);});
+ row++;}
+window.DONE=1;
+</script></body></html>

@@ -19,7 +19,8 @@
   },
   "homepage": "https://github.com/100yearsfromnow/Voivode#readme",
   "dependencies": {
-    "phaser": "^4.3.0"
+    "phaser": "^4.3.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "pngjs": "^7.0.0",

@@ -9,6 +9,7 @@ import { newDay, updateDay, swipeUp, swipeAside, drink, daySpeed } from '../game
 import { fire } from '../game/gameEvents.js';
 import { playSceneLoops, setDanger, dangerOf } from '../sound/sound.js';
 import days from '../data/days.json';
+import cast from '../data/cast.json';
 import ending from '../data/ending.json';
 import feel from '../data/feel.json';
 import palette from '../data/palette.json';
@@ -150,7 +151,9 @@ export class DayScene extends Phaser.Scene
             const show = this.shows[event.type];
 
             if (show) show.call(this, event, view);
-            fire(this, event.type, { kind: event.prisoner?.kind, ...event, prisoner: undefined });
+            // 'female' lets sound pick a woman's or a man's scream (sound.json "when").
+            const female = Boolean(cast.types[event.prisoner?.typeId]?.female);
+            fire(this, event.type, { kind: event.prisoner?.kind, female, ...event, prisoner: undefined });
         });
     }
 }

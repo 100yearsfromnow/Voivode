@@ -38,14 +38,16 @@
 
   "_groups": "A group plays one of its effects at random (never the same one twice in a row). 'chance': how often it plays at all; 'cooldownMs': not again sooner than this, whichever effect it picks.",
   "groups": {
-    "scream": { "effects": [ "scream_1", "scream_2", "scream_3" ], "chance": 0.5, "cooldownMs": 1800 }
+    "scream_male": { "effects": ["scream_1", "scream_2"], "chance": 0.5, "cooldownMs": 1800 },
+    "scream_female": { "effects": ["scream_3"], "chance": 0.5, "cooldownMs": 1800 }
   },
 
   "_on": "Which effects each game event plays (event names: src/game/gameEvents.js). An entry is an effect or group name, or { \"play\": name, \"afterMs\": wait } to start it a moment later. Only a swipe that hits nobody (or sends the wrong man away) whooshes: an impaling, a dismissal or a bribe has its own sound. Drinking spreads out its three sounds so each is heard: the gulp, the frenzy's roar, then the change.",
   "on": {
     "miss":         [ "swipe" ],
     "release":      [ "swipe" ],
-    "impale":       [ { "play": "stake_burst", "afterMs": 30 }, { "play": "impale", "afterMs": 80 }, { "play": "scream", "afterMs": 140 } ],
+    "impale":       [ { "play": "stake_burst", "afterMs": 30 }, { "play": "impale", "afterMs": 80 }, { "play": "scream_male", "afterMs": 140, "when": { "female": false } },
+      { "play": "scream_female", "afterMs": 140, "when": { "female": true } } ],
     "bloodLands":   [ "blood_splash" ],
     "clang":        [ "clang" ],
     "draw":         [ "dagger" ],
