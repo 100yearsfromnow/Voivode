@@ -4,18 +4,19 @@ import * as THREE from 'three';
 import { showWorld, aimCamera } from '../../three/world.js';
 import { makeCharacter, makeProp, modelForType } from '../../three/models.js';
 import { kingdomState } from '../../game/kingdom.js';
+import { showBlood } from '../../settings.js';
 
-export function showSunsetBattlefield (scene, run)
+export function showSunsetBattlefield (scene, run, retreat = true)
 {
     const state = kingdomState(run);
     const owned = [];
     const own = (resource) => { owned.push(resource); return resource; };
     showWorld(w =>
     {
-        const sky = state.severity === 2 ? 0x59404b : 0x6b5360;
+        const sky = state.severity === 2 ? 0x66434a : 0x73545a;
         w.scene.background = new THREE.Color(sky);
-        w.scene.fog = new THREE.FogExp2(sky,0.036);
-        aimCamera([0,5.6,13.8],[0,1.25,-5.5],43);
+        w.scene.fog = new THREE.FogExp2(sky,0.028);
+        aimCamera([0,4.5,12.5],[0,1.9,-9],46);
         w.scene.add(new THREE.HemisphereLight(0xc7c7dd,0x48332d,2.0));
         const sun = new THREE.DirectionalLight(0xffc28c,2.8);
         sun.position.set(-8,8,-5);w.scene.add(sun);
@@ -32,11 +33,13 @@ export function showSunsetBattlefield (scene, run)
         }
         const landscape=own(new THREE.PlaneGeometry(75,75,48,48));
         landscape.rotateX(-Math.PI/2);
-        const terrain=(x,z)=>0.17*Math.sin(x*.48)*Math.cos(z*.28)+Math.max(0,-z-13)*.12;
+        const terrain=(x,z)=>0.27*Math.sin(x*.48)*Math.cos(z*.28)+0.72*Math.min(1,Math.abs(x)/5)**2+Math.max(0,-z-13)*.12;
         const points=landscape.attributes.position;
         for(let i=0;i<points.count;i++)points.setY(i,terrain(points.getX(i),points.getZ(i)));
         landscape.computeVertexNormals();mesh(landscape,field,0,0,0,1,1,1);
-        mesh(box,road,0,.018,-3,2.4,.035,28);
+        // Road follows the terrain instead of floating above it.
+        const track=own(new THREE.PlaneGeometry(2.4,28,4,40));track.rotateX(-Math.PI/2);
+        const tp=track.attributes.position;for(let i=0;i<tp.count;i++){const z=tp.getZ(i)-3;tp.setZ(i,z);tp.setY(i,terrain(tp.getX(i),z)+.018);}track.computeVertexNormals();mesh(track,road,0,0,0,1,1,1);
         // Layered Carpathian ridgelines.
         for(let i=0;i<11;i++)
         {
@@ -67,53 +70,120 @@ export function showSunsetBattlefield (scene, run)
         mesh(cone,roofs,-2,3.25,-15,.55,.65,.55).rotation.y=Math.PI/4;
         mesh(box,timber,-2,3.75,-15,.08,.52,.08);
         mesh(box,timber,-2,3.85,-15,.39,.08,.08);
-        // A separate execution enclosure. The count stays true to the run; the
-        // visible instances are capped so endless mode never exhausts phone memory.
-        const bone=mat(0xb9ad94), poleMat=mat(0x79634b);
-        const count=Math.min(80,Math.max(0,state.condemned));
-        const poles=new THREE.InstancedMesh(cyl,poleMat,count||1);
-        const skulls=new THREE.InstancedMesh(sphere,bone,count||1);
-        const dummy=new THREE.Object3D();
-        poles.count=skulls.count=count;
+        // Every visible stake has a human silhouette. A few close figures reuse the
+        // original clothed character sculpts; farther figures are batched anatomically
+        // shaped silhouettes, avoiding hundreds of animated skeletons.
+        const poleMat=mat(0x43332a), cloth=mat(0x32292c), skin=mat(0x74635b);
+        const stain=mat(showBlood()?0x48211e:0x493e37);
+        const count=Math.min(96,Math.max(0,state.condemned));
+        const poles=new THREE.InstancedMesh(cyl,poleMat,Math.max(1,count));
+        const bodies=new THREE.InstancedMesh(sphere,cloth,Math.max(1,count*7));
+        const heads=new THREE.InstancedMesh(sphere,skin,Math.max(1,count));
+        const marks=new THREE.InstancedMesh(sphere,stain,Math.max(1,count));
+        const dummy=new THREE.Object3D(), up=new THREE.Vector3(0,1,0);
+        const pointA=new THREE.Vector3(),pointB=new THREE.Vector3();
+        let bi=0,hi=0;
+        function segment(mesh,index,a,b,radius,depth=radius)
+        {
+            pointA.fromArray(a);pointB.fromArray(b);
+            dummy.position.copy(pointA).add(pointB).multiplyScalar(.5);
+            dummy.quaternion.setFromUnitVectors(up,pointB.sub(pointA).normalize());
+            dummy.scale.set(radius,pointA.distanceTo(new THREE.Vector3().fromArray(b))*.5+radius*.24,depth);
+            dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);
+        }
+        const figures=[];
         for(let i=0;i<count;i++)
         {
-            const row=Math.floor(i/8),col=i%8,x=-5.3+col*.54,z=3.0-row*.46;
-            dummy.position.set(x,.65,z);dummy.scale.set(.045,1.3,.045);dummy.rotation.set(0,0,(i%3-1)*.06);dummy.updateMatrix();poles.setMatrixAt(i,dummy.matrix);
-            dummy.position.set(x,.12,z+.18);dummy.scale.set(.14,.12,.13);dummy.rotation.set(0,i*.8,0);dummy.updateMatrix();skulls.setMatrixAt(i,dummy.matrix);
+            const side=i%2===0?-1:1, row=Math.floor(i/8), lane=Math.floor(i/2)%4;
+            const x=side*(2.25+lane*.99+Math.sin(i*3.17)*.21);
+            const z=4.1-row*1.54-lane*.46+Math.cos(i*1.9)*.24;
+            const ground=terrain(x,z), height=2.9+(i%4)*.15, lift=ground+.92+(i%3)*.1;
+            dummy.position.set(x,ground+height/2,z);dummy.rotation.set(0,0,0);dummy.scale.set(.065,height,.065);dummy.updateMatrix();poles.setMatrixAt(i,dummy.matrix);
+            // The near bodies are actual character models, posed once, never animated
+            // in place like a live prisoner. Position their feet above the terrain.
+            let detailed=false;
+            if(i<4)
+            {
+                const c=makeCharacter(modelForType(['thief','spy','pretenders_man','boyar'][i]),1.62);
+                const clip=c.clips.impaled_spasm;
+                if(c.body&&clip)
+                {
+                    c.mixer.clipAction(clip).play();
+                    c.mixer.update(clip.duration*.49);
+                    c.root.rotation.set(.12,side*.17,side*.10);
+                    c.root.updateMatrixWorld(true);
+                    const bounds=new THREE.Box3().setFromObject(c.root,true);
+                    if(!bounds.isEmpty()&&Number.isFinite(bounds.min.y))
+                    {
+                        const centre=bounds.getCenter(new THREE.Vector3());
+                        c.root.position.set(x-centre.x,lift-bounds.min.y,z+.12-centre.z);
+                        w.scene.add(c.root);figures.push(c);detailed=true;
+                    }
+                }
+            }
+            if(!detailed)
+            {
+                // Slumped shoulders, head, tunic, four hanging limbs. All positions
+                // share the same stake anchor, not a separate pile or offset row.
+                const bend=side*(.07+(i%3)*.025), y=lift+.74;
+                const hip=[x,lift+.63,z+.12], chest=[x+bend,lift+1.16,z+.14];
+                segment(bodies,bi++,hip,chest,.22,.14);
+                segment(bodies,bi++,[x-.16,lift+1.08,z+.14],[x-.25,lift+.78,z+.18],.072);
+                segment(bodies,bi++,[x-.25,lift+.78,z+.18],[x-.18,lift+.42,z+.25],.056);
+                segment(bodies,bi++,[x+.17,lift+1.08,z+.14],[x+.27,lift+.76,z+.20],.072);
+                segment(bodies,bi++,[x+.27,lift+.76,z+.20],[x+.23,lift+.39,z+.28],.056);
+                segment(bodies,bi++,[x-.10,lift+.65,z+.12],[x-.15,lift,z+.27],.105,.09);
+                segment(bodies,bi++,[x+.10,lift+.65,z+.12],[x+.13,lift+.03,z+.29],.105,.09);
+                dummy.position.set(x+bend+.045,lift+1.30,z+.23);dummy.rotation.set(.27,side*.2,side*.18);dummy.scale.set(.115,.145,.105);dummy.updateMatrix();heads.setMatrixAt(hi++,dummy.matrix);
+            }
+            dummy.position.set(x,ground+.025,z+.12);dummy.rotation.set(0,0,0);dummy.scale.set(.32,.023,.30);dummy.updateMatrix();marks.setMatrixAt(i,dummy.matrix);
         }
-        w.scene.add(poles,skulls);
-        // Three actual skinned characters with their existing fleeing animation.
-        // A procedural distant rank uses instancing rather than dozens of skeletons.
+        poles.count=marks.count=count;bodies.count=bi;heads.count=hi;
+        for(const batch of [poles,bodies,heads,marks]){batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere();w.scene.add(batch);}
+        // Enemy retreat is distant and irregular, not a parade of oversized runners.
+        // Use only real animated skinned models; no floating box placeholders.
         const runners=[];
-        for(let i=0;i<4;i++)
+        if(retreat)for(let i=0;i<6;i++)
         {
-            const c=makeCharacter(modelForType(i%2?'pretenders_man':'messenger'),1.65);
-            if(!c.body)continue;
-            c.root.position.set((i-1.5)*.95,0,2-i*.70);
-            c.root.rotation.y=Math.PI+(i%2?-.18:.18);
-            w.scene.add(c.root);
+            const c=makeCharacter(modelForType(i%2?'pretenders_man':'ottoman_envoy'),1.65);
             const clip=c.clips.flee;
-            if(clip){const a=c.mixer.clipAction(clip);a.play();a.time=clip.duration*(i/4);}
-            runners.push(c);
+            if(!c.body||!clip)continue;
+            const x=(i%3-1)*.8+Math.sin(i*4)*.26,z=-4-i*.92;
+            c.root.position.set(x,terrain(x,z),z);
+            // Remove planar root motion from the clip; world translation and heading
+            // are controlled by the retreat path so feet do not slide sideways.
+            const tracks=clip.tracks.map(track=>{
+                const t=track.clone();
+                if(/(?:^|[./])(?:Root|Hips|Pelvis|Hip)\.position$/i.test(t.name))
+                    for(let k=0;k<t.values.length;k+=3){t.values[k]=t.values[0];t.values[k+2]=t.values[2];}
+                return t;
+            });
+            const action=c.mixer.clipAction(new THREE.AnimationClip(clip.name+'-retreat',clip.duration,tracks));
+            action.play();action.time=clip.duration*(i/6);action.setEffectiveTimeScale(.91+i*.035);
+            c.root.rotation.y=Math.PI+(i%2?-.13:.13);
+            w.scene.add(c.root);runners.push({c,speed:1.15+i*.12,drift:(i%2?1:-1)*(.07+i*.014)});
         }
-        const farCount=18,rank=new THREE.InstancedMesh(box,mat(0x51443b),farCount);
-        w.scene.add(rank);
+        // A few circling birds as small dark wing silhouettes.
+        const birdMat=own(new THREE.MeshBasicMaterial({color:0x211d26,side:THREE.DoubleSide}));
+        const wingGeo=own(new THREE.BufferGeometry());
+        wingGeo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,-.38,.035,.16,-.19,0,-.08,0,0,0,.19,0,-.08,.38,.035,.16],3));
+        wingGeo.computeVertexNormals();
+        const birds=Array.from({length:4},()=>{const bird=new THREE.Mesh(wingGeo,birdMat);w.scene.add(bird);return bird;});
         let elapsed=0;
         w.onFrame=dt=>{
             elapsed+=dt;
-            aimCamera([Math.sin(elapsed*.16)*.48,5.6+elapsed*.035,13.8-elapsed*.10],[0,1.25,-5.5],43);
-            runners.forEach((c,i)=>{c.mixer.update(dt);c.root.position.z-=dt*(1.5+i*.12);c.root.position.x+=(i<2?-.12:.12)*dt;});
-            for(let i=0;i<farCount;i++)
-            {
-                const x=(i%6-2.5)*.42,z=-4-Math.floor(i/6)*.55-elapsed*.95;
-                dummy.position.set(x,.30+terrain(x,z),z);dummy.rotation.set(0,0,Math.sin(elapsed*9+i)*.055);dummy.scale.set(.17,.56,.16);dummy.updateMatrix();rank.setMatrixAt(i,dummy.matrix);
-            }
-            rank.instanceMatrix.needsUpdate=true;
+            const t=Math.min(8,elapsed);
+            aimCamera([Math.sin(t*.15)*.55,4.5+t*.022,12.5-t*.075],[0,1.9,-9],46);
+            runners.forEach(({c,speed,drift})=>{
+                c.mixer.update(dt);c.root.position.z-=dt*speed;c.root.position.x+=drift*dt;
+                c.root.position.y=terrain(c.root.position.x,c.root.position.z);
+            });
+            birds.forEach((bird,i)=>{const a=elapsed*.19+i*1.6;bird.position.set(Math.sin(a)*6,4.7+i*.19+Math.sin(a*2)*.25,-10+Math.cos(a)*4);bird.rotation.y=-a;bird.rotation.z=Math.sin(elapsed*4+i)*.12;});
         };
         scene.events.once('shutdown',()=>{
-            runners.forEach(c=>{c.mixer.stopAllAction();c.mixer.uncacheRoot(c.body);});
+            [...figures,...runners.map(r=>r.c)].forEach(c=>{c.mixer.stopAllAction();c.mixer.uncacheRoot(c.body);});
             owned.forEach(r=>r.dispose());
-            poles.dispose();skulls.dispose();rank.dispose();
+            poles.dispose();bodies.dispose();heads.dispose();marks.dispose();
         });
     });
 }
