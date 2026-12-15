@@ -60,11 +60,12 @@ export class TitleScene extends Phaser.Scene
             startLogoDrips(this, logo);
         }
 
-        royalText(this, width / 2, 452, 'WALLACHIA  ·  1462', { size: 13, color: ink.gold }).setDepth(DEPTH.text);
+        this.add.rectangle(180, 540, 360, 200, 0x100d12, 0.92).setDepth(DEPTH.text - 0.1);
+        royalText(this, width / 2, 453, 'WALLACHIA  ·  1462', { size: 13, color: ink.gold }).setDepth(DEPTH.text);
         this.drawTapToBegin();
         this.drawGoreButton();
         this.drawSoundButton();
-        royalText(this, 180, 616, 'One kingdom. Three destinies.', { size: 13, bold: false, color: ink.muted }).setDepth(DEPTH.text);
+        royalText(this, 180, 614, 'One kingdom. Three destinies.', { size: 13, bold: false, color: ink.muted }).setDepth(DEPTH.text);
     }
 
     // "TAP TO BEGIN" under the logo: big and bright, on a dark strip, with a red pixel
