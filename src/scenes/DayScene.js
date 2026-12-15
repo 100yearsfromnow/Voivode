@@ -16,6 +16,7 @@ import feel from '../data/feel.json';
 import palette from '../data/palette.json';
 import { LAYOUT, DEPTH } from './day/layout.js';
 import { drawHands, reach } from './day/hands.js';
+import { refreshCourtHand, updateCourtHand, removeCourtHand } from './day/courtHand3d.js';
 import { createChalice, drawChalice, drinkAnimation, createHourglass, drawHourglass } from './day/deskThings.js';
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
 import { listenForSwipes } from './day/swipe.js';
@@ -66,6 +67,8 @@ export class DayScene extends Phaser.Scene
         this.chainCount = 0;
         this.grey = 0;
         this.lastBeat = null;
+        this.courtHand = null;
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => removeCourtHand(this));
 
         // The 3D hall needs the models: they load from the moment the game starts, so they
         // are nearly always in by now. Until then the screen stays dark and nothing moves.
@@ -94,6 +97,7 @@ export class DayScene extends Phaser.Scene
         createChalice(this, () => this.handle(drink(this.day)));
         createHourglass(this);
         drawHands(this);
+        refreshCourtHand(this);
         createScreenFx(this);
         showStageSigns(this);
 
@@ -128,6 +132,7 @@ export class DayScene extends Phaser.Scene
         if (!this.ready) return;
 
         const realDt = Math.min(delta, 50) / 1000;
+        updateCourtHand(this, realDt);
 
         this.realTimers = this.realTimers.filter((timer) =>
         {
@@ -329,6 +334,7 @@ DayScene.prototype.shows = {
     {
         if (event.stage === 3) darkFlash(this);
         drawHands(this);
+        refreshCourtHand(this);
         showStageSigns(this);
         if (event.stage >= 4) { blueCandles(this.hall); addEyes(world.scene, this.view3d); }
         if (event.stage >= 5) showBloodMoon(this.view3d);
@@ -341,6 +347,7 @@ DayScene.prototype.shows = {
 
     gameOver (event, view)
     {
+        removeCourtHand(this);
         this.time.timeScale = 1;
         this.tweens.timeScale = 1;
         this.freezeLeft = 0;
