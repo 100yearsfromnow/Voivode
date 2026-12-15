@@ -6,7 +6,7 @@
   "dim": 0.6,
   "_logo": "The VOIVODE logo (public/assets/title_logo.png, 300 x 131): the y of its top edge. It sits over the dark crag under the castle, so the castle stays in view.",
   "logo": {
-    "top": 318
+    "top": 312
   },
   "_drips": "Blood running from the logo's bottom edge, one drip every 'everyMs'. Each is 'width' pixels wide and grows 'length' pixels in 'growMs', its drop falls 'fall' pixels in 'fallMs', then the trail fades away in 'fadeSteps' steps over 'fadeMs'. With GORE: REDUCED, 'dust' specks of dark dust ('dustSize' pixels, in 'dustColors', a little lighter than the court's dust so they show on the dim hall) drift down 'dustFall' pixels instead.",
   "drips": {
@@ -110,7 +110,7 @@
       10
     ],
     "color": "bone",
-    "alpha": 0.45,
+    "alpha": 0.21,
     "fallSpeed": 480,
     "drift": -140
   },
@@ -154,7 +154,7 @@
       60
     ],
     "flashColor": "bone",
-    "flashAlpha": 0.18,
+    "flashAlpha": 0.12,
     "thunderAfterMs": [
       350,
       900
@@ -162,34 +162,34 @@
   },
   "cinematic": {
     "camera": [
-      6.4,
-      5.3,
-      18.5
+      7.3,
+      5.5,
+      22.5
     ],
     "lookAt": [
       0,
-      0.5,
+      0.05,
       0
     ],
     "fov": 40,
     "orbit": 0.9,
     "orbitSpeed": 0.24,
     "logoDistance": 4,
-    "logoWidth": 0.86,
-    "logoCenter": 373,
+    "logoWidth": 0.77,
+    "logoCenter": 372,
     "logoDepth": 0.042,
     "logoSpeed": 0.8,
     "logoTurn": 0.12,
-    "ambient": 2,
-    "key": 3.1,
-    "rim": 2,
+    "ambient": 2.4,
+    "key": 3.2,
+    "rim": 2.7,
     "colors": {
-      "ambient": "#656078",
-      "key": "#ffbc82",
-      "rim": "#8295df",
+      "ambient": "#888da3",
+      "key": "#f5ce9d",
+      "rim": "#a5bcf0",
       "star": "#b2a1b1",
       "trim": "#5e4030",
-      "roof": "#70332c",
+      "roof": "#6a4946",
       "rock": "#3b343f",
       "darkRock": "#292738",
       "gate": "#27180f",
@@ -217,9 +217,9 @@
       "#93594f"
     ],
     "stone": {
-      "base": "#51464c",
-      "dark": "#322b32",
-      "light": "#79666a",
+      "base": "#77747d",
+      "dark": "#49444d",
+      "light": "#9c9291",
       "mortar": "#24212a",
       "block": [
         0.7,
