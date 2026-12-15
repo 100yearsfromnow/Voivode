@@ -86,6 +86,12 @@ export function modelForType (typeId)
     return cast.types[typeId]?.female ? fallback.female : fallback.male;
 }
 
+// The animations of the character a prisoner type uses.
+export function clipsOf (typeId)
+{
+    return loaded.get(modelForType(typeId))?.clips ?? {};
+}
+
 // A new copy of a character, standing `height` metres tall, facing the camera (+z).
 // Returns { root, body, mixer, clips }: move `root`; `body` is the model inside it (the
 // models face +x, so it is turned a quarter round); `mixer` plays its animations.
@@ -128,4 +134,29 @@ export function makeProp (name, size = 1)
     copy.rotation.y = -Math.PI / 2;
     root.add(copy);
     return root;
+}
+
+// How tall a character really stands in one frame of an animation (`time` seconds into
+// `clipName`), measured from the drawn mesh, when made `height` metres tall. Poses differ
+// (one kneels in her spasm, another stands), and Tripo's bones sit away from the drawn mesh,
+// so the stake is aimed from this, never from bones. Worked out once per model and kept.
+const posed = new Map();
+export function posedHeight (name, clipName, time, height)
+{
+    const key = `${name}:${clipName}:${time.toFixed(2)}:${height}`;
+    if (posed.has(key)) return posed.get(key);
+
+    const character = makeCharacter(name, height);
+    let tall = height;
+
+    if (character.mixer && character.clips[clipName])
+    {
+        character.mixer.clipAction(character.clips[clipName]).play();
+        character.mixer.update(time);
+        character.root.updateMatrixWorld(true);
+        tall = new THREE.Box3().setFromObject(character.root, true).max.y;
+    }
+
+    posed.set(key, tall);
+    return tall;
 }

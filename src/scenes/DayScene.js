@@ -25,9 +25,9 @@ import { showStageSigns, darkFlash } from './day/stageSigns.js';
 import { buildHall, flickerHall, blueCandles, showCoins } from './day/hall3d.js';
 import { buildWindow, updateWindow, moveArmy, addEyes, showBloodMoon } from './day/window3d.js';
 import { measureKneelLine, addView, syncViews, shout, addDagger, glintDagger, kneelDown } from './day/prisoners3d.js';
-import { playImpale, updateImpales, playClang, updateClangs } from './day/impale3d.js';
+import { playImpale, updateImpales, playClang, updateClangs, impaledHeight } from './day/impale3d.js';
 import { showWorld, world, toScreen } from '../three/world.js';
-import { whenModelsReady } from '../three/models.js';
+import { whenModelsReady, clipsOf } from '../three/models.js';
 import { createBlood, updateBlood } from '../three/blood.js';
 import { crowBurst } from '../effects/crows.js';
 import { batBurst } from '../effects/bats.js';
@@ -85,6 +85,8 @@ export class DayScene extends Phaser.Scene
             this.sparks = createBlood(w.scene, [ deskSurface() ], { drop: juice.impale.clang.spark, poolChance: 0 });
         });
         measureKneelLine(this);
+        // Measure each character's pose on the stake now, so the first impaling never stutters.
+        Object.keys(cast.types).forEach((typeId) => impaledHeight({ clips: clipsOf(typeId), prisoner: { typeId } }));
         showCoins(this.hall, this.run.coins);
 
         createChalice(this, () => this.handle(drink(this.day)));

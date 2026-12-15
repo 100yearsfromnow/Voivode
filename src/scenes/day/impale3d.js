@@ -1,15 +1,15 @@
 // The impaling in 3D, as in 3d/prototype_3d.html (every number in juice.json "impale"):
-//   1 BURST   a stake aimed from under his hips to out of the front of his chest shoots up
-//             through him in 0.11 s
+//   1 BURST   a stake aimed from under his hips to out of one shoulder shoots up through
+//             him in 0.11 s, its bloody point beside his head
 //   2 IMPACT  a hit-stop, a white flash, a shake, a punch-in, red edges, a spray of blood from
-//             the chest that leaves pools on the floor and the desk, crows burst off
+//             the wound that leaves pools on the floor and the desk, crows burst off
 //   3 HANG    he plays the first half of impaled_spasm while he is jerked up the stake, blood
 //             gushes and runs down the shaft, then he goes limp
 //   4 HAUL    the stake tips back and is hauled off into the dark, leaving a trail, while
 //             the next prisoner is dragged in; his stake pops up on the hill in the window
 // The stake goes THROUGH him: it is aimed at his own body (his place and his height, never his
-// bones: Tripo's bones sit away from the drawn mesh) from below the floor under his hips to a
-// point just in front of his chest, so the shaft runs inside him from his seat to his chest.
+// bones: Tripo's bones sit away from the drawn mesh) from below the floor under his hips to his
+// shoulder, so the shaft runs inside him from his seat to his shoulder.
 // A frenzy's impalings go off one after another (a fast chain), not all at once.
 import * as THREE from 'three';
 import { world, toScreen } from '../../three/world.js';
@@ -21,6 +21,7 @@ import { showBlood } from '../../settings.js';
 import juice from '../../data/juice.json';
 import { DEPTH } from './layout.js';
 import { play } from './prisoners3d.js';
+import { posedHeight, modelForType } from '../../three/models.js';
 import { stumbleArmy, addWindowStake } from './window3d.js';
 
 const I = juice.impale;
@@ -42,14 +43,18 @@ export function playImpale (scene, view, event, chain = 0)
 function startImpale (scene, view, event)
 {
     const root = view.root;
-    const H = juice.prisoner.height;
+    // How tall he really is in his spasm at the moment the point comes out (measured once
+    // per model from the drawn mesh), so the point always bursts out at his shoulder.
+    const H = impaledHeight(view);
 
     // Aim from his body: under his hips, below the floor ...
     const entry = new THREE.Vector3(root.position.x, root.position.y, root.position.z - I.entryBack);
-    // ... to just in front of his chest.
+    // ... to his shoulder.
     const exit = new THREE.Vector3(root.position.x, root.position.y + H * I.exitHeight, root.position.z + I.exitForward);
-    // A slight slant to one side, so the spike out of his chest reads as a line, not a dot.
-    entry.x += (Math.random() * 2 - 1) * I.lean * H * I.exitHeight;
+    // Out at one shoulder, beside his head: the stake runs up inside him, slanted a little.
+    const side = Math.random() < 0.5 ? -1 : 1;
+    exit.x += side * I.shoulder;
+    entry.x -= side * I.shoulder * 0.3;
     const dir = exit.clone().sub(entry);
     const length = dir.length();
     dir.normalize();
@@ -82,6 +87,14 @@ function startImpale (scene, view, event)
         limp: 0,
         bones: findBones(view.body)
     };
+}
+
+// His height in the spasm, at the moment of impact.
+export function impaledHeight (view)
+{
+    const clip = view.clips.impaled_spasm;
+    const at = clip ? (clip.duration / 2) * (I.riseSeconds / I.spasmSeconds) : 0;
+    return posedHeight(modelForType(view.prisoner.typeId), 'impaled_spasm', at, juice.prisoner.height);
 }
 
 // The stake: a rough wooden shaft, a blood-red point, and a sleeve of gore that grows down
@@ -165,7 +178,7 @@ function rise (scene, view, im)
     }
 }
 
-// The moment the point bursts out of his chest.
+// The moment the point bursts out of him.
 function impact (scene, view, im)
 {
     scene.freeze(im.frenzy ? I.frenzyHitStopMs : I.hitStopMs);
