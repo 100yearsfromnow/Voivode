@@ -17,6 +17,7 @@ import { DEPTH } from './title/layout.js';
 import title from '../data/title.json';
 import palette from '../data/palette.json';
 import { hideWorld } from '../three/world.js';
+import { startCinematicTitle } from './title/cinematic3d.js';
 
 export class TitleScene extends Phaser.Scene
 {
@@ -43,19 +44,23 @@ export class TitleScene extends Phaser.Scene
 
         const { width, height } = this.scale;
 
-        this.cameras.main.setBackgroundColor(palette.night);
+        const cinematic = startCinematicTitle(this);
+        this.cameras.main.setBackgroundColor(cinematic ? 'rgba(0,0,0,0)' : palette.night);
 
         // Phaser reuses this scene object, so forget a button from an earlier visit.
         this.goreButton = null;
         this.soundButton = null;
 
         // The castle, the rain, the lightning and the bats.
-        drawTitleArt(this);
+        drawTitleArt(this, cinematic);
 
         // The logo, centred, in the upper part of the screen, with blood running off it.
-        const logo = this.add.image(0, title.logo.top, 'title_logo').setOrigin(0, 0).setDepth(DEPTH.logo);
-        logo.x = Math.floor((width - logo.width) / 2);
-        startLogoDrips(this, logo);
+        if (!cinematic)
+        {
+            const logo = this.add.image(0, title.logo.top, 'title_logo').setOrigin(0, 0).setDepth(DEPTH.logo);
+            logo.x = Math.floor((width - logo.width) / 2);
+            startLogoDrips(this, logo);
+        }
 
         this.drawTapToBegin();
 
