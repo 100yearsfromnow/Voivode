@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import { playSceneLoops, loadSounds, muteAll, readySounds } from '../sound/sound.js';
 import { fire } from '../game/gameEvents.js';
+import { chooseScore, restoreScore } from '../sound/score.js';
 import { loadArt } from '../ui/art.js';
 import { royalText, ink } from '../ui/royalUI.js';
 import { addButton } from '../ui/button.js';
@@ -48,6 +49,7 @@ export class TitleScene extends Phaser.Scene
         // Phaser reuses this scene object, so forget a button from an earlier visit.
         this.goreButton = null;
         this.soundButton = null;
+        this.scoreButton = null;
 
         // The castle, the rain, the lightning and the bats.
         drawTitleArt(this, cinematic);
@@ -65,7 +67,8 @@ export class TitleScene extends Phaser.Scene
         this.drawTapToBegin();
         this.drawGoreButton();
         this.drawSoundButton();
-        royalText(this, 180, 614, 'One kingdom. Three destinies.', { size: 13, bold: false, color: ink.muted }).setDepth(DEPTH.text);
+        this.drawScoreButton(false);
+        restoreScore(this.game, (loaded) => { if (this.sys.isActive()) this.drawScoreButton(loaded); });
     }
 
     // "TAP TO BEGIN" under the logo: big and bright, on a dark strip, with a red pixel
@@ -81,6 +84,22 @@ export class TitleScene extends Phaser.Scene
         }, 3, { width: 280, height: 54 });
         start.setDepth(DEPTH.text);
         this.starting = false;
+    }
+
+    // The score remains on this device. No public upload or remote song URL is used.
+    drawScoreButton (loaded)
+    {
+        this.scoreButton?.destroy();
+        this.scoreButton = addButton(this, 180, 617, loaded ? 'SCORE LOADED · CHANGE' : 'LOAD YOUR SCORE', () =>
+        {
+            chooseScore(this.game, (ok, message) =>
+            {
+                if (!this.sys.isActive()) return;
+                this.drawScoreButton(ok);
+                if (message) this.scoreButton.list[1].setText(message);
+            });
+        }, 2, { width: 296, height: 36, primary: false });
+        this.scoreButton.setDepth(DEPTH.text);
     }
 
     // The GORE option at the bottom: FULL (blood) or REDUCED (dark dust instead).
