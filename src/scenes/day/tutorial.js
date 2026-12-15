@@ -4,7 +4,7 @@
 //   'drink':   the first time the chalice is full: an arrow at it, "DRINK"
 //   'aside':   the first messenger or briber: arrows left and right, "SWIPE ASIDE"
 // Words in src/data/tutorial.json. run.tutorial remembers which have been shown.
-import { addPixelText } from '../../ui/pixelFont.js';
+import { royalText, ink } from '../../ui/royalUI.js';
 import { toNumber } from '../../ui/colors.js';
 import tutorial from '../../data/tutorial.json';
 import palette from '../../data/palette.json';
@@ -22,8 +22,8 @@ export function showArrow (scene, which, x, y, direction)
     hideArrow(scene);
 
     const color = toNumber(palette[tutorial.color]);
-    const words = addPixelText(scene, 0, direction === 'down' ? -34 : 30, tutorial[which], palette[tutorial.color], 3);
-    const backing = scene.add.rectangle(0, words.y, words.displayWidth + 12, words.displayHeight + 8, toNumber(palette[tutorial.backing]), 0.7);
+    const words = royalText(scene, 0, direction === 'down' ? -34 : 30, tutorial[which], { size: 19, maxWidth: 260, color: ink.gold });
+    const backing = scene.add.rectangle(0, words.y, words.displayWidth + 20, words.displayHeight + 12, toNumber(ink.dark), 0.94).setStrokeStyle(1, toNumber(ink.gold));
     const parts = [ backing, words ];
 
     if (direction === 'sideways')
