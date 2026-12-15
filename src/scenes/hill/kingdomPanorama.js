@@ -41,15 +41,16 @@ export function drawKingdomPanorama (scene, run)
 
     // The accumulating execution grounds are a separate area on the near slope.
     // Small pale skull silhouettes and discarded shields, not a body in the court.
+    const grounds=scene.add.graphics().setDepth(6);
     const count=Math.min(48,state.condemned);
     for(let i=0;i<count;i++)
     {
         const row=Math.floor(i/12), col=i%12;
         const x=38+col*7+(row%2)*3, y=465-row*6;
-        g.fillStyle(0x2a2424,0.7);g.fillEllipse(x,y+3,8,4);
-        g.fillStyle(0xb7a48a);g.fillEllipse(x,y,6.5,6);
-        g.fillRect(x-1.5,y+1,3,3);
-        g.fillStyle(0x4b4039);g.fillCircle(x-1.5,y-0.4,0.8);g.fillCircle(x+1.5,y-0.4,0.8);
+        grounds.fillStyle(0x2a2424,0.7);grounds.fillEllipse(x,y+3,8,4);
+        grounds.fillStyle(0xb7a48a);grounds.fillEllipse(x,y,6.5,6);
+        grounds.fillRect(x-1.5,y+1,3,3);
+        grounds.fillStyle(0x4b4039);grounds.fillCircle(x-1.5,y-0.4,0.8);grounds.fillCircle(x+1.5,y-0.4,0.8);
     }
     royalText(scene,180,45,'WALLACHIA AT SUNSET',{size:20,color:ink.gold}).setDepth(8);
     royalText(scene,180,72,state.mood,{size:15,color:state.severity===2?'#ffae8c':state.severity===1?'#e0bd7c':ink.ivory}).setDepth(8);
