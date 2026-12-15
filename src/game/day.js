@@ -273,7 +273,7 @@ function endDay (day, why, events, prisoner)
     }
 
     day.over = why;
-    day.run.lastCourtDay = { ...day.judgement };
+    day.run.lastCourtDay = { ...day.judgement, pressure: Math.max(0, Math.min(1, day.army)), condemned: day.impaledToday };
     events.push(why === 'sunset' ? { type: 'sunset' } : { type: 'gameOver', cause: why, prisoner });
 }
 
