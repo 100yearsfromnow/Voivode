@@ -53,9 +53,23 @@ export function makePrisoner (kind, homeX, fromSide, run)
 {
     const settings = cast.kinds[kind];
     const types = typesForKind(kind);
+    // Deal from a per-pool shuffled bag: all eligible appearances are seen before
+    // repeating. Avoid repeating the previous character across pool boundaries too.
+    const key = types.join('|');
+    const bags = run.characterBags ??= {};
+    let bag = bags[key] ?? [];
+    if (!bag.length) bag = [...types];
     const previous = run.lastCharacterType;
-    const alternatives = types.filter((id) => id !== previous);
-    const typeId = pickOne(alternatives.length ? alternatives : types);
+    let alternatives = bag.filter((id) => id !== previous);
+    // A different pool may have just used the bag's last character. Start a fresh
+    // cycle only in that case, so the immediate repeat is avoided.
+    if (!alternatives.length && types.length > 1)
+    {
+        bag = [...types];
+        alternatives = bag.filter((id) => id !== previous);
+    }
+    const typeId = pickOne(alternatives.length ? alternatives : bag);
+    bags[key] = bag.filter((id) => id !== typeId);
     run.lastCharacterType = typeId;
     const prisoner = {
         id: ++lastId,
