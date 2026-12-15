@@ -8,6 +8,7 @@ import { addButton } from '../ui/button.js';
 import storyData from '../data/story.json';
 import { newRun } from '../game/run.js';
 import palette from '../data/palette.json';
+import { hideWorld } from '../three/world.js';
 
 export class StoryScene extends Phaser.Scene
 {
@@ -18,6 +19,7 @@ export class StoryScene extends Phaser.Scene
 
     create ()
     {
+        hideWorld();   // a 2D screen: no 3D world under it
         // The loops sound.json lists for this scene, if any (src/sound/sound.js).
         playSceneLoops(this);
 

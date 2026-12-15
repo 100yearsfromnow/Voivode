@@ -7,6 +7,8 @@ import { SunsetScene } from './scenes/SunsetScene.js';
 import { EndScene } from './scenes/EndScene.js';
 import palette from './data/palette.json';
 import { startSound } from './sound/sound.js';
+import { createWorld, placeWorld, renderWorld } from './three/world.js';
+import { loadModels } from './three/models.js';
 
 // The size of the game in game pixels. Every scene lays itself out inside this.
 const GAME_WIDTH = 360;
@@ -16,6 +18,8 @@ const game = new Phaser.Game({
     type: Phaser.AUTO,           // use WebGL, or Canvas if the phone can't do WebGL
     parent: 'game',              // the <div id="game"> in index.html
     backgroundColor: palette.night,
+    // See-through: the 3D world (src/three/world.js) is drawn on its own canvas underneath.
+    transparent: true,
 
     // Pixel art settings: no smoothing, and every pixel lands on a whole screen pixel.
     pixelArt: true,
@@ -66,9 +70,23 @@ function fitWholePixels ()
     game.canvas.style.marginLeft = `${gapLeft / ratio}px`;
     game.canvas.style.marginTop = `${gapTop / ratio}px`;
 
+    // The 3D canvas sits exactly under the game, the same size on screen.
+    placeWorld(gapLeft / ratio, gapTop / ratio, GAME_WIDTH * pixelSize / ratio, GAME_HEIGHT * pixelSize / ratio);
+
     // Tell Phaser where the canvas now sits, so taps land on the right spot.
     game.scale.updateBounds();
 }
+
+// The 3D world: its canvas goes under Phaser's, and the models start loading at once, so
+// they are in long before the first day. After each Phaser frame the 3D world draws too,
+// following the shake and turn of the top scene's camera.
+createWorld(document.getElementById('game'));
+loadModels();
+game.events.on(Phaser.Core.Events.POST_RENDER, () =>
+{
+    const top = game.scene.getScenes(true)[0];
+    renderWorld(top ? top.cameras.main : null);
+});
 
 // Fit once the game has started, and again whenever the window changes size (turning the
 // phone, resizing the browser, zooming the page, moving to another screen).

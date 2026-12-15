@@ -5,6 +5,7 @@
 // The rules live in src/game/day.js (the same rules `npm run sim` plays). This scene
 // passes the swipes to them, and shows what they report. Its pieces are in src/scenes/day/.
 import Phaser from 'phaser';
+import * as THREE from 'three';
 import { newDay, updateDay, swipeUp, swipeAside, drink, daySpeed } from '../game/day.js';
 import { fire } from '../game/gameEvents.js';
 import { playSceneLoops, setDanger, dangerOf } from '../sound/sound.js';
@@ -14,21 +15,23 @@ import ending from '../data/ending.json';
 import feel from '../data/feel.json';
 import palette from '../data/palette.json';
 import { LAYOUT, DEPTH } from './day/layout.js';
-import { drawHall, showStageSigns, darkFlash } from './day/hallArt.js';
-import { updateWeather } from './day/weather.js';
 import { drawHands, reach } from './day/hands.js';
-import { createArmyView, drawArmy } from './day/armyView.js';
-import { createChalice, drawChalice, drinkAnimation, drawCoins, nextCoinSpot, createHourglass, drawHourglass } from './day/deskThings.js';
-import { prepareLooks, addView, syncViews, shout, addDagger, glintDagger } from './day/prisonerViews.js';
-import { playImpale, playClang } from './day/impaleFx.js';
-import { addGuards, guardsLeave } from './day/guards.js';
-import { createBloodPool } from './day/bloodPool.js';
+import { createChalice, drawChalice, drinkAnimation, createHourglass, drawHourglass } from './day/deskThings.js';
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
 import { listenForSwipes } from './day/swipe.js';
 import { daggerDeath } from './day/deathFall.js';
 import { showArrow, doneArrow } from './day/tutorial.js';
+import { showStageSigns, darkFlash } from './day/stageSigns.js';
+import { buildHall, flickerHall, blueCandles, showCoins } from './day/hall3d.js';
+import { buildWindow, updateWindow, moveArmy, addEyes, showBloodMoon } from './day/window3d.js';
+import { measureKneelLine, addView, syncViews, shout, addDagger, glintDagger, kneelDown } from './day/prisoners3d.js';
+import { playImpale, updateImpales, playClang, updateClangs } from './day/impale3d.js';
+import { showWorld, world, toScreen } from '../three/world.js';
+import { whenModelsReady } from '../three/models.js';
+import { createBlood, updateBlood } from '../three/blood.js';
 import { crowBurst } from '../effects/crows.js';
 import { batBurst } from '../effects/bats.js';
+import juice from '../data/juice.json';
 
 export class DayScene extends Phaser.Scene
 {
@@ -56,17 +59,39 @@ export class DayScene extends Phaser.Scene
         this.banner = null;
         this.batTimer = null;
         this.dying = false;
-        this.cameras.main.setBackgroundColor(palette.night);
+        this.ready = false;
+        this.clangs = [];
+        this.chainAt = -1;
+        this.chainCount = 0;
+        this.grey = 0;
 
-        prepareLooks(this);
-        drawHall(this);
-        createArmyView(this);
-        createBloodPool(this);
+        // The 3D hall needs the models: they load from the moment the game starts, so they
+        // are nearly always in by now. Until then the screen stays dark and nothing moves.
+        whenModelsReady(() => this.build());
+    }
+
+    // Builds the day: the 3D hall (src/scenes/day/hall3d.js, window3d.js) under the 2D desk
+    // things and hands.
+    build ()
+    {
+        if (!this.sys.isActive()) return;
+
+        showWorld((w) =>
+        {
+            this.hall = buildHall(w, this.run.stage);
+            this.view3d = buildWindow(w, this.run);
+            this.blood = createBlood(w.scene, [ deskSurface() ]);
+            this.blood.onLand = () => fire(this, 'bloodLands');
+            this.sparks = createBlood(w.scene, [ deskSurface() ], { drop: juice.impale.clang.spark, poolChance: 0 });
+        });
+        measureKneelLine(this);
+        showCoins(this.hall, this.run.coins);
+
         createChalice(this, () => this.handle(drink(this.day)));
-        drawCoins(this);
         createHourglass(this);
         drawHands(this);
         createScreenFx(this);
+        showStageSigns(this);
 
         listenForSwipes(this,
             (x) => this.handle(swipeUp(this.day, x)),
@@ -78,6 +103,7 @@ export class DayScene extends Phaser.Scene
 
         // Rain and torches under the court, and the heartbeat (silent until there is danger).
         playSceneLoops(this);
+        this.ready = true;
     }
 
     // Freezes everything for `ms` milliseconds (the moment a stake hits).
@@ -95,6 +121,8 @@ export class DayScene extends Phaser.Scene
 
     update (time, delta)
     {
+        if (!this.ready) return;
+
         const realDt = Math.min(delta, 50) / 1000;
 
         this.realTimers = this.realTimers.filter((timer) =>
@@ -103,6 +131,11 @@ export class DayScene extends Phaser.Scene
             if (timer.left <= 0) timer.fn();
             return timer.left > 0;
         });
+
+        // The 3D bits that run in real time: flickering lights, rain, lightning, the red.
+        const dim = updateWindow(this, this.view3d, world, this.hall, realDt);
+        flickerHall(this.hall, dim);
+        this.redAndGrey(realDt);
 
         if (this.freezeLeft > 0 && !this.dying)
         {
@@ -116,17 +149,41 @@ export class DayScene extends Phaser.Scene
         const speed = this.dying ? 1 : daySpeed(this.day);
         this.tweens.timeScale = speed;
         this.time.timeScale = speed;
+        const dt = realDt * speed;
 
         this.handle(updateDay(this.day, realDt));
 
-        syncViews(this, realDt * speed);
-        drawArmy(this, this.day.army);
+        syncViews(this, dt);
+        updateImpales(this, dt);
+        updateClangs(this, dt);
+        updateBlood(this.blood, dt);
+        updateBlood(this.sparks, dt);
+        moveArmy(this.view3d, this.day.army, this.run.stage, dt);
         drawChalice(this);
         drawHourglass(this, 1 - this.day.time / days.daySeconds, this.day.lastSecondsSaid && !this.day.over);
         updateScreenFx(this, this.day, realDt);
-        updateWeather(this, realDt * speed);
         this.heartbeat();
         setDanger(this, this.day.over ? 0 : dangerOf(this.day, this.day.lastSecondsSaid), realDt);
+    }
+
+    // The frenzy's red pulse and the grey of withering, in the 3D picture's shader.
+    redAndGrey (realDt)
+    {
+        const f = juice.frenzy;
+        if (this.day.frenzyLeft > 0)
+        {
+            const wave = (1 - Math.cos((performance.now() / f.pulseMs) * Math.PI * 2)) / 2;
+            world.fx.frenzy = f.least + (f.most - f.least) * wave;
+        }
+        else
+        {
+            world.fx.frenzy = 0;
+        }
+
+        const target = this.day.withered ? 1 : 0;
+        const step = realDt / juice.wither.seconds;
+        this.grey = target > this.grey ? Math.min(target, this.grey + step) : Math.max(target, this.grey - step * 3);
+        world.fx.grey = this.grey;
     }
 
     // In the last seconds, a heartbeat event every beat (for sound).
@@ -165,45 +222,48 @@ DayScene.prototype.shows = {
     {
         const p = event.prisoner;
         view = addView(this, p);
-        addGuards(this, view);
         const disguise = { runner: 'kneeler', assassin: 'assassin' }[p.kind] ?? p.kind;
         shout(this, view, disguise);
 
         if (p.kind === 'messenger' || p.kind === 'briber')
         {
-            this.time.delayedCall(350, () => showArrow(this, 'aside', p.homeX, 214, 'sideways'));
+            this.time.delayedCall(350, () => showArrow(this, 'aside', p.homeX, 244, 'sideways'));
         }
     },
 
     kneel (event, view)
     {
-        // The guards shove him to his knees and walk back out.
-        if (view) guardsLeave(this, view);
+        // The guards shove him to his knees.
+        if (view) kneelDown(this, view);
 
         if (this.run.day === 1 && this.day.count === 1)
         {
-            showArrow(this, 'swipeUp', this.day.prisoners[0]?.homeX ?? 180, 196, 'up');
+            showArrow(this, 'swipeUp', this.day.prisoners[0]?.homeX ?? 180, 236, 'up');
         }
     },
 
     bolt (event, view) { if (view) shout(this, view, 'runner'); },
     escape () { this.cameras.main.shake(150, 0.006); },
-    draw (event, view) { if (view) { addDagger(this, view); shout(this, view, 'draw'); } },
-    glint (event, view) { if (view) glintDagger(this, view); },
-    reveal (event, view) { if (view) { glintDagger(this, view); shout(this, view, 'reveal'); } },
+    draw (event, view) { if (view) { addDagger(view); shout(this, view, 'draw'); } },
+    glint (event, view) { if (view) glintDagger(view); },
+    reveal (event, view) { if (view) { glintDagger(view); shout(this, view, 'reveal'); } },
 
     impale (event, view)
     {
         doneArrow(this, 'swipeUp');
-        if (view) guardsLeave(this, view, false);
-        if (view) playImpale(this, view, event);
+        if (!view) return;
+
+        // Impalings in the same moment (a frenzy, a double) go off in a fast chain.
+        this.chainCount = this.chainAt === this.time.now ? this.chainCount + 1 : 0;
+        this.chainAt = this.time.now;
+        playImpale(this, view, event, this.chainCount);
     },
 
     clang (event, view) { if (view) { playClang(this, view); shout(this, view, 'clang'); } },
 
     wrongImpale (event, view)
     {
-        crackScreen(this, view ? view.figure.x : 180, 170, 'bone');
+        crackScreen(this, view ? screenXOf(view) : 180, 170, 'bone');
         this.cameras.main.shake(300, 0.03);
     },
 
@@ -224,7 +284,7 @@ DayScene.prototype.shows = {
 
     chaliceFull ()
     {
-        if (this.day.frenzyLeft <= 0) showArrow(this, 'drink', LAYOUT.chalice.x + 8, 262, 'down');
+        if (this.day.frenzyLeft <= 0) showArrow(this, 'drink', LAYOUT.chalice.x + 8, LAYOUT.chalice.bottom - 94, 'down');
     },
 
     drink ()
@@ -248,6 +308,8 @@ DayScene.prototype.shows = {
         if (event.stage === 3) darkFlash(this);
         drawHands(this);
         showStageSigns(this);
+        if (event.stage >= 4) { blueCandles(this.hall); addEyes(world.scene, this.view3d); }
+        if (event.stage >= 5) showBloodMoon(this.view3d);
     },
 
     sunset ()
@@ -265,7 +327,7 @@ DayScene.prototype.shows = {
         {
             // His dagger strikes, blood splashes over Vlad's eyes, he falls, the screen
             // goes red and then black (src/scenes/day/deathFall.js).
-            daggerDeath(this, view ? view.figure.x : 180, 260,
+            daggerDeath(this, view ? screenXOf(view) : 180, 260,
                 () => this.scene.start('End', { run: this.run, cause: event.cause }));
             return;
         }
@@ -275,25 +337,38 @@ DayScene.prototype.shows = {
     }
 };
 
-// An honest briber's coin flies from his bag to the pile on the desk.
+// Where a prisoner is across the screen now (0..360).
+function screenXOf (view)
+{
+    return Math.round(toScreen(view.root.position).x);
+}
+
+// The desk top, where blood can land (juice.json "hall" "desk").
+function deskSurface ()
+{
+    const d = juice.hall.desk;
+    return { minX: -d.width / 2, maxX: d.width / 2, minZ: d.far, maxZ: d.near, y: d.top };
+}
+
+// An honest briber's coin flies from his bag to the pile on the desk, which grows.
 function flyCoin (scene, view)
 {
-    const spot = nextCoinSpot(scene);
-    const from = view.extras.purse ? view.extras.purse.getWorldTransformMatrix() : { tx: view.figure.x, ty: 150 };
-    const coin = scene.add.image(from.tx, from.ty, 'obj_coin').setOrigin(0.5, 1).setDepth(DEPTH.spray);
+    const from = toScreen(view.purse ? view.purse.getWorldPosition(new THREE.Vector3()) : view.root.position);
+    const to = toScreen(new THREE.Vector3().fromArray(juice.hall.deskProps.coins.at));
+    const coin = scene.add.image(from.x, from.y, 'obj_coin').setOrigin(0.5, 1).setDepth(DEPTH.spray);
 
-    view.extras.purse?.destroy();
+    view.purse?.removeFromParent();
 
     scene.tweens.add({
         targets: coin,
-        x: spot.x,
-        y: spot.y,
+        x: to.x,
+        y: to.y,
         duration: feel.coin.flyMs,
         ease: 'Quad.easeIn',
         onComplete: () =>
         {
             coin.destroy();
-            drawCoins(scene);
+            showCoins(scene.hall, scene.run.coins);
             scene.cameras.main.shake(60, 0.004);
         }
     });

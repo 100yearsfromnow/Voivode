@@ -1,0 +1,304 @@
+// The impaling in 3D, as in 3d/prototype_3d.html (every number in juice.json "impale"):
+//   1 BURST   a stake aimed from under his hips to out of the front of his chest shoots up
+//             through him in 0.11 s
+//   2 IMPACT  a hit-stop, a white flash, a shake, a punch-in, red edges, a spray of blood from
+//             the chest that leaves pools on the floor and the desk, crows burst off
+//   3 HANG    he plays the first half of impaled_spasm while he is jerked up the stake, blood
+//             gushes and runs down the shaft, then he goes limp
+//   4 HAUL    the stake tips back and is hauled off into the dark, leaving a trail, while
+//             the next prisoner is dragged in; his stake pops up on the hill in the window
+// The stake goes THROUGH him: it is aimed at his own body (his place and his height, never his
+// bones: Tripo's bones sit away from the drawn mesh) from below the floor under his hips to a
+// point just in front of his chest, so the shaft runs inside him from his seat to his chest.
+// A frenzy's impalings go off one after another (a fast chain), not all at once.
+import * as THREE from 'three';
+import { world, toScreen } from '../../three/world.js';
+import { color } from '../../three/textures.js';
+import { spray, addPool } from '../../three/blood.js';
+import { crowBurst } from '../../effects/crows.js';
+import { batBurst } from '../../effects/bats.js';
+import { showBlood } from '../../settings.js';
+import juice from '../../data/juice.json';
+import { DEPTH } from './layout.js';
+import { play } from './prisoners3d.js';
+import { stumbleArmy, addWindowStake } from './window3d.js';
+
+const I = juice.impale;
+const UP = new THREE.Vector3(0, 1, 0);
+const TIP = new THREE.Vector3();
+
+// Starts an impaling of `view` (the 'impale' event). `chain` is his place in a chain of
+// impalings in the same moment (0 = first): each waits frenzyChainMs more than the one before.
+export function playImpale (scene, view, event, chain = 0)
+{
+    view.dying = true;
+    view.shout?.destroy();
+    const start = () => startImpale(scene, view, event);
+
+    if (chain === 0) start();
+    else scene.realLater(chain * I.frenzyChainMs, start);
+}
+
+function startImpale (scene, view, event)
+{
+    const root = view.root;
+    const H = juice.prisoner.height;
+
+    // Aim from his body: under his hips, below the floor ...
+    const entry = new THREE.Vector3(root.position.x, root.position.y, root.position.z - I.entryBack);
+    // ... to just in front of his chest.
+    const exit = new THREE.Vector3(root.position.x, root.position.y + H * I.exitHeight, root.position.z + I.exitForward);
+    const dir = exit.clone().sub(entry);
+    const length = dir.length();
+    dir.normalize();
+
+    const pivot = new THREE.Group();
+    pivot.position.copy(entry);
+    pivot.quaternion.setFromUnitVectors(UP, dir);
+    const stake = makeStake();
+    stake.position.y = -I.startBelow;
+    pivot.add(stake);
+    world.scene.add(pivot);
+
+    // Face the camera square on, and start the spasm (its first half, sped up).
+    root.rotation.set(0, 0, 0);
+    view.playing = null;
+    const spasm = play(view, 'impaled_spasm', 1, true);
+    if (spasm) spasm.setEffectiveTimeScale((spasm.getClip().duration / 2) / I.spasmSeconds);
+
+    view.impale = {
+        state: 'rise',
+        t: 0,
+        pivot,
+        stake,
+        spasm,
+        stakeEnd: length + I.tipOut - I.stakeLength,
+        startY: root.position.y,
+        startZ: root.position.z,
+        noble: Boolean(event.prisoner?.noble),
+        frenzy: Boolean(event.frenzy),
+        limp: 0,
+        bones: findBones(view.body)
+    };
+}
+
+// The stake: a rough wooden shaft, a blood-red point, and a sleeve of gore that grows down
+// the shaft from the point while he hangs.
+function makeStake ()
+{
+    const group = new THREE.Group();
+    const shaftLength = I.stakeLength - I.tipLength;
+    const clean = !showBlood();
+    const wood = new THREE.MeshStandardMaterial({ color: color(I.wood), roughness: 0.9, flatShading: true });
+
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(I.radius[0], I.radius[1], shaftLength, 7), wood);
+    shaft.position.y = shaftLength / 2;
+    shaft.castShadow = true;
+
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(I.radius[0], I.tipLength, 7),
+        clean ? wood : new THREE.MeshStandardMaterial({ color: color(I.tip), roughness: 0.4, flatShading: true }));
+    tip.position.y = shaftLength + I.tipLength / 2;
+
+    const gore = new THREE.Mesh(new THREE.CylinderGeometry(I.radius[0] * 1.1, I.radius[1] * 1.07, 1, 7),
+        new THREE.MeshStandardMaterial({ color: color(clean ? juice.blood.dustPool : I.gore), roughness: 0.25 }));
+    gore.scale.y = 0.001;
+    gore.position.y = shaftLength;
+
+    group.add(shaft, tip, gore);
+    group.userData = { gore, shaftLength };
+    return group;
+}
+
+// Where the stake's point is in the world now.
+function tipOf (impale)
+{
+    return impale.stake.localToWorld(TIP.set(0, I.stakeLength, 0));
+}
+
+// The bones the limp pose bends, with their rest pose (so each frame starts from it).
+function findBones (body)
+{
+    const bone = (name) => body?.getObjectByName(name);
+    const bones = { spine: [ bone('Spine01'), bone('Spine02') ], neck: [ bone('NeckTwist01') ], head: [ bone('Head') ] };
+    const rest = Object.values(bones).flat().filter(Boolean).map((b) => [ b, b.quaternion.clone() ]);
+    return { ...bones, rest };
+}
+
+// ---------------------------------------------------------------- Every frame
+
+// Moves every impaling on. `dt` is game time (0 while frozen).
+export function updateImpales (scene, dt)
+{
+    scene.views.forEach((view) =>
+    {
+        if (!view.impale) return;
+
+        const im = view.impale;
+        im.t += dt;
+
+        // The bones start from their rest pose, the animation poses them, then the limp
+        // bends them further: nothing piles up from frame to frame.
+        im.bones.rest.forEach(([ bone, q ]) => bone.quaternion.copy(q));
+        if (im.spasm && im.spasm.time >= im.spasm.getClip().duration / 2) im.spasm.paused = true;
+        view.mixer?.update(dt);
+
+        if (im.state === 'rise') rise(scene, view, im);
+        else if (im.state === 'hang') hang(scene, view, im, dt);
+        else if (im.state === 'haul') haul(scene, view, im);
+
+        limpPose(im);
+    });
+}
+
+function rise (scene, view, im)
+{
+    const k = Math.min(1, im.t / I.riseSeconds);
+    im.stake.position.y = -I.startBelow + k * k * (im.stakeEnd + I.startBelow);
+
+    if (k >= 1)
+    {
+        impact(scene, view, im);
+        im.state = 'hang';
+        im.t = 0;
+    }
+}
+
+// The moment the point bursts out of his chest.
+function impact (scene, view, im)
+{
+    scene.freeze(im.frenzy ? I.frenzyHitStopMs : I.hitStopMs);
+    world.fx.flash = I.flash;
+    world.fx.red = I.red;
+    world.fx.punch = I.punch;
+    const [ ms, strength ] = im.frenzy ? I.frenzyShake : I.shake;
+    scene.cameras.main.shake(ms, strength);
+
+    const times = (im.noble ? I.nobleTimes : 1) * (im.frenzy ? I.frenzyTimes : 1);
+    spray(scene.blood, tipOf(im), Math.round(I.spray * times), I.sprayPower, view);
+
+    // Crows burst off (and bats from stage 4), from where he is on the screen.
+    const at = toScreen(tipOf(im));
+    for (let i = 0; i < I.crows; i++) crowBurst(scene, at.x, Math.min(at.y, 260), DEPTH.flyers);
+    if (scene.run.stage >= 4) batBurst(scene, at.x, Math.min(at.y, 260), DEPTH.flyers);
+
+    if (scene.view3d) stumbleArmy(scene.view3d, im.noble ? 2 : 1);
+    if (navigator.vibrate) try { navigator.vibrate([ 30, 20, 60 ]); } catch (error) { /* no vibration here */ }
+}
+
+// He is jerked up the stake, twitches, gushes, then goes limp.
+function hang (scene, view, im, dt)
+{
+    const u = Math.min(1, im.t / I.liftSeconds);
+    const lift = I.lift * (1 - (1 - u) ** 3);
+    view.root.position.y = im.startY + lift + Math.sin(im.t * 38) * I.twitch * (1 - u);
+    im.pivot.position.y = im.startY + lift;
+
+    if (dt > 0 && Math.random() < I.gushChance) spray(scene.blood, tipOf(im), I.gush, I.gushPower);
+
+    const gore = im.stake.userData.gore;
+    gore.scale.y = Math.max(0.001, Math.min(I.goreGrow, u * I.goreGrow));
+    gore.position.y = im.stake.userData.shaftLength - gore.scale.y / 2;
+
+    im.limp = Math.min(1, Math.max(0, (im.t - I.spasmSeconds) / I.limpSeconds));
+
+    if (im.t >= I.hangSeconds)
+    {
+        im.state = 'haul';
+        im.t = 0;
+    }
+}
+
+// The stake tips back and is hauled off into the dark with him on it.
+function haul (scene, view, im)
+{
+    const u = Math.min(1, im.t / I.haulSeconds);
+    const z = im.startZ - u * u * I.haulDistance;
+    im.pivot.rotation.x = I.haulTip * Math.min(1, im.t / 0.25);
+    im.pivot.position.z = z - I.entryBack;
+    view.root.position.z = z;
+    view.root.rotation.x = I.haulTip * Math.min(1, im.t / 0.25);
+
+    if (Math.random() < I.trailChance)
+    {
+        addPool(scene.blood, view.root.position.x + (Math.random() - 0.5) * 0.2, 0, z + 0.2, 0.04 + Math.random() * 0.05);
+    }
+
+    if (im.t >= I.haulSeconds + 0.2)
+    {
+        im.pivot.removeFromParent();
+        view.root.removeFromParent();
+        if (scene.views.get(view.prisoner.id) === view) scene.views.delete(view.prisoner.id);
+        if (scene.view3d) addWindowStake(scene.view3d);
+    }
+}
+
+// Limp: the spine sags forward, the head drops (bent on top of the animation's pose).
+const BEND = new THREE.Quaternion();
+const AXIS = new THREE.Vector3(1, 0, 0);
+function limpPose (im)
+{
+    const k = im.limp;
+    if (!k) return;
+
+    const e = k * k * (3 - 2 * k);
+    const bend = (bones, angle) => bones.forEach((bone) =>
+    {
+        if (!bone) return;
+        BEND.setFromAxisAngle(AXIS, angle * e);
+        bone.quaternion.multiply(BEND);
+    });
+
+    bend(im.bones.spine, I.limp.spine);
+    bend(im.bones.neck, I.limp.neck);
+    bend(im.bones.head, I.limp.head);
+}
+
+// ---------------------------------------------------------------- The armoured soldier
+
+// His first hit glances off: the stake comes up short, sparks fly, and it drops back down.
+export function playClang (scene, view)
+{
+    const root = view.root;
+    const c = I.clang;
+    const pivot = new THREE.Group();
+    pivot.position.set(root.position.x, 0, root.position.z + I.exitForward * 2);
+    const stake = makeStake();
+    stake.position.y = -I.startBelow;
+    pivot.add(stake);
+    world.scene.add(pivot);
+
+    const top = -I.startBelow + (juice.prisoner.height * I.exitHeight + I.tipOut - I.stakeLength + I.startBelow) * c.rise;
+    scene.clangs = scene.clangs ?? [];
+    scene.clangs.push({ pivot, stake, top, t: 0, sparked: false });
+}
+
+// Every frame: the short stakes of glancing hits rise, spark and drop away.
+export function updateClangs (scene, dt)
+{
+    if (!scene.clangs) return;
+
+    const c = I.clang;
+    scene.clangs = scene.clangs.filter((clang) =>
+    {
+        clang.t += dt;
+        const up = Math.min(1, clang.t / I.riseSeconds);
+        const down = Math.max(0, (clang.t - I.riseSeconds) / c.dropSeconds);
+        clang.stake.position.y = -I.startBelow + (clang.top + I.startBelow) * (up * up) * (1 - down);
+        clang.pivot.rotation.z = down * 0.4;
+
+        if (up >= 1 && !clang.sparked)
+        {
+            clang.sparked = true;
+            spray(scene.sparks, tipOf({ stake: clang.stake }), c.sparks, 2.2);
+            scene.cameras.main.shake(80, 0.006);
+            world.fx.flash = 0.25;
+        }
+
+        if (down >= 1)
+        {
+            clang.pivot.removeFromParent();
+            return false;
+        }
+        return true;
+    });
+}

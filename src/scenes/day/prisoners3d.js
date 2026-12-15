@@ -1,0 +1,256 @@
+// The prisoners in 3D: one animated model per prisoner, put where the rules say he is.
+//   dragged in, waiting: kneel_beg            a runner bolting, anyone walking off: flee
+//   an assassin drawing and lunging: slash    impaled: impale3d.js takes him over
+// The rules (src/game/prisoner.js) keep his place as x on the 360-wide screen; here that is
+// turned into metres at the kneeling line, so he shows where the rules (and the swipes) say.
+// Numbers in juice.json "prisoner"; which model each type uses in cast.json "types".
+import * as THREE from 'three';
+import Phaser from 'phaser';
+import { makeCharacter, modelForType } from '../../three/models.js';
+import { color } from '../../three/textures.js';
+import { world } from '../../three/world.js';
+import { addPixelText } from '../../ui/pixelFont.js';
+import { toNumber } from '../../ui/colors.js';
+import { pickOne } from '../../game/random.js';
+import { fire } from '../../game/gameEvents.js';
+import cast from '../../data/cast.json';
+import juice from '../../data/juice.json';
+import palette from '../../data/palette.json';
+import { LAYOUT, DEPTH } from './layout.js';
+
+const P = juice.prisoner;
+
+// How many metres one screen pixel is at the kneeling line (worked out from the camera).
+export function measureKneelLine (scene)
+{
+    const camera = world.camera;
+    camera.position.fromArray(juice.camera.position);
+    camera.lookAt(new THREE.Vector3().fromArray(juice.camera.lookAt));
+    camera.updateMatrixWorld();
+
+    // A ray through the screen's right edge, at the height of a kneeling man's chest.
+    const chest = new THREE.Vector3(0, P.height * 0.45, P.kneelZ).project(camera);
+    const ray = new THREE.Vector3(1, chest.y, 0.5).unproject(camera).sub(camera.position).normalize();
+    const along = (P.kneelZ - camera.position.z) / ray.z;
+    const edgeX = camera.position.x + ray.x * along;
+
+    scene.metresPerPixel = edgeX / 180;
+}
+
+// The x in metres for a screen x (0..360).
+export function worldX (scene, x)
+{
+    return (x - 180) * scene.metresPerPixel;
+}
+
+// ---------------------------------------------------------------- Making one
+
+// A new prisoner's model (on 'arrive').
+export function addView (scene, prisoner)
+{
+    const character = makeCharacter(modelForType(prisoner.typeId), P.height);
+    const view = {
+        prisoner,
+        ...character,
+        actions: {},
+        playing: null,
+        dying: false,
+        walkX: null
+    };
+
+    view.root.position.set(worldX(scene, prisoner.x), 0, P.kneelZ);
+    world.scene.add(view.root);
+
+    if (prisoner.kind === 'briber') addPurse(view);
+
+    play(view, prisoner.kind === 'messenger' ? 'flee' : 'kneel_beg');
+    scene.views.set(prisoner.id, view);
+    return view;
+}
+
+// Plays animation `name` (looping), blending from the one before.
+export function play (view, name, speed = 1, once = false)
+{
+    if (!view.mixer || view.playing === name) return null;
+
+    const clip = view.clips[name];
+    if (!clip) return null;
+
+    const action = view.actions[name] ?? view.mixer.clipAction(clip);
+    view.actions[name] = action;
+    action.reset();
+    action.setEffectiveTimeScale(speed);
+    action.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
+    action.clampWhenFinished = once;
+    action.play();
+
+    const before = view.playing ? view.actions[view.playing] : null;
+    if (before) before.crossFadeTo(action, P.fadeMs / 1000, false);
+
+    view.playing = name;
+    return action;
+}
+
+// A bag of gold held up in front of him (a briber).
+function addPurse (view)
+{
+    const p = P.purse;
+    view.purse = new THREE.Mesh(new THREE.DodecahedronGeometry(p.size, 0), new THREE.MeshStandardMaterial({ color: color(p.color), metalness: 0.6, roughness: 0.4 }));
+    view.purse.position.fromArray(p.at);
+    view.purse.castShadow = true;
+    view.root.add(view.purse);
+}
+
+// His dagger (an assassin drawing, a disguised briber's glint): a thin blade in his hand.
+export function addDagger (view)
+{
+    if (view.dagger) return;
+
+    const d = P.dagger;
+    view.dagger = new THREE.Mesh(new THREE.BoxGeometry(0.03, d.length, 0.012), new THREE.MeshStandardMaterial({ color: color(d.color), metalness: 0.9, roughness: 0.2, emissive: color(d.glint), emissiveIntensity: 0 }));
+    view.dagger.position.fromArray(d.at);
+    view.dagger.rotation.z = -0.5;
+    view.root.add(view.dagger);
+    view.purse?.removeFromParent();
+}
+
+// The dagger flashes white for a moment.
+export function glintDagger (view)
+{
+    addDagger(view);
+    view.glint = 0.35;
+}
+
+// ---------------------------------------------------------------- Every frame
+
+// Moves every living prisoner's model to where the rules have him, and plays his animation.
+// `dt` is game time (0 in a hit-stop, slower in slow motion).
+export function syncViews (scene, dt)
+{
+    scene.views.forEach((view) =>
+    {
+        if (view.dying) return;
+
+        if (view.prisoner.state === 'gone')
+        {
+            removeView(scene, view);
+            return;
+        }
+
+        syncView(scene, view, dt);
+        view.mixer?.update(dt);
+    });
+}
+
+function syncView (scene, view, dt)
+{
+    const p = view.prisoner;
+    const root = view.root;
+    let x = worldX(scene, p.x);
+    let z = P.kneelZ;
+    let y = 0;
+    let turn = 0;
+    let tilt = 0;
+
+    switch (p.state)
+    {
+        case 'arriving':
+            if (p.kind === 'messenger')
+            {
+                play(view, 'flee');
+                turn = -p.fromSide;          // he walks in by himself, facing where he goes
+            }
+            else
+            {
+                play(view, 'kneel_beg');     // dragged in on his knees, leaning back
+                tilt = -P.dragTilt * Math.min(1, Math.abs(p.x - p.homeX) / 120);
+            }
+            break;
+
+        case 'kneeling':
+            play(view, 'kneel_beg', P.kneelSpeed);
+            break;
+
+        case 'bolting':
+            play(view, 'flee', P.fleeSpeed);
+            turn = p.runDir;
+            break;
+
+        case 'drawing':
+        case 'glint':
+            play(view, 'slash', P.slashSpeed);
+            x += (Math.random() - 0.5) * P.shake;
+            break;
+
+        case 'lunging':
+            play(view, 'slash', P.slashSpeed * 1.4);
+            z = P.kneelZ + (P.lungeZ - P.kneelZ) * p.lunge * p.lunge;
+            y = P.lungeRise * p.lunge;
+            break;
+
+        case 'leaving':
+        {
+            // Off he goes, to the side he is nearer (the rules don't move him: we do).
+            const dir = p.runDir || (p.x < 180 ? -1 : 1);
+            view.walkX = (view.walkX ?? x) + dir * P.fleeSpeed * 1.8 * dt;
+            x = view.walkX;
+            play(view, 'flee', P.fleeSpeed);
+            turn = dir;
+            break;
+        }
+
+        default:
+            break;
+    }
+
+    root.position.set(x, y, z);
+    root.rotation.set(tilt, turn * Math.PI / 2, 0);
+
+    if (view.dagger && view.glint > 0)
+    {
+        view.glint = Math.max(0, view.glint - dt);
+        view.dagger.material.emissiveIntensity = view.glint > 0 ? 3 : 0;
+    }
+}
+
+// Takes his model away.
+export function removeView (scene, view)
+{
+    view.root.removeFromParent();
+    view.shout?.destroy();
+    scene.views.delete(view.prisoner.id);
+}
+
+// He drops to his knees (the guards' shove): a sound, and the kneel starts afresh.
+export function kneelDown (scene, view)
+{
+    fire(scene, 'shove');
+    view.playing = null;
+    play(view, 'kneel_beg', P.kneelSpeed);
+}
+
+// ---------------------------------------------------------------- Shouts
+
+// He shouts a line (cast.json "shouts"): pixel words above the desk, over his place.
+export function shout (scene, view, kind)
+{
+    const lines = cast.shouts[kind];
+
+    if (!lines)
+    {
+        return;
+    }
+
+    view.shout?.destroy();
+
+    const words = addPixelText(scene, 0, 0, pickOne(lines), palette.bone, 2);
+    const x = Phaser.Math.Clamp(Math.round(view.prisoner.homeX), words.displayWidth / 2 + 6, 354 - words.displayWidth / 2);
+    const backing = scene.add.rectangle(0, 0, words.displayWidth + 8, words.displayHeight + 6, toNumber(palette.night), 0.75);
+    // Each place has its own height, so shouts side by side don't cover each other.
+    const home = view.prisoner.homeX;
+    const y = LAYOUT.shoutY - (home < 140 ? 0 : home < 220 ? 18 : 36);
+    const bubble = scene.add.container(x, y, [ backing, words ]).setDepth(DEPTH.shout);
+
+    view.shout = bubble;
+    scene.tweens.add({ targets: bubble, alpha: 0, delay: cast.shoutSeconds * 1000, duration: 200, onComplete: () => bubble.destroy() });
+}
