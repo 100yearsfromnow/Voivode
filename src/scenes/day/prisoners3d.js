@@ -52,7 +52,8 @@ export function worldX (scene, x)
 export function addView (scene, prisoner)
 {
     const look = characterLook(prisoner.typeId);
-    const character = makeCharacter(modelForType(prisoner.typeId), characterHeight(prisoner.typeId));
+    const model = modelForType(prisoner.typeId);
+    const character = makeCharacter(model, characterHeight(prisoner.typeId));
     if (character.body) { character.body.scale.z *= look.build; character.body.scale.x *= Math.sqrt(look.build); }
     applyCharacterCloth(character.body, prisoner.typeId, prisoner.id);
     const view = {
@@ -67,7 +68,9 @@ export function addView (scene, prisoner)
 
     view.root.position.set(worldX(scene, prisoner.x), 0, P.kneelZ);
     world.scene.add(view.root);
-    addRoleWardrobe(view);
+    // Only add procedural hats to the fallback model. Unique Tripo sculpts already
+    // have their own fitted clothing, headwear and texture details.
+    if (model === 'nobleman') addRoleWardrobe(view);
 
     if (prisoner.kind === 'briber') addPurse(view);
     if (prisoner.kind === 'armoured') view.root.add(roleEquipment('shield'));
