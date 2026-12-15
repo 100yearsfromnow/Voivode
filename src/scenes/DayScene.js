@@ -18,7 +18,7 @@ import { LAYOUT, DEPTH } from './day/layout.js';
 import { drawHands, reach } from './day/hands.js';
 import { royalText, ink } from '../ui/royalUI.js';
 import { chapterFor } from '../game/campaign.js';
-import { refreshCourtHand, updateCourtHand, removeCourtHand } from './day/courtHand3d.js';
+import { refreshCourtHand, updateCourtHand, removeCourtHand, playCourtGesture } from './day/courtHand3d.js';
 import { createChalice, drawChalice, drinkAnimation, createHourglass, drawHourglass } from './day/deskThings.js';
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
 import { listenForSwipes } from './day/swipe.js';
@@ -267,6 +267,7 @@ DayScene.prototype.shows = {
 
     impale (event, view)
     {
+        playCourtGesture(this, 'condemn', event.prisoner?.homeX);
         doneArrow(this, 'swipeUp');
         if (!view) return;
 
@@ -276,7 +277,7 @@ DayScene.prototype.shows = {
         playImpale(this, view, event, this.chainCount);
     },
 
-    clang (event, view) { if (view) { playClang(this, view); shout(this, view, 'clang'); } },
+    clang (event, view) { playCourtGesture(this, 'clang', event.prisoner?.homeX); if (view) { playClang(this, view); shout(this, view, 'clang'); } },
 
     wrongImpale (event, view)
     {
@@ -292,6 +293,7 @@ DayScene.prototype.shows = {
 
     dismiss (event, view)
     {
+        playCourtGesture(this, 'spare', event.prisoner?.homeX);
         doneArrow(this, 'aside');
         if (event.prisoner?.kind === 'civilian')
         {
@@ -301,10 +303,11 @@ DayScene.prototype.shows = {
         }
     },
 
-    release () { slamBanner(this, 'ESCAPED', 0, palette.bone); },
+    release (event) { playCourtGesture(this, 'spare', event.prisoner?.homeX); slamBanner(this, 'ESCAPED', 0, palette.bone); },
 
     bribe (event, view)
     {
+        playCourtGesture(this, 'tribute', event.prisoner?.homeX);
         doneArrow(this, 'aside');
         if (view) flyCoin(this, view);
         slamBanner(this, 'TRIBUTE', 0, palette.gold);
@@ -326,6 +329,7 @@ DayScene.prototype.shows = {
     {
         doneArrow(this, 'drink');
         drinkAnimation(this);
+        playCourtGesture(this, 'drink', 180);
     },
 
     frenzy ()
@@ -343,6 +347,7 @@ DayScene.prototype.shows = {
         if (event.stage === 3) darkFlash(this);
         drawHands(this);
         refreshCourtHand(this);
+        playCourtGesture(this, 'drink', 180);
         showStageSigns(this);
         if (event.stage >= 4) { blueCandles(this.hall); addEyes(world.scene, this.view3d); }
         if (event.stage >= 5) showBloodMoon(this.view3d);

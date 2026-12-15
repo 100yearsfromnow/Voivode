@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { makeCharacter } from '../../three/models.js';
 import { world } from '../../three/world.js';
+import { courtGesture, gesturePose } from '../../game/courtGestures.js';
 
 const fingers = ['Index', 'Mid', 'Ring', 'Pinky', 'Thumb'];
 const ringOrder = ['Ring', 'Mid', 'Index', 'Pinky', 'Thumb'];
@@ -146,7 +147,7 @@ function aim (joint, child, target)
     joint.updateWorldMatrix(false, true);
 }
 
-function orientPalm (arm, reach)
+function orientPalm (arm, reach, roll = 0)
 {
     const mid = arm.digits[1][0];
     arm.wrist.getWorldPosition(V);
@@ -159,7 +160,7 @@ function orientPalm (arm, reach)
     A.sub(C).addScaledVector(B, -A.dot(B)).normalize();
     C.set(arm.left ? 1 : -1, 0, 0).addScaledVector(B, -(arm.left ? 1 : -1) * B.x).normalize();
     V.crossVectors(A, C);
-    const angle = Math.atan2(B.dot(V), A.dot(C));
+    const angle = Math.atan2(B.dot(V), A.dot(C)) + roll * (arm.left ? 1 : -1);
     Q.setFromAxisAngle(B, angle);
     arm.wrist.getWorldQuaternion(Q2);
     Q.multiply(Q2);
@@ -168,22 +169,23 @@ function orientPalm (arm, reach)
     arm.wrist.updateWorldMatrix(false, true);
 }
 
-function pose (arm, reach, time, stage)
+function pose (arm, reach, time, stage, gesture = null)
 {
     for (const [bone, rest] of arm.rest) bone.quaternion.copy(rest);
     arm.root.updateMatrixWorld(true);
     const side = arm.left ? 1 : -1;
     const idle = Math.sin(time * 2.0 + (arm.left ? 0 : 1.1)) * 1.2;
-    const r = arm.left ? reach * 0.2 : reach;
+    const action = gesturePose(gesture, arm.left);
+    const r = Math.max(arm.left ? reach * 0.2 : reach, action.reach);
     const x = arm.left ? 29 : 331;
     aim(arm.shoulder, arm.elbow, new THREE.Vector3(x - side * 8, 25, 16));
-    aim(arm.elbow, arm.wrist, new THREE.Vector3(x + side * (32 + 28 * r), 109 + 29 * r + idle, 20 - 12 * r));
-    orientPalm(arm, r);
+    aim(arm.elbow, arm.wrist, new THREE.Vector3(x + side * (32 + 28 * r + action.inward), 109 + 29 * r + idle + action.lift, 20 - 12 * r));
+    orientPalm(arm, r, action.roll);
     // Flex the finger joints in sequence. Palm width supplies a consistent global bend
     // axis even when the original Tripo finger bind rotations differ left and right.
     arm.digits.forEach((chain, i) =>
     {
-        const curl = (stage >= 3 ? 0.26 : 0.14) + (1 - r) * 0.13 + Math.sin(time * 2.1 + i * 0.55) * 0.025;
+        const curl = (stage >= 3 ? 0.26 : 0.14) + (1 - r) * 0.13 + Math.sin(time * 2.1 + i * 0.55) * 0.025 + action.curl;
         chain.forEach((bone, j) =>
         {
             bone.getWorldQuaternion(Q2).invert();
@@ -239,6 +241,11 @@ export function refreshCourtHand (scene)
     }
 }
 
+export function playCourtGesture (scene, kind, x)
+{
+    if (scene.courtHand) scene.courtHand.gesture = courtGesture(kind, x);
+}
+
 export function updateCourtHand (scene, dt)
 {
     const view = scene.courtHand;
@@ -247,6 +254,11 @@ export function updateCourtHand (scene, dt)
     view.time += dt;
     const target = scene.handReaching ? 1 : 0;
     view.reach += (target - view.reach) * (1 - Math.exp(-dt * 16));
-    pose(view.left, view.reach, view.time, scene.run.stage);
-    pose(view.right, view.reach, view.time, scene.run.stage);
+    if (view.gesture)
+    {
+        view.gesture.time += dt;
+        if (view.gesture.time >= view.gesture.duration) view.gesture = null;
+    }
+    pose(view.left, view.reach, view.time, scene.run.stage, view.gesture);
+    pose(view.right, view.reach, view.time, scene.run.stage, view.gesture);
 }
