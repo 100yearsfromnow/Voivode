@@ -93,12 +93,21 @@
       "height": 120
     }
   },
-  "_rain": "Rain over the whole screen: the 'picture' repeated, falling 'fallSpeed' and blowing 'drift' pixels a second, 'alpha' see-through.",
+  "_rain": "Light rain over the whole screen, drawn as thin one-pixel streaks (not a painting) so the castle and logo read clearly. One 'tile' (width, height) holds 'streaks' streaks, each 'length' pixels long, in 'color' and 'alpha' see-through; the tile repeats over the screen, falling 'fallSpeed' and blowing 'drift' pixels a second (the streaks lean the same way). More streaks or a bigger alpha = heavier rain.",
   "rain": {
-    "picture": "rain_heavy",
+    "tile": [
+      180,
+      320
+    ],
+    "streaks": 45,
+    "length": [
+      5,
+      10
+    ],
+    "color": "bone",
+    "alpha": 0.45,
     "fallSpeed": 480,
-    "drift": -140,
-    "alpha": 0.35
+    "drift": -140
   },
   "_storm": "Lightning like the hill_storm painting (src/scenes/title/titleArt.js): the first strike after 'firstAfterMs', then one every 'everyMs'. A bolt from 'bolts' (blown up 'boltScale' times) hangs from the top of one of the 'skySpots' (x of its middle, top), flickering on and off for the times in 'flicker' (on, off, on...). While it is on, the castle is lit fully and the screen flashes 'flashColor' ('flashAlpha' on the first blink, a third of it after). Thunder 'thunderAfterMs' later.",
   "storm": {

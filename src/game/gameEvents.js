@@ -24,7 +24,8 @@
 //   ringPicked    a ring chosen (data.ring)             dawn       a new day starts (data.day)
 //   lightning     lightning strikes in the window       thunder    its thunder, a moment later
 //   gameOver      Vlad falls (data.cause: 'assassin' or 'army')
-//   daggerStrike, hornsSound, gateCracks, gateBreaks, blade, headOnStake, draculaEyes,
+//   daggerStrike, deathSplash (blood over his eyes), vladFalls, vladHitsFloor (the assassin's
+//   kill, src/scenes/day/deathFall.js), hornsSound, gateCracks, gateBreaks, blade, headOnStake, draculaEyes,
 //   playAgain: the ending
 
 // Fires event `type` with `data`.
