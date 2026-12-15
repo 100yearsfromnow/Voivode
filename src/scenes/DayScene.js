@@ -7,6 +7,7 @@
 import Phaser from 'phaser';
 import { newDay, updateDay, swipeUp, swipeAside, drink, daySpeed } from '../game/day.js';
 import { fire } from '../game/gameEvents.js';
+import { playSceneLoops, setDanger, dangerOf } from '../sound/sound.js';
 import days from '../data/days.json';
 import ending from '../data/ending.json';
 import feel from '../data/feel.json';
@@ -73,6 +74,9 @@ export class DayScene extends Phaser.Scene
 
         slamBanner(this, `DAY ${this.run.day}`, 0.01, palette.bone);
         fire(this, 'dawn', { day: this.run.day });
+
+        // Rain and torches under the court, and the heartbeat (silent until there is danger).
+        playSceneLoops(this);
     }
 
     // Freezes everything for `ms` milliseconds (the moment a stake hits).
@@ -121,6 +125,7 @@ export class DayScene extends Phaser.Scene
         updateScreenFx(this, this.day, realDt);
         updateWeather(this, realDt * speed);
         this.heartbeat();
+        setDanger(this, this.day.over ? 0 : dangerOf(this.day, this.day.lastSecondsSaid), realDt);
     }
 
     // In the last seconds, a heartbeat event every beat (for sound).

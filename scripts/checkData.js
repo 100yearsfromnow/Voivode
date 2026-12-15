@@ -7,8 +7,9 @@
 //   - every ring's 'kind' is one the code knows
 //   - every character has stake points (variants.json) and the impaling's pictures exist
 //   - the scenery's pictures exist (storm, torches, sunset, gate, head on the stake)
+//   - every sound named in sound.json has its file in audio/raw, and every file there is used
 // Run it after editing any of those files. It prints what is wrong, or "All good".
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../src/data/${name}`, import.meta.url)));
 const artJson = read('art.json');
@@ -114,10 +115,39 @@ const ending = read('ending.json');
     if (!read('palette.json')[ending.head[key]]) problems.push(`ending.json head.${key}: '${ending.head[key]}' is not a palette.json colour`);
 });
 
+// Sound (src/data/sound.json): every effect and loop has its file in audio/raw, every name an
+// event plays is an effect or a group, and every file in audio/raw is used somewhere.
+const sound = read('sound.json');
+const audioFolder = new URL('../audio/raw/', import.meta.url);
+const audioFiles = existsSync(audioFolder) ? readdirSync(audioFolder).filter((file) => file.endsWith('.mp3')).map((file) => file.slice(0, -4)) : [];
+const soundNames = [ ...Object.keys(sound.effects), ...Object.keys(sound.loops), sound.armyMarch.sound ];
+
+// A missing file is only a warning: the game skips that sound and plays on.
+soundNames.forEach((name) =>
+{
+    if (!audioFiles.includes(name)) console.log(`Warning: sound.json names '${name}' but there is no audio/raw/${name}.mp3 (it stays silent)`);
+});
+Object.entries(sound.groups).forEach(([ group, names ]) =>
+{
+    names.forEach((name) => { if (!sound.effects[name]) problems.push(`sound.json group ${group}: '${name}' is not in "effects"`); });
+});
+Object.entries(sound.on).forEach(([ event, entries ]) =>
+{
+    entries.forEach((entry) =>
+    {
+        const name = typeof entry === 'string' ? entry : entry.play;
+        if (!sound.effects[name] && !sound.groups[name]) problems.push(`sound.json on.${event}: '${name}' is not an effect or a group`);
+    });
+});
+audioFiles.forEach((name) =>
+{
+    if (!soundNames.includes(name)) problems.push(`audio/raw/${name}.mp3 is not used in sound.json`);
+});
+
 if (problems.length > 0)
 {
     console.log(problems.join('\n'));
     process.exit(1);
 }
 
-console.log('All good: pictures, kinds, shouts and rings all fit together.');
+console.log('All good: pictures, kinds, shouts, rings and sounds all fit together.');

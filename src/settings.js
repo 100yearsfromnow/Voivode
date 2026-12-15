@@ -48,3 +48,42 @@ export function showBlood ()
 {
     return getGore() === 'FULL';
 }
+
+// SOUND: on or off (the title's SOUND button). On is the default the first time.
+const SOUND_KEY = 'voivode.sound';
+let soundInMemory = null;
+
+// Returns true when sound is on.
+export function getSoundOn ()
+{
+    if (soundInMemory !== null)
+    {
+        return soundInMemory;
+    }
+
+    try
+    {
+        soundInMemory = localStorage.getItem(SOUND_KEY) !== 'OFF';
+    }
+    catch (error)
+    {
+        soundInMemory = true;
+    }
+
+    return soundInMemory;
+}
+
+// Saves the choice: true = on, false = off.
+export function setSoundOn (on)
+{
+    soundInMemory = on;
+
+    try
+    {
+        localStorage.setItem(SOUND_KEY, on ? 'ON' : 'OFF');
+    }
+    catch (error)
+    {
+        // Can't save to the browser: the choice still lasts until the page is closed.
+    }
+}

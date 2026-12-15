@@ -1,0 +1,85 @@
+{
+  "_about": "Sound (src/sound/sound.js). The files live in audio/raw/<name>.mp3. 'volume' goes from 0 (silent) to 1 (as recorded). 'pitch' is [lowest, highest] playback speed, picked at random each time: [0.9, 1.1] = up to 10% lower or higher. Times are in milliseconds.",
+
+  "_maxEffects": "No more than this many effects (not loops) play at once. When a new one would make it more, it takes the place of the oldest playing effect with a lower 'priority'; if there is none, it is skipped.",
+  "maxEffects": 4,
+
+  "_effects": "Every effect: its volume, pitch range and priority (bigger = more important: a scream is never cut off by a swipe). An effect with no file in audio/raw is skipped (slash.mp3 is not there yet).",
+  "effects": {
+    "stake_burst":  { "volume": 0.8,  "pitch": [0.95, 1.05], "priority": 3 },
+    "impale":       { "volume": 0.9,  "pitch": [0.95, 1.05], "priority": 3 },
+    "scream_1":     { "volume": 0.7,  "pitch": [0.9, 1.1],   "priority": 2 },
+    "scream_2":     { "volume": 0.7,  "pitch": [0.9, 1.1],   "priority": 2 },
+    "scream_3":     { "volume": 0.7,  "pitch": [0.9, 1.1],   "priority": 2 },
+    "blood_splash": { "volume": 0.6,  "pitch": [0.9, 1.1],   "priority": 1 },
+    "clang":        { "volume": 0.8,  "pitch": [0.95, 1.05], "priority": 3 },
+    "dagger":       { "volume": 0.8,  "pitch": [0.95, 1.05], "priority": 4 },
+    "slash":        { "volume": 0.9,  "pitch": [0.95, 1.05], "priority": 4 },
+    "gold":         { "volume": 0.8,  "pitch": [0.95, 1.05], "priority": 3 },
+    "dismiss":      { "volume": 0.7,  "pitch": [0.95, 1.05], "priority": 3 },
+    "swipe":        { "volume": 0.5,  "pitch": [0.9, 1.1],   "priority": 0 },
+    "drink":        { "volume": 0.9,  "pitch": [1, 1],       "priority": 5 },
+    "frenzy":       { "volume": 1,    "pitch": [1, 1],       "priority": 5 },
+    "transform":    { "volume": 1,    "pitch": [1, 1],       "priority": 5 },
+    "ring":         { "volume": 0.9,  "pitch": [1, 1],       "priority": 5 },
+    "combo":        { "volume": 0.8,  "pitch": [1, 1],       "priority": 4 },
+    "thunder":      { "volume": 0.6,  "pitch": [0.85, 1.1],  "priority": 1 },
+    "gate_crack":   { "volume": 1,    "pitch": [1, 1],       "priority": 5 },
+    "gate_smash":   { "volume": 1,    "pitch": [1, 1],       "priority": 5 },
+    "chop":         { "volume": 1,    "pitch": [1, 1],       "priority": 5 },
+    "crows":        { "volume": 0.8,  "pitch": [1, 1],       "priority": 4 },
+    "click":        { "volume": 0.6,  "pitch": [1, 1],       "priority": 5 }
+  },
+
+  "_groups": "A group name plays one of its effects, picked at random.",
+  "groups": {
+    "scream": [ "scream_1", "scream_2", "scream_3" ]
+  },
+
+  "_on": "Which effects each game event plays (event names: src/game/gameEvents.js). An entry is an effect or group name, or { \"play\": name, \"afterMs\": wait } to start it a moment later (the stake bursts up 80 ms after the swipe).",
+  "on": {
+    "swipe":        [ "swipe" ],
+    "impale":       [ { "play": "stake_burst", "afterMs": 60 }, { "play": "impale", "afterMs": 80 }, { "play": "scream", "afterMs": 110 } ],
+    "bloodLands":   [ "blood_splash" ],
+    "clang":        [ "clang" ],
+    "draw":         [ "dagger" ],
+    "glint":        [ "dagger" ],
+    "reveal":       [ "dagger" ],
+    "lunge":        [ "slash" ],
+    "daggerStrike": [ "slash", "chop" ],
+    "bribe":        [ "gold" ],
+    "dismiss":      [ "dismiss" ],
+    "drink":        [ "drink" ],
+    "frenzy":       [ "frenzy" ],
+    "stage":        [ "transform" ],
+    "ringPicked":   [ "ring" ],
+    "multi":        [ "combo" ],
+    "streak":       [ "combo" ],
+    "thunder":      [ "thunder" ],
+    "gateCracks":   [ "gate_crack" ],
+    "gateBreaks":   [ "gate_smash" ],
+    "blade":        [ "chop" ],
+    "headOnStake":  [ "crows" ],
+    "click":        [ "click" ]
+  },
+
+  "_loops": "Sounds that repeat without a gap while a scene is on. 'scenes': the scenes it plays in (it stops when another scene starts). The heartbeat's volume follows the danger (below).",
+  "loops": {
+    "rain_loop":      { "volume": 0.25, "scenes": [ "Day" ] },
+    "torch_loop":     { "volume": 0.2,  "scenes": [ "Day" ] },
+    "heartbeat_loop": { "volume": 0,    "scenes": [ "Day" ] }
+  },
+
+  "_armyMarch": "The army's marching loop: starts when its horns sound (it reaches the gate) and stops at the blade.",
+  "armyMarch": { "sound": "army_march", "volume": 0.8, "startOn": "hornsSound", "stopOn": "blade" },
+
+  "_danger": "How much danger Vlad is in, from 0 to 1 (the biggest of these): the army past 'armyFrom' of the way to the gate (1 at the gate), an assassin lunging (how far he has come), 'lastSeconds' in the last 10 seconds, 'withered' while the chalice is dry. The heartbeat plays at 'maxVolume' times the danger and speeds up from pitch 'pitch'[0] to 'pitch'[1]. It eases to a new level in about 'easeMs'.",
+  "danger": {
+    "armyFrom": 0.45,
+    "lastSeconds": 0.5,
+    "withered": 0.35,
+    "maxVolume": 0.8,
+    "pitch": [ 1, 1.35 ],
+    "easeMs": 400
+  }
+}

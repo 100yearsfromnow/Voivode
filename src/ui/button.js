@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { toNumber } from './colors.js';
 import { addPixelText } from './pixelFont.js';
 import palette from '../data/palette.json';
+import { fire } from '../game/gameEvents.js';
 
 // Adds a button centred on (x, y). `onTap` runs when the player lifts their finger on it.
 // `size` is the text size: 2 (the default) for big buttons, 1 for small ones such as in the debug menu.
@@ -21,7 +22,11 @@ export function addButton (scene, x, y, label, onTap, size = 3)
     const button = scene.add.container(x, y, [ box, text ]);
 
     box.setInteractive();
-    box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap);
+    box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (...args) =>
+    {
+        onTap(...args);
+        fire(scene, 'click');   // after: switching sound on is heard at once
+    });
 
     return button;
 }
@@ -36,7 +41,11 @@ export function addPlaqueButton (scene, x, y, picture, label, onTap, size = 3, t
     const button = scene.add.container(x, y, [ plaque, text ]);
 
     plaque.setInteractive();
-    plaque.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap);
+    plaque.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (...args) =>
+    {
+        onTap(...args);
+        fire(scene, 'click');   // after: switching sound on is heard at once
+    });
 
     return button;
 }

@@ -7,6 +7,7 @@
 // never dies." Then the end screen: his forest on the hill, the tally (a stake for each
 // day survived, a pile of skulls for the dead: src/scenes/end/tally.js), his hands, and PLAY AGAIN. Words and times in src/data/ending.json.
 import Phaser from 'phaser';
+import { playSceneLoops } from '../sound/sound.js';
 import { newRun } from '../game/run.js';
 import { fire } from '../game/gameEvents.js';
 import { addPixelParagraph } from '../ui/pixelFont.js';
@@ -30,6 +31,9 @@ export class EndScene extends Phaser.Scene
     // data.run: the run that ended; data.cause: 'assassin' or 'army'.
     create (data)
     {
+        // The loops sound.json lists for this scene, if any (src/sound/sound.js).
+        playSceneLoops(this);
+
         this.run = data.run;
         this.cameras.main.setBackgroundColor(palette.night);
         fire(this, 'gameOver', { cause: data.cause });

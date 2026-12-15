@@ -3,6 +3,7 @@
 // gold frame): 1 of 3, tap one, plus one
 // more pick for every 3 coins on the desk. Each ring slides onto his finger. Then dawn.
 import Phaser from 'phaser';
+import { playSceneLoops } from '../sound/sound.js';
 import { ringOffer, spendCoinsOnPicks } from '../game/run.js';
 import { soldiersFor } from '../game/army.js';
 import { fire } from '../game/gameEvents.js';
@@ -24,6 +25,9 @@ export class SunsetScene extends Phaser.Scene
 
     create (data)
     {
+        // The loops sound.json lists for this scene, if any (src/sound/sound.js).
+        playSceneLoops(this);
+
         this.run = data.run;
 
         // Phaser keeps the same scene object from one sunset to the next, so the flags
