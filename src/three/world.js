@@ -52,13 +52,13 @@ export function createWorld (parent)
 
     const canvas = renderer.domElement;
     canvas.style.position = 'absolute';
-    canvas.style.imageRendering = 'pixelated';
+    canvas.style.imageRendering = 'auto';
     canvas.style.display = 'none';
     parent.prepend(canvas);
 
     target = new THREE.WebGLRenderTarget(R.width, R.height, {
-        minFilter: THREE.NearestFilter,
-        magFilter: THREE.NearestFilter
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter
     });
     target.texture.colorSpace = THREE.SRGBColorSpace;
 
