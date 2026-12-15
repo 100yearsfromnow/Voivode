@@ -115,6 +115,8 @@ export class SunsetScene extends Phaser.Scene
         royalText(this, 180, 48, 'THE ROYAL TREASURY', { size: 15, color: ink.gold }).setDepth(21);
         royalText(this, 180, 82, 'Choose a ring', { size: 28 }).setDepth(21);
         royalText(this, 180, 112, 'One power for the rest of your reign', { size: 14, bold: false, color: ink.muted }).setDepth(21);
+        const honours = this.run.newTrophies ?? [];
+        if (honours.length) royalText(this, 180, 133, `HONOUR EARNED · ${honours[0]}`, { size: 12, maxWidth: 320, color: ink.gold }).setDepth(21);
         drawHands(this, 21);
         this.showOffer();
     }
