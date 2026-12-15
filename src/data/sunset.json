@@ -2,7 +2,7 @@
   "_about": "Sunset (src/scenes/SunsetScene.js): 'victoryMs' of victory on the hill ('background', darkened by 'shade' 0..1), Vlad's forest growing in 'forestGrowMs' and the army fleeing 'fleeAfterMs' in, within 'fleeWithinMs'; 'crows' crows circle over the hill. Then a dark sheet ('sheetAlpha') and TAKE A RING: the red ribbon ('banner', its middle at 'bannerX', 'bannerY') with its eagle, and the words ('words', size 'wordsSize', colour 'wordsColor') below the eagle, their middle at 'wordsY'. The 3 rings on offer each sit big ('picture' + 'bigSuffix') inside the round gold frame ('frame'), zigzagging down the screen: frame centres at 'frameXs' (taking turns) and 'firstY', each 'rowGap' below the last. The power (at most 2 short lines, 'powerWidth' wide) sits on the other side, centred at 'powerXs'. Tap anywhere on a row to take that ring. Vlad's hands hide while choosing; after a pick they come back, the ring flies to the hand in 'flyMs' and the next offer comes 'nextOfferMs' later; with no picks left the next day starts 'leaveMs' later.",
   "background": "hill_dusk_rain",
   "shade": 0.1,
-  "victoryMs": 2000,
+  "victoryMs": 3500,
   "forestGrowMs": 600,
   "fleeAfterMs": 300,
   "fleeWithinMs": 900,

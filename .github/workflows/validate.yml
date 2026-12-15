@@ -41,5 +41,8 @@ jobs:
       - name: Test original soundtrack
         run: node scripts/testScore.js
 
+      - name: Test living kingdom
+        run: node scripts/testKingdom.js
+
       - name: Build the game
         run: npm run build
