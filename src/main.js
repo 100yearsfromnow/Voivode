@@ -93,10 +93,9 @@ window.addEventListener('resize', fitWholePixels);
 // Only on the built website: while developing it would just get in the way.
 if ('serviceWorker' in navigator && import.meta.env.PROD)
 {
-    window.addEventListener('load', () =>
-    {
-        navigator.serviceWorker.register('./sw.js');
-    });
+    const register = () => navigator.serviceWorker.register('./sw.js').catch(console.warn);
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register, { once: true });
 }
 
 // While developing (npm run dev), let the browser console reach the game: handy for testing.
