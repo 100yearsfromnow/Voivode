@@ -160,6 +160,23 @@ try
         assert.equal(new Set(Array.from({length: 10}, () => testimonyFor(run, 'civilian'))).size, 10);
         assert.equal(caseFor({...run, day: 8}, 0), null);
     }
+    // Visual-only hand gestures have finite duration, different motion, and correct sides.
+    {
+        const { courtGesture, gesturePose } = await vite.ssrLoadModule('/src/game/courtGestures.js');
+        const strike = courtGesture('condemn', 80);
+        strike.time = strike.duration / 2;
+        assert.ok(gesturePose(strike, true).lift > 0);
+        assert.equal(gesturePose(strike, false).lift, 0);
+        const mercy = courtGesture('spare', 80);
+        mercy.time = mercy.duration / 2;
+        assert.ok(gesturePose(mercy, true).inward < 0);
+        const cup = courtGesture('drink', 180);
+        cup.time = cup.duration / 2;
+        assert.ok(gesturePose(cup, true).curl > 0);
+        assert.ok(gesturePose(cup, false).curl > 0);
+        cup.time = cup.duration;
+        assert.equal(gesturePose(cup, true).reach, 0);
+    }
     console.log('Court judgement regression checks passed.');
 }
 finally
