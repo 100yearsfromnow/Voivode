@@ -4,6 +4,7 @@
 //   the COINS:   the honest bribers' gold, in little stacks.
 //   the HOURGLASS: the day. Its sand runs out at sunset; in the last seconds it glows.
 import Phaser from 'phaser';
+import { createDeskProps, updateCup3d, updateTimer3d } from './deskProps3d.js';
 import { addCandleFlame } from '../../effects/candleFlame.js';
 import { toNumber } from '../../ui/colors.js';
 import { outlineTexture } from '../../ui/outline.js';
@@ -44,6 +45,11 @@ export function createChalice (scene, onDrink)
 
     scene.chaliceLook = null;
     scene.chaliceLift = { y: 0 };
+    if (createDeskProps(scene))
+    {
+        scene.chalice.setVisible(false);
+        scene.chaliceBlood.setVisible(false);
+    }
 }
 
 // Draws the blood in the chalice (call every frame; it only redraws when it changed).
@@ -54,6 +60,11 @@ export function drawChalice (scene)
     const c = LAYOUT.chalice;
     const level = Phaser.Math.Clamp(scene.run.chalice, 0, 1);
     const full = level >= 1 && !scene.frenzyOn;
+    if (scene.courtProps)
+    {
+        updateCup3d(scene, level, full, scene.chaliceLift.y);
+        return;
+    }
     const pulse = full ? Math.floor(scene.time.now / 160) % 4 : 0;
     const key = `${Math.round(level * 40)} ${pulse}`;
 
@@ -170,6 +181,13 @@ export function createHourglass (scene)
     scene.hourglassGlow = scene.add.image(corner.x - 1, corner.y - 1, outlineTexture(scene, 'hourglass_empty', 'red', 1))
         .setOrigin(0, 0).setDepth(DEPTH.objects - 0.01).setVisible(false);
 
+    if (scene.courtProps)
+    {
+        picture.setVisible(false);
+        scene.sand.setVisible(false);
+        return;
+    }
+
     const wickX = corner.x + GLASS.wick.x;
     scene.add.rectangle(wickX, corner.y, 1, GLASS.wick.height, toNumber(palette.iron)).setOrigin(0.5, 1).setDepth(DEPTH.objects);
     addCandleFlame(scene, { x: wickX, y: corner.y - GLASS.wick.height }, effects.hourglassFlame, DEPTH.objects);
@@ -178,6 +196,11 @@ export function createHourglass (scene)
 // The sand for `share` of the day left (1 = dawn, 0 = sunset). `glowing`: the last seconds.
 export function drawHourglass (scene, share, glowing)
 {
+    if (scene.courtProps)
+    {
+        updateTimer3d(scene, share, glowing);
+        return;
+    }
     scene.hourglassGlow.setVisible(glowing && Math.floor(scene.time.now / 180) % 2 === 0);
 
     const capacity = sandCapacity();
