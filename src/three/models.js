@@ -36,7 +36,21 @@ export function loadModels ()
                 makeRetro(gltf.scene);
                 const clips = {};
                 gltf.animations.forEach((clip) => { clips[clip.name] = clip; });
-                loaded.set(name, { scene: gltf.scene, clips });
+                const legacy = cast.models.legacy?.[name];
+                if (legacy)
+                {
+                    Object.entries(legacy.clips).forEach(([current, original]) =>
+                    {
+                        if (clips[original]) clips[current] = clips[original];
+                    });
+                }
+                let height = 1;
+                if (legacy?.normalize)
+                {
+                    const box = new THREE.Box3().setFromObject(gltf.scene, true);
+                    height = Math.max(0.001, box.max.y - box.min.y);
+                }
+                loaded.set(name, { scene: gltf.scene, clips, height });
             })
             .catch((error) => console.warn(`Model ${name} did not load`, error))
     ));
@@ -110,7 +124,7 @@ export function makeCharacter (name, height)
     // Skinned: its box moves with the pose, so never cull it. No shadow: the shadows are drawn
     // once per shot (src/three/world.js), and skinning each prisoner twice would cost too much.
     body.traverse((part) => { if (part.isMesh) { part.frustumCulled = false; part.castShadow = false; } });
-    body.scale.setScalar(height);       // the models are 1 unit tall
+    body.scale.setScalar(height / model.height); // legacy models are measured on load
     body.rotation.y = -Math.PI / 2;     // the models face +x; turn them to face the camera
     root.add(body);
 
