@@ -1,13 +1,14 @@
 {
   "_about": "Every number of the 3D world (src/three/ and the 3D pieces of the scenes): the look, the camera, the lights, where every model stands, the impaling, the blood, the frenzy, the window, the gate and the head. Distances are metres (a prisoner is about 1.6 m tall), times are seconds unless the name ends in Ms. Colours are hex strings here (data, not code). The rules of the game (when prisoners come, what a swipe does) stay in cast.json, days.json and the rest.",
 
-  "_render": "The world is drawn into a small picture 'width' x 'height' pixels, then blown up with hard pixels. The post shader: 'gamma' and 'grade' warm the colours, 'posterize' is how many steps each colour channel has (fewer = more retro), 'vignette' darkens from 'inner' to 'outer' distance from 'centre', 'bloodEdge' is the red round the edges after an impaling and in a frenzy, 'greyMost' how grey withering gets. 'fade' is how much of each effect is left after one 60th of a second.",
+  "_render": "The world is drawn into a small picture 'width' x 'height' pixels, then blown up with hard pixels. The post shader: 'gamma' and 'grade' warm the colours, 'posterize' is how many steps each colour channel has (fewer = more retro), 'ditherStrength' is the subtle ordered pattern in those colour steps (0 = off), 'vignette' darkens from 'inner' to 'outer' distance from 'centre', 'bloodEdge' is the red round the edges after an impaling and in a frenzy, 'greyMost' how grey withering gets. 'fade' is how much of each effect is left after one 60th of a second.",
   "render": {
     "width": 216,
     "height": 384,
     "gamma": 0.95,
     "grade": [1.05, 0.97, 0.95],
     "posterize": 7,
+    "ditherStrength": 0.65,
     "vignette": { "centre": [0.5, 0.42], "inner": 0.3, "outer": 0.95 },
     "bloodEdge": { "color": [0.7, 0.02, 0.02], "strength": 0.75, "from": 0.3, "to": 0.8 },
     "flashColor": [1, 0.95, 0.9],
