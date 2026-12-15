@@ -1,6 +1,7 @@
 // The end of a run. If the army reached the gate: its horns sound, it charges, the gate
-// cracks and then smashes (src/scenes/end/gateFall.js). (If an assassin reached Vlad, the
-// court already showed his dagger and the red crack.) Then a black flash and a blade, and
+// cracks and then smashes (src/scenes/end/gateFall.js), then a black flash and a blade.
+// (If an assassin reached Vlad, the hall already showed his dagger, the blood on his eyes,
+// his fall and the red and black: src/scenes/day/deathFall.js.) Then
 // Vlad's head on a stake under the blood moon (src/scenes/end/headOnStake.js). If he had
 // become DRACULA, bats circle the stake and the head opens its red eyes: "But Dracula
 // never dies." Then the end screen: his forest on the hill, the tally (a stake for each
@@ -39,7 +40,10 @@ export class EndScene extends Phaser.Scene
         }
         else
         {
-            this.blackAndBlade();
+            // The hall faded to black as he fell: the head fades in out of the black.
+            this.headOnStake();
+            const black = Phaser.Display.Color.HexStringToColor(palette.night);
+            this.cameras.main.fadeIn(ending.dagger.fadeInMs, black.red, black.green, black.blue);
         }
     }
 

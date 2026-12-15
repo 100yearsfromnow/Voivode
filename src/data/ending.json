@@ -10,6 +10,49 @@
   "eyesAfterMs": 1600,
   "eyesMs": 1800,
   "bats": 6,
+  "_dagger": "Death by the assassin's dagger, still in the hall (src/scenes/day/deathFall.js). The dagger strikes (the red crack, a 'shake' for 'shakeMs'). 'splashAfterMs' later a big splash of blood (blood.png; dust with GORE: REDUCED) hits the screen like a lens: a spray ('spray', blown up 'sprayScale' times, growing over 'sprayGrowMs') from where he struck, and 'splats' splatters (blown up 'splatScale' times) thrown across the screen, each slipping down 'slide' pixels over 'slideMs'. 'fallAfterMs' after the strike Vlad's view tips over: the hall turns 'tilt' degrees (the sign picks the side at random) and drops 'drop' pixels in 'fallMs', then hits the floor (a 'thudShake' shake for 'thudMs'). 'redAfterMs' after the strike the screen fades to 'redColor' (up to 'redAlpha') over 'redMs', then to black over 'blackMs', and the ending goes on with his head on the stake (fading in from black over 'fadeInMs').",
+  "dagger": {
+    "shake": 0.04,
+    "shakeMs": 300,
+    "splashAfterMs": 120,
+    "spray": "spray_4",
+    "sprayScale": [
+      5,
+      6
+    ],
+    "sprayGrowMs": 160,
+    "splats": [
+      10,
+      13
+    ],
+    "splatScale": [
+      3,
+      6
+    ],
+    "slide": [
+      10,
+      40
+    ],
+    "slideMs": [
+      1500,
+      2600
+    ],
+    "fallAfterMs": 450,
+    "tilt": [
+      70,
+      85
+    ],
+    "drop": 150,
+    "fallMs": 900,
+    "thudShake": 0.02,
+    "thudMs": 220,
+    "redAfterMs": 1250,
+    "redColor": "blood",
+    "redAlpha": 0.85,
+    "redMs": 600,
+    "blackMs": 500,
+    "fadeInMs": 400
+  },
   "_gate": "When the army reaches the gate (src/scenes/end/gateFall.js): Vlad's castle cut close round its own gate ('background', darkened by 'shade' 0..1). The door pictures ('pictures': closed, cracking, smashed, cut from gate_sheet to the castle door's shape and size) sit exactly over the castle's painted door, their top-left corner at 'x', 'y'. The army ('rows' rows of 'perRow' soldiers, big pictures named 'soldier' + kind + step, so they read as men, 'columnGap' and 'rowGap' apart, the first row's feet at 'startY') charges at the door ('door': x, y and how far either side they spread) in 'chargeMs'. After each charge the door shows its next picture: the soldiers fall back 'recoil' pixels over 'recoilMs' and charge again. Each hit shakes the screen ('shakeMs', 'shake'; 'smashShake' for the last) and throws 'stones' stone chunks out from the door. 'afterMs' after the smash comes the black and the blade.",
   "gate": {
     "background": "castle_gate",

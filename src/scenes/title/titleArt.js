@@ -1,5 +1,5 @@
 // The title screen's background: Vlad's castle on its crag at dusk (castle_exterior),
-// dimmed, with heavy rain blowing across it and, now and then, a storm like the
+// dimmed, with light rain blowing across it and, now and then, a storm like the
 // hill_storm painting: a bolt of lightning cracks the sky, the whole screen flashes
 // pale and the castle is lit up for a blink. A bat flies across the sky now and then.
 // All numbers are in src/data/title.json.
@@ -22,9 +22,10 @@ export function drawTitleArt (scene)
     scene.castle = scene.add.image(0, 0, title.background).setOrigin(0, 0).setDepth(DEPTH.background);
     scene.castle.setTint(grey(title.dim));
 
-    // Rain: the rain picture repeated over the whole screen, moved on every frame.
+    // Rain: a tile of thin streaks repeated over the whole screen, moved on every frame.
     const rain = title.rain;
-    scene.rain = scene.add.tileSprite(0, 0, 360, 640, rain.picture).setOrigin(0, 0).setDepth(DEPTH.rain).setAlpha(rain.alpha);
+    makeRainTile(scene);
+    scene.rain = scene.add.tileSprite(0, 0, 360, 640, RAIN_TILE).setOrigin(0, 0).setDepth(DEPTH.rain).setAlpha(rain.alpha);
     scene.rainFallen = { x: 0, y: 0 };
     const onUpdate = (time, delta) => moveRain(scene, delta / 1000);
     scene.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
@@ -45,6 +46,41 @@ function grey (level)
 {
     const value = Math.round(255 * level);
     return Phaser.Display.Color.GetColor(value, value, value);
+}
+
+// The name of the rain tile picture, drawn once by makeRainTile.
+const RAIN_TILE = 'title_rain_tile';
+
+// Draws the rain tile once: title.rain.streaks thin streaks, one pixel wide, leaning
+// the way the wind blows. A streak that runs off one edge comes back on the opposite
+// edge, so the tile repeats with no seams.
+function makeRainTile (scene)
+{
+    if (scene.textures.exists(RAIN_TILE)) return;
+
+    const rain = title.rain;
+    const [width, height] = rain.tile;
+    const lean = rain.drift / rain.fallSpeed; // pixels sideways for each pixel down
+    const g = scene.make.graphics({ add: false });
+    g.fillStyle(toNumber(palette[rain.color]));
+
+    for (let i = 0; i < rain.streaks; i++)
+    {
+        const x = Phaser.Math.Between(0, width - 1);
+        const y = Phaser.Math.Between(0, height - 1);
+        const length = pick(rain.length);
+
+        // One pixel for each step down, shifted sideways by the lean.
+        for (let step = 0; step < length; step++)
+        {
+            const px = Phaser.Math.Wrap(x + Math.round(step * lean), 0, width);
+            const py = (y + step) % height;
+            g.fillRect(px, py, 1, 1);
+        }
+    }
+
+    g.generateTexture(RAIN_TILE, width, height);
+    g.destroy();
 }
 
 // The rain falls and blows sideways. Whole pixels only, so it stays sharp.

@@ -23,6 +23,7 @@ import { addGuards, guardsLeave } from './day/guards.js';
 import { createBloodPool } from './day/bloodPool.js';
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
 import { listenForSwipes } from './day/swipe.js';
+import { daggerDeath } from './day/deathFall.js';
 import { showArrow, doneArrow } from './day/tutorial.js';
 import { crowBurst } from '../effects/crows.js';
 import { batBurst } from '../effects/bats.js';
@@ -52,6 +53,7 @@ export class DayScene extends Phaser.Scene
         this.arrow = null;
         this.banner = null;
         this.batTimer = null;
+        this.dying = false;
         this.cameras.main.setBackgroundColor(palette.night);
 
         prepareLooks(this);
@@ -97,7 +99,7 @@ export class DayScene extends Phaser.Scene
             return timer.left > 0;
         });
 
-        if (this.freezeLeft > 0)
+        if (this.freezeLeft > 0 && !this.dying)
         {
             this.freezeLeft -= realDt;
             this.tweens.timeScale = 0;
@@ -105,7 +107,8 @@ export class DayScene extends Phaser.Scene
             return;
         }
 
-        const speed = daySpeed(this.day);
+        // Once Vlad is dying, his fall plays at full speed, never in slow motion.
+        const speed = this.dying ? 1 : daySpeed(this.day);
         this.tweens.timeScale = speed;
         this.time.timeScale = speed;
 
@@ -246,21 +249,20 @@ DayScene.prototype.shows = {
 
     gameOver (event, view)
     {
-        if (event.cause === 'assassin')
-        {
-            // His dagger strikes: a red slash, the screen cracks red.
-            crackScreen(this, view ? view.figure.x : 180, 260, 'red', 0);
-            this.cameras.main.shake(300, 0.04);
-            this.cameras.main.flash(200, 140, 28, 28);
-            fire(this, 'daggerStrike');
-        }
-        else
-        {
-            fire(this, 'hornsSound');
-        }
-
         this.time.timeScale = 1;
         this.tweens.timeScale = 1;
+        this.freezeLeft = 0;
+
+        if (event.cause === 'assassin')
+        {
+            // His dagger strikes, blood splashes over Vlad's eyes, he falls, the screen
+            // goes red and then black (src/scenes/day/deathFall.js).
+            daggerDeath(this, view ? view.figure.x : 180, 260,
+                () => this.scene.start('End', { run: this.run, cause: event.cause }));
+            return;
+        }
+
+        fire(this, 'hornsSound');
         this.time.delayedCall(ending.strikeMs, () => this.scene.start('End', { run: this.run, cause: event.cause }));
     }
 };
