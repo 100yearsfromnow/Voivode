@@ -23,8 +23,9 @@ const game = new Phaser.Game({
     transparent: true,
 
     // Pixel art settings: no smoothing, and every pixel lands on a whole screen pixel.
-    pixelArt: true,
-    roundPixels: true,
+    pixelArt: false,
+    antialias: true,
+    roundPixels: false,
 
     // Up to 3 fingers at once (a swipe with each).
     input: { activePointers: 3 },
@@ -46,35 +47,18 @@ const game = new Phaser.Game({
 // The canvas is then centred, and the dark page colour (#140C0C) shows around it.
 function fitWholePixels ()
 {
-    const ratio = window.devicePixelRatio || 1;
     const parent = document.getElementById('game');
-
-    // The room there is, in real screen pixels.
-    const roomWidth = Math.floor(parent.clientWidth * ratio);
-    const roomHeight = Math.floor(parent.clientHeight * ratio);
-
-    // The biggest whole number that fits both ways (at least 1).
-    const pixelSize = Math.max(1, Math.floor(Math.min(roomWidth / GAME_WIDTH, roomHeight / GAME_HEIGHT)));
-
-    // Phaser's zoom is measured in browser pixels, so divide by the ratio.
-    const zoom = pixelSize / ratio;
-
-    if (game.scale.zoom !== zoom)
-    {
-        game.scale.setZoom(zoom);
-    }
-
-    // Centre it. The gaps are worked out in whole real pixels too, so the canvas
-    // starts exactly on a real pixel and no row or column comes out a different size.
-    const gapLeft = Math.max(0, Math.floor((roomWidth - GAME_WIDTH * pixelSize) / 2));
-    const gapTop = Math.max(0, Math.floor((roomHeight - GAME_HEIGHT * pixelSize) / 2));
-    game.canvas.style.marginLeft = `${gapLeft / ratio}px`;
-    game.canvas.style.marginTop = `${gapTop / ratio}px`;
-
-    // The 3D canvas sits exactly under the game, the same size on screen.
-    placeWorld(gapLeft / ratio, gapTop / ratio, GAME_WIDTH * pixelSize / ratio, GAME_HEIGHT * pixelSize / ratio);
-
-    // Tell Phaser where the canvas now sits, so taps land on the right spot.
+    const zoom = Math.min(parent.clientWidth / GAME_WIDTH, parent.clientHeight / GAME_HEIGHT);
+    if (!(zoom > 0)) return;
+    const width = GAME_WIDTH * zoom;
+    const height = GAME_HEIGHT * zoom;
+    const left = (parent.clientWidth - width) / 2;
+    const top = (parent.clientHeight - height) / 2;
+    if (game.scale.zoom !== zoom) game.scale.setZoom(zoom);
+    // Both layers share the same absolute origin. Margins on a relative canvas can
+    // collapse into the container, visibly offsetting the 3D layer on iOS.
+    Object.assign(game.canvas.style, { position: 'absolute', left: left + 'px', top: top + 'px', margin: '0', width: width + 'px', height: height + 'px', imageRendering: 'auto' });
+    placeWorld(left, top, width, height);
     game.scale.updateBounds();
 }
 
