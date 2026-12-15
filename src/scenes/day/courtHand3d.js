@@ -74,10 +74,13 @@ function arm (side, run, owned)
         part.frustumCulled = false;
         part.castShadow = false;
         part.receiveShadow = false;
-        const material = part.material.clone();
-        if (run.stage >= 2) material.color.set(run.stage >= 3 ? 0xb4bfce : 0xd6d3cd);
-        part.material = material;
-        owned.push(material);
+        const clone = material => {
+            const copy = material.clone();
+            if (run.stage >= 2 && copy.color) copy.color.set(run.stage >= 3 ? 0xb4bfce : 0xd6d3cd);
+            owned.push(copy);
+            return copy;
+        };
+        part.material = Array.isArray(part.material) ? part.material.map(clone) : clone(part.material);
         visible++;
     });
     if (!visible) return null;
@@ -230,8 +233,8 @@ export function refreshCourtHand (scene)
         pose(right, 0, 0, scene.run.stage);
         world.foreground.add(root);
         scene.courtHand = { root, owned, left, right, reach: 0, time: 0 };
-        scene.leftHand.setVisible(false);
-        scene.rightHand.setVisible(false);
+        scene.leftHand?.setVisible(false);
+        scene.rightHand?.setVisible(false);
         scene.handRings?.setVisible(false);
     }
     catch (error)
