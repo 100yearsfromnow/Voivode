@@ -10,8 +10,8 @@
     "ottoman_envoy":  { "model": "nobleman", "clothTints": ["#32676a","#73577a"], "art": { "kneel": "envoy_kneel", "walk": "envoy_walk", "jolt": "envoy_jolt" } },
     "priest":         { "model": "nobleman", "clothTints": ["#46444f","#686064"], "art": { "kneel": "priest_kneel", "walk": "priest_walk", "jolt": "priest_jolt" } },
     "peasant_woman":  { "model": "peasant_woman", "female": true, "art": { "kneel": "peasant_woman_kneel", "walk": "peasant_woman_walk", "jolt": "peasant_woman_jolt" } },
-    "pretenders_man": { "model": "nobleman", "clothTints": ["#526b80","#626c60"], "art": { "kneel": "soldier_kneel", "walk": "soldier_walk", "jolt": "soldier_jolt" }, "soldier": true },
-    "boyar":          { "model": "nobleman", "clothTints": ["#a83237","#743b68"], "art": { "kneel": "boyar_kneel", "walk": "boyar_walk", "jolt": "boyar_jolt", "steps": ["boyar_walk_a", "boyar_walk_b"], "fear": "boyar_fear" }, "noble": true },
+    "pretenders_man": { "model": "char_e", "art": { "kneel": "soldier_kneel", "walk": "soldier_walk", "jolt": "soldier_jolt" }, "soldier": true },
+    "boyar":          { "model": "char_d", "art": { "kneel": "boyar_kneel", "walk": "boyar_walk", "jolt": "boyar_jolt", "steps": ["boyar_walk_a", "boyar_walk_b"], "fear": "boyar_fear" }, "noble": true },
     "noblewoman":     { "model": "noblewoman", "clothTints": ["#683e74","#3e6876","#a83237"], "art": { "kneel": "noblewoman_kneel", "walk": "noblewoman_walk", "jolt": "noblewoman_jolt" }, "noble": true, "female": true },
     "messenger":      { "model": "nobleman", "clothTints": ["#a83237"], "art": { "kneel": "messenger_kneel", "walk": "messenger_walk", "jolt": "messenger_kneel", "run": "messenger_run" }, "male": true, "raise": 30 }
   },
@@ -20,8 +20,10 @@
   "models": {
     "folder": "models",
     "animations": ["kneel_beg", "impaled_spasm", "flee", "slash"],
-    "characters": ["nobleman", "noblewoman", "peasant_woman"],
+    "characters": ["nobleman", "noblewoman", "peasant_woman", "char_d", "char_e"],
     "legacy": {
+      "char_d": {"normalize":true,"clips":{"kneel_beg":"Kneeling on both knees on the ground, thighs upright, shins fla","impaled_spasm":"A person standing in place is suddenly stabbed upward through t","flee":"flee_01","slash":"slash"}},
+      "char_e": {"normalize":true,"clips":{"kneel_beg":"Kneeling on both knees on the ground, thighs upright, shins fla","impaled_spasm":"A person standing in place is suddenly stabbed upward through t","flee":"flee_01","slash":"slash"}},
       "peasant_woman": { "normalize": true, "clips": { "kneel_beg": "frightened", "impaled_spasm": "hit_to_body_01", "flee": "flee_01" } }
     },
     "fallback": { "male": "nobleman", "female": "noblewoman" },
