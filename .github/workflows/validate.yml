@@ -44,5 +44,8 @@ jobs:
       - name: Test living kingdom
         run: node scripts/testKingdom.js
 
+      - name: Test trophy criteria
+        run: node scripts/testTrophies.js
+
       - name: Build the game
         run: npm run build
