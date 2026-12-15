@@ -90,29 +90,45 @@ export function startCinematicTitle (scene)
 function makeSky (textures)
 {
     const canvas = document.createElement('canvas');
-    canvas.width = 108;
-    canvas.height = 192;
+    canvas.width = 432;
+    canvas.height = 768;
     const ctx = canvas.getContext('2d');
-    C.sky.forEach((color, i) =>
-    {
-        const y = Math.floor(i * canvas.height / C.sky.length);
-        ctx.fillStyle = color;
-        ctx.fillRect(0, y, canvas.width, Math.ceil(canvas.height / C.sky.length));
-    });
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    C.sky.forEach((color, i) => gradient.addColorStop(i / (C.sky.length - 1), color));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const glow = ctx.createRadialGradient(316, 124, 8, 316, 124, 82);
+    glow.addColorStop(0, '#ddd0b2');
+    glow.addColorStop(0.22, '#b7ad9d');
+    glow.addColorStop(1, 'rgba(182,170,167,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(230, 38, 172, 172);
     let seed = 19;
     const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 45; i++)
+    for (let i = 0; i < 60; i++)
     {
-        ctx.fillStyle = C.colors.star;
-        ctx.fillRect(Math.floor(rand() * 108), Math.floor(rand() * 72), 1, 1);
+        ctx.fillStyle = 'rgba(220,211,206,0.35)';
+        ctx.fillRect(rand() * 432, rand() * 276, 1, 1);
     }
-    for (let i = 0; i < 75; i++)
+    for (let i = 0; i < 17; i++)
     {
-        ctx.fillStyle = C.clouds[i % C.clouds.length];
-        const y = 28 + Math.floor(rand() * 66);
-        ctx.fillRect(Math.floor(rand() * 108) - 16, y, 5 + Math.floor(rand() * 32), 1 + Math.floor(rand() * 3));
+        const x = rand() * 432;
+        const y = 96 + rand() * 280;
+        const cloud = ctx.createRadialGradient(x, y, 0, x, y, 105);
+        cloud.addColorStop(0, 'rgba(40,39,54,0.29)');
+        cloud.addColorStop(1, 'rgba(40,39,54,0)');
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1, 0.16);
+        ctx.translate(-x, -y);
+        ctx.fillStyle = cloud;
+        ctx.fillRect(x - 110, y - 110, 220, 220);
+        ctx.restore();
     }
-    const texture = hardPixels(new THREE.CanvasTexture(canvas));
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.magFilter = THREE.LinearFilter;
+    texture.minFilter = THREE.LinearFilter;
     textures.add(texture);
     return texture;
 }
@@ -129,6 +145,8 @@ function buildCastle (scene, mesh, textures)
     const darkRock = mat('darkRock', { flatShading: true });
     const gate = mat('gate');
     const glow = new THREE.MeshBasicMaterial({ color: C.colors.window });
+    const recess = new THREE.MeshStandardMaterial({ color: '#24222a', roughness: 1 });
+    const iron = new THREE.MeshStandardMaterial({ color: '#31313a', roughness: 0.65, metalness: 0.35 });
     const hill = new THREE.Group();
     scene.add(hill);
     const box = (parent, m, x, y, z, w, h, d) => mesh(parent, new THREE.BoxGeometry(w, h, d), m, x, y, z);
@@ -147,7 +165,17 @@ function buildCastle (scene, mesh, textures)
     const windows = (x, y, z, count, gap) =>
     {
         for (let i = 0; i < count; i++)
-            box(castle, glow, x + (i - (count - 1) / 2) * gap, y, z, 0.14, 0.34, 0.035);
+        {
+            const wx = x + (i - (count - 1) / 2) * gap;
+            box(castle, trim, wx, y, z, 0.31, 0.56, 0.08);
+            box(castle, recess, wx, y, z + 0.045, 0.21, 0.42, 0.035);
+            box(castle, glow, wx, y - 0.025, z + 0.067, 0.13, 0.29, 0.016);
+            const arch = mesh(castle, new THREE.ConeGeometry(0.13, 0.22, 4), recess, wx, y + 0.26, z + 0.03);
+            arch.scale.z = 0.28;
+            arch.rotation.y = Math.PI / 4;
+            box(castle, iron, wx, y - 0.02, z + 0.082, 0.018, 0.30, 0.018);
+            box(castle, trim, wx, y - 0.29, z + 0.045, 0.40, 0.07, 0.12);
+        }
     };
     const battlements = (x, y, z, width, depth) =>
     {
@@ -165,6 +193,12 @@ function buildCastle (scene, mesh, textures)
     {
         box(castle, stone, x, height / 2, z, width, height, width);
         box(castle, trim, x, height * 0.72, z, width + 0.08, 0.12, width + 0.08);
+        for (const side of [-1, 1])
+        {
+            box(castle, trim, x + side * (width / 2 - 0.06), height * 0.45, z + width / 2 + 0.026, 0.12, height * 0.90, 0.12);
+            box(castle, trim, x + side * (width / 2 - 0.06), height * 0.95, z + width / 2 + 0.026, 0.19, 0.18, 0.15);
+        }
+        box(castle, trim, x, 0.16, z, width + 0.16, 0.27, width + 0.16);
         windows(x, height * 0.53, z + width / 2 + 0.02, 1, 0.5);
         windows(x, height * 0.84, z + width / 2 + 0.02, 2, 0.42);
         battlements(x, height, z, width, width);
@@ -188,6 +222,10 @@ function buildCastle (scene, mesh, textures)
     battlements(0, 2.3, 1.7, 4.9, 0.65);
     box(castle, trim, 0, 0.91, 2.07, 1.4, 1.82, 0.12);
     box(castle, gate, 0, 0.74, 2.15, 1.12, 1.48, 0.08);
+    const arch = mesh(castle, new THREE.TorusGeometry(0.66, 0.105, 5, 16, Math.PI), trim, 0, 1.4, 2.18);
+    box(castle, trim, -0.66, 0.75, 2.18, 0.19, 1.35, 0.14);
+    box(castle, trim, 0.66, 0.75, 2.18, 0.19, 1.35, 0.14);
+    box(castle, gate, 0, 0.05, 3.05, 1.25, 0.15, 1.9);
     for (let i = -2; i <= 2; i++)
         box(castle, trim, i * 0.21, 0.74, 2.20, 0.035, 1.45, 0.04);
     windows(-1.7, 1.63, 2.06, 2, 0.52);
