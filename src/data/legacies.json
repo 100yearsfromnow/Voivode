@@ -1,0 +1,35 @@
+{
+  "_about": "Fictional end-of-run epilogues, not historical claims. The existing endless survival mode and defeat sequence remain unchanged.",
+  "protector": {
+    "minimumSpared": 3,
+    "maxWrongShare": 0.33,
+    "title": "VLAD THE PROTECTOR",
+    "body": "Your reign ends. Your people remember your mercy.",
+    "color": "gold"
+  },
+  "tyrant": {
+    "title": "VLAD THE TYRANT",
+    "body": "Your reign ends. Fear outlives your throne.",
+    "color": "red"
+  },
+  "dracula": {
+    "stage": 5,
+    "title": "DRACULA",
+    "body": "The prince has fallen. The legend lives on.",
+    "color": "red"
+  },
+  "unfinished": {
+    "title": "A REIGN UNFINISHED",
+    "body": "Wallachia awaits another dawn.",
+    "color": "bone"
+  },
+  "layout": {
+    "bandY": 362,
+    "bandHeight": 94,
+    "titleY": 330,
+    "bodyY": 354,
+    "bodyWidth": 322,
+    "titleSize": 3,
+    "bodySize": 2
+  }
+}
