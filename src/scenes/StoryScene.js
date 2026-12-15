@@ -3,7 +3,7 @@
 import Phaser from 'phaser';
 import { playSceneLoops } from '../sound/sound.js';
 import { toNumber } from '../ui/colors.js';
-import { addPixelText, addPixelParagraph } from '../ui/pixelFont.js';
+import { royalText, royalParagraph, royalPanel, ink } from '../ui/royalUI.js';
 import { addButton } from '../ui/button.js';
 import storyData from '../data/story.json';
 import { newRun } from '../game/run.js';
@@ -62,19 +62,16 @@ export class StoryScene extends Phaser.Scene
     // Returns a Container so the whole card can be removed in one go.
     drawCard (text, number, total)
     {
-        const words = addPixelParagraph(this, 180, 0, text, palette.earth, 3, 293);
-        const paperHeight = words.height + 64;
-        const top = Math.round(293 - paperHeight / 2);
+        const words = royalParagraph(this, 180, 0, text, { size: 20, color: palette.earth, maxWidth: 266, lineSpacing: 7 });
+        const paperHeight = Math.max(220, words.height + 100);
+        const top = Math.round(300 - paperHeight / 2);
+        const paper = royalPanel(this, 180, 300, 316, paperHeight, { fill: ink.paper, border: ink.dim });
+        const heading = royalText(this, 180, top + 30, 'THE CHRONICLE', { size: 15, color: palette.earth });
+        words.setY(top + 56);
+        const counter = royalText(this, 180, top + paperHeight - 21, `${number} / ${total}`, { size: 13, color: palette.earth });
+        const hint = royalText(this, 180, 567, 'Tap to continue', { size: 16, color: ink.gold });
+        return this.add.container(0, 0, [ paper, heading, words, counter, hint ]);
 
-        const paper = this.add.rectangle(180, 293, 320, paperHeight, toNumber(palette.bone));
-        paper.setStrokeStyle(3, toNumber(palette.red));
-
-        words.setY(top + 32);
-
-        const counter = addPixelText(this, 180, top + paperHeight + 19, `${number} / ${total}`, palette.brass, 1);
-        const hint = addPixelText(this, 180, 560, 'Tap to continue', palette.bone, 1);
-
-        return this.add.container(0, 0, [ paper, words, counter, hint ]);
     }
 
     // Starts a new run in the court.
