@@ -1231,8 +1231,7 @@
         },
         {
             "source": "guards_sheet.png",
-            "about": "Spare: the guard who drags prisoners in: standing, walking, dragging, pushing. Same size as the prisoners.",
-            "spare": true,
+            "about": "The guards: two drag each prisoner in (guard_drag), shove him to his knees (guard_push) and walk back out (guard_walk). Same size as the prisoners.",
             "shrink": 3.2,
             "rows": [
                 [
@@ -1246,8 +1245,7 @@
         },
         {
             "source": "messenger_sheet.png",
-            "about": "Spare: a messenger with Vlad's eagle banner: kneeling, standing, running, walking. Same size as the prisoners.",
-            "spare": true,
+            "about": "Vlad's own messenger with his eagle banner: kneeling, standing, running, walking. Same size as the prisoners.",
             "shrink": 3.2,
             "rows": [
                 [

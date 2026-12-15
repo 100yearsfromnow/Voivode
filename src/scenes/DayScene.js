@@ -18,7 +18,8 @@ import { drawHands, reach } from './day/hands.js';
 import { createArmyView, drawArmy } from './day/armyView.js';
 import { createChalice, drawChalice, drinkAnimation, drawCoins, nextCoinSpot, createHourglass, drawHourglass } from './day/deskThings.js';
 import { prepareLooks, addView, syncViews, shout, addDagger, glintDagger } from './day/prisonerViews.js';
-import { playImpale, playClang, hurryOff } from './day/impaleFx.js';
+import { playImpale, playClang } from './day/impaleFx.js';
+import { addGuards, guardsLeave } from './day/guards.js';
 import { createBloodPool } from './day/bloodPool.js';
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
 import { listenForSwipes } from './day/swipe.js';
@@ -153,6 +154,7 @@ DayScene.prototype.shows = {
     {
         const p = event.prisoner;
         view = addView(this, p);
+        addGuards(this, view);
         const disguise = { runner: 'kneeler', assassin: 'assassin' }[p.kind] ?? p.kind;
         shout(this, view, disguise);
 
@@ -162,10 +164,10 @@ DayScene.prototype.shows = {
         }
     },
 
-    kneel (event)
+    kneel (event, view)
     {
-        // A body still on its stake where he kneels drops out of sight now.
-        if (event.prisoner) hurryOff(this, event.prisoner.homeX);
+        // The guards shove him to his knees and walk back out.
+        if (view) guardsLeave(this, view);
 
         if (this.run.day === 1 && this.day.count === 1)
         {
@@ -182,6 +184,7 @@ DayScene.prototype.shows = {
     impale (event, view)
     {
         doneArrow(this, 'swipeUp');
+        if (view) guardsLeave(this, view, false);
         if (view) playImpale(this, view, event);
     },
 

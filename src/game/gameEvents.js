@@ -6,6 +6,7 @@
 //
 // The names (data.type):
 //   arrive        a prisoner is dragged in              kneel      he kneels
+//   shove         the guards shove him to his knees
 //   bolt          a runner runs                         escape     a runner got away
 //   draw          an assassin pulls his dagger          lunge      an assassin lunges (sting)
 //   glint         a disguised briber's dagger glints    reveal     you tried to take his gold
