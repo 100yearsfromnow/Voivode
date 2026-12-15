@@ -5,6 +5,7 @@ import { createServer } from 'vite';
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 try
 {
+    const { classifySwipe } = await vite.ssrLoadModule('/src/game/gestures.js');
     const { newRun } = await vite.ssrLoadModule('/src/game/run.js');
     const { newDay, updateDay, swipeUp, swipeAside, shouldDie } = await vite.ssrLoadModule('/src/game/day.js');
     const { legacyFor } = await vite.ssrLoadModule('/src/game/legacy.js');
@@ -115,6 +116,18 @@ try
         assert.equal(legacyFor(run).id, 'tyrant');
         run.stage = 5;
         assert.equal(legacyFor(run).id, 'dracula');
+    }
+    // Clear gestures respond immediately, diagonal gestures wait, taps and down strokes do not judge.
+    {
+        assert.equal(classifySwipe(0, -12), 'up');
+        assert.equal(classifySwipe(12, 0), 'right');
+        assert.equal(classifySwipe(-12, 0), 'left');
+        assert.equal(classifySwipe(12, -12), null);
+        assert.equal(classifySwipe(20, -20), 'up');
+        assert.equal(classifySwipe(-21, -20), 'left');
+        assert.equal(classifySwipe(3, -4), null);
+        assert.equal(classifySwipe(0, 30), null);
+        assert.equal(classifySwipe(20, 20), null);
     }
     console.log('Court judgement regression checks passed.');
 }

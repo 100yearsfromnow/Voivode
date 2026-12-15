@@ -48,7 +48,9 @@ export function slamBanner (scene, words, shake = 0.02, color = palette[feel.ban
     const size = Math.max(2, Math.min(b.maxSize, Math.floor(340 / (words.length * 6))));
     let current = size + b.startExtraSize;
 
-    scene.banner?.destroy();
+    scene.bannerTimers?.forEach((t) => t.remove());
+    scene.bannerTimers = [];
+    if (scene.banner) { scene.tweens.killTweensOf(scene.banner); scene.banner.destroy(); }
 
     const shadow = addPixelText(scene, 2, 2, words, palette[b.shadow], current);
     const front = addPixelText(scene, 0, 0, words, color, current);
@@ -66,16 +68,21 @@ export function slamBanner (scene, words, shake = 0.02, color = palette[feel.ban
 
             if (current === size)
             {
-                scene.cameras.main.shake(180, shake);
+                if (shake > 0) scene.cameras.main.shake(180, shake);
             }
         }
     });
 
-    scene.time.delayedCall(b.slamStepMs * b.startExtraSize + b.holdMs, () =>
+    const hold = scene.time.delayedCall(b.slamStepMs * b.startExtraSize + b.holdMs, () =>
     {
         timer.remove();
-        scene.tweens.add({ targets: banner, alpha: 0, duration: 150, onComplete: () => banner.destroy() });
+        if (banner.active) scene.tweens.add({ targets: banner, alpha: 0, duration: 150, onComplete: () =>
+        {
+            if (scene.banner === banner) scene.banner = null;
+            banner.destroy();
+        } });
     });
+    scene.bannerTimers = [ timer, hold ];
 }
 
 // ---------------------------------------------------------------- Cracks

@@ -43,6 +43,7 @@ export function createChalice (scene, onDrink)
     });
 
     scene.chaliceLook = null;
+    scene.chaliceLift = { y: 0 };
 }
 
 // Draws the blood in the chalice (call every frame; it only redraws when it changed).
@@ -57,7 +58,9 @@ export function drawChalice (scene)
     const key = `${Math.round(level * 40)} ${pulse}`;
 
     scene.chaliceGlow.forEach((glow, i) => glow.setVisible(full && (pulse === i || pulse === 2)));
-    scene.chalice.setY(c.bottom - (full && pulse % 2 ? 1 : 0));
+    const lift = Math.round(scene.chaliceLift.y);
+    scene.chalice.setY(c.bottom + lift - (full && pulse % 2 ? 1 : 0));
+    scene.chaliceBlood.setY(lift);
 
     if (scene.chaliceLook === key)
     {
@@ -96,8 +99,9 @@ export function drawChalice (scene)
 // Vlad drinks: the cup tips up and back, with a splash.
 export function drinkAnimation (scene)
 {
-    scene.tweens.add({ targets: scene.chalice, y: scene.chalice.y - 26, duration: 140, yoyo: true, ease: 'Quad.easeOut' });
-    scene.tweens.add({ targets: scene.chaliceBlood, y: -26, duration: 140, yoyo: true, ease: 'Quad.easeOut' });
+    scene.tweens.killTweensOf(scene.chaliceLift);
+    scene.chaliceLift.y = 0;
+    scene.tweens.add({ targets: scene.chaliceLift, y: -26, duration: 140, yoyo: true, ease: 'Quad.easeOut' });
 }
 
 // An oval of whole-pixel rows: (x, y) its middle, `rx` and `ry` how far it reaches.
