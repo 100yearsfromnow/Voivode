@@ -11,6 +11,8 @@ import { playSceneLoops } from '../sound/sound.js';
 import { newRun } from '../game/run.js';
 import { fire } from '../game/gameEvents.js';
 import { addPixelParagraph } from '../ui/pixelFont.js';
+import { legacyFor } from '../game/legacy.js';
+import legacies from '../data/legacies.json';
 import { addPlaqueButton } from '../ui/button.js';
 import { toNumber } from '../ui/colors.js';
 import ending from '../data/ending.json';
@@ -125,6 +127,13 @@ export class EndScene extends Phaser.Scene
 
         // The tally in pictures: a stake for each day he lasted, a pile of skulls for the dead.
         drawTally(this, this.run, 6);
+
+        // One brief epilogue, below the tally and above the replay button.
+        const legacy = legacyFor(this.run);
+        const l = legacies.layout;
+        this.add.rectangle(180, l.bandY, 360, l.bandHeight, toNumber(palette.night), 0.82).setDepth(8);
+        addPixelParagraph(this, 180, l.titleY, legacy.title, palette[legacy.color], l.titleSize, l.bodyWidth).setDepth(9);
+        addPixelParagraph(this, 180, l.bodyY, legacy.body, palette.bone, l.bodySize, l.bodyWidth).setDepth(9);
 
         // His hands, as he ended: his own, pale or clawed, with his rings.
         this.run.ringsOnHand = [ ...this.run.rings ];
