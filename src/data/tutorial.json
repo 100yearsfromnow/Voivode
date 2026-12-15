@@ -1,8 +1,8 @@
 {
   "_about": "The only teaching in the game: an arrow with a word or two, shown the first time something happens in a run, and gone as soon as the player does it. 'swipeUp' points up at the first prisoner on day 1. 'drink' points at the chalice the first time it is full. 'aside' points sideways at the first messenger or briber.",
-  "swipeUp": "SWIPE UP!",
-  "drink": "DRINK",
-  "aside": "SWIPE ASIDE",
+  "swipeUp": "SWIPE UP · CONDEMN",
+  "drink": "TAP THE CHALICE",
+  "aside": "SWIPE SIDEWAYS · RELEASE",
   "color": "bone",
   "backing": "night",
   "bobPixels": 4,
