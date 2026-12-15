@@ -162,7 +162,22 @@
           "kind": "messenger",
           "type": "messenger",
           "name": "Toma · royal courier",
-          "line": "The enemy camps below the hill."
+          "line": "The enemy camps below the hill.",
+          "requires": {
+            "id": "border_message",
+            "outcome": "spared"
+          }
+        },
+        {
+          "id": "replacement_courier",
+          "kind": "messenger",
+          "type": "messenger",
+          "name": "Matei · royal courier",
+          "otherwise": {
+            "id": "border_message",
+            "outcome": "spared"
+          },
+          "line": "I carry the missing courier's report."
         },
         {
           "id": "last_rebel",
