@@ -23,6 +23,8 @@ import { gateFalls } from './end/gate3d.js';
 import { drawHeadOnStake, openEyes, circlingBats } from './end/head3d.js';
 import { hideWorld } from '../three/world.js';
 import { drawHands } from './day/hands.js';
+import { refreshCourtHand, updateCourtHand, removeCourtHand } from './day/courtHand3d.js';
+import { showSunsetBattlefield } from './hill/sunsetBattlefield3d.js';
 import { drawTally } from './end/tally.js';
 
 export class EndScene extends Phaser.Scene
@@ -36,9 +38,11 @@ export class EndScene extends Phaser.Scene
     create (data)
     {
         // The loops sound.json lists for this scene, if any (src/sound/sound.js).
-        playSceneLoops(this);
-
         this.run = data.run;
+        playSceneLoops(this);
+        this.courtHand = null;
+        this.dying = false;
+        this.events.once('shutdown', () => removeCourtHand(this));
         // See-through, so the 3D gate and head show (the end screen sets its own colour).
         this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
         fire(this, 'gameOver', { cause: data.cause });
@@ -114,6 +118,8 @@ export class EndScene extends Phaser.Scene
         this.time.delayedCall(700 + ending.eyesMs + 800, () => this.endScreen());
     }
 
+    update (time, delta) { updateCourtHand(this, Math.min(delta, 50)/1000); }
+
     // ---------------------------------------------------------------- The end screen
 
     endScreen ()
@@ -121,10 +127,9 @@ export class EndScene extends Phaser.Scene
         hideWorld();
         this.children.removeAll(true);
         this.tweens.killAll();
-        this.cameras.main.setBackgroundColor(palette.night);
+        this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
         const screen = ending.endScreen;
-        drawHillBackground(this, screen.background);
-        drawForest(this, this.run.forest, 5);
+        showSunsetBattlefield(this, this.run, false);
 
         // The tally in pictures: a stake for each day he lasted, a pile of skulls for the dead.
         drawTally(this, this.run, 6);
@@ -139,6 +144,7 @@ export class EndScene extends Phaser.Scene
         // His hands, as he ended: his own, pale or clawed, with his rings.
         this.run.ringsOnHand = [ ...this.run.rings ];
         drawHands(this, 6);
+        refreshCourtHand(this);
 
         // PLAY AGAIN on the red plaque.
         const again = addPlaqueButton(this, screen.buttonX, screen.buttonY, screen.button, ending.playAgain, () =>

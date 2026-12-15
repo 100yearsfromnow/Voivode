@@ -82,8 +82,8 @@ function makeRetro (root)
         const material = part.material;
         if (material.map)
         {
-            material.map.magFilter = THREE.NearestFilter;
-            material.map.minFilter = THREE.NearestMipmapNearestFilter;
+            material.map.magFilter = THREE.LinearFilter;
+            material.map.minFilter = THREE.LinearMipmapLinearFilter;
         }
         material.roughness = 0.85;
         material.metalness = 0;

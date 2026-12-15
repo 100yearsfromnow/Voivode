@@ -19,7 +19,9 @@ const PUBLIC_FILES = [
     'icons/icon-512.png',
     'icons/apple-touch-icon.png',
     ...ART_FILES,
-    ...MODEL_FILES
+    ...MODEL_FILES,
+    'fonts/Cinzel.ttf',
+    ...['royal','court','dragon','elegy'].map(name => `audio/score/${name}.mp3`)
 ];
 
 // A tiny home-made plugin: after building, it writes sw.js (the service worker)
