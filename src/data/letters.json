@@ -2,7 +2,7 @@
   "_about": "Short fictional royal dispatches, shown once between days. The first five are chapters; later dispatches occur at the configured interval. No effect on game balance.",
   "showThroughDay": 5,
   "laterEvery": 3,
-  "autoMs": 6000,
+  "autoMs": 8000,
   "chapters": [
     {
       "day": 1,

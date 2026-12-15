@@ -16,7 +16,7 @@ export const LAYOUT = {
     deskTop: 300,
     deskFront: 395,
     deskNear: 523,
-    shoutY: 352,           // a prisoner's shout shows in front of him, just above the desk (clear of the window)
+    shoutY: 351,           // a prisoner's shout shows in front of him, just above the desk (clear of the window)
 
     chalice: { x: 30, bottom: 440, mouthY: 5, mouthRadius: 16, mouthHeight: 2, tap: { width: 70, height: 96 } },
     coins: { x: 62, bottom: 392, perStack: 6, stacks: 6, gap: 12, rise: 3 },

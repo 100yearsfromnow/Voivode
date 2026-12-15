@@ -6,10 +6,8 @@ import Phaser from 'phaser';
 import { playSceneLoops, loadSounds, muteAll, readySounds } from '../sound/sound.js';
 import { fire } from '../game/gameEvents.js';
 import { loadArt } from '../ui/art.js';
-import { addPixelText } from '../ui/pixelFont.js';
+import { royalText, ink } from '../ui/royalUI.js';
 import { addButton } from '../ui/button.js';
-import { toNumber } from '../ui/colors.js';
-import { outlineTexture } from '../ui/outline.js';
 import { getGore, setGore, getSoundOn, setSoundOn } from '../settings.js';
 import { drawTitleArt } from './title/titleArt.js';
 import { startLogoDrips } from './title/logoDrips.js';
@@ -62,21 +60,11 @@ export class TitleScene extends Phaser.Scene
             startLogoDrips(this, logo);
         }
 
+        royalText(this, width / 2, 452, 'WALLACHIA  ·  1462', { size: 13, color: ink.gold }).setDepth(DEPTH.text);
         this.drawTapToBegin();
-
-        // A tap (or click) anywhere starts the story cards, then the court. An invisible box covers the whole
-        // screen to catch it. The GORE button sits on top of this box, so tapping it changes
-        // the setting instead of starting the game.
-        const tapArea = this.add.zone(width / 2, height / 2, width, height);
-        tapArea.setInteractive();
-        tapArea.once(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
-        {
-            fire(this, 'click');
-            this.scene.start('Story');
-        });
-
         this.drawGoreButton();
         this.drawSoundButton();
+        royalText(this, 180, 616, 'One kingdom. Three destinies.', { size: 13, bold: false, color: ink.muted }).setDepth(DEPTH.text);
     }
 
     // "TAP TO BEGIN" under the logo: big and bright, on a dark strip, with a red pixel
@@ -84,29 +72,14 @@ export class TitleScene extends Phaser.Scene
     // outline switch between two bright looks.
     drawTapToBegin ()
     {
-        const tap = title.tap;
-        const x = this.scale.width / 2;
-        const bright = addPixelText(this, x, tap.y, tap.text, palette[tap.color], tap.size).setDepth(DEPTH.text);
-        const pulse = addPixelText(this, x, tap.y, tap.text, palette[tap.pulseColor], tap.size).setDepth(DEPTH.text).setVisible(false);
-        const outline = this.add.image(x, tap.y, outlineTexture(this, bright.texture.key, tap.outline)).setScale(tap.size).setDepth(DEPTH.text);
-        const pulseOutline = this.add.image(x, tap.y, outlineTexture(this, pulse.texture.key, tap.pulseOutline)).setScale(tap.size)
-            .setDepth(DEPTH.text).setVisible(false);
-        this.add.rectangle(x, tap.y, bright.displayWidth + 24, bright.displayHeight + 16, toNumber(palette[tap.backing]), tap.backingAlpha)
-            .setDepth(DEPTH.text - 0.1);
-
-        let on = true;
-        this.time.addEvent({
-            delay: tap.pulseMs,
-            loop: true,
-            callback: () =>
-            {
-                on = !on;
-                bright.setVisible(on);
-                pulse.setVisible(!on);
-                outline.setVisible(on);
-                pulseOutline.setVisible(!on);
-            }
-        });
+        const start = addButton(this, 180, 493, 'BEGIN YOUR REIGN', () =>
+        {
+            if (this.starting) return;
+            this.starting = true;
+            this.scene.start('Story');
+        }, 3, { width: 280, height: 54 });
+        start.setDepth(DEPTH.text);
+        this.starting = false;
     }
 
     // The GORE option at the bottom: FULL (blood) or REDUCED (dark dust instead).
@@ -118,11 +91,11 @@ export class TitleScene extends Phaser.Scene
             this.goreButton.destroy();
         }
 
-        this.goreButton = addButton(this, this.scale.width / 2, title.gore.y, `GORE: ${getGore()}`, () =>
+        this.goreButton = addButton(this, 256, 569, `GORE: ${getGore()}`, () =>
         {
             setGore(getGore() === 'FULL' ? 'REDUCED' : 'FULL');
             this.drawGoreButton();
-        }, title.gore.size);
+        }, title.gore.size, { width: 144, height: 44 });
 
         this.goreButton.setDepth(DEPTH.text);
     }
@@ -135,12 +108,12 @@ export class TitleScene extends Phaser.Scene
             this.soundButton.destroy();
         }
 
-        this.soundButton = addButton(this, this.scale.width / 2, title.sound.y, `SOUND: ${getSoundOn() ? 'ON' : 'OFF'}`, () =>
+        this.soundButton = addButton(this, 104, 569, `SOUND: ${getSoundOn() ? 'ON' : 'OFF'}`, () =>
         {
             setSoundOn(!getSoundOn());
             muteAll(this.game, !getSoundOn());
             this.drawSoundButton();
-        }, title.sound.size);
+        }, title.sound.size, { width: 144, height: 44 });
 
         this.soundButton.setDepth(DEPTH.text);
     }

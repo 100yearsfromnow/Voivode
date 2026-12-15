@@ -5,7 +5,7 @@
 //   the CRACK: the screen cracks like glass (an impaled messenger) or red (the dagger)
 import Phaser from 'phaser';
 import { makeEdges, setEdges } from '../../effects/edgePulse.js';
-import { addPixelText } from '../../ui/pixelFont.js';
+import { royalText, royalPanel, ink } from '../../ui/royalUI.js';
 import { toNumber } from '../../ui/colors.js';
 import feel from '../../data/feel.json';
 import palette from '../../data/palette.json';
@@ -45,35 +45,19 @@ export function updateScreenFx (scene, day)
 export function slamBanner (scene, words, shake = 0.02, color = palette[feel.banner.color])
 {
     const b = feel.banner;
-    const size = Math.max(2, Math.min(b.maxSize, Math.floor(340 / (words.length * 6))));
-    let current = size + b.startExtraSize;
-
     scene.bannerTimers?.forEach((t) => t.remove());
     scene.bannerTimers = [];
     if (scene.banner) { scene.tweens.killTweensOf(scene.banner); scene.banner.destroy(); }
-
-    const shadow = addPixelText(scene, 2, 2, words, palette[b.shadow], current);
-    const front = addPixelText(scene, 0, 0, words, color, current);
-    const banner = scene.add.container(180, b.y, [ shadow, front ]).setDepth(DEPTH.banner);
+    const front = royalText(scene, 0, 0, words, { size: 23, minSize: 16, maxWidth: 260, color });
+    const panel = royalPanel(scene, 0, 0, Math.min(308, Math.max(158, front.displayWidth + 36)), 42);
+    const banner = scene.add.container(180, 80, [panel, front]).setDepth(DEPTH.banner).setScale(0.94).setAlpha(0);
     scene.banner = banner;
-
-    const timer = scene.time.addEvent({
-        delay: b.slamStepMs,
-        repeat: b.startExtraSize - 1,
-        callback: () =>
-        {
-            current -= 1;
-            shadow.setScale(current);
-            front.setScale(current);
-
-            if (current === size)
-            {
-                if (shake > 0) scene.cameras.main.shake(180, shake);
-            }
-        }
+    scene.tweens.add({ targets: banner, scale: 1, alpha: 1, duration: 120, ease: 'Quad.easeOut' });
+    const timer = scene.time.delayedCall(120, () =>
+    {
+        if (shake > 0) scene.cameras.main.shake(120, shake);
     });
-
-    const hold = scene.time.delayedCall(b.slamStepMs * b.startExtraSize + b.holdMs, () =>
+    const hold = scene.time.delayedCall(120 + b.holdMs, () =>
     {
         timer.remove();
         if (banner.active) scene.tweens.add({ targets: banner, alpha: 0, duration: 150, onComplete: () =>

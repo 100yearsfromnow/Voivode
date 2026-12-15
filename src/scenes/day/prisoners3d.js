@@ -11,7 +11,7 @@ import { characterHeight, characterLook } from '../../game/characterLooks.js';
 import { roleEquipment } from './characterEquipment.js';
 import { color } from '../../three/textures.js';
 import { world } from '../../three/world.js';
-import { addPixelText } from '../../ui/pixelFont.js';
+import { royalText, ink } from '../../ui/royalUI.js';
 import { toNumber } from '../../ui/colors.js';
 import { pickOne } from '../../game/random.js';
 import { fire } from '../../game/gameEvents.js';
@@ -257,9 +257,9 @@ export function shout (scene, view, kind)
 
     view.shout?.destroy();
 
-    const words = addPixelText(scene, 0, 0, pickOne(lines), kind === 'civilian' ? palette.gold : palette.bone, 2);
-    const x = Phaser.Math.Clamp(Math.round(view.prisoner.homeX), words.displayWidth / 2 + 6, 354 - words.displayWidth / 2);
-    const backing = scene.add.rectangle(0, 0, words.displayWidth + 8, words.displayHeight + 6, toNumber(palette.night), 0.75);
+    const words = royalText(scene, 0, 0, pickOne(lines), { size: 16, minSize: 14, maxWidth: 170, color: kind === 'civilian' ? ink.gold : ink.ivory });
+    const x = Phaser.Math.Clamp(Math.round(view.prisoner.homeX), words.displayWidth / 2 + 12, 348 - words.displayWidth / 2);
+    const backing = scene.add.rectangle(0, 0, words.displayWidth + 16, words.displayHeight + 8, toNumber(ink.dark), 0.94).setStrokeStyle(1, toNumber(ink.dim));
     // Each place has its own height, so shouts side by side don't cover each other.
     const home = view.prisoner.homeX;
     const y = LAYOUT.shoutY - (home < 140 ? 0 : home < 220 ? 18 : 36);

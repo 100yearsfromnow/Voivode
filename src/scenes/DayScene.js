@@ -16,6 +16,7 @@ import feel from '../data/feel.json';
 import palette from '../data/palette.json';
 import { LAYOUT, DEPTH } from './day/layout.js';
 import { drawHands, reach } from './day/hands.js';
+import { royalText, ink } from '../ui/royalUI.js';
 import { refreshCourtHand, updateCourtHand, removeCourtHand } from './day/courtHand3d.js';
 import { createChalice, drawChalice, drinkAnimation, createHourglass, drawHourglass } from './day/deskThings.js';
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
@@ -96,6 +97,7 @@ export class DayScene extends Phaser.Scene
 
         createChalice(this, () => this.handle(drink(this.day)));
         createHourglass(this);
+        royalText(this, 180, 20, `DAY ${this.run.day}`, { size: 15, color: ink.gold }).setDepth(DEPTH.shout);
         drawHands(this);
         refreshCourtHand(this);
         createScreenFx(this);

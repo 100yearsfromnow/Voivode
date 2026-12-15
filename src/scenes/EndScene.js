@@ -10,6 +10,7 @@ import Phaser from 'phaser';
 import { playSceneLoops } from '../sound/sound.js';
 import { newRun } from '../game/run.js';
 import { fire } from '../game/gameEvents.js';
+import { royalText, royalParagraph, royalPanel, ink } from '../ui/royalUI.js';
 import { addPixelParagraph } from '../ui/pixelFont.js';
 import { legacyFor } from '../game/legacy.js';
 import legacies from '../data/legacies.json';
@@ -93,7 +94,7 @@ export class EndScene extends Phaser.Scene
     // The words under the head, centred on the dark band.
     addWords (text, color)
     {
-        const words = addPixelParagraph(this, 180, 0, text, color, 3, 330).setDepth(8);
+        const words = royalParagraph(this, 180, 0, text, { color, size: 22, maxWidth: 310 }).setDepth(8);
         return words.setY(Math.round(ending.head.textY - words.height / 2));
     }
 
@@ -131,9 +132,9 @@ export class EndScene extends Phaser.Scene
         // One brief epilogue, below the tally and above the replay button.
         const legacy = legacyFor(this.run);
         const l = legacies.layout;
-        this.add.rectangle(180, l.bandY, 360, l.bandHeight, toNumber(palette.night), 0.82).setDepth(8);
-        addPixelParagraph(this, 180, l.titleY, legacy.title, palette[legacy.color], l.titleSize, l.bodyWidth).setDepth(9);
-        addPixelParagraph(this, 180, l.bodyY, legacy.body, palette.bone, l.bodySize, l.bodyWidth).setDepth(9);
+        royalPanel(this, 180, l.bandY, 320, 96).setDepth(8);
+        royalText(this, 180, l.titleY + 9, legacy.title, { size: 23, maxWidth: 290, color: legacy.color === 'red' ? '#ef9b84' : ink.gold }).setDepth(9);
+        royalParagraph(this, 180, l.bodyY + 7, legacy.body, { size: 16, maxWidth: 286 }).setDepth(9);
 
         // His hands, as he ended: his own, pale or clawed, with his rings.
         this.run.ringsOnHand = [ ...this.run.rings ];
