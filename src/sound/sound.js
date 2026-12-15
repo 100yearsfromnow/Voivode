@@ -20,6 +20,7 @@ import Phaser from 'phaser';
 import sound from '../data/sound.json';
 import { getSoundOn } from '../settings.js';
 import { prepareSounds } from './soundPrep.js';
+import { scoreScene, muteScore } from './score.js';
 
 // Every .mp3 in audio/raw, as { '../../audio/raw/impale.mp3': url }. Vite finds them when it
 // builds, so a missing file is simply not in this list (and its sound is skipped).
@@ -46,6 +47,7 @@ export function loadSounds (scene)
 export function startSound (game)
 {
     game.sound.mute = !getSoundOn();
+    muteScore(!getSoundOn());
 
     game.events.on('voivode', (event) =>
     {
@@ -89,6 +91,7 @@ function addLimiter (game)
 export function muteAll (game, off)
 {
     game.sound.mute = off;
+    muteScore(off);
 }
 
 // True if an entry's "when" fits the event (every key the same, a missing value counts as
@@ -199,6 +202,7 @@ function forget (entry)
 // (unless the scene that comes next wants the same loop: the rain carries on from the title).
 export function playSceneLoops (scene)
 {
+    scoreScene(scene);
     const key = scene.scene.key;
     const names = Object.keys(sound.loops).filter((name) => sound.loops[name].scenes.includes(key));
 
