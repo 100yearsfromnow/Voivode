@@ -5,6 +5,7 @@ import { showWorld, aimCamera } from '../../three/world.js';
 import { makeCharacter, makeProp, modelForType } from '../../three/models.js';
 import { kingdomState } from '../../game/kingdom.js';
 import { showBlood } from '../../settings.js';
+import { terrainSize, terrainSegments, terrainVertex, terrainHeight as terrain } from '../../game/sunsetTerrain.js';
 
 export function showSunsetBattlefield (scene, run, retreat = true)
 {
@@ -31,11 +32,10 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         {
             const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o;
         }
-        const landscape=own(new THREE.PlaneGeometry(75,75,48,48));
+        const landscape=own(new THREE.PlaneGeometry(terrainSize,terrainSize,terrainSegments,terrainSegments));
         landscape.rotateX(-Math.PI/2);
-        const terrain=(x,z)=>0.27*Math.sin(x*.48)*Math.cos(z*.28)+0.72*Math.min(1,Math.abs(x)/5)**2+Math.max(0,-z-13)*.12;
         const points=landscape.attributes.position;
-        for(let i=0;i<points.count;i++)points.setY(i,terrain(points.getX(i),points.getZ(i)));
+        for(let i=0;i<points.count;i++)points.setY(i,terrainVertex(points.getX(i),points.getZ(i)));
         landscape.computeVertexNormals();mesh(landscape,field,0,0,0,1,1,1);
         // Road follows the terrain instead of floating above it.
         const track=own(new THREE.PlaneGeometry(2.4,28,4,40));track.rotateX(-Math.PI/2);
@@ -65,11 +65,12 @@ export function showSunsetBattlefield (scene, run, retreat = true)
                 mesh(cone,own(new THREE.MeshBasicMaterial({color:0xe7803b})),x,y+1.1,z+.25,.28,.58,.28);
         }
         // Fortified church in the distance, with a cross silhouette.
-        mesh(box,stone,-2,1.0,-15,1.8,1.8,1.45);
-        mesh(box,stone,-2,2.3,-15,.65,1.5,.65);
-        mesh(cone,roofs,-2,3.25,-15,.55,.65,.55).rotation.y=Math.PI/4;
-        mesh(box,timber,-2,3.75,-15,.08,.52,.08);
-        mesh(box,timber,-2,3.85,-15,.39,.08,.08);
+        const churchGround=terrain(-2,-15);
+        mesh(box,stone,-2,churchGround+.9,-15,1.8,1.8,1.45);
+        mesh(box,stone,-2,churchGround+2.3,-15,.65,1.5,.65);
+        mesh(cone,roofs,-2,churchGround+3.25,-15,.55,.65,.55).rotation.y=Math.PI/4;
+        mesh(box,timber,-2,churchGround+3.75,-15,.08,.52,.08);
+        mesh(box,timber,-2,churchGround+3.85,-15,.39,.08,.08);
         // Every visible stake has a human silhouette. A few close figures reuse the
         // original clothed character sculpts; farther figures are batched anatomically
         // shaped silhouettes, avoiding hundreds of animated skeletons.
