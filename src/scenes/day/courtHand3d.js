@@ -48,9 +48,31 @@ function armGeometry (mesh, side)
         if (mask[a] && mask[b] && mask[c]) kept.push(a, b, c);
     }
     if (kept.length < 300) return null;
+    // Compact the arm vertex buffers as well as the index buffer. Otherwise each
+    // arm uploads the full character's vertices, including the invisible torso.
+    const remap = new Map();
+    const vertices = [];
+    const compact = kept.map(index =>
+    {
+        if (!remap.has(index)) { remap.set(index, vertices.length); vertices.push(index); }
+        return remap.get(index);
+    });
     const result = new THREE.BufferGeometry();
-    for (const [name, attribute] of Object.entries(g.attributes)) result.setAttribute(name, attribute);
-    result.setIndex(new THREE.BufferAttribute(new Uint32Array(kept), 1));
+    for (const [name, attribute] of Object.entries(g.attributes))
+    {
+        const source = attribute.isInterleavedBufferAttribute ? attribute.data.array : attribute.array;
+        const stride = attribute.isInterleavedBufferAttribute ? attribute.data.stride : attribute.itemSize;
+        const offset = attribute.isInterleavedBufferAttribute ? attribute.offset : 0;
+        const array = new source.constructor(vertices.length * attribute.itemSize);
+        vertices.forEach((index, i) =>
+        {
+            for (let j = 0; j < attribute.itemSize; j++) array[i * attribute.itemSize + j] = source[index * stride + offset + j];
+        });
+        const copy = new THREE.BufferAttribute(array, attribute.itemSize, attribute.normalized);
+        if (attribute.gpuType !== undefined) copy.gpuType = attribute.gpuType;
+        result.setAttribute(name, copy);
+    }
+    result.setIndex(new THREE.BufferAttribute(vertices.length <= 65536 ? new Uint16Array(compact) : new Uint32Array(compact), 1));
     sides[side] = result;
     return result;
 }
@@ -231,12 +253,20 @@ export function refreshCourtHand (scene)
         const candidates = scene.run.stage >= 3 ? ['vlad_vampire_upperbody', 'vlad_dracula_fullbody', 'nobleman'] : ['vlad_dracula_fullbody', 'nobleman'];
         for (const name of candidates)
         {
-            left = arm('L', scene.run, owned, name);
-            right = arm('R', scene.run, owned, name);
-            if (left && right) { model = name; break; }
+            try
+            {
+                left = arm('L', scene.run, owned, name);
+                right = arm('R', scene.run, owned, name);
+                if (left && right) { model = name; break; }
+            }
+            catch (error)
+            {
+                console.warn(`Court arm rig ${name} failed; trying fallback.`, error);
+            }
             owned.splice(0).forEach(item => item.dispose());
+            left = right = null;
         }
-        if (!left || !right) return;
+        if (!model) return;
         const root = new THREE.Group();
         const warm = new THREE.DirectionalLight(0xffdab5, 2.3);
         warm.position.set(-100, 150, 220);
