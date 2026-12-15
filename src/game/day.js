@@ -10,7 +10,7 @@ import dracula from '../data/dracula.json';
 import feel from '../data/feel.json';
 import armyData from '../data/army.json';
 import { inRange, pickWeighted } from './random.js';
-import { caseFor, rememberCase } from './campaign.js';
+import { caseFor, rememberCase, campaignAid } from './campaign.js';
 import { ringAmount, nextStage } from './run.js';
 import { makePrisoner, stepPrisoner, isAlive, shouldDie, setState, leave, reveal, impaleSeconds } from './prisoner.js';
 import { armyCreeps, knockArmyBack, bringArmyCloser } from './army.js';
@@ -25,15 +25,17 @@ export function planFor (number)
 // A new day for `run`.
 export function newDay (run)
 {
+    const aid = campaignAid(run);
     return {
         run,
+        aid,
         plan: planFor(run.day),
         time: 0,                 // game seconds since dawn
         clock: 0,                // real seconds since dawn (slow motion doesn't slow it)
         prisoners: [],
         spawnIn: 0.4,            // seconds until the next prisoner may be dragged in
         count: 0,                // prisoners dragged in today
-        army: armyData.start,    // 0 far away ... 1 at the gate (src/game/army.js)
+        army: Math.max(0, Math.min(0.95, armyData.start + aid.pressure)),    // 0 far away ... 1 at the gate (src/game/army.js)
         streak: 0,
         recentImpales: [],       // real times of the last impalings (DOUBLE, TRIPLE)
         frenzyLeft: 0,

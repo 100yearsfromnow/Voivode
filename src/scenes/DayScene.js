@@ -115,6 +115,10 @@ export class DayScene extends Phaser.Scene
 
         // Rain and torches under the court, and the heartbeat (silent until there is danger).
         playSceneLoops(this);
+        if (this.day.aid.message)
+        {
+            this.time.delayedCall(350, () => slamBanner(this, this.day.aid.message, 0, palette.gold));
+        }
         this.ready = true;
     }
 
