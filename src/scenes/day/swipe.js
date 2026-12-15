@@ -41,7 +41,7 @@ export function listenForSwipes (scene, onUp, onAside, onTouch)
         else if (Math.abs(dx) >= far && Math.abs(dx) > Math.abs(dy))
         {
             start.done = true;
-            fire(scene, 'swipe', { direction: 'aside' });
+            fire(scene, 'swipeAside');
             onAside(start.x, Math.sign(dx));
         }
     });

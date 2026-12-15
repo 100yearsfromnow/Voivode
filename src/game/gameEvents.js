@@ -23,7 +23,8 @@
 //   heartbeat     one beat                              sunset     the day is won
 //   ringPicked    a ring chosen (data.ring)             dawn       a new day starts (data.day)
 //   lightning     lightning strikes in the window       thunder    its thunder, a moment later
-//   swipe         any swipe (data.direction 'up'/'aside') bloodLands the first splatter of an impaling lands
+//   swipe         a swipe up                            swipeAside a swipe to the side
+//   bloodLands    the first splatter of an impaling lands
 //   click         a button or the title was tapped
 //   gameOver      Vlad falls (data.cause: 'assassin' or 'army')
 //   daggerStrike, deathSplash (blood over his eyes), vladFalls, vladHitsFloor (the assassin's
