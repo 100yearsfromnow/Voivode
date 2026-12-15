@@ -75,20 +75,21 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         // shaped silhouettes, avoiding hundreds of animated skeletons.
         const poleMat=mat(0x43332a), cloth=mat(0x32292c), skin=mat(0x74635b);
         const stain=mat(showBlood()?0x48211e:0x493e37);
-        const count=Math.min(96,Math.max(0,state.condemned));
+        const count=Math.min(96,Math.max(0,Math.floor(state.condemned)));
         const poles=new THREE.InstancedMesh(cyl,poleMat,Math.max(1,count));
         const bodies=new THREE.InstancedMesh(sphere,cloth,Math.max(1,count*7));
         const heads=new THREE.InstancedMesh(sphere,skin,Math.max(1,count));
         const marks=new THREE.InstancedMesh(sphere,stain,Math.max(1,count));
         const dummy=new THREE.Object3D(), up=new THREE.Vector3(0,1,0);
-        const pointA=new THREE.Vector3(),pointB=new THREE.Vector3();
+        const pointA=new THREE.Vector3(),pointB=new THREE.Vector3(), direction=new THREE.Vector3();
         let bi=0,hi=0;
         function segment(mesh,index,a,b,radius,depth=radius)
         {
             pointA.fromArray(a);pointB.fromArray(b);
             dummy.position.copy(pointA).add(pointB).multiplyScalar(.5);
-            dummy.quaternion.setFromUnitVectors(up,pointB.sub(pointA).normalize());
-            dummy.scale.set(radius,pointA.distanceTo(new THREE.Vector3().fromArray(b))*.5+radius*.24,depth);
+            direction.subVectors(pointB,pointA);
+            dummy.scale.set(radius,direction.length()*.5+radius*.24,depth);
+            dummy.quaternion.setFromUnitVectors(up,direction.normalize());
             dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);
         }
         const figures=[];
@@ -125,7 +126,7 @@ export function showSunsetBattlefield (scene, run, retreat = true)
             {
                 // Slumped shoulders, head, tunic, four hanging limbs. All positions
                 // share the same stake anchor, not a separate pile or offset row.
-                const bend=side*(.07+(i%3)*.025), y=lift+.74;
+                const bend=side*(.07+(i%3)*.025);
                 const hip=[x,lift+.63,z+.12], chest=[x+bend,lift+1.16,z+.14];
                 segment(bodies,bi++,hip,chest,.22,.14);
                 segment(bodies,bi++,[x-.16,lift+1.08,z+.14],[x-.25,lift+.78,z+.18],.072);
