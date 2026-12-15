@@ -9,6 +9,7 @@ import { makeProp } from '../../three/models.js';
 import { color, stoneMaterial, picture } from '../../three/textures.js';
 import { aimCamera } from '../../three/world.js';
 import juice from '../../data/juice.json';
+import { addRoyalRunner, addWindowMasonry, croppedPlane, addCourtFlame, animateCourtFlames, turnCourtFlamesBlue } from './courtDecor.js';
 
 const H = juice.hall;
 const L = juice.lights;
@@ -60,19 +61,7 @@ function addRoom (scene)
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // The red runner down the middle, with a gold border.
-    const c = H.carpet;
-    const length = c.to - c.from;
-    const border = new THREE.Mesh(new THREE.PlaneGeometry(c.width, length), new THREE.MeshStandardMaterial({ color: color(c.border), roughness: 1 }));
-    border.rotation.x = -Math.PI / 2;
-    border.position.set(0, 0.004, (c.from + c.to) / 2);
-    border.receiveShadow = true;
-    scene.add(border);
-    const runner = new THREE.Mesh(new THREE.PlaneGeometry(c.width - 0.16, length - 0.16), new THREE.MeshStandardMaterial({ color: color(c.color), roughness: 1 }));
-    runner.rotation.x = -Math.PI / 2;
-    runner.position.set(0, 0.006, (c.from + c.to) / 2);
-    runner.receiveShadow = true;
-    scene.add(runner);
+    addRoyalRunner(scene);
 
     // The side walls.
     [ -1, 1 ].forEach((side) =>
@@ -117,6 +106,7 @@ function addBackWall (scene)
     });
 
     place(scene, 'window', H.window.at, H.window.size, H.window.turn);
+    addWindowMasonry(scene);
 }
 
 // ---------------------------------------------------------------- Lights
@@ -178,14 +168,14 @@ function addWallArt (scene)
 {
     const a = H.wallArt;
     const [w, h] = a.size;
-    const [sourceW, sourceH] = a.pictureSize;
     const frame = new THREE.MeshStandardMaterial({ color: color(a.frameColor), roughness: 0.65, metalness: 0.25 });
     const back = new THREE.MeshStandardMaterial({ color: color(a.backColor), roughness: 0.9 });
 
-    a.panels.forEach(({ at, crop }) =>
+    a.panels.forEach(({ at, crop, turn = 0 }) =>
     {
         const group = new THREE.Group();
         group.position.fromArray(at);
+        group.rotation.y = THREE.MathUtils.degToRad(turn);
         const surround = new THREE.Mesh(new THREE.BoxGeometry(w + 2 * a.frame, h + 2 * a.frame, 0.06), frame);
         group.add(surround);
 
@@ -193,11 +183,8 @@ function addWallArt (scene)
         inset.position.z = 0.031;
         group.add(inset);
 
-        const [x, y, cw, ch] = crop;
-        const map = picture(a.picture).clone();
-        map.repeat.set(cw / sourceW, ch / sourceH);
-        map.offset.set(x / sourceW, 1 - (y + ch) / sourceH);
-        const painting = new THREE.Mesh(new THREE.PlaneGeometry(w - a.frame, h - a.frame), new THREE.MeshStandardMaterial({ map, roughness: 0.95 }));
+        const painting = new THREE.Mesh(croppedPlane(w - a.frame, h - a.frame, crop, a.pictureSize),
+            new THREE.MeshStandardMaterial({ map: picture(a.picture), roughness: 0.95 }));
         painting.position.z = 0.034;
         group.add(painting);
         scene.add(group);
@@ -212,6 +199,7 @@ function addCandelabras (scene, hall, stage)
     c.spots.forEach((spot, i) =>
     {
         place(scene, 'candelabra', spot, c.size);
+        addCourtFlame(scene, hall, [spot[0], spot[1] + c.size * c.flameHeight + 0.03, spot[2]], H.decor.flame.size, stage);
         // Only the two near the prisoners get a real light (lights cost frame time).
         if (i >= 2) return;
 
@@ -265,6 +253,15 @@ function addDesk (scene, hall)
     top.castShadow = true;
     scene.add(top);
 
+    // A heraldic wooden inlay laid into the desk surface; it uses the original eagle art.
+    const band = H.decor.deskBand;
+    const inset = new THREE.Mesh(new THREE.PlaneGeometry(band.width, band.height),
+        new THREE.MeshLambertMaterial({ map: picture(band.picture) }));
+    inset.rotation.x = -Math.PI / 2;
+    inset.position.set(0, d.top + 0.003, 2.98);
+    inset.receiveShadow = true;
+    scene.add(inset);
+
     // The desk's front panel, down to the floor, hides the prisoners' knees.
     const front = new THREE.Mesh(new THREE.BoxGeometry(d.width, d.top, 0.08), edge);
     front.position.set(0, d.top / 2, d.far + 0.04);
@@ -298,7 +295,8 @@ export function flickerHall (hall, dim = 0)
 {
     const now = performance.now();
     const c = L.candle;
-    const keep = 1 - dim * juice.window.lightning.candleDim * 4;
+    const keep = Math.max(0, 1 - dim * juice.window.lightning.candleDim * 4);
+    animateCourtFlames(hall, now, keep);
 
     hall.candles.forEach((light) =>
     {
@@ -314,4 +312,5 @@ export function flickerHall (hall, dim = 0)
 export function blueCandles (hall)
 {
     hall.candles.forEach((light) => light.color.set(L.candle.blue));
+    turnCourtFlamesBlue(hall);
 }
