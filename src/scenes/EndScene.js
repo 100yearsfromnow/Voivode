@@ -3,12 +3,12 @@
 // court already showed his dagger and the red crack.) Then a black flash and a blade, and
 // Vlad's head on a stake under the blood moon (src/scenes/end/headOnStake.js). If he had
 // become DRACULA, bats circle the stake and the head opens its red eyes: "But Dracula
-// never dies." Then the end screen: his forest on the hill, the days
-// survived, the dead, his hand, and PLAY AGAIN. Words and times in src/data/ending.json.
+// never dies." Then the end screen: his forest on the hill, the tally (a stake for each
+// day survived, a pile of skulls for the dead: src/scenes/end/tally.js), his hands, and PLAY AGAIN. Words and times in src/data/ending.json.
 import Phaser from 'phaser';
 import { newRun } from '../game/run.js';
 import { fire } from '../game/gameEvents.js';
-import { addPixelText, addPixelParagraph } from '../ui/pixelFont.js';
+import { addPixelParagraph } from '../ui/pixelFont.js';
 import { addPlaqueButton } from '../ui/button.js';
 import { toNumber } from '../ui/colors.js';
 import ending from '../data/ending.json';
@@ -17,6 +17,7 @@ import { drawHillBackground, drawForest } from './hill/hillArt.js';
 import { gateFalls } from './end/gateFall.js';
 import { drawHeadOnStake, openEyes, circlingBats } from './end/headOnStake.js';
 import { drawHands } from './day/hands.js';
+import { drawTally } from './end/tally.js';
 
 export class EndScene extends Phaser.Scene
 {
@@ -109,9 +110,8 @@ export class EndScene extends Phaser.Scene
         drawHillBackground(this, screen.background);
         drawForest(this, this.run.forest, 5);
 
-        this.add.rectangle(180, screen.statsY, 340, 70, toNumber(palette.night), 0.75);
-        addPixelText(this, 180, screen.statsY - 17, `${ending.daysText}${this.run.day - 1}`, palette.bone, 3);
-        addPixelText(this, 180, screen.statsY + 17, `${ending.impaledText}${this.run.impaled}`, palette.red, 3);
+        // The tally in pictures: a stake for each day he lasted, a pile of skulls for the dead.
+        drawTally(this, this.run, 6);
 
         // His hands, as he ended: his own, pale or clawed, with his rings.
         this.run.ringsOnHand = [ ...this.run.rings ];

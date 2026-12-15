@@ -1,57 +1,115 @@
-// The title screen's background: the throne hall (dimmed), the dusk hill in its window
-// with a few stakes on it, candle flames that flicker, and now and then a bat flying
-// past the window. All numbers are in src/data/title.json.
+// The title screen's background: Vlad's castle on its crag at dusk (castle_exterior),
+// dimmed, with heavy rain blowing across it and, now and then, a storm like the
+// hill_storm painting: a bolt of lightning cracks the sky, the whole screen flashes
+// pale and the castle is lit up for a blink. A bat flies across the sky now and then.
+// All numbers are in src/data/title.json.
 import Phaser from 'phaser';
-import { drawHallWithWindow } from '../day/hallArt.js';
-import { hallWindow } from '../../ui/art.js';
 import { toNumber } from '../../ui/colors.js';
 import { pick } from '../../effects/blood.js';
-import { addCandleFlame } from '../../effects/candleFlame.js';
 import { batFlyPast } from '../../effects/bats.js';
+import { fire } from '../../game/gameEvents.js';
 import title from '../../data/title.json';
 import palette from '../../data/palette.json';
 import { DEPTH } from './layout.js';
 
+const storm = title.storm;
+
 // Draws the whole background and starts its small animations.
 export function drawTitleArt (scene)
 {
-    // The hall, dimmed by tinting it grey (a tint multiplies every colour, so 0.5 makes it
-    // half as bright). The hill behind the window glass is a separate picture, so it stays bright.
-    const hall = drawHallWithWindow(scene);
-    const level = Math.round(255 * title.dim);
-    hall.setTint(Phaser.Display.Color.GetColor(level, level, level));
+    // The castle, dimmed by a grey tint (a tint multiplies every colour, so 0.6 makes it
+    // a bit darker). A lightning flash takes the tint off for a moment.
+    scene.castle = scene.add.image(0, 0, title.background).setOrigin(0, 0).setDepth(DEPTH.background);
+    scene.castle.setTint(grey(title.dim));
 
-    drawStakes(scene);
-    // Candle flames that flicker, drawn over the painted ones (src/effects/candleFlame.js).
-    title.candles.flames.forEach((spot) => addCandleFlame(scene, spot, title.candles, DEPTH.flames));
+    // Rain: the rain picture repeated over the whole screen, moved on every frame.
+    const rain = title.rain;
+    scene.rain = scene.add.tileSprite(0, 0, 360, 640, rain.picture).setOrigin(0, 0).setDepth(DEPTH.rain).setAlpha(rain.alpha);
+    scene.rainFallen = { x: 0, y: 0 };
+    const onUpdate = (time, delta) => moveRain(scene, delta / 1000);
+    scene.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, onUpdate));
+
+    // The bolt (hidden until a strike) and the pale flash over everything.
+    scene.bolt = scene.add.image(0, 0, storm.bolts[0]).setOrigin(0.5, 0).setScale(storm.boltScale)
+        .setDepth(DEPTH.lightning).setVisible(false);
+    scene.flash = scene.add.rectangle(0, 0, 360, 640, toNumber(palette[storm.flashColor])).setOrigin(0, 0)
+        .setDepth(DEPTH.flash).setAlpha(0);
+
+    scene.time.delayedCall(storm.firstAfterMs, () => strike(scene));
     startBats(scene);
 }
 
-// ---------------------------------------------------------------- Stakes
-
-// A few stakes already on the hill: 2 x 9 pixels each, like the stakes in the court's window.
-function drawStakes (scene)
+// A grey tint `level` (0..1) bright.
+function grey (level)
 {
-    title.stakes.forEach((stake) =>
+    const value = Math.round(255 * level);
+    return Phaser.Display.Color.GetColor(value, value, value);
+}
+
+// The rain falls and blows sideways. Whole pixels only, so it stays sharp.
+function moveRain (scene, dt)
+{
+    if (!scene.rain?.scene) return;
+    scene.rainFallen.x += title.rain.drift * dt;
+    scene.rainFallen.y += title.rain.fallSpeed * dt;
+    scene.rain.tilePositionX = -Math.round(scene.rainFallen.x);
+    scene.rain.tilePositionY = -Math.round(scene.rainFallen.y);
+}
+
+// ---------------------------------------------------------------- Lightning
+
+// One strike (exported so it can be tried from the console): a random bolt in one of the patches of open sky, flickering on and off;
+// the screen flashes pale and the castle is fully lit while the bolt shows. Then thunder,
+// and the next strike.
+export function strike (scene)
+{
+    if (!scene.bolt.scene) return; // the title screen has gone
+
+    const spot = Phaser.Utils.Array.GetRandom(storm.skySpots);
+    scene.bolt.setTexture(Phaser.Utils.Array.GetRandom(storm.bolts));
+    scene.bolt.setPosition(spot.x, spot.top).setFlipX(Math.random() < 0.5);
+
+    fire(scene, 'lightning');
+    flicker(scene, 0);
+
+    scene.time.delayedCall(pick(storm.thunderAfterMs), () => fire(scene, 'thunder'));
+    scene.time.delayedCall(pick(storm.everyMs), () => strike(scene));
+}
+
+// Even steps of storm.flicker: the bolt on, the castle lit, the screen pale (palest on
+// the first). Odd steps: dark again.
+function flicker (scene, step)
+{
+    if (!scene.bolt.scene) return;
+
+    if (step >= storm.flicker.length)
     {
-        const color = stake.fresh ? palette[title.stakeColors.fresh] : palette[title.stakeColors.old];
-        scene.add.rectangle(stake.x, stake.y, 2, 9, toNumber(color)).setOrigin(0.5, 1).setDepth(DEPTH.stakes);
-    });
+        scene.bolt.setVisible(false);
+        scene.flash.setAlpha(0);
+        scene.castle.setTint(grey(title.dim));
+        return;
+    }
+
+    const on = step % 2 === 0;
+    scene.bolt.setVisible(on);
+    scene.flash.setAlpha(on ? (step === 0 ? storm.flashAlpha : storm.flashAlpha / 3) : 0);
+    scene.castle.setTint(on ? grey(1) : grey(title.dim));
+    scene.time.delayedCall(storm.flicker[step], () => flicker(scene, step + 1));
 }
 
 // ---------------------------------------------------------------- Bats
 
-// Now and then a bat flies past the window. The bats sit behind the hall, so the hall's
-// walls hide them and they only show through the window glass.
+// Now and then a bat flies across the sky over the castle.
 function startBats (scene)
 {
-    const glass = hallWindow();
+    const sky = title.bats.sky;
 
     const next = (delay) =>
     {
         scene.time.delayedCall(delay, () =>
         {
-            batFlyPast(scene, { x: glass.x, y: glass.y + 10, width: glass.width, height: 60 }, DEPTH.crows, pick(title.bats.speed));
+            batFlyPast(scene, sky, DEPTH.bats, pick(title.bats.speed));
             next(pick(title.bats.everyMs));
         });
     };

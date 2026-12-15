@@ -49,20 +49,37 @@ days.days.forEach((entry) =>
     cast[list].forEach((id) => { if (!cast.types[id]) problems.push(`cast.json ${list}: unknown type '${id}'`); });
 });
 
-// Rings: their pictures (big and small) and what they do.
+// Rings: their pictures (normal, small and big) and what they do. The power must fit in 2
+// lines at sunset: the pixel font is 6 pixels a letter (5 + a gap), 12 at size 2, and lines
+// break between words (like addPixelParagraph in src/ui/pixelFont.js).
+const sunset = read('sunset.json');
+const powerLines = (text) =>
+{
+    const perLine = Math.floor((sunset.powerWidth / 2 + 1) / 6);
+    let lines = 1;
+    let line = '';
+    text.split(' ').forEach((word) =>
+    {
+        const tryLine = line === '' ? word : `${line} ${word}`;
+        if (tryLine.length <= perLine || line === '') line = tryLine;
+        else { lines += 1; line = word; }
+    });
+    return lines;
+};
 const knownKinds = [ 'stakeSpeed', 'assassinSlow', 'knock', 'forgiveEscape', 'pour', 'oneHitSoldiers', 'honestBribers', 'frenzySeconds', 'drain' ];
 rings.rings.forEach((ring) =>
 {
     needPicture(ring.picture, `rings.json ${ring.id}`);
     needPicture(`${ring.picture}_small`, `rings.json ${ring.id}`);
+    needPicture(`${ring.picture}${sunset.bigSuffix}`, `rings.json ${ring.id}`);
     if (!knownKinds.includes(ring.kind)) problems.push(`rings.json ${ring.id}: unknown kind '${ring.kind}'`);
-    if (ring.power.split(' ').length > 5) problems.push(`rings.json ${ring.id}: power has more than 5 words`);
+    if (powerLines(ring.power) > 2) problems.push(`rings.json ${ring.id}: power takes more than 2 lines at sunset (make it shorter)`);
 });
 
 // The army's soldiers, near and far, marching and fleeing.
 army.soldiers.forEach((entry) => entry.kinds.forEach((kind) =>
 {
-    [ 'march', 'far', 'flee', 'drop' ].forEach((look) => [ 'a', 'b' ].forEach((step) => needPicture(`${look}_${kind}_${step}`, `army.json day ${entry.from}`)));
+    [ 'march', 'far', 'flee', 'drop', 'charge' ].forEach((look) => [ 'a', 'b' ].forEach((step) => needPicture(`${look}_${kind}_${step}`, `army.json day ${entry.from}`)));
 }));
 
 // Vlad's hands at every stage, and the bats.
@@ -86,10 +103,9 @@ bloody.forEach((name) => { needPicture(name, 'impaling'); needPicture(`ash_${nam
 // The scenery: the storm and torches in court, the sunset hill and its menu pieces, the
 // fall of the gate, the head on the stake and the end screen.
 const effects = read('effects.json');
-const sunset = read('sunset.json');
 const ending = read('ending.json');
 [ effects.storm.rain, ...effects.storm.bolts, ...effects.torches.pictures ].forEach((name) => needPicture(name, 'effects.json storm / torches'));
-[ sunset.background, sunset.banner, sunset.card ].forEach((name) => needPicture(name, 'sunset.json'));
+[ sunset.background, sunset.banner, sunset.frame ].forEach((name) => needPicture(name, 'sunset.json'));
 [ ending.gate.background, ...ending.gate.pictures ].forEach((name) => needPicture(name, 'ending.json gate'));
 [ ending.head.background, ending.head.picture, ending.head.stake, ending.head.reducedStake ].forEach((name) => needPicture(name, 'ending.json head'));
 [ ending.endScreen.background, ending.endScreen.button ].forEach((name) => needPicture(name, 'ending.json endScreen'));

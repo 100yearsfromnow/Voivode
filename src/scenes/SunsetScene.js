@@ -1,5 +1,6 @@
 // Sunset, when Vlad survived the day: two seconds of victory on the big hill (his forest
-// of stakes, the army running in panic), then he picks a ring: 1 of 3, tap one, plus one
+// of stakes, the army running in panic), then he picks a ring (each shown big in a round
+// gold frame): 1 of 3, tap one, plus one
 // more pick for every 3 coins on the desk. Each ring slides onto his finger. Then dawn.
 import Phaser from 'phaser';
 import { ringOffer, spendCoinsOnPicks } from '../game/run.js';
@@ -47,15 +48,22 @@ export class SunsetScene extends Phaser.Scene
         this.time.delayedCall(sunset.victoryMs, () => this.startPicking());
     }
 
-    // A dark sheet over the hill, the TAKE A RING ribbon, Vlad's hands at the bottom, and
-    // the first offer. The words sit on the ribbon either side of its eagle.
+    // A dark sheet over the hill, the TAKE A RING ribbon with the words under its eagle,
+    // and the first offer. Vlad's hands are drawn now but hidden while he chooses (the
+    // big framed rings fill the screen); they come back to catch the ring he takes.
     startPicking ()
     {
         this.add.rectangle(0, 0, 360, 640, toNumber(palette.night), sunset.sheetAlpha).setOrigin(0, 0).setDepth(20);
         this.add.image(sunset.bannerX, sunset.bannerY, sunset.banner).setDepth(21);
-        sunset.words.forEach((part) => addPixelText(this, sunset.bannerX + part.x, sunset.bannerY + part.y, part.text, palette.bone, 2).setDepth(21));
+        addPixelText(this, sunset.bannerX, sunset.wordsY, sunset.words, palette[sunset.wordsColor], sunset.wordsSize).setDepth(21);
         drawHands(this, 21);
         this.showOffer();
+    }
+
+    // Shows or hides Vlad's hands and the rings on them.
+    showHands (on)
+    {
+        [ this.leftHand, this.rightHand, this.handRings ].forEach((part) => part?.setVisible(on));
     }
 
     // Three rings to choose from (or the next day, if no picks or rings are left).
@@ -69,26 +77,32 @@ export class SunsetScene extends Phaser.Scene
             return;
         }
 
+        this.showHands(false);
         this.offer?.destroy();
         this.offer = this.add.container(0, 0).setDepth(22);
 
-        // Each ring on a wooden plaque: its picture on the left, what it does on the right.
+        // Each ring big inside the round gold frame, the frames taking turns left and
+        // right down the screen, with what the ring does beside it in 2 short lines.
         offer.forEach((ring, index) =>
         {
-            const y = sunset.firstCardY + index * sunset.cardGap;
-            const middle = y + sunset.contentDrop;
-            const card = this.add.image(180, y, sunset.card);
-            const picture = this.add.image(sunset.ringX, middle, ring.picture).setScale(sunset.ringScale);
-            const words = addPixelParagraph(this, sunset.powerX, 0, ring.power, palette.bone, 2, sunset.powerWidth);
-            words.setY(Math.round(middle - words.height / 2));
+            const side = index % 2;
+            const y = sunset.firstY + index * sunset.rowGap;
+            const frameX = sunset.frameXs[side];
+            const frame = this.add.image(frameX, y, sunset.frame);
+            // The frame's hole sits a little below its middle (the cross is on top).
+            const picture = this.add.image(frameX, y + 6, ring.picture + sunset.bigSuffix);
+            const words = addPixelParagraph(this, sunset.powerXs[side], 0, ring.power, palette[sunset.powerColor], 2, sunset.powerWidth);
+            words.setY(Math.round(y - words.height / 2));
 
-            card.setInteractive();
-            card.once(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.pick(ring, picture));
-            this.offer.add([ card, picture, words ]);
+            // The whole row is the button, so a thumb can't miss it.
+            const row = this.add.zone(180, y, 360, sunset.rowGap).setInteractive();
+            row.once(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.pick(ring, picture));
+            this.offer.add([ frame, picture, words, row ]);
         });
     }
 
-    // He takes `ring`: it flies down to his hand and slides onto a finger.
+    // He takes `ring`: the offer goes, his hands come back, and the ring (now its normal
+    // size) flies down to his hand and slides onto a finger.
     pick (ring, picture)
     {
         if (this.picking) return;
@@ -99,8 +113,9 @@ export class SunsetScene extends Phaser.Scene
 
         const target = LAYOUT.hands.left;
         this.offer.remove(picture);
-        picture.setDepth(23).setScale(1);
+        picture.setDepth(23).setTexture(ring.picture);
         this.offer.destroy();
+        this.showHands(true);
 
         this.tweens.add({
             targets: picture,

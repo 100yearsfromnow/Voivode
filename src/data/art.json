@@ -29,6 +29,22 @@
             "width": 360,
             "height": 640
         },
+        "castle_gate": {
+            "width": 360,
+            "height": 640
+        },
+        "gate_door_whole": {
+            "width": 82,
+            "height": 156
+        },
+        "gate_door_cracked": {
+            "width": 82,
+            "height": 156
+        },
+        "gate_door_broken": {
+            "width": 82,
+            "height": 156
+        },
         "vlad_portrait": {
             "width": 360,
             "height": 480
@@ -365,6 +381,42 @@
             "width": 52,
             "height": 36
         },
+        "ring_ruby_big": {
+            "width": 96,
+            "height": 61
+        },
+        "ring_onyx_big": {
+            "width": 95,
+            "height": 66
+        },
+        "ring_iron_big": {
+            "width": 91,
+            "height": 48
+        },
+        "ring_dragon_big": {
+            "width": 96,
+            "height": 70
+        },
+        "ring_crown_big": {
+            "width": 98,
+            "height": 58
+        },
+        "ring_skull_big": {
+            "width": 96,
+            "height": 63
+        },
+        "ring_blood_big": {
+            "width": 92,
+            "height": 67
+        },
+        "ring_wolf_big": {
+            "width": 96,
+            "height": 67
+        },
+        "ring_serpent_big": {
+            "width": 96,
+            "height": 66
+        },
         "ring_ruby_small": {
             "width": 10,
             "height": 7
@@ -500,6 +552,46 @@
         "march_rebel_b": {
             "width": 25,
             "height": 28
+        },
+        "charge_raider_a": {
+            "width": 56,
+            "height": 56
+        },
+        "charge_horseman_a": {
+            "width": 66,
+            "height": 67
+        },
+        "charge_janissary_a": {
+            "width": 41,
+            "height": 65
+        },
+        "charge_saxon_a": {
+            "width": 49,
+            "height": 66
+        },
+        "charge_rebel_a": {
+            "width": 60,
+            "height": 68
+        },
+        "charge_raider_b": {
+            "width": 55,
+            "height": 58
+        },
+        "charge_horseman_b": {
+            "width": 67,
+            "height": 69
+        },
+        "charge_janissary_b": {
+            "width": 43,
+            "height": 66
+        },
+        "charge_saxon_b": {
+            "width": 48,
+            "height": 67
+        },
+        "charge_rebel_b": {
+            "width": 65,
+            "height": 69
         },
         "bat_fly_1": {
             "width": 26,
@@ -785,10 +877,6 @@
             "width": 28,
             "height": 52
         },
-        "ring_card": {
-            "width": 330,
-            "height": 123
-        },
         "button_red": {
             "width": 296,
             "height": 111
@@ -796,6 +884,10 @@
         "banner_take": {
             "width": 311,
             "height": 114
+        },
+        "ring_frame": {
+            "width": 156,
+            "height": 177
         },
         "plaque_wood": {
             "width": 176,
@@ -1084,6 +1176,9 @@
         "messenger_stand",
         "messenger_run",
         "messenger_walk",
+        "gate_whole",
+        "gate_cracked",
+        "gate_broken",
         "campfire_1",
         "campfire_2",
         "campfire_3",

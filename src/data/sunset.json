@@ -1,29 +1,35 @@
 {
-  "_about": "Sunset (src/scenes/SunsetScene.js): 'victoryMs' of victory on the hill ('background', darkened by 'shade' 0..1), Vlad's forest growing in 'forestGrowMs' and the army fleeing 'fleeAfterMs' in, within 'fleeWithinMs'; 'crows' crows circle over the hill. Then a dark sheet ('sheetAlpha') and TAKE A RING: the words sit on the red ribbon ('banner', its middle at 'bannerX', 'bannerY'), split either side of its eagle ('words': each part's words and x, y from the ribbon's middle). The ring cards are the wooden plaque ('card'): 3 of them, the first centred at 'firstCardY', each 'cardGap' below the last; on each the ring picture sits at 'ringX' (blown up 'ringScale' times) and its power at 'powerX', 'powerWidth' wide, all 'contentDrop' below the card's middle (the eagle sits on top). After a pick the ring flies to the hand in 'flyMs' and the next offer comes 'nextOfferMs' later; with no picks left the next day starts 'leaveMs' later.",
+  "_about": "Sunset (src/scenes/SunsetScene.js): 'victoryMs' of victory on the hill ('background', darkened by 'shade' 0..1), Vlad's forest growing in 'forestGrowMs' and the army fleeing 'fleeAfterMs' in, within 'fleeWithinMs'; 'crows' crows circle over the hill. Then a dark sheet ('sheetAlpha') and TAKE A RING: the red ribbon ('banner', its middle at 'bannerX', 'bannerY') with its eagle, and the words ('words', size 'wordsSize', colour 'wordsColor') below the eagle, their middle at 'wordsY'. The 3 rings on offer each sit big ('picture' + 'bigSuffix') inside the round gold frame ('frame'), zigzagging down the screen: frame centres at 'frameXs' (taking turns) and 'firstY', each 'rowGap' below the last. The power (at most 2 short lines, 'powerWidth' wide) sits on the other side, centred at 'powerXs'. Tap anywhere on a row to take that ring. Vlad's hands hide while choosing; after a pick they come back, the ring flies to the hand in 'flyMs' and the next offer comes 'nextOfferMs' later; with no picks left the next day starts 'leaveMs' later.",
   "background": "hill_dusk_rain",
+  "shade": 0.1,
   "victoryMs": 2000,
   "forestGrowMs": 600,
   "fleeAfterMs": 300,
   "fleeWithinMs": 900,
   "crows": 3,
-  "sheetAlpha": 0.78,
+  "sheetAlpha": 0.88,
   "banner": "banner_take",
   "bannerX": 180,
-  "bannerY": 62,
-  "words": [
-    { "text": "TAKE A", "x": -75, "y": -17 },
-    { "text": "RING", "x": 75, "y": -17 }
+  "bannerY": 60,
+  "words": "TAKE A RING",
+  "wordsY": 126,
+  "wordsSize": 3,
+  "wordsColor": "gold",
+  "frame": "ring_frame",
+  "bigSuffix": "_big",
+  "frameXs": [
+    92,
+    268
   ],
-  "card": "ring_card",
-  "firstCardY": 190,
-  "cardGap": 120,
-  "ringX": 100,
-  "ringScale": 1,
-  "powerX": 210,
-  "powerWidth": 152,
-  "contentDrop": 21,
+  "firstY": 238,
+  "rowGap": 148,
+  "powerXs": [
+    270,
+    92
+  ],
+  "powerWidth": 160,
+  "powerColor": "bone",
   "flyMs": 380,
   "nextOfferMs": 700,
-  "leaveMs": 500,
-  "shade": 0.1
+  "leaveMs": 500
 }
