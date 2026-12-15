@@ -1,4 +1,5 @@
-// Personal, locally supplied soundtrack. Never fetches the user's file from a server.
+// Original built-in score and optional personal soundtrack. Never fetches the user's file from a server.
+import { createEnsemble } from './ensemble.js';
 // Music bypasses the short-effect normaliser and retains its original dynamics.
 // Web Audio lets us control volume reliably on mobile; use HTML audio as a fallback.
 const LEVELS = { Title: 0.30, Story: 0.26, Day: 0.16, Sunset: 0.24, End: 0.25 };
@@ -6,7 +7,7 @@ const DB = 'voivode-personal-score';
 const KEY = 'score';
 let audio = null, objectUrl = null, context = null, gain = null, filter = null;
 let sceneName = 'Title', stage = 1, muted = false, selected = false, loaded = false;
-let target = 0, revision = 0;
+let target = 0, revision = 0, ensemble = null;
 
 function openDB ()
 {
@@ -43,6 +44,12 @@ function initAudio (game)
     audio.playsInline = true;
     // Route the music separately, so SFX master-volume and limiter remain unchanged.
     context = game?.sound?.context ?? null;
+    if (!context)
+    {
+        const AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+        try { if (AudioContextClass) context = new AudioContextClass(); } catch (_) {}
+    }
+    try { ensemble = createEnsemble(context); } catch (error) { console.warn('Built-in score unavailable', error); }
     if (context)
     {
         try
@@ -67,11 +74,15 @@ function initAudio (game)
 
 function syncPlayback (gesture = false)
 {
-    if (!audio || !selected) return;
-    if (muted || document.hidden) { audio.pause(); return; }
-    if (gesture && context?.state === 'suspended') context.resume().catch(() => {});
-    if (context && context.state !== 'running' && !gesture) return;
-    if (audio.paused) audio.play().catch(() => {});
+    if (!audio) return;
+    if (muted || document.hidden) { audio.pause(); ensemble?.stop(); return; }
+    if (gesture && context && context.state !== 'running') context.resume().then(() => syncPlayback()).catch(() => {});
+    if (selected)
+    {
+        ensemble?.stop();
+        if (!context || context.state === 'running' || gesture) if (audio.paused) audio.play().catch(() => {});
+    }
+    else if (context?.state === 'running') ensemble?.start();
 }
 
 function setMix ()
@@ -79,6 +90,7 @@ function setMix ()
     if (!audio) return;
     target = muted ? 0 : (LEVELS[sceneName] ?? 0.18);
     if (sceneName === 'Day' && stage >= 3) target *= 0.84;
+    ensemble?.set(sceneName, stage, Math.min(0.42, target * 1.35));
     if (gain && context)
     {
         gain.gain.cancelScheduledValues(context.currentTime);
