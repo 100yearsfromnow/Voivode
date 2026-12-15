@@ -135,7 +135,7 @@ export function woodTexture (look, seed = 7)
 export function warmPictures ()
 {
     const kinds = new Set(army.soldiers.flatMap((entry) => entry.kinds));
-    const names = [ ...Object.values(juice.window.backdrop), juice.hall.wallArt.picture, juice.hall.desk.surfaceArt ];
+    const names = [ ...Object.values(juice.window.backdrop), juice.hall.wallArt.picture, juice.hall.desk.surfaceArt, juice.hall.decor.rug.emblem.picture, juice.hall.decor.deskBand.picture ];
 
     kinds.forEach((kind) => [ 'a', 'b' ].forEach((step) =>
     {
