@@ -68,6 +68,7 @@ export class TitleScene extends Phaser.Scene
         this.drawGoreButton();
         this.drawSoundButton();
         this.drawScoreButton(false);
+        addButton(this, 256, 617, 'TROPHIES', () => this.scene.start('Trophies'), 2, { width: 144, height: 36, primary: false }).setDepth(DEPTH.text);
         restoreScore(this.game, (loaded) => { if (this.sys.isActive()) this.drawScoreButton(loaded); });
     }
 
@@ -90,15 +91,15 @@ export class TitleScene extends Phaser.Scene
     drawScoreButton (loaded)
     {
         this.scoreButton?.destroy();
-        this.scoreButton = addButton(this, 180, 617, loaded ? 'PERSONAL SCORE · CHANGE' : 'ORIGINAL SCORE · CHANGE', () =>
+        this.scoreButton = addButton(this, 104, 617, loaded ? 'PERSONAL SCORE' : 'SOUNDTRACK', () =>
         {
             chooseScore(this.game, (ok, message) =>
             {
                 if (!this.sys.isActive()) return;
                 this.drawScoreButton(ok);
-                if (message) this.scoreButton.list[1].setText(message);
+                if (message) console.info(message);
             });
-        }, 2, { width: 296, height: 36, primary: false });
+        }, 2, { width: 144, height: 36, primary: false });
         this.scoreButton.setDepth(DEPTH.text);
     }
 
