@@ -1,0 +1,67 @@
+// Regression checks for the first court judgement feature.
+import assert from 'node:assert/strict';
+import { createServer } from 'vite';
+
+const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+try
+{
+    const { newRun } = await vite.ssrLoadModule('/src/game/run.js');
+    const { newDay, updateDay, swipeUp, swipeAside, shouldDie } = await vite.ssrLoadModule('/src/game/day.js');
+    const { makePrisoner } = await vite.ssrLoadModule('/src/game/prisoner.js');
+    function encounter (kind)
+    {
+        const run = newRun();
+        run.day = 2;
+        const day = newDay(run);
+        day.army = 0.5;
+        const prisoner = makePrisoner(kind, 180, 1, run);
+        prisoner.state = 'kneeling';
+        prisoner.x = 180;
+        day.prisoners.push(prisoner);
+        return { day, run, prisoner };
+    }
+
+    // A deliberate act of mercy helps defend the country, but doesn't fill the chalice.
+    {
+        const { day, run, prisoner } = encounter('civilian');
+        const blood = run.chalice;
+        assert.equal(shouldDie(prisoner), false);
+        assert.equal(swipeAside(day, 180, 1)[0].type, 'dismiss');
+        assert.equal(prisoner.state, 'leaving');
+        assert.ok(day.army < 0.5);
+        assert.equal(run.spared, 1);
+        assert.equal(run.impaled, 0);
+        assert.equal(run.chalice, blood);
+    }
+
+    // Executing a protected subject sacrifices army position rather than rewarding it.
+    {
+        const { day, run } = encounter('civilian');
+        assert.ok(swipeUp(day, 180).some((event) => event.type === 'wrongImpale'));
+        assert.ok(day.army > 0.5);
+        assert.equal(run.spared, 0);
+    }
+
+    // Frenzy retains simple swipe controls and automatically lets protected subjects go.
+    {
+        const { day, run, prisoner } = encounter('civilian');
+        day.frenzyLeft = 2;
+        swipeUp(day, 180);
+        assert.equal(prisoner.state, 'leaving');
+        assert.equal(run.impaled, 0);
+    }
+
+    // The first encounter of day two teaches mercy.
+    {
+        const run = newRun();
+        run.day = 2;
+        const day = newDay(run);
+        const events = updateDay(day, 0.5);
+        assert.equal(events.find((event) => event.type === 'arrive').prisoner.kind, 'civilian');
+    }
+    console.log('Court judgement regression checks passed.');
+}
+finally
+{
+    await vite.close();
+}
