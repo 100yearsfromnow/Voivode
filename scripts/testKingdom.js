@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import { kingdomState } from '../src/game/kingdom.js';
+const run={spared:0,wrongfulVerdicts:0,forest:0};
+const secure=kingdomState(run,0.1);
+const danger=kingdomState(run,0.6);
+const collapse=kingdomState(run,0.95);
+assert.equal(secure.mood,'FRONTIER SECURE');
+assert.equal(danger.mood,'UNDER THREAT');
+assert.equal(collapse.mood,'AT THE GATES');
+assert.ok(secure.lights>danger.lights && danger.lights>collapse.lights);
+assert.ok(collapse.smoke>danger.smoke);
+assert.ok(kingdomState({...run,spared:8},0.5).lights>kingdomState({...run,wrongfulVerdicts:8},0.5).lights);
+assert.equal(kingdomState({...run,forest:70}).condemned,70);
+assert.equal(kingdomState({...run,lastCourtDay:{pressure:0.9}}).severity,2);
+assert.equal(kingdomState(run,5).threat,1);
+assert.equal(kingdomState(run,-1).threat,0);
+console.log('Living kingdom checks passed.');
