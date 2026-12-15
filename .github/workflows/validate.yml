@@ -35,5 +35,8 @@ jobs:
       - name: Test court judgement
         run: node scripts/testJudgement.js
 
+      - name: Test first-person gestures
+        run: node scripts/testCourtGestures.js
+
       - name: Build the game
         run: npm run build
