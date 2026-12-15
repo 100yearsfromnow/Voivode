@@ -1,14 +1,16 @@
 // The title screen: Vlad's castle in a thunderstorm (rain, lightning flashes) with the
-// VOIVODE logo dripping blood, a bright pulsing "TAP TO BEGIN" and the GORE option. A bat
+// VOIVODE logo dripping blood, a bright pulsing "TAP TO BEGIN", and the SOUND and GORE options. A bat
 // flies across the sky now and then. Its pieces live in src/scenes/title/;
 // its numbers in src/data/title.json.
 import Phaser from 'phaser';
+import { playSceneLoops, loadSounds, muteAll } from '../sound/sound.js';
+import { fire } from '../game/gameEvents.js';
 import { loadArt } from '../ui/art.js';
 import { addPixelText } from '../ui/pixelFont.js';
 import { addButton } from '../ui/button.js';
 import { toNumber } from '../ui/colors.js';
 import { outlineTexture } from '../ui/outline.js';
-import { getGore, setGore } from '../settings.js';
+import { getGore, setGore, getSoundOn, setSoundOn } from '../settings.js';
 import { drawTitleArt } from './title/titleArt.js';
 import { startLogoDrips } from './title/logoDrips.js';
 import { DEPTH } from './title/layout.js';
@@ -22,21 +24,26 @@ export class TitleScene extends Phaser.Scene
         super('Title');
     }
 
-    // Loads the art pictures (public/assets) once, before the game starts.
-    // Every later scene can then use them by name.
+    // Loads the art pictures (public/assets) and the sounds (audio/raw) once, before the game
+    // starts. Every later scene can then use them by name.
     preload ()
     {
         loadArt(this);
+        loadSounds(this);
     }
 
     create ()
     {
+        // The loops sound.json lists for this scene, if any (src/sound/sound.js).
+        playSceneLoops(this);
+
         const { width, height } = this.scale;
 
         this.cameras.main.setBackgroundColor(palette.night);
 
         // Phaser reuses this scene object, so forget a button from an earlier visit.
         this.goreButton = null;
+        this.soundButton = null;
 
         // The castle, the rain, the lightning and the bats.
         drawTitleArt(this);
@@ -55,10 +62,12 @@ export class TitleScene extends Phaser.Scene
         tapArea.setInteractive();
         tapArea.once(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
         {
+            fire(this, 'click');
             this.scene.start('Story');
         });
 
         this.drawGoreButton();
+        this.drawSoundButton();
     }
 
     // "TAP TO BEGIN" under the logo: big and bright, on a dark strip, with a red pixel
@@ -107,5 +116,23 @@ export class TitleScene extends Phaser.Scene
         }, title.gore.size);
 
         this.goreButton.setDepth(DEPTH.text);
+    }
+
+    // The SOUND option, just above GORE: ON or OFF. The choice is remembered for next time.
+    drawSoundButton ()
+    {
+        if (this.soundButton)
+        {
+            this.soundButton.destroy();
+        }
+
+        this.soundButton = addButton(this, this.scale.width / 2, title.sound.y, `SOUND: ${getSoundOn() ? 'ON' : 'OFF'}`, () =>
+        {
+            setSoundOn(!getSoundOn());
+            muteAll(this.game, !getSoundOn());
+            this.drawSoundButton();
+        }, title.sound.size);
+
+        this.soundButton.setDepth(DEPTH.text);
     }
 }

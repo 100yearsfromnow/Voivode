@@ -1,6 +1,7 @@
 // The story at the start of a new run from the title screen: two short cards. Tap
 // anywhere for the next card; SKIP goes straight to the court. Words in src/data/story.json.
 import Phaser from 'phaser';
+import { playSceneLoops } from '../sound/sound.js';
 import { toNumber } from '../ui/colors.js';
 import { addPixelText, addPixelParagraph } from '../ui/pixelFont.js';
 import { addButton } from '../ui/button.js';
@@ -17,6 +18,9 @@ export class StoryScene extends Phaser.Scene
 
     create ()
     {
+        // The loops sound.json lists for this scene, if any (src/sound/sound.js).
+        playSceneLoops(this);
+
         this.cameras.main.setBackgroundColor(palette.night);
 
         // An invisible box over the whole screen catches taps to go to the next card.

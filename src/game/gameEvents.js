@@ -1,5 +1,5 @@
-// Named game events, so sound (or anything else) can be plugged in later without touching
-// the game code. Every moment fires one on the game's event emitter:
+// Named game events, so sound (src/sound/sound.js, which events play what: src/data/sound.json)
+// or anything else can hook in without touching the game code. Every moment fires one on the game's event emitter:
 //
 //     game.events.on('voivode:impale', (data) => playSound('stake'));
 //     game.events.on('voivode', (data) => console.log(data.type));   // every event
@@ -23,6 +23,8 @@
 //   heartbeat     one beat                              sunset     the day is won
 //   ringPicked    a ring chosen (data.ring)             dawn       a new day starts (data.day)
 //   lightning     lightning strikes in the window       thunder    its thunder, a moment later
+//   swipe         any swipe (data.direction 'up'/'aside') bloodLands the first splatter of an impaling lands
+//   click         a button or the title was tapped
 //   gameOver      Vlad falls (data.cause: 'assassin' or 'army')
 //   daggerStrike, deathSplash (blood over his eyes), vladFalls, vladHitsFloor (the assassin's
 //   kill, src/scenes/day/deathFall.js), hornsSound, gateCracks, gateBreaks, blade, headOnStake, draculaEyes,

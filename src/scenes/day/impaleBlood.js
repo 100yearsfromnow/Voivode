@@ -9,6 +9,7 @@ import Phaser from 'phaser';
 import { goreColors } from '../../effects/blood.js';
 import { showBlood } from '../../settings.js';
 import { inRange } from '../../game/random.js';
+import { fire } from '../../game/gameEvents.js';
 import effects from '../../data/effects.json';
 import { LAYOUT, DEPTH } from './layout.js';
 import { addBlood, stampBlood, deskHasRoom } from './bloodPool.js';
@@ -256,6 +257,9 @@ function splatters (scene, view)
             {
                 stampBlood(scene, land.where, key, land.x, land.y, flying.angle);
                 flying.destroy();
+
+                // The first splatter to land makes the splash sound.
+                if (i === 0) fire(scene, 'bloodLands');
             }
         });
     });

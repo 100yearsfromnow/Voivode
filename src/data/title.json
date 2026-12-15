@@ -75,6 +75,11 @@
     "y": 590,
     "size": 2
   },
+  "_sound": "The SOUND: ON / OFF button, just above GORE.",
+  "sound": {
+    "y": 542,
+    "size": 2
+  },
   "_bats": "Now and then a bat flies across the sky ('sky': the area it crosses): the next one comes after 'everyMs', flying at 'speed' pixels a second.",
   "bats": {
     "everyMs": [

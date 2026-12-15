@@ -6,6 +6,7 @@ import { DayScene } from './scenes/DayScene.js';
 import { SunsetScene } from './scenes/SunsetScene.js';
 import { EndScene } from './scenes/EndScene.js';
 import palette from './data/palette.json';
+import { startSound } from './sound/sound.js';
 
 // The size of the game in game pixels. Every scene lays itself out inside this.
 const GAME_WIDTH = 360;
@@ -72,6 +73,9 @@ function fitWholePixels ()
 // Fit once the game has started, and again whenever the window changes size (turning the
 // phone, resizing the browser, zooming the page, moving to another screen).
 game.events.once(Phaser.Core.Events.READY, fitWholePixels);
+
+// Sound: every game event plays its effects from now on (src/sound/sound.js).
+game.events.once(Phaser.Core.Events.READY, () => startSound(game));
 window.addEventListener('resize', fitWholePixels);
 
 // Register the service worker (src/pwa/sw.js) so the game works offline.

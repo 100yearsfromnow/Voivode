@@ -5,6 +5,7 @@
 // Each finger makes at most one swipe until it lifts. Two fingers can swipe at once.
 import Phaser from 'phaser';
 import feel from '../../data/feel.json';
+import { fire } from '../../game/gameEvents.js';
 
 export function listenForSwipes (scene, onUp, onAside, onTouch)
 {
@@ -34,11 +35,13 @@ export function listenForSwipes (scene, onUp, onAside, onTouch)
         if (-dy >= far && -dy >= Math.abs(dx) * 0.8)
         {
             start.done = true;
+            fire(scene, 'swipe', { direction: 'up' });
             onUp(start.x);
         }
         else if (Math.abs(dx) >= far && Math.abs(dx) > Math.abs(dy))
         {
             start.done = true;
+            fire(scene, 'swipe', { direction: 'aside' });
             onAside(start.x, Math.sign(dx));
         }
     });
