@@ -7,7 +7,7 @@ import { playSceneLoops } from '../sound/sound.js';
 import { ringOffer, spendCoinsOnPicks } from '../game/run.js';
 import { soldiersFor } from '../game/army.js';
 import { fire } from '../game/gameEvents.js';
-import { addPixelText, addPixelParagraph } from '../ui/pixelFont.js';
+import { royalText, royalParagraph, royalPanel, ink } from '../ui/royalUI.js';
 import { toNumber } from '../ui/colors.js';
 import { crowCircling } from '../effects/crows.js';
 import palette from '../data/palette.json';
@@ -76,14 +76,14 @@ export class SunsetScene extends Phaser.Scene
         inner.setStrokeStyle(1, ink);
         const seal = this.add.rectangle(l.x, l.sealY, 30, 26, toNumber(palette.blood));
         seal.setStrokeStyle(2, toNumber(palette.earth));
-        const eagle = addPixelText(this, l.x, l.sealY, 'V', palette.gold, 2);
-        const title = addPixelParagraph(this, l.x, l.headerY, letter.title, palette.earth, 2, 274);
-        const body = addPixelParagraph(this, l.x, l.bodyY, letter.body, palette.earth, 2, 268);
-        const hint = addPixelText(this, l.x, l.hintY, 'TAP TO CONTINUE', palette.earth, 1);
+        const eagle = royalText(this, l.x, l.sealY, 'V', { size: 17, color: ink.gold });
+        const title = royalText(this, l.x, l.headerY + 9, letter.title, { size: 20, maxWidth: 270, color: palette.earth });
+        const body = royalParagraph(this, l.x, l.bodyY - 9, letter.body, { size: 19, maxWidth: 268, color: palette.earth });
+        const hint = royalText(this, l.x, l.hintY, 'Tap to continue', { size: 14, color: palette.earth });
         const parts = [ shade, paper, inner, seal, eagle, title, body, hint ];
         if (letter.response)
         {
-            parts.push(addPixelParagraph(this, l.x, l.responseY, letter.response, palette.blood, 2, 268));
+            parts.push(royalParagraph(this, l.x, l.responseY - 24, letter.response, { size: 17, maxWidth: 268, color: palette.blood }));
         }
         const tap = this.add.zone(180, 320, 360, 640).setInteractive();
         parts.push(tap);
@@ -109,8 +109,9 @@ export class SunsetScene extends Phaser.Scene
     startPicking ()
     {
         this.add.rectangle(0, 0, 360, 640, toNumber(palette.night), sunset.sheetAlpha).setOrigin(0, 0).setDepth(20);
-        this.add.image(sunset.bannerX, sunset.bannerY, sunset.banner).setDepth(21);
-        addPixelText(this, sunset.bannerX, sunset.wordsY, sunset.words, palette[sunset.wordsColor], sunset.wordsSize).setDepth(21);
+        royalText(this, 180, 48, 'THE ROYAL TREASURY', { size: 15, color: ink.gold }).setDepth(21);
+        royalText(this, 180, 82, 'Choose a ring', { size: 28 }).setDepth(21);
+        royalText(this, 180, 112, 'One power for the rest of your reign', { size: 14, bold: false, color: ink.muted }).setDepth(21);
         drawHands(this, 21);
         this.showOffer();
     }
@@ -136,24 +137,21 @@ export class SunsetScene extends Phaser.Scene
         this.offer?.destroy();
         this.offer = this.add.container(0, 0).setDepth(22);
 
-        // Each ring big inside the round gold frame, the frames taking turns left and
-        // right down the screen, with what the ring does beside it in 2 short lines.
         offer.forEach((ring, index) =>
         {
-            const side = index % 2;
-            const y = sunset.firstY + index * sunset.rowGap;
-            const frameX = sunset.frameXs[side];
-            const frame = this.add.image(frameX, y, sunset.frame);
-            // The frame's hole sits a little below its middle (the cross is on top).
-            const picture = this.add.image(frameX, y + 6, ring.picture + sunset.bigSuffix);
-            const words = addPixelParagraph(this, sunset.powerXs[side], 0, ring.power, palette[sunset.powerColor], 2, sunset.powerWidth);
-            words.setY(Math.round(y - words.height / 2));
-
-            // The whole row is the button, so a thumb can't miss it.
-            const row = this.add.zone(180, y, 360, sunset.rowGap).setInteractive();
+            const y = 204 + index * 145;
+            const card = royalPanel(this, 180, y, 320, 126, { fill: ink.dark, border: ink.gold });
+            const frame = this.add.image(83, y, sunset.frame).setScale(0.58);
+            const picture = this.add.image(83, y + 4, ring.picture + sunset.bigSuffix).setScale(0.78);
+            const name = royalText(this, 222, y - 28, ring.id.charAt(0).toUpperCase() + ring.id.slice(1) + ' ring', { size: 20, maxWidth: 174, color: ink.gold });
+            const words = royalParagraph(this, 222, y - 6, ring.power, { size: 17, maxWidth: 176 });
+            const row = this.add.zone(180, y, 320, 126).setInteractive({ useHandCursor: true });
+            row.on('pointerdown', () => card.setAlpha(0.8));
+            row.on('pointerout', () => card.setAlpha(1));
             row.once(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.pick(ring, picture));
-            this.offer.add([ frame, picture, words, row ]);
+            this.offer.add([card, frame, picture, name, words, row]);
         });
+
     }
 
     // He takes `ring`: the offer goes, his hands come back, and the ring (now its normal
@@ -168,7 +166,7 @@ export class SunsetScene extends Phaser.Scene
 
         const target = LAYOUT.hands.left;
         this.offer.remove(picture);
-        picture.setDepth(23).setTexture(ring.picture);
+        picture.setDepth(23).setTexture(ring.picture).setScale(1);
         this.offer.destroy();
         this.showHands(true);
 
