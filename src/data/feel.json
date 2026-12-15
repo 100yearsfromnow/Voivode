@@ -22,8 +22,23 @@
   "danger": { "width": 16, "level": 8, "flashMs": 140 },
   "heartbeat": { "beatMs": 700, "width": 10, "levels": [6, 2, 5, 0], "stepMs": 90 },
 
-  "_blood": "Blood that builds up through the day on the floor of the hall, the desk and Vlad's sleeves; cleaned at dawn. Each impaling adds 'floorSplats' splats on the floor (y range 'floorY'), 'deskSplats' on the desk top and front, and 'sleeveSplats' on each sleeve, up to 'most' splats in all.",
-  "blood": { "floorSplats": [2, 4], "floorY": [262, 298], "deskSplats": [2, 4], "deskY": [304, 520], "sleeveSplats": [1, 2], "splatPixels": [4, 10], "most": 700 },
+  "_blood": "Blood that builds up through the day on the floor of the hall, the desk and Vlad's sleeves; cleaned at dawn. Each impaling adds 'sleeveSplats' splats of 'splatPixels' pixels on each sleeve, up to 'sleeveMost' a sleeve. The desk: blood.png pools on the desk top that grow, and runs down its carved front that grow longer and more ('desk', below). The flying splatters of each impaling land on the desk at most 'deskSplatsMost' times a day; after that they land on the floor.",
+  "blood": {
+    "sleeveSplats": [1, 2], "splatPixels": [4, 10], "sleeveMost": 14,
+    "deskSplatsMost": 8,
+    "_desk": "Pools on the desk top, where the stakes come up ('y'). An impaling within 'merge' pixels of a pool makes it grow, else a new pool starts (at most 'most' pools). Each impaling adds 1 to its pool (a noble or a frenzy more). A pool's picture is the last of 'levels' whose 'at' it has reached ('picture' from blood.png, 'scale' a whole number). From 'runsFrom', blood runs over the near edge of the desk ('runY') and down the front: one more run every 'runEvery', at most 'mostRuns' a pool, spread 'runSpread' pixels either side. Each run is the long drip picture ('runPicture'), stretched 'runScale' times as long as the pool fills (a whole number, at most the last), so the carving always shows.",
+    "desk": {
+      "y": 307, "merge": 50, "most": 4,
+      "levels": [
+        { "at": 0, "picture": "pool_1", "scale": 1 },
+        { "at": 4, "picture": "pool_2", "scale": 1 },
+        { "at": 14, "picture": "pool_1", "scale": 2 }
+      ],
+      "runsFrom": 3, "runEvery": 5, "mostRuns": 3, "runSpread": 34, "runY": 391,
+      "runPicture": "drip_3",
+      "runScale": [ { "at": 0, "scale": 1 }, { "at": 10, "scale": 2 } ]
+    }
+  },
 
   "_messenger": "Impaling Vlad's own messenger: the screen cracks like glass for 'crackMs'.",
   "messenger": { "crackMs": 900, "lines": 9 },

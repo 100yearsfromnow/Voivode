@@ -44,7 +44,7 @@
   "_mirrorChance": "How often a prisoner kneels facing the other way (the picture is flipped).",
   "mirrorChance": 0.5,
 
-  "_types": "Per prisoner type (ids from prisoners.json): which pixels are the clothes, the colours they may wear, and names to pick from.",
+  "_types": "Per prisoner type (ids from prisoners.json): which pixels are the clothes, the colours they may wear, and names to pick from. A type may also list the only 'hair' colours and 'skin' tones it may have (the messenger keeps his painted hair, so his red and gold banner is never repainted).",
   "_stake": "Impaling 2.0: where the stake goes through each character's jolted picture (types below, 'stake'), in pixels from the middle of the picture's bottom edge (y up is minus): 'entry' between the knees, 'exit' on the shoulder, where the bloody tip bursts out. For a mirrored prisoner x is flipped. The stake runs along the line from entry to exit: its shaft shows in front of him from the desk edge up to his belly, the tip bursts out at 'exit'.",
   "types": {
     "beggar": {
@@ -106,6 +106,14 @@
       "clothes": { "hue": [ 270, 355 ], "minSaturation": 0.25 },
       "colours": [ "as painted", "blue", "green", "red", "black" ],
       "names": [ "Lady Ilona", "Lady Despina", "Lady Ruxandra", "Lady Elena", "Lady Chiajna", "Lady Zamfira" ]
+    },
+    "messenger": {
+      "stake": { "entry": [ -2, -12 ], "exit": [ -22, -95 ] },
+      "clothes": { "hue": [ 0, 0 ], "maxSaturation": 0 },
+      "colours": [ "as painted" ],
+      "hair": [ "as painted" ],
+      "skin": [ "fair", "tanned" ],
+      "names": [ "Mihail", "Stoica", "Radu the Swift", "Bogdan", "Iancu", "Neagu" ]
     }
   }
 }

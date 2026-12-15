@@ -1,7 +1,8 @@
 // Drawing the prisoners. The rules (src/game/prisoner.js) say where each one is and what
 // he is doing; this file draws him there every frame: kneeling, dragged in, running,
-// pulling a dagger, lunging (growing bigger), holding up a bag of gold, or carrying
-// Vlad's own banner. The impaling itself is in impaleFx.js.
+// pulling a dagger, lunging (growing bigger), or holding up a bag of gold. Vlad's own
+// messenger is his own painted character, carrying the eagle banner (messenger_sheet).
+// The impaling itself is in impaleFx.js.
 //
 // Each prisoner gets a look (clothes, hair, skin, marks: variants.json). Making a look
 // repaints his pictures, which takes a moment, so a few looks per type are made once per
@@ -15,6 +16,7 @@ import { pickOne } from '../../game/random.js';
 import cast from '../../data/cast.json';
 import palette from '../../data/palette.json';
 import { LAYOUT, DEPTH } from './layout.js';
+import { placeGuards, guardsLeave } from './guards.js';
 
 const LOOKS_PER_TYPE = 3;
 let lookPool = null;
@@ -34,6 +36,7 @@ export function prepareLooks (scene)
     {
         const poses = { kneel: type.art.kneel, walk: type.art.walk, jolt: type.art.jolt };
         if (type.art.steps) poses.steps = type.art.steps;
+        if (type.art.run) poses.run = type.art.run;
 
         lookPool[typeId] = Array.from({ length: LOOKS_PER_TYPE }, () =>
         {
@@ -51,49 +54,15 @@ export function addView (scene, prisoner)
 {
     const { look, art } = pickOne(lookPool[prisoner.typeId]);
     const picture = scene.add.image(0, 0, art.kneel).setOrigin(0.5, 1).setFlipX(look.mirrored);
-    const figure = scene.add.container(prisoner.x, LAYOUT.feetY, [ picture ]).setDepth(DEPTH.stage + prisoner.id * 0.0001);
-    const view = { prisoner, figure, picture, art, mirrored: look.mirrored, step: 0, extras: {} };
+    // A character painted smaller kneels a little higher ('raise' in cast.json), so he shows over the desk.
+    const raise = cast.types[prisoner.typeId].raise ?? 0;
+    const figure = scene.add.container(prisoner.x, LAYOUT.feetY - raise, [ picture ]).setDepth(DEPTH.stage + prisoner.id * 0.0001);
+    const view = { prisoner, figure, picture, art, mirrored: look.mirrored, step: 0, extras: {}, raise };
 
-    if (prisoner.kind === 'messenger') view.extras.banner = addBanner(scene, view);
     if (prisoner.kind === 'briber') view.extras.purse = addPurse(scene, view);
 
     scene.views.set(prisoner.id, view);
     return view;
-}
-
-// Vlad's eagle banner: a pole with a big red flag edged in gold, and a gold eagle,
-// held up high beside him, so his own man is obvious at a glance.
-function addBanner (scene, view)
-{
-    const height = view.picture.height;
-    const side = view.mirrored ? -1 : 1;
-    const poleX = side * 46;
-    const flagTop = -height - 44;
-    const flagX = side > 0 ? poleX + 2 : poleX - 44;
-    const gold = toNumber(palette.gold);
-    const parts = [
-        scene.add.rectangle(poleX, 0, 3, height + 50, toNumber(palette.wood)).setOrigin(0.5, 1),
-        scene.add.rectangle(poleX, flagTop - 8, 5, 5, gold),
-        scene.add.rectangle(flagX - 2, flagTop - 2, 46, 34, gold).setOrigin(0, 0),
-        scene.add.rectangle(flagX, flagTop, 42, 30, toNumber(palette.red)).setOrigin(0, 0)
-    ];
-
-    // A gold eagle: body, head, spread wings, tail.
-    const ex = flagX + 21;
-    const ey = flagTop + 15;
-    parts.push(scene.add.rectangle(ex, ey, 6, 12, gold));
-    parts.push(scene.add.rectangle(ex, ey - 8, 4, 4, gold));
-    parts.push(scene.add.rectangle(ex, ey - 3, 26, 4, gold));
-    parts.push(scene.add.rectangle(ex - 11, ey - 6, 4, 4, gold));
-    parts.push(scene.add.rectangle(ex + 11, ey - 6, 4, 4, gold));
-    parts.push(scene.add.rectangle(ex, ey + 8, 10, 3, gold));
-
-    const banner = scene.add.container(0, 0, parts);
-    view.figure.add(banner);
-
-    // It waves: the flag swings a pixel now and then.
-    scene.tweens.add({ targets: banner, x: 1, duration: 260, yoyo: true, repeat: -1, onUpdate: () => banner.setX(Math.round(banner.x)) });
-    return banner;
 }
 
 // A bag of gold held up over his head, bobbing.
@@ -171,7 +140,9 @@ function syncView (scene, view, realDt)
     {
         const dir = p.runDir || (p.x < 180 ? -1 : 1);
         p.x += dir * 300 * realDt;
-        walkPose(view, dir, realDt);
+        // The messenger hurries off with his banner flying (his own running picture).
+        if (view.art.run) view.picture.setTexture(view.art.run).setFlipX(dir < 0).setY(0);
+        else walkPose(view, dir, realDt);
     }
     else if (p.state === 'bolting' || (p.state === 'arriving' && p.kind === 'messenger'))
     {
@@ -179,7 +150,11 @@ function syncView (scene, view, realDt)
     }
     else
     {
-        view.picture.setTexture(view.art.kneel).setFlipX(view.mirrored).setY(0);
+        // Kneeling, or dragged in on his knees between two guards. (While the guards'
+        // shove bobs him down and up, his height is left to it.)
+        view.picture.setTexture(view.art.kneel).setFlipX(view.mirrored);
+        if (!scene.tweens.isTweening(view.picture)) view.picture.setY(0);
+        if (p.state === 'arriving') placeGuards(view);
     }
 
     // An assassin lunging: he comes at Vlad, bigger and lower (nearer) as he comes.
@@ -187,7 +162,7 @@ function syncView (scene, view, realDt)
     const lunge = p.state === 'lunging' ? p.lunge : 0;
     const shake = p.state === 'glint' || p.state === 'drawing' ? Phaser.Math.Between(-1, 1) : 0;
     fig.setScale(1 + 0.65 * lunge * lunge);
-    fig.setPosition(Math.round(p.x + shake), Math.round(LAYOUT.feetY + 70 * lunge));
+    fig.setPosition(Math.round(p.x + shake), Math.round(LAYOUT.feetY - view.raise + 70 * lunge));
 }
 
 // The walking picture facing `dir` (-1 left, 1 right), with steps.
@@ -203,6 +178,7 @@ function walkPose (view, dir, realDt)
 
 export function removeView (scene, view)
 {
+    guardsLeave(scene, view, false);
     view.figure.destroy();
     view.shout?.destroy();
     scene.views.delete(view.prisoner.id);
