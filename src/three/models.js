@@ -101,7 +101,9 @@ export function makeCharacter (name, height)
     }
 
     const body = SkeletonUtils.clone(model.scene);
-    body.traverse((part) => { if (part.isMesh) part.frustumCulled = false; });  // skinned: its box moves with the pose
+    // Skinned: its box moves with the pose, so never cull it. No shadow: the shadows are drawn
+    // once per shot (src/three/world.js), and skinning each prisoner twice would cost too much.
+    body.traverse((part) => { if (part.isMesh) { part.frustumCulled = false; part.castShadow = false; } });
     body.scale.setScalar(height);       // the models are 1 unit tall
     body.rotation.y = -Math.PI / 2;     // the models face +x; turn them to face the camera
     root.add(body);

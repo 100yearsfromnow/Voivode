@@ -43,6 +43,9 @@ export function createWorld (parent)
     renderer.setSize(R.width, R.height, false);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.BasicShadowMap;   // hard shadow edges: the retro look, and cheap
+    // The shadows are of things that stand still (pillars, throne, desk), so they are drawn
+    // once when a shot is built (showWorld), not every frame: a big saving on a phone.
+    renderer.shadowMap.autoUpdate = false;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const canvas = renderer.domElement;
@@ -83,6 +86,7 @@ export function showWorld (build)
     world.visible = true;
     world.canvas.style.display = 'block';
     build(world);
+    world.renderer.shadowMap.needsUpdate = true;
 }
 
 // Hides the 3D world (a scene drawn only in 2D) and frees what it held.
