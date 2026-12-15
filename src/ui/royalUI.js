@@ -11,7 +11,7 @@ export function royalText (scene, x, y, label, options = {})
     const text = scene.add.text(Math.round(x), Math.round(y), label, {
         fontFamily: serif ? 'Georgia, Times New Roman, serif' : 'Arial, sans-serif',
         fontSize: size + 'px', fontStyle: bold ? 'bold' : 'normal', color,
-        align: 'center', resolution: 2
+        align: 'center', resolution: 3
     }).setOrigin(0.5);
     let px = size;
     while (text.width > maxWidth && px > minSize) text.setFontSize(--px);
@@ -34,7 +34,7 @@ export function royalPanel (scene, x, y, width, height, { fill = ink.dark, borde
 {
     const backing = scene.add.rectangle(0, 2, width + 4, height + 4, 0x080505, 0.6);
     const body = scene.add.rectangle(0, 0, width, height, toNumber(fill), alpha).setStrokeStyle(1, toNumber(border));
-    const inner = scene.add.rectangle(0, 0, width - 8, height - 8, 0, 0).setStrokeStyle(1, toNumber(border), 0.45);
+    const inner = scene.add.rectangle(0, 0, width - 8, height - 8, 0, 0).setStrokeStyle(1, toNumber(border), 0.22);
     const parts = [backing, body, inner];
     if (corners)
     {
