@@ -12,9 +12,11 @@ import palette from '../data/palette.json';
 import sunset from '../data/sunset.json';
 import letters from '../data/letters.json';
 import { letterFor } from '../game/letters.js';
+import { awardTrophies } from '../game/trophies.js';
 import { kingdomState } from '../game/kingdom.js';
 import { showSunsetBattlefield } from './hill/sunsetBattlefield3d.js';
 import { drawHands, drawRings } from './day/hands.js';
+import { refreshCourtHand, updateCourtHand, removeCourtHand } from './day/courtHand3d.js';
 import { LAYOUT } from './day/layout.js';
 
 export class SunsetScene extends Phaser.Scene
@@ -27,9 +29,11 @@ export class SunsetScene extends Phaser.Scene
     create (data)
     {
         // The loops sound.json lists for this scene, if any (src/sound/sound.js).
-        playSceneLoops(this);
-
         this.run = data.run;
+        playSceneLoops(this);
+        this.courtHand = null;
+        this.dying = false;
+        this.events.once('shutdown', () => removeCourtHand(this));
 
         // Phaser keeps the same scene object from one sunset to the next, so the flags
         // from the last sunset must be cleared here, or nextDay() and pick() would think
@@ -44,16 +48,16 @@ export class SunsetScene extends Phaser.Scene
         showSunsetBattlefield(this, this.run);
         const realm = kingdomState(this.run);
         const report = this.run.lastCourtDay ?? {};
-        const panel = royalPanel(this, 180, 66, 326, 96).setDepth(10);
-        const title = royalText(this, 180, 36, `DAY ${this.run.day} SURVIVED`, { size: 23, color: ink.gold }).setDepth(11);
-        const status = royalText(this, 180, 65, realm.mood, { size: 16, color: ink.ivory }).setDepth(11);
-        const hint = royalText(this, 180, 90, 'The enemy retreats', { size: 15, bold: false, color: ink.muted }).setDepth(11);
-        const tally = royalPanel(this, 180, 552, 326, 120).setDepth(10);
-        const condemned = royalText(this, 95, 528, String(report.condemned ?? 0), { size: 34, color: ink.gold }).setDepth(11);
-        const spared = royalText(this, 265, 528, String(report.spared ?? 0), { size: 34, color: ink.gold }).setDepth(11);
-        const cLabel = royalText(this, 95, 557, 'Condemned today', { size: 14, bold: false }).setDepth(11);
-        const sLabel = royalText(this, 265, 557, 'Spared today', { size: 14, bold: false }).setDepth(11);
-        const total = royalText(this, 180, 588, `Reign: ${realm.condemned} condemned · ${realm.wrong} wrongful`, { size: 14, maxWidth: 304, color: ink.muted }).setDepth(11);
+        const panel = royalPanel(this, 180, 55, 326, 82, {alpha:0.84}).setDepth(10);
+        const title = royalText(this, 180, 31, `DAY ${this.run.day} SURVIVED`, { size: 23, color: ink.gold }).setDepth(11);
+        const status = royalText(this, 180, 56, realm.mood, { size: 16, color: ink.ivory }).setDepth(11);
+        const hint = royalText(this, 180, 79, 'The enemy retreats', { size: 15, bold: false, color: ink.muted }).setDepth(11);
+        const tally = royalPanel(this, 180, 580, 326, 94, {alpha:0.86}).setDepth(10);
+        const condemned = royalText(this, 95, 558, String(report.condemned ?? 0), { size: 34, color: ink.gold }).setDepth(11);
+        const spared = royalText(this, 265, 558, String(report.spared ?? 0), { size: 34, color: ink.gold }).setDepth(11);
+        const cLabel = royalText(this, 95, 584, 'Condemned today', { size: 14, bold: false }).setDepth(11);
+        const sLabel = royalText(this, 265, 584, 'Spared today', { size: 14, bold: false }).setDepth(11);
+        const total = royalText(this, 180, 611, `Reign: ${realm.condemned} condemned · ${realm.wrong} wrongful`, { size: 14, maxWidth: 304, color: ink.muted }).setDepth(11);
         this.battlefieldReport = [panel,title,status,hint,tally,condemned,spared,cLabel,sLabel,total];
 
         this.picksLeft = spendCoinsOnPicks(this.run);
@@ -114,18 +118,22 @@ export class SunsetScene extends Phaser.Scene
     // big framed rings fill the screen); they come back to catch the ring he takes.
     startPicking ()
     {
-        this.add.rectangle(0, 0, 360, 640, toNumber(palette.night), sunset.sheetAlpha).setOrigin(0, 0).setDepth(20);
+        this.add.rectangle(0, 0, 360, 512, toNumber(palette.night), sunset.sheetAlpha).setOrigin(0, 0).setDepth(20);
         royalText(this, 180, 48, 'THE ROYAL TREASURY', { size: 15, color: ink.gold }).setDepth(21);
         royalText(this, 180, 82, 'Choose a ring', { size: 28 }).setDepth(21);
         royalText(this, 180, 112, 'One power for the rest of your reign', { size: 14, bold: false, color: ink.muted }).setDepth(21);
+        const honours = this.run.newTrophies ?? [];
+        if (honours.length) royalText(this, 180, 133, `HONOUR EARNED · ${honours[0]}`, { size: 12, maxWidth: 320, color: ink.gold }).setDepth(21);
         drawHands(this, 21);
+        refreshCourtHand(this);
         this.showOffer();
     }
 
     // Shows or hides Vlad's hands and the rings on them.
     showHands (on)
     {
-        [ this.leftHand, this.rightHand, this.handRings ].forEach((part) => part?.setVisible(on));
+        if (this.courtHand) this.courtHand.root.visible = on;
+        [ this.leftHand, this.rightHand, this.handRings ].forEach((part) => part?.setVisible(on && !this.courtHand));
     }
 
     // Three rings to choose from (or the next day, if no picks or rings are left).
@@ -168,6 +176,7 @@ export class SunsetScene extends Phaser.Scene
         this.picking = true;
 
         this.run.rings.push(ring.id);
+        awardTrophies(this.run, this.run.day);
         fire(this, 'ringPicked', { ring: ring.id });
 
         const target = LAYOUT.hands.left;
@@ -186,12 +195,15 @@ export class SunsetScene extends Phaser.Scene
             {
                 picture.destroy();
                 drawRings(this);
+                refreshCourtHand(this);
                 this.picksLeft -= 1;
                 this.picking = false;
                 this.time.delayedCall(sunset.nextOfferMs, () => this.showOffer());
             }
         });
     }
+
+    update (time, delta) { updateCourtHand(this, Math.min(delta, 50)/1000); }
 
     nextDay ()
     {
