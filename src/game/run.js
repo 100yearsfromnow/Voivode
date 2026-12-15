@@ -17,6 +17,7 @@ export function newRun ()
         forest: 0,                          // stakes on the hill (one per impaling)
         drinks: 0,
         spared: 0,                         // loyal civilians granted protection
+        wrongfulVerdicts: 0,               // protected subjects condemned during the reign
         stageDays: { 1: 1 },                // the day he reached each stage
         tutorial: {}                        // which tutorial arrows have been shown
     };
