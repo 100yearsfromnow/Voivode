@@ -60,7 +60,7 @@ function decide (player, prisoner, mind)
     {
         let choice = 'up';
 
-        if (prisoner.kind === 'messenger') choice = Math.random() < player.slipMessenger ? 'up' : 'aside';
+        if (prisoner.kind === 'messenger' || prisoner.kind === 'civilian') choice = Math.random() < player.slipMessenger ? 'up' : 'aside';
         else if (prisoner.kind === 'briber') choice = Math.random() < player.takeGold ? 'aside' : 'up';
         else if (Math.random() < player.slipAside) choice = 'aside';
 
@@ -101,7 +101,7 @@ function playDay (run, player)
         if (now < nextSwipe) continue;
 
         // In a frenzy any swipe up gets them all.
-        if (day.frenzyLeft > 0 && day.prisoners.some((p) => isAlive(p) && p.kind !== 'messenger'))
+        if (day.frenzyLeft > 0 && day.prisoners.some((p) => isAlive(p) && p.kind !== 'messenger' && p.kind !== 'civilian'))
         {
             swipeUp(day, 180);
             nextSwipe = now + between(player.swipeGap);
