@@ -9,6 +9,7 @@ import Phaser from 'phaser';
 import { makeCharacter, modelForType, applyCharacterCloth } from '../../three/models.js';
 import { characterHeight, characterLook } from '../../game/characterLooks.js';
 import { roleEquipment } from './characterEquipment.js';
+import { addRoleWardrobe } from './roleWardrobe.js';
 import { color } from '../../three/textures.js';
 import { world } from '../../three/world.js';
 import { royalText, royalParagraph, ink } from '../../ui/royalUI.js';
@@ -66,6 +67,7 @@ export function addView (scene, prisoner)
 
     view.root.position.set(worldX(scene, prisoner.x), 0, P.kneelZ);
     world.scene.add(view.root);
+    addRoleWardrobe(view);
 
     if (prisoner.kind === 'briber') addPurse(view);
     if (prisoner.kind === 'armoured') view.root.add(roleEquipment('shield'));
