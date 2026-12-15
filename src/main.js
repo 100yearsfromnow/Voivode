@@ -7,7 +7,7 @@ import { SunsetScene } from './scenes/SunsetScene.js';
 import { EndScene } from './scenes/EndScene.js';
 import palette from './data/palette.json';
 import { startSound } from './sound/sound.js';
-import { createWorld, placeWorld, renderWorld } from './three/world.js';
+import { createWorld, placeWorld, renderWorld, world } from './three/world.js';
 import { loadModels } from './three/models.js';
 
 // The size of the game in game pixels. Every scene lays itself out inside this.
@@ -111,6 +111,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD)
 if (import.meta.env.DEV)
 {
     window.game = game;
+    window.world = world;   // the 3D world (src/three/world.js)
 }
 
 // When you edit code during `npm run dev`, throw away the old game before the new one starts.

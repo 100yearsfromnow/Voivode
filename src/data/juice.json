@@ -6,7 +6,7 @@
     "width": 216,
     "height": 384,
     "gamma": 0.95,
-    "grade": [1.08, 0.96, 0.92],
+    "grade": [1.05, 0.97, 0.95],
     "posterize": 7,
     "vignette": { "centre": [0.5, 0.42], "inner": 0.3, "outer": 0.95 },
     "bloodEdge": { "color": [0.7, 0.02, 0.02], "strength": 0.75, "from": 0.3, "to": 0.8 },
@@ -31,11 +31,11 @@
 
   "_lights": "One light casts shadows ('key', a warm light from high in front). 'rim' is the cold light from the window behind. The candles and the brazier are point lights that flicker ('flicker': how much, 'speed'). From stage 4 the candle flames burn 'blue'.",
   "lights": {
-    "ambient": { "color": "#4a3038", "intensity": 2.2 },
+    "ambient": { "color": "#3c3440", "intensity": 2.4 },
     "key": { "color": "#ffc890", "intensity": 2.2, "position": [-1, 5, 5], "shadow": { "left": -3.5, "right": 3.5, "top": 3.5, "bottom": -2, "far": 20 } },
     "rim": { "color": "#6f7cff", "intensity": 2.2, "position": [1.5, 3, -6] },
-    "candle": { "color": "#ff9a40", "blue": "#5a78ff", "intensity": 9, "distance": 7, "decay": 1.6, "flicker": 2, "speed": 0.013 },
-    "brazier": { "color": "#ff6a20", "intensity": 12, "distance": 7, "decay": 1.6, "flicker": 4, "speed": 0.02 }
+    "candle": { "color": "#ffb070", "blue": "#5a78ff", "intensity": 9, "distance": 0, "decay": 1.6, "flicker": 2, "speed": 0.013 },
+    "brazier": { "color": "#ff6a20", "intensity": 12, "distance": 0, "decay": 1.6, "flicker": 4, "speed": 0.02 }
   },
 
   "_hall": "The throne hall, built from the models. 'floor', 'walls' and 'carpet' are drawn in code (stone blocks and a red runner, colours here). Every model is [x, y, z], 'size' metres (its tallest side) and 'turn' degrees round. The back wall has the window at 'window'; the painted hill ('backdrop') hangs behind it.",
@@ -44,9 +44,9 @@
     "front": 4,
     "back": -8,
     "height": 6.5,
-    "stone": { "base": "#4a3a34", "dark": "#2a201c", "light": "#5e4a40", "mortar": "#1a1210", "block": [0.9, 0.45] },
-    "floorStone": { "base": "#3a2c26", "dark": "#241a16", "light": "#4c3a30", "mortar": "#140e0c", "block": [0.8, 0.8] },
-    "carpet": { "color": "#6a1010", "border": "#7a5a1e", "width": 1.7, "from": -7.2, "to": 1.4 },
+    "stone": { "base": "#463e3a", "dark": "#2a2420", "light": "#5a524c", "mortar": "#1a1614", "block": [0.9, 0.45] },
+    "floorStone": { "base": "#3a3430", "dark": "#24201c", "light": "#4c4640", "mortar": "#141210", "block": [0.8, 0.8] },
+    "carpet": { "color": "#4a0c0c", "border": "#5a4418", "width": 1.7, "from": -7.2, "to": 1.4 },
     "dais": { "color": "#2e2420", "width": 2.6, "depth": 1.6, "height": 0.35, "z": -6.6 },
     "throne": { "at": [0, 0.35, -6.7], "size": 2.4, "turn": 0 },
     "window": { "at": [0, 0.6, -7.95], "size": 4.6, "turn": 0, "hole": [-2.0, 0.95, 2.0, 5.1] },
@@ -57,10 +57,10 @@
     "cage": { "at": [-2.1, 3.1, -3.0], "size": 1.1, "chain": "#1a1a1f" },
     "desk": { "top": 0.6, "far": 1.6, "near": 4.6, "width": 4.4, "thickness": 0.09, "plank": 0.9,
       "wood": { "base": "#4a2414", "dark": "#2a1008", "light": "#5a2e1a" },
-      "candle": { "color": "#ffb060", "intensity": 7, "distance": 6, "decay": 1.4, "at": [0.9, 1.35, 2.1] }, "edge": "#2e140c" },
+      "candle": { "color": "#ffb060", "intensity": 7, "distance": 0, "decay": 1.4, "at": [0.9, 1.35, 2.1] }, "edge": "#2e140c" },
     "deskProps": {
-      "coins": { "at": [-0.7, 0.6, 2.75], "size": 0.3, "turn": 20, "growPerCoin": 0.012, "most": 0.5 },
-      "quill_scroll": { "at": [0.75, 0.6, 2.8], "size": 0.42, "turn": -25 }
+      "coins": { "at": [-0.36, 0.6, 2.3], "size": 0.22, "turn": 20, "growPerCoin": 0.012, "most": 0.5 },
+      "quill_scroll": { "at": [0.38, 0.6, 2.35], "size": 0.3, "turn": -25 }
     }
   },
 
@@ -102,14 +102,14 @@
     "hitStopMs": 90,
     "frenzyHitStopMs": 35,
     "frenzyChainMs": 85,
-    "entryBack": 0.04,
+    "entryBack": 0.3,
     "exitHeight": 0.72,
-    "exitForward": 0.12,
-    "tipOut": 0.3,
+    "exitForward": 0.22,
+    "tipOut": 0.42,
     "stakeLength": 2.74,
     "startBelow": 3.2,
-    "radius": [0.055, 0.075],
-    "tipLength": 0.36,
+    "radius": [0.06, 0.08],
+    "tipLength": 0.42,
     "wood": "#8a5a32",
     "tip": "#9b1210",
     "gore": "#7a0a08",
@@ -144,14 +144,14 @@
   "_blood": "Blood drops are one instanced mesh of 'most' little cubes (one draw for all of them), falling with 'gravity'. A drop that hits the floor or the desk may leave a pool ('poolChance', 'poolSize' [smallest, biggest] radius). Pools are one instanced mesh too, at most 'mostPools' (the oldest goes first), cleaned at dawn. With GORE: REDUCED the colours are the 'dust' ones.",
   "blood": {
     "most": 600,
-    "size": 0.024,
+    "size": 0.034,
     "life": 2.5,
     "gravity": 9.8,
     "poolChance": 0.35,
     "poolSize": [0.03, 0.1],
     "mostPools": 180,
-    "drop": "#b0110c",
-    "pool": "#5e0806",
+    "drop": "#e01810",
+    "pool": "#7a0a08",
     "dustDrop": "#4a4038",
     "dustPool": "#2a2420"
   },
