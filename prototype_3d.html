@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Voivode 3D prototype</title>
+<meta name="claude:search" content="A playable prototype of a dark pixel-art 3D impaling game. A peasant prisoner stands in a candlelit medieval throne hall; the player swipes up to drive a stake through her, with blood, screen shake and hit-stop. Retro low-resolution 3D in the style of gory indie action games.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap');
+html,body{margin:0;height:100%;background:#0c0707;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#frame{position:relative;height:100%;aspect-ratio:9/16;max-width:100%}
+canvas{width:100%!important;height:100%!important;image-rendering:pixelated;display:block}
+#hud{position:absolute;inset:0;pointer-events:none;font-family:'Pixelify Sans',monospace;color:#f2d9a6;text-shadow:0 2px 0 #2a0b08}
+#hint{position:absolute;left:0;right:0;bottom:26%;text-align:center;font-size:28px;font-weight:700;letter-spacing:1px;animation:bob .6s ease-in-out infinite alternate}
+#count{position:absolute;top:14px;right:16px;font-size:26px;color:#e0402c}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;background:#0c0707}
+@keyframes bob{to{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="frame">
+<div id="hud"><div id="count"></div><div id="hint">SWIPE UP ▲</div><div id="load">Summoning the prisoner…</div></div>
+</div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+// ---------- tuning ----------
+const LOW_W = 216, LOW_H = 384;          // internal pixel resolution (chunky retro pixels)
+const STAKE_RISE = 0.11;                  // seconds for the stake to burst up
+const HITSTOP = 0.09;                     // freeze on impact
+const LIFT = 0.32;
+const RISE = 0.56;                        // how far the stake comes up: tip exits the chest                        // how far she's lifted up the stake
+
+const frame = document.getElementById('frame');
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setPixelRatio(1);
+renderer.setSize(LOW_W, LOW_H, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.BasicShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+frame.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, LOW_W / LOW_H, 0.1, 50);
+const CAM = new THREE.Vector3(0, 1.55, 4.6);
+camera.position.copy(CAM);
+camera.lookAt(0, 1.05, 0);
+
+const tl = new THREE.TextureLoader();
+const hallTex = tl.load('hall.jpg'); hallTex.colorSpace = THREE.SRGBColorSpace;
+scene.background = hallTex;
+
+// light: warm candles left/right, cold window rim from behind
+scene.add(new THREE.AmbientLight(0x4a3038, 1.6));
+const candleL = new THREE.PointLight(0xff9a40, 18, 9, 1.6); candleL.position.set(-1.8, 2.0, 1.6); scene.add(candleL);
+const candleR = new THREE.PointLight(0xff8a30, 14, 9, 1.6); candleR.position.set(1.9, 1.9, 1.4); scene.add(candleR);
+const key = new THREE.DirectionalLight(0xffc890, 1.4); key.position.set(-1, 4, 5); key.castShadow = true;
+key.shadow.mapSize.set(512, 512); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1 }); scene.add(key);
+const rim = new THREE.DirectionalLight(0x6f7cff, 2.2); rim.position.set(1.5, 3, -4); scene.add(rim);
+
+// floor that only shows shadows and blood
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.55 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+// ---------- post: posterize + vignette + red pulse, upscaled with hard pixels ----------
+const rt = new THREE.WebGLRenderTarget(LOW_W, LOW_H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+rt.texture.colorSpace = THREE.SRGBColorSpace;
+const post = new THREE.ShaderMaterial({
+  uniforms: { t: { value: rt.texture }, red: { value: 0 }, flash: { value: 0 } },
+  vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `uniform sampler2D t;uniform float red,flash;varying vec2 v;
+    void main(){vec3 c=texture2D(t,v).rgb;
+      c=pow(c,vec3(0.95));c*=vec3(1.08,0.96,0.92);           // warm grade
+      c=floor(c*7.0+0.5)/7.0;                                   // posterize: retro colour steps
+      float d=distance(v,vec2(.5,.48));c*=smoothstep(.85,.32,d);  // vignette
+      c=mix(c,vec3(.7,.02,.02),red*.75*smoothstep(.38,.8,d));       // blood edge
+      c=mix(c,vec3(1.,.95,.9),flash);
+      gl_FragColor=vec4(c,1.);}`
+});
+const postScene = new THREE.Scene(); const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
+
+// ---------- the stake ----------
+function makeStake() {
+  const g = new THREE.Group();
+  const wood = new THREE.MeshStandardMaterial({ color: 0x8a5a32, roughness: 0.9, flatShading: true });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 2.4, 7), wood);
+  shaft.position.y = 1.2; shaft.castShadow = true;
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.36, 7), new THREE.MeshStandardMaterial({ color: 0x9b1210, roughness: 0.4, flatShading: true }));
+  tip.position.y = 2.56;
+  const gore = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.08, 1, 7), new THREE.MeshStandardMaterial({ color: 0x7a0a08, roughness: 0.25 }));
+  gore.scale.y = 0.001; gore.position.y = 2.4;
+  g.add(shaft, tip, gore); g.userData.gore = gore;
+  return g;
+}
+
+// ---------- blood particles + floor pools ----------
+const MAXP = 500;
+const drops = new THREE.InstancedMesh(new THREE.BoxGeometry(0.022, 0.022, 0.022), new THREE.MeshBasicMaterial({ color: 0xb0110c }), MAXP);
+drops.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(drops);
+const P = []; for (let i = 0; i < MAXP; i++) P.push({ live: 0, p: new THREE.Vector3(), v: new THREE.Vector3() });
+let pNext = 0;
+function spray(at, n, power) {
+  for (let i = 0; i < n; i++) {
+    const q = P[pNext]; pNext = (pNext + 1) % MAXP;
+    q.live = 2.5; q.p.copy(at);
+    q.v.set((Math.random() - .5) * power, Math.random() * power * 1.1 + 0.5, (Math.random() - .3) * power);
+  }
+}
+const pools = [];
+const poolMat = new THREE.MeshBasicMaterial({ color: 0x5e0806, transparent: true, opacity: 0.9, depthWrite: false });
+function addPool(x, z, s) {
+  if (pools.length > 140) scene.remove(pools.shift());
+  const m = new THREE.Mesh(new THREE.CircleGeometry(s, 7), poolMat);
+  m.rotation.x = -Math.PI / 2; m.position.set(x, 0.003 + pools.length * 0.00002, z); scene.add(m); pools.push(m);
+}
+const tmp = new THREE.Object3D();
+function stepBlood(dt) {
+  for (let i = 0; i < MAXP; i++) {
+    const q = P[i];
+    if (q.live > 0) {
+      q.v.y -= 9.8 * dt; q.p.addScaledVector(q.v, dt); q.live -= dt;
+      if (q.p.y < 0) { if (Math.random() < .35) addPool(q.p.x, q.p.z, .03 + Math.random() * .07); q.live = 0; }
+    }
+    tmp.position.copy(q.p); tmp.scale.setScalar(q.live > 0 ? 1 : 0); tmp.updateMatrix(); drops.setMatrixAt(i, tmp.matrix);
+  }
+  drops.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- the prisoner ----------
+let base, clips = {};
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+// the model ships inside woman.js (base64), since the host serves no .glb files
+import('./woman.js').then(({ default: b64 }) => {
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  loader.parse(bin.buffer, '', (g) => {
+    base = g.scene; g.animations.forEach(a => clips[a.name] = a);
+    document.getElementById('load').remove();
+    spawn();
+  });
+});
+
+let who = null, kills = 0;
+function spawn() {
+  const root = new THREE.Group();
+  const body = SkeletonUtils.clone(base);
+  body.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) { o.material.roughness = .85; o.material.metalness = 0; } } });
+  const box = new THREE.Box3().setFromObject(body); const h = box.max.y - box.min.y;
+  body.scale.setScalar(1.62 / h); body.rotation.y = -Math.PI / 2;
+  root.add(body); root.position.set(0, 0, 0.3); const height = 1.62;
+  const mixer = new THREE.AnimationMixer(body);
+  const idle = mixer.clipAction(clips.frightened); idle.play();
+  root.position.x = (Math.random() < .5 ? -1 : 1) * 3;   // dragged in from the side
+  scene.add(root);
+  const bone = n => body.getObjectByName(n);
+  who = { root, body, mixer, idle, height, state: 'arrive', t: 0, stake: null, limp: 0,
+    b: { hip: bone('Hip'), chest: bone('Spine02'), head: bone('Head'), neck: bone('NeckTwist01'),
+         la: bone('L_Upperarm'), ra: bone('R_Upperarm'), lf: bone('L_Forearm'), rf: bone('R_Forearm'), sp: bone('Spine01') } };
+  who.rest = ['sp', 'chest', 'neck', 'head'].map(k => who.b[k]).filter(Boolean).map(b => [b, b.quaternion.clone()]);
+}
+
+// ---------- the impale ----------
+let stop = 0, shake = 0, red = 0, flash = 0;
+const UP = new THREE.Vector3(0, 1, 0), V1 = new THREE.Vector3(), V2 = new THREE.Vector3();
+function impale() {
+  if (!who || who.state !== 'wait') return;
+  const w = who; w.state = 'impale'; w.t = 0;
+  // aim from the body (bone positions from Tripo exports are offset, so use the body's own size)
+  const rp = w.root.position, H = w.height;
+  const ground = new THREE.Vector3(rp.x, 0, rp.z - 0.06);                    // enters from below, slightly behind
+  const exit = new THREE.Vector3(rp.x, H * 0.76, rp.z + 0.22);               // bursts out the front of the chest
+  const dir = exit.clone().sub(ground); const len = dir.length(); dir.normalize();
+  const pivot = new THREE.Group(); pivot.position.copy(ground); pivot.quaternion.setFromUnitVectors(UP, dir);
+  const s = makeStake(); pivot.add(s); scene.add(pivot);
+  w.stake = s; w.pivot = pivot; w.dir = dir;
+  w.stakeEnd = len + 0.22 - 2.74;                                           // tip ends ~20cm out of the chest
+  s.position.y = -3.2;
+  const hit = w.mixer.clipAction(clips.hit_to_body_01); hit.setLoop(THREE.LoopOnce); hit.clampWhenFinished = true;
+  w.idle.crossFadeTo(hit.reset().play(), .05, false);
+  document.getElementById('hint').style.display = 'none';
+}
+const TIP = new THREE.Vector3();
+function tipWorld(w) { return w.stake.localToWorld(TIP.set(0, 2.74, 0)); }
+
+// swipe up anywhere (or tap / space)
+let sy = null;
+addEventListener('pointerdown', e => sy = e.clientY);
+addEventListener('pointerup', e => { if (sy !== null && (sy - e.clientY > 30 || Math.abs(sy - e.clientY) < 10)) impale(); sy = null; });
+addEventListener('pointermove', e => { if (sy !== null && sy - e.clientY > 40) { impale(); sy = null; } });
+addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp') impale(); });
+
+const leftovers = [];
+const QX = new THREE.Quaternion(), QZ = new THREE.Quaternion(), AX = new THREE.Vector3(1, 0, 0), AZ = new THREE.Vector3(0, 0, 1);
+function bend(bone, ax, ang) { if (!bone) return; QX.setFromAxisAngle(ax, ang); bone.quaternion.multiply(QX); }
+function resetLimp(w) { for (const [b, q] of w.rest) b.quaternion.copy(q); }
+function limpPose(w) {
+  const k = w.limp; if (!k) return;
+  const e = k * k * (3 - 2 * k);
+  const A = LIMP.axes;
+  bend(w.b.sp, A.spine, LIMP.spine * e); bend(w.b.chest, A.spine, LIMP.spine * e);
+  bend(w.b.neck, A.head, LIMP.neck * e); bend(w.b.head, A.head, LIMP.head * e);
+  bend(w.b.la, A.arm, LIMP.armL * e); bend(w.b.ra, A.arm, LIMP.armR * e);
+  bend(w.b.lf, A.fore, LIMP.fore * e); bend(w.b.rf, A.fore, LIMP.fore * e);
+}
+const AY = new THREE.Vector3(0, 1, 0);
+const LIMP = { spine: 0.28, neck: -0.4, head: -0.65, armL: 0, armR: 0, fore: 0, axes: { spine: AX, head: AX, arm: AZ, fore: AX } };
+window.LIMP = LIMP; window.AXES = { x: AX, y: AY, z: AZ };
+
+// ---------- loop ----------
+const clock = new THREE.Clock();
+const chest = new THREE.Vector3();
+function frameLoop() {
+  requestAnimationFrame(frameLoop);
+  let dt = Math.min(clock.getDelta(), 1 / 20);
+  if (stop > 0) { stop -= dt; dt = 0; }
+
+  if (who) {
+    const w = who; w.t += dt; resetLimp(w); w.mixer.update(dt);
+    const p = w.root.position;
+    if (w.state === 'arrive') { p.x += (0 - p.x) * Math.min(1, dt * 9); if (Math.abs(p.x) < .02) { p.x = 0; w.state = 'wait'; } }
+    if (w.state === 'impale') {
+      const k = Math.min(1, w.t / STAKE_RISE);
+      w.stake.position.y = -3.2 + k * k * (w.stakeEnd + 3.2);            // bursts up along its line
+      if (k >= 1 && !w.hit) {                                             // impact
+        w.hit = true; stop = HITSTOP; shake = .55; flash = .6; red = 1;
+        spray(tipWorld(w), 240, 2.9);
+        if (navigator.vibrate) try { navigator.vibrate([40, 30, 90]); } catch (e) {}
+        kills++; document.getElementById('count').textContent = '\u271D ' + kills;
+      }
+      if (w.hit) {
+        const u = Math.min(1, (w.t - STAKE_RISE) / .35);
+        const lift = LIFT * (1 - Math.pow(1 - u, 3));                     // jerked up the stake
+        p.y = lift + Math.sin(w.t * 38) * .012 * (1 - u);
+        w.pivot.position.y = lift;
+        if (Math.random() < .55) spray(tipWorld(w), 2, .9);              // steady gush from the exit wound
+        const gore = w.stake.userData.gore; gore.scale.y = Math.min(2.0, u * 2.0); gore.position.y = 2.4 - gore.scale.y / 2;
+        w.limp = Math.min(1, Math.max(0, (w.t - .9) / .7));             // then she goes limp
+        if (w.t > 3.0) { w.state = 'haul'; w.t = 0; }
+      }
+    }
+    if (w.state === 'haul') {                                             // guards haul the stake off into the dark
+      const u = Math.min(1, w.t / 1.1), e = u * u;
+      w.pivot.rotation.x = -0.35 * Math.min(1, w.t / .25);                // tipped back
+      const z = 0.3 - e * 7.5;
+      w.pivot.position.z = z - 0.06; p.z = z;
+      p.y = LIFT + 0.12 * Math.min(1, w.t / .25);
+      w.pivot.position.y = p.y - 0.02;
+      if (Math.random() < .5) addPool(p.x + (Math.random() - .5) * .2, p.z + .2, .04 + Math.random() * .05);   // blood trail
+      if (w.t > .55 && !w.next) { w.next = true; const old = w; spawn(); old.ghost = true; leftovers.push(old); }
+    }
+  }
+  for (let i = leftovers.length - 1; i >= 0; i--) {                       // finish hauling the previous one
+    const o = leftovers[i]; o.t += dt; resetLimp(o); o.mixer.update(dt); limpPose(o);
+    const u = Math.min(1, o.t / 1.1); const z = 0.3 - u * u * 7.5; o.root.position.z = z; o.pivot.position.z = z - 0.06;
+    if (o.t > 1.3) { scene.remove(o.root, o.pivot); leftovers.splice(i, 1); }
+  }
+  if (who && !who.ghost) limpPose(who);
+  stepBlood(dt);
+
+  shake *= Math.pow(.02, Math.max(dt, 1 / 60)); red *= .9; flash *= .78;
+  camera.position.set(CAM.x + (Math.random() - .5) * shake * .25, CAM.y + (Math.random() - .5) * shake * .25, CAM.z - shake * .15);
+  camera.lookAt(0, 1.05, 0);
+  candleL.intensity = 16 + Math.sin(performance.now() * .013) * 2 + Math.random() * 2;
+  candleR.intensity = 12 + Math.sin(performance.now() * .011 + 2) * 2 + Math.random() * 2;
+  post.uniforms.red.value = red; post.uniforms.flash.value = flash;
+
+  renderer.setRenderTarget(rt); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+}
+frameLoop();
+</script>
+</body>
+</html>
