@@ -42,6 +42,7 @@ function typeForKind (kind)
     if (kind === 'noble') return pickOne(cast.nobleTypes);
     if (kind === 'armoured') return 'pretenders_man';
     if (kind === 'messenger') return pickOne(cast.messengerTypes);
+    if (kind === 'civilian') return pickOne(cast.civilianTypes);
     if (kind === 'briber') return pickOne(cast.briberTypes);
 
     return pickOne(cast.commonTypes);
@@ -91,7 +92,7 @@ export function isAlive (prisoner)
 // True while he is a danger that must die: everyone but Vlad's messenger and an honest briber.
 export function shouldDie (prisoner)
 {
-    return prisoner.kind !== 'messenger' && !(prisoner.kind === 'briber' && !prisoner.disguised);
+    return prisoner.kind !== 'messenger' && prisoner.kind !== 'civilian' && !(prisoner.kind === 'briber' && !prisoner.disguised);
 }
 
 // Changes his state and starts its clock. `wait` = seconds until the next change.
@@ -147,6 +148,7 @@ function stepArriving (prisoner)
         runner: () => inRange(settings.boltAfter),
         assassin: () => inRange(settings.drawAfter),
         messenger: () => settings.leaveAfter,
+        civilian: () => settings.leaveAfter,
         briber: () => (prisoner.disguised ? inRange(settings.revealAfter) : settings.leaveAfter)
     };
 
@@ -175,6 +177,7 @@ function stepKneeling (prisoner)
         case 'briber':
             return prisoner.disguised ? reveal(prisoner) : leave(prisoner);
         case 'messenger':
+        case 'civilian':
             return leave(prisoner);
         default:
             return [];
