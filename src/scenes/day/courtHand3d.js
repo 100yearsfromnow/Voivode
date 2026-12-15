@@ -1,68 +1,252 @@
-// Real Tripo hand in a screen-space 3D foreground, sharing the hall's pixel shader.
-// The GLB is static (no finger rig); the reach animates the complete hand/forearm.
-// Keep the illustrated poses for other stages, the death scene and right-hand ring slots.
+// First-person arms cut from the existing skinned, textured nobleman model. The source
+// retains the real shoulder, elbow, wrist and three joints of each finger. No rigid
+// detached hand sprites: the visible mesh follows the skeleton, from below the frame.
 import * as THREE from 'three';
-import { makeProp } from '../../three/models.js';
+import { makeCharacter } from '../../three/models.js';
 import { world } from '../../three/world.js';
+
+const fingers = ['Index', 'Mid', 'Ring', 'Pinky', 'Thumb'];
+const ringOrder = ['Ring', 'Mid', 'Index', 'Pinky', 'Thumb'];
+const jewelColors = { ruby: 0x9b1a2a, onyx: 0x25222d, dragon: 0x927346, skull: 0xe5d5b1, blood: 0xb82b29, iron: 0x6e777d, wolf: 0xb9bbc4, crown: 0xf1d68a, serpent: 0x4b9260 };
+const geometries = new WeakMap();
+const X = new THREE.Vector3(1, 0, 0);
+const V = new THREE.Vector3();
+const A = new THREE.Vector3();
+const B = new THREE.Vector3();
+const C = new THREE.Vector3();
+const Q = new THREE.Quaternion();
+const Q2 = new THREE.Quaternion();
+const Q3 = new THREE.Quaternion();
+const armName = (name, side) => name.startsWith(side + '_') && /Upperarm|Forearm|Elbow|Hand|Index|Mid|Ring|Pinky|Thumb/.test(name);
+
+// Share the original vertex buffers and skinning attributes. Only the index buffer is
+// rebuilt, once for each side, keeping every triangle predominantly weighted to that arm.
+function armGeometry (mesh, side)
+{
+    const g = mesh.geometry;
+    let sides = geometries.get(g);
+    if (!sides) { sides = {}; geometries.set(g, sides); }
+    if (sides[side]) return sides[side];
+    const indices = g.attributes.skinIndex;
+    const weights = g.attributes.skinWeight;
+    const position = g.attributes.position;
+    if (!indices || !weights || !g.index) return null;
+    const selected = mesh.skeleton.bones.map((bone) => armName(bone.name, side));
+    const mask = new Uint8Array(position.count);
+    const keys = ['getX', 'getY', 'getZ', 'getW'];
+    for (let i = 0; i < mask.length; i++)
+    {
+        let weight = 0;
+        for (const key of keys) if (selected[indices[key](i)]) weight += weights[key](i);
+        mask[i] = weight >= 0.5 ? 1 : 0;
+    }
+    const kept = [];
+    for (let i = 0; i < g.index.count; i += 3)
+    {
+        const a = g.index.getX(i), b = g.index.getX(i + 1), c = g.index.getX(i + 2);
+        if (mask[a] && mask[b] && mask[c]) kept.push(a, b, c);
+    }
+    if (kept.length < 300) return null;
+    const result = new THREE.BufferGeometry();
+    for (const [name, attribute] of Object.entries(g.attributes)) result.setAttribute(name, attribute);
+    result.setIndex(new THREE.BufferAttribute(new Uint32Array(kept), 1));
+    sides[side] = result;
+    return result;
+}
+
+function arm (side, run, owned)
+{
+    const character = makeCharacter('nobleman', 1);
+    if (!character.body) return null;
+    const root = character.root;
+    const bone = (name) => character.body.getObjectByName(side + '_' + name);
+    const shoulder = bone('Upperarm'), elbow = bone('Forearm'), wrist = bone('Hand');
+    if (!shoulder || !elbow || !wrist) return null;
+    let visible = 0;
+    root.traverse((part) =>
+    {
+        if (!part.isMesh) return;
+        if (!part.isSkinnedMesh) { part.visible = false; return; }
+        const cut = armGeometry(part, side);
+        if (!cut) { part.visible = false; return; }
+        part.geometry = cut;
+        part.frustumCulled = false;
+        part.castShadow = false;
+        part.receiveShadow = false;
+        const material = part.material.clone();
+        if (run.stage >= 2) material.color.set(run.stage >= 3 ? 0xb4bfce : 0xd6d3cd);
+        part.material = material;
+        owned.push(material);
+        visible++;
+    });
+    if (!visible) return null;
+    const digits = fingers.map((name) => [1, 2, 3].map((i) => bone(name + i)).filter(Boolean));
+    if (digits.some((chain) => chain.length !== 3)) return null;
+
+    // Claws are attached to the actual distal finger bones and inherit each joint's motion.
+    if (run.stage >= 3)
+    {
+        const black = new THREE.MeshStandardMaterial({ color: 0x201a21, roughness: 0.32, metalness: 0.12 });
+        const clawGeometry = new THREE.ConeGeometry(0.004, 0.017, 7);
+        owned.push(black, clawGeometry);
+        digits.forEach((chain) =>
+        {
+            const tip = chain[2];
+            const claw = new THREE.Mesh(clawGeometry, black);
+            claw.position.y = Math.max(0.01, tip.position.length()) + 0.005;
+            claw.position.z = 0.001;
+            tip.add(claw);
+        });
+    }
+
+    const first = side === 'L' ? 0 : 5;
+    const count = side === 'L' ? 5 : 4;
+    run.rings.slice(first, first + count).forEach((id, i) =>
+    {
+        const joint = bone(ringOrder[i] + '1');
+        if (!joint) return;
+        const gold = new THREE.MeshStandardMaterial({ color: 0xcaa35d, metalness: 0.65, roughness: 0.32 });
+        const gem = new THREE.MeshStandardMaterial({ color: jewelColors[id] ?? 0xd8c38a, roughness: 0.25 });
+        const bandGeometry = new THREE.TorusGeometry(0.0063, 0.0018, 6, 12);
+        const gemGeometry = new THREE.OctahedronGeometry(0.004);
+        owned.push(gold, gem, bandGeometry, gemGeometry);
+        const band = new THREE.Mesh(bandGeometry, gold);
+        band.rotation.x = Math.PI / 2;
+        band.position.y = 0.006;
+        joint.add(band);
+        const stone = new THREE.Mesh(gemGeometry, gem);
+        stone.position.set(0, 0.006, 0.0065);
+        joint.add(stone);
+    });
+
+    // Capture rest transforms once; pose from them each frame to avoid accumulated rotation.
+    const rest = [shoulder, elbow, wrist, ...digits.flat()].map((b) => [b, b.quaternion.clone()]);
+    root.scale.setScalar(670);
+    root.updateMatrixWorld(true);
+    shoulder.getWorldPosition(V);
+    const left = side === 'L';
+    root.position.add(new THREE.Vector3(left ? 29 : 331, -53, 10).sub(V));
+    root.updateMatrixWorld(true);
+    return { root, shoulder, elbow, wrist, digits, rest, left };
+}
+
+// Rotate a joint so its child points at a world-space target, preserving the rig's
+// original bind rotations rather than assuming that every joint starts at zero.
+function aim (joint, child, target)
+{
+    joint.getWorldPosition(A);
+    child.getWorldPosition(B);
+    B.sub(A).normalize();
+    C.copy(target).sub(A).normalize();
+    Q.setFromUnitVectors(B, C);
+    joint.getWorldQuaternion(Q2);
+    Q.multiply(Q2);
+    joint.parent.getWorldQuaternion(Q3).invert();
+    joint.quaternion.copy(Q3.multiply(Q));
+    joint.updateWorldMatrix(false, true);
+}
+
+function orientPalm (arm, reach)
+{
+    const mid = arm.digits[1][0];
+    arm.wrist.getWorldPosition(V);
+    aim(arm.wrist, mid, new THREE.Vector3(V.x + (arm.left ? 1 : -1) * (15 + 10 * reach), V.y + 80, V.z - 6));
+    // Roll the palm so the index finger is on the inner side of each hand.
+    arm.wrist.getWorldPosition(A);
+    mid.getWorldPosition(B).sub(A).normalize();
+    arm.digits[0][0].getWorldPosition(A);
+    arm.digits[3][0].getWorldPosition(C);
+    A.sub(C).addScaledVector(B, -A.dot(B)).normalize();
+    C.set(arm.left ? 1 : -1, 0, 0).addScaledVector(B, -(arm.left ? 1 : -1) * B.x).normalize();
+    V.crossVectors(A, C);
+    const angle = Math.atan2(B.dot(V), A.dot(C));
+    Q.setFromAxisAngle(B, angle);
+    arm.wrist.getWorldQuaternion(Q2);
+    Q.multiply(Q2);
+    arm.wrist.parent.getWorldQuaternion(Q3).invert();
+    arm.wrist.quaternion.copy(Q3.multiply(Q));
+    arm.wrist.updateWorldMatrix(false, true);
+}
+
+function pose (arm, reach, time, stage)
+{
+    for (const [bone, rest] of arm.rest) bone.quaternion.copy(rest);
+    arm.root.updateMatrixWorld(true);
+    const side = arm.left ? 1 : -1;
+    const idle = Math.sin(time * 2.0 + (arm.left ? 0 : 1.1)) * 1.2;
+    const r = arm.left ? reach * 0.2 : reach;
+    const x = arm.left ? 29 : 331;
+    aim(arm.shoulder, arm.elbow, new THREE.Vector3(x - side * 8, 25, 16));
+    aim(arm.elbow, arm.wrist, new THREE.Vector3(x + side * (32 + 28 * r), 109 + 29 * r + idle, 20 - 12 * r));
+    orientPalm(arm, r);
+    // Flex the finger joints in sequence. Palm width supplies a consistent global bend
+    // axis even when the original Tripo finger bind rotations differ left and right.
+    arm.digits.forEach((chain, i) =>
+    {
+        const curl = (stage >= 3 ? 0.26 : 0.14) + (1 - r) * 0.13 + Math.sin(time * 2.1 + i * 0.55) * 0.025;
+        chain.forEach((bone, j) =>
+        {
+            bone.getWorldQuaternion(Q2).invert();
+            A.copy(X).applyQuaternion(Q2);
+            Q.setFromAxisAngle(A, -curl * (j === 0 ? 0.65 : 0.85) * (i === 4 ? 0.55 : 1));
+            bone.quaternion.multiply(Q);
+            bone.updateWorldMatrix(false, true);
+        });
+    });
+}
 
 export function removeCourtHand (scene)
 {
-    if (scene.courtHand)
+    const old = scene.courtHand;
+    if (old)
     {
-        scene.courtHand.root.removeFromParent();
+        old.root.removeFromParent();
+        old.owned.forEach((item) => item.dispose());
         scene.courtHand = null;
     }
+    if (scene.leftHand?.active) scene.leftHand.setVisible(true);
     if (scene.rightHand?.active) scene.rightHand.setVisible(true);
+    if (scene.handRings?.active) scene.handRings.setVisible(true);
 }
 
 export function refreshCourtHand (scene)
 {
     removeCourtHand(scene);
-    // Until the 3D fingers are rigged and ring sockets measured, preserve the illustrated
-    // right hand whenever it needs to display a ring. Left hand always remains illustrated.
-    if (scene.run.stage < 3 || scene.run.rings.length > 5 || scene.dying) return;
-    const model = makeProp('dracula_right_hand');
-    if (!model.children.length) return;
-    model.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(model, true);
-    const size = box.getSize(new THREE.Vector3());
-    if (box.isEmpty() || !Number.isFinite(size.y) || size.y < 0.001) return;
-    model.position.sub(box.getCenter(new THREE.Vector3()));
-    model.traverse((part) =>
+    if (scene.dying) return;
+    const owned = [];
+    try
     {
-        if (part.isMesh) { part.castShadow = false; part.receiveShadow = false; }
-    });
-    const root = new THREE.Group();
-    root.add(model);
-    root.scale.setScalar(Math.min(132 / size.y, 126 / Math.max(0.001, size.x)));
-    root.position.set(315, 54, 0);
-    root.rotation.z = -0.1;
-    const lights = new THREE.Group();
-    const warm = new THREE.DirectionalLight(0xffd8ad, 3.1);
-    warm.position.set(-90, 120, 220);
-    const rim = new THREE.DirectionalLight(0x889aff, 1.1);
-    rim.position.set(90, 60, -120);
-    lights.add(new THREE.AmbientLight(0xb8a6a6, 1.6), warm, rim);
-    const holder = new THREE.Group();
-    holder.add(root, lights);
-    world.foreground.add(holder);
-    scene.courtHand = { root: holder, hand: root, reach: 0, time: 0 };
-    scene.rightHand.setVisible(false);
+        const left = arm('L', scene.run, owned), right = arm('R', scene.run, owned);
+        if (!left || !right) { owned.forEach((item) => item.dispose()); return; }
+        const root = new THREE.Group();
+        const warm = new THREE.DirectionalLight(0xffdab5, 2.3);
+        warm.position.set(-100, 150, 220);
+        const rim = new THREE.DirectionalLight(0xb7c9ff, 1.1);
+        rim.position.set(100, 60, -120);
+        root.add(left.root, right.root, new THREE.AmbientLight(0xe2d4c9, 1.4), warm, rim);
+        pose(left, 0, 0, scene.run.stage);
+        pose(right, 0, 0, scene.run.stage);
+        world.foreground.add(root);
+        scene.courtHand = { root, owned, left, right, reach: 0, time: 0 };
+        scene.leftHand.setVisible(false);
+        scene.rightHand.setVisible(false);
+        scene.handRings?.setVisible(false);
+    }
+    catch (error)
+    {
+        owned.forEach((item) => item.dispose());
+        console.warn('Articulated court arms unavailable; using the illustrated fallback.', error);
+    }
 }
 
 export function updateCourtHand (scene, dt)
 {
     const view = scene.courtHand;
     if (!view) return;
-    if (scene.dying || scene.run.rings.length > 5)
-    {
-        removeCourtHand(scene);
-        return;
-    }
+    if (scene.dying) { removeCourtHand(scene); return; }
     view.time += dt;
     const target = scene.handReaching ? 1 : 0;
-    view.reach += (target - view.reach) * (1 - Math.exp(-dt * 19));
-    const v = view.reach;
-    view.hand.position.set(315 - v * 26, 54 + v * 25 + Math.sin(view.time * 2.4) * 0.65, 0);
-    view.hand.rotation.set(v * -0.16, v * -0.20, -0.1 + v * 0.22);
+    view.reach += (target - view.reach) * (1 - Math.exp(-dt * 16));
+    pose(view.left, view.reach, view.time, scene.run.stage);
+    pose(view.right, view.reach, view.time, scene.run.stage);
 }

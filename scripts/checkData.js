@@ -156,6 +156,20 @@ models.characters.filter((name) => modelFiles.includes(name)).forEach((name) =>
         });
     }
 });
+// The first-person model requires articulated arms, wrists and all finger chains.
+if (modelFiles.includes('nobleman'))
+{
+    const rig = readGlbJson('nobleman');
+    const bones = new Set((rig?.skins?.[0]?.joints ?? []).map((index) => rig.nodes[index]?.name));
+    for (const side of ['L', 'R'])
+    {
+        for (const joint of ['Upperarm', 'Forearm', 'Hand', ...['Index', 'Mid', 'Ring', 'Pinky', 'Thumb'].flatMap((digit) => [1, 2, 3].map((n) => digit + n))])
+            if (!bones.has(side + '_' + joint)) problems.push('First-person arms missing bone ' + side + '_' + joint);
+    }
+    const primitive = rig?.meshes?.[0]?.primitives?.[0];
+    if (!primitive?.attributes || primitive.attributes.JOINTS_0 === undefined || primitive.attributes.WEIGHTS_0 === undefined || primitive.indices === undefined)
+        problems.push('First-person arms require an indexed skinned mesh');
+}
 modelFiles.forEach((name) =>
 {
     if (!models.characters.includes(name) && !models.props.includes(name)) problems.push(`public/${models.folder}/${name}.glb is not listed in cast.json "models"`);
