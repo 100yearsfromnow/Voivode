@@ -14,6 +14,7 @@ import palette from '../data/palette.json';
 import sunset from '../data/sunset.json';
 import letters from '../data/letters.json';
 import { letterFor } from '../game/letters.js';
+import { drawKingdomPanorama } from './hill/kingdomPanorama.js';
 import { drawHillBackground, drawForest, addArmy, armyFlees } from './hill/hillArt.js';
 import { drawHands, drawRings } from './day/hands.js';
 import { LAYOUT } from './day/layout.js';
@@ -46,6 +47,7 @@ export class SunsetScene extends Phaser.Scene
 
         // The victory: the forest, the army fleeing, crows over the rainy dusk hill.
         drawHillBackground(this, sunset.background, sunset.shade);
+        drawKingdomPanorama(this, this.run);
         drawForest(this, this.run.forest, 5, sunset.forestGrowMs);
         const today = soldiersFor(this.run.day);
         const soldiers = addArmy(this, today.count * 3, today.kinds, 2);
