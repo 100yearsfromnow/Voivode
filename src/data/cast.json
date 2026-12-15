@@ -25,7 +25,7 @@
       "peasant_woman": { "normalize": true, "clips": { "kneel_beg": "frightened", "impaled_spasm": "hit_to_body_01", "flee": "flee_01" } }
     },
     "fallback": { "male": "nobleman", "female": "noblewoman" },
-    "props": ["banner", "block_axe", "brazier", "cage", "candelabra", "coins", "gate", "pillar", "quill_scroll", "severed_head", "throne", "window"]
+    "props": ["dracula_right_hand", "banner", "block_axe", "brazier", "cage", "candelabra", "coins", "gate", "pillar", "quill_scroll", "severed_head", "throne", "window"]
   },
 
   "_commonTypes": "The everyday prisoners kneelers, runners, assassins and bribers are made from.",
