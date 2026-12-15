@@ -17,7 +17,7 @@ import { drawHands, reach } from './day/hands.js';
 import { createArmyView, drawArmy } from './day/armyView.js';
 import { createChalice, drawChalice, drinkAnimation, drawCoins, nextCoinSpot, createHourglass, drawHourglass } from './day/deskThings.js';
 import { prepareLooks, addView, syncViews, shout, addDagger, glintDagger } from './day/prisonerViews.js';
-import { playImpale, playClang } from './day/impaleFx.js';
+import { playImpale, playClang, hurryToHill } from './day/impaleFx.js';
 import { createBloodPool } from './day/bloodPool.js';
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
 import { listenForSwipes } from './day/swipe.js';
@@ -39,6 +39,7 @@ export class DayScene extends Phaser.Scene
         this.day = newDay(this.run);
         this.views = new Map();
         this.freezeLeft = 0;
+        this.realTimers = [];
         this.frenzyOn = false;
         this.shadowShown = false;
         this.moonShown = false;
@@ -70,9 +71,23 @@ export class DayScene extends Phaser.Scene
         this.freezeLeft = Math.max(this.freezeLeft, ms / 1000);
     }
 
+    // Runs `fn` after `ms` milliseconds of real time: it keeps counting through a freeze
+    // and slow motion (the white flash of an impaling lasts one or two real frames).
+    realLater (ms, fn)
+    {
+        this.realTimers.push({ left: ms / 1000, fn });
+    }
+
     update (time, delta)
     {
         const realDt = Math.min(delta, 50) / 1000;
+
+        this.realTimers = this.realTimers.filter((timer) =>
+        {
+            timer.left -= realDt;
+            if (timer.left <= 0) timer.fn();
+            return timer.left > 0;
+        });
 
         if (this.freezeLeft > 0)
         {
@@ -139,8 +154,11 @@ DayScene.prototype.shows = {
         }
     },
 
-    kneel ()
+    kneel (event)
     {
+        // A body still on its stake where he kneels goes to the hill now.
+        if (event.prisoner) hurryToHill(this, event.prisoner.homeX);
+
         if (this.run.day === 1 && this.day.count === 1)
         {
             showArrow(this, 'swipeUp', this.day.prisoners[0]?.homeX ?? 180, 196, 'up');

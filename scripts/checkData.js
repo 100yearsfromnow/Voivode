@@ -5,6 +5,7 @@
 //   - every picture named in cast.json, rings.json and army.json was made by npm run art
 //   - every kind of prisoner in days.json is described in cast.json, with shouts
 //   - every ring's 'kind' is one the code knows
+//   - every character has stake points (variants.json) and the impaling's pictures exist
 // Run it after editing any of those files. It prints what is wrong, or "All good".
 import { readFileSync } from 'node:fs';
 
@@ -14,6 +15,7 @@ const cast = read('cast.json');
 const days = read('days.json');
 const rings = read('rings.json');
 const army = read('army.json');
+const variants = read('variants.json');
 const problems = [];
 
 const needPicture = (name, where) =>
@@ -61,6 +63,20 @@ army.soldiers.forEach((entry) => entry.kinds.forEach((kind) =>
 // Vlad's hands at every stage, and the bats.
 [ 'hand', 'pale', 'vamp' ].forEach((prefix) => [ 'left', 'right', 'reach' ].forEach((pose) => needPicture(`${prefix}_${pose}`, 'hands')));
 [ 'bat_fly_1', 'bat_fly_2', 'bat_fly_3', 'bat_hang', 'bat_big_fly_1' ].forEach((name) => needPicture(name, 'bats'));
+
+// Impaling 2.0: where the stake goes through each character, and its pictures (with
+// their GORE: REDUCED dust twins).
+Object.keys(cast.types).forEach((id) =>
+{
+    const stake = variants.types[id]?.stake;
+    if (!stake || stake.entry?.length !== 2 || stake.exit?.length !== 2) problems.push(`variants.json type ${id}: needs "stake": { "entry": [x, y], "exit": [x, y] }`);
+});
+const bloody = [ 'stake_tip', 'stake_bloody', 'pool_1', 'pool_2' ];
+[ 1, 2, 3, 4, 5, 6 ].forEach((n) => bloody.push(`splat_${n}`));
+[ 1, 2, 3, 4 ].forEach((n) => bloody.push(`spray_${n}`));
+[ 1, 2, 3 ].forEach((n) => bloody.push(`drip_${n}`));
+bloody.forEach((name) => { needPicture(name, 'impaling'); needPicture(`ash_${name}`, 'impaling'); });
+[ 'stake_clean', 'stone_1', 'stone_2', 'stone_3', 'stone_4', 'dust_1', 'dust_2', 'dust_3' ].forEach((name) => needPicture(name, 'impaling'));
 
 if (problems.length > 0)
 {

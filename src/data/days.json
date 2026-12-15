@@ -7,10 +7,7 @@
     {
       "from": 1,
       "atOnce": 1,
-      "gap": [
-        0.25,
-        0.45
-      ],
+      "gap": [0.45, 0.65],
       "mix": {
         "kneeler": 6,
         "noble": 1
@@ -20,10 +17,7 @@
     {
       "from": 2,
       "atOnce": 1,
-      "gap": [
-        0.2,
-        0.4
-      ],
+      "gap": [0.4, 0.6],
       "mix": {
         "kneeler": 5,
         "runner": 2,
@@ -36,10 +30,7 @@
     {
       "from": 3,
       "atOnce": 1,
-      "gap": [
-        0.2,
-        0.4
-      ],
+      "gap": [0.4, 0.6],
       "mix": {
         "kneeler": 4,
         "runner": 2,
@@ -54,10 +45,7 @@
     {
       "from": 4,
       "atOnce": 2,
-      "gap": [
-        0.25,
-        0.5
-      ],
+      "gap": [0.45, 0.7],
       "mix": {
         "kneeler": 4,
         "runner": 2,
@@ -72,10 +60,7 @@
     {
       "from": 7,
       "atOnce": 3,
-      "gap": [
-        0.3,
-        0.6
-      ],
+      "gap": [0.5, 0.8],
       "mix": {
         "kneeler": 4,
         "runner": 2.2,
@@ -90,10 +75,7 @@
     {
       "from": 10,
       "atOnce": 3,
-      "gap": [
-        0.25,
-        0.5
-      ],
+      "gap": [0.45, 0.7],
       "mix": {
         "kneeler": 3.5,
         "runner": 2.4,

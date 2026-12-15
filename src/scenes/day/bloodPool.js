@@ -18,8 +18,21 @@ export function createBloodPool (scene)
         floor: scene.add.graphics().setDepth(DEPTH.floorBlood),
         desk: scene.add.graphics().setDepth(DEPTH.deskBlood),
         sleeves: scene.add.graphics().setDepth(DEPTH.sleeveBlood),
+        // The splatter and pool pictures of Impaling 2.0 are stamped into these two
+        // pictures the size of the screen, so a day's worth of them costs no more to draw
+        // than one.
+        floorStamps: scene.add.renderTexture(0, 0, 360, 640).setOrigin(0, 0).setDepth(DEPTH.floorBlood),
+        deskStamps: scene.add.renderTexture(0, 0, 360, 640).setOrigin(0, 0).setDepth(DEPTH.deskBlood),
         splats: 0
     };
+}
+
+// Leaves the picture `key` on the floor (or the desk) for the rest of the day, centred
+// on (x, y), turned `angle` degrees (a multiple of 90, so its pixels stay square).
+export function stampBlood (scene, where, key, x, y, angle = 0)
+{
+    const layer = where === 'desk' ? scene.bloodPool.deskStamps : scene.bloodPool.floorStamps;
+    layer.stamp(key, null, Math.round(x), Math.round(y), { angle }).render();
 }
 
 // A clump of whole pixels round (x, y): a splat.

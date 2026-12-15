@@ -18,19 +18,22 @@
 //   t         seconds in this state; `wait` is when the next change comes
 import cast from '../data/cast.json';
 import dracula from '../data/dracula.json';
-import feel from '../data/feel.json';
+import effects from '../data/effects.json';
 import { inRange, chance, pickOne } from './random.js';
 import { hasRing, ringAmount } from './run.js';
 
 let lastId = 0;
 
-// How long the stake, the hanging and the sinking take, in seconds (feel.json "impale").
-// The ruby ring makes the stake rise faster.
+// How long he keeps his place after the swipe, in seconds (effects.json "impale"
+// "placeFreeMs"): the warning, the burst, the impact and the lift. The bloody aftermath
+// plays on after that, so the next prisoner never waits for it. The ruby ring makes the
+// warning and the burst quicker.
 export function impaleSeconds (run)
 {
-    const f = feel.impale;
+    const f = effects.impale;
+    const saved = (f.warningMs + f.burstMs) * (1 - ringAmount(run, 'stakeSpeed', 1));
 
-    return (f.stakeMs * ringAmount(run, 'stakeSpeed', 1) + f.hangMs + f.sinkMs) / 1000;
+    return (f.placeFreeMs - saved) / 1000;
 }
 
 // Which painted character a prisoner of this kind is.

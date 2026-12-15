@@ -2,7 +2,7 @@
 //
 // Plays many runs with pretend players, using the real game rules (src/game/), and
 // prints how long they survive and how far Vlad gets into Dracula. Use it after changing
-// numbers in cast.json, days.json, army.json, dracula.json, feel.json or rings.json.
+// numbers in cast.json, days.json, army.json, dracula.json, feel.json, effects.json "impale" or rings.json.
 //
 // The pretend players see a prisoner, take a moment to react, then swipe. They watch one
 // thing at a time, most urgent first: a lunging assassin, then one pulling a dagger, a

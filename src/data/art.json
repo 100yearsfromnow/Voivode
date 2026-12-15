@@ -537,6 +537,106 @@
             "width": 12,
             "height": 15
         },
+        "stake_tip": {
+            "width": 23,
+            "height": 56
+        },
+        "stone_1": {
+            "width": 18,
+            "height": 11
+        },
+        "stone_2": {
+            "width": 12,
+            "height": 9
+        },
+        "stake_clean": {
+            "width": 23,
+            "height": 185
+        },
+        "stake_bloody": {
+            "width": 23,
+            "height": 185
+        },
+        "stone_3": {
+            "width": 13,
+            "height": 10
+        },
+        "stone_4": {
+            "width": 15,
+            "height": 9
+        },
+        "dust_1": {
+            "width": 23,
+            "height": 15
+        },
+        "dust_2": {
+            "width": 42,
+            "height": 27
+        },
+        "dust_3": {
+            "width": 67,
+            "height": 40
+        },
+        "splat_1": {
+            "width": 26,
+            "height": 26
+        },
+        "splat_2": {
+            "width": 24,
+            "height": 21
+        },
+        "splat_3": {
+            "width": 21,
+            "height": 26
+        },
+        "splat_4": {
+            "width": 19,
+            "height": 17
+        },
+        "splat_5": {
+            "width": 11,
+            "height": 12
+        },
+        "splat_6": {
+            "width": 21,
+            "height": 25
+        },
+        "spray_1": {
+            "width": 28,
+            "height": 11
+        },
+        "spray_2": {
+            "width": 35,
+            "height": 20
+        },
+        "spray_3": {
+            "width": 48,
+            "height": 38
+        },
+        "spray_4": {
+            "width": 78,
+            "height": 47
+        },
+        "drip_1": {
+            "width": 10,
+            "height": 10
+        },
+        "drip_2": {
+            "width": 13,
+            "height": 18
+        },
+        "drip_3": {
+            "width": 13,
+            "height": 31
+        },
+        "pool_1": {
+            "width": 51,
+            "height": 20
+        },
+        "pool_2": {
+            "width": 76,
+            "height": 28
+        },
         "title_logo": {
             "width": 300,
             "height": 131
@@ -636,6 +736,74 @@
         "pale_reach": {
             "width": 150,
             "height": 150
+        },
+        "ash_splat_1": {
+            "width": 26,
+            "height": 26
+        },
+        "ash_splat_2": {
+            "width": 24,
+            "height": 21
+        },
+        "ash_splat_3": {
+            "width": 21,
+            "height": 26
+        },
+        "ash_splat_4": {
+            "width": 19,
+            "height": 17
+        },
+        "ash_splat_5": {
+            "width": 11,
+            "height": 12
+        },
+        "ash_splat_6": {
+            "width": 21,
+            "height": 25
+        },
+        "ash_spray_1": {
+            "width": 28,
+            "height": 11
+        },
+        "ash_spray_2": {
+            "width": 35,
+            "height": 20
+        },
+        "ash_spray_3": {
+            "width": 48,
+            "height": 38
+        },
+        "ash_spray_4": {
+            "width": 78,
+            "height": 47
+        },
+        "ash_drip_1": {
+            "width": 10,
+            "height": 10
+        },
+        "ash_drip_2": {
+            "width": 13,
+            "height": 18
+        },
+        "ash_drip_3": {
+            "width": 13,
+            "height": 31
+        },
+        "ash_pool_1": {
+            "width": 51,
+            "height": 20
+        },
+        "ash_pool_2": {
+            "width": 76,
+            "height": 28
+        },
+        "ash_stake_tip": {
+            "width": 23,
+            "height": 56
+        },
+        "ash_stake_bloody": {
+            "width": 23,
+            "height": 185
         }
     },
     "hallWindow": {

@@ -11,6 +11,118 @@
       "#1A1A1F"
     ]
   },
+  "impale": {
+    "_about": "Impaling 2.0, in six beats (about 1 second in all). Times are milliseconds of game time (slow motion stretches them). Ranges are [smallest, biggest], picked fresh for each impaling.",
+    "_warning": "1 WARNING: the floor cracks under him ('cracks' dark lines up to 'crackLength' long, on the floor at 'floorY'), a dust puff, a tiny tremor.",
+    "warningMs": 80,
+    "cracks": [
+      4,
+      6
+    ],
+    "crackLength": [
+      8,
+      24
+    ],
+    "floorY": 297,
+    "tremor": 0.004,
+    "_burst": "2 BURST: the clean stake shoots up from below in 'burstFrames' jumps with speed lines, and 'stones' stone chunks fly out (up to 'stoneHeight' px high, 'stoneReach' px sideways, over 'stoneMs'). The ruby ring makes the warning and the burst quicker.",
+    "burstMs": 50,
+    "burstFrames": 3,
+    "speedLines": [
+      4,
+      6
+    ],
+    "speedLineLength": [
+      16,
+      40
+    ],
+    "speedLineMs": 120,
+    "stones": [
+      3,
+      4
+    ],
+    "stoneHeight": [
+      20,
+      50
+    ],
+    "stoneReach": [
+      20,
+      70
+    ],
+    "stoneMs": 420,
+    "_impact": "3 IMPACT: everything freezes for 'freezeMs', he flashes white for 'flashMs' (real time), the camera zooms in to 'zoom' and back over 'zoomMs' (real time), the screen shakes.",
+    "freezeMs": 70,
+    "flashMs": 34,
+    "zoom": 1.03,
+    "zoomMs": 140,
+    "shakeMs": 220,
+    "shake": 0.022,
+    "_through": "4 THROUGH: he is lifted 'lift' px on the stake in his jolted pose, tilted 'tilt' degrees, over 'throughMs'. The shaft is behind him, the bloody tip bursts out above his shoulder (variants.json 'stake' says where) with the blood spray (pointing 'sprayAngle' degrees off the stake's line), whose frames change every 'sprayFrameMs'.",
+    "throughMs": 110,
+    "lift": [
+      20,
+      40
+    ],
+    "tilt": [
+      -8,
+      8
+    ],
+    "sprayAngle": [
+      -25,
+      25
+    ],
+    "sprayFrameMs": 45,
+    "_aftermath": "5 AFTERMATH: the stake turns blood-stained, 'streams' streams run down it, 'drips' drips fall and grow a pool on the floor, 'floorSplats' and 'deskSplats' splatters land (they stay till dawn), and he sags 'sag' px and twitches once.",
+    "aftermathMs": 600,
+    "streams": [
+      2,
+      3
+    ],
+    "streamLength": [
+      18,
+      40
+    ],
+    "drips": [
+      2,
+      4
+    ],
+    "floorSplats": [
+      1,
+      2
+    ],
+    "deskSplats": [
+      1,
+      3
+    ],
+    "sag": 5,
+    "sagTilt": 3,
+    "twitch": 3,
+    "_hill": "6 TO THE HILL: a blink of darkness on him ('blinkMs'), he and the stake fade out over 'fadeMs', and his silhouette pops up on the hill in the window with a small red drip.",
+    "blinkMs": 60,
+    "fadeMs": 160,
+    "_place": "The rules free his place 'placeFreeMs' after the swipe (after the warning, burst, impact and through), so the next prisoner comes in while the aftermath plays. When a new prisoner kneels on the same spot, the old body goes to the hill at once.",
+    "placeFreeMs": 330,
+    "_bigger": "Nobles bleed more ('noble' times as many streams, drips and splatters, the big pool). In a Dracula frenzy everything is bigger and redder ('frenzy' times as much, the spray drawn twice as big), and 'toChalice' drops fly up into the chalice.",
+    "noble": 1.6,
+    "frenzy": 1.8,
+    "toChalice": [
+      6,
+      9
+    ],
+    "toChaliceMs": [
+      380,
+      560
+    ],
+    "_flyers": "'crows' crows burst off (and 'bats' bats from stage 4).",
+    "crows": 3,
+    "bats": 2,
+    "_clang": "The armoured soldier's first swipe: the same warning and burst, but the stake glances off his armour with 'sparks' sparks (no blood), a small shake, and he rocks back.",
+    "clang": {
+      "shakeMs": 90,
+      "shake": 0.008,
+      "sparks": 14
+    }
+  },
   "hourglassFlame": {
     "_about": "The flickering candle flame on top of the hourglass (the day clock). height = [min, max] pixels; a new height every stepMs; leanChance = how often the tip leans a pixel. Colours are names from palette.json.",
     "stepMs": [

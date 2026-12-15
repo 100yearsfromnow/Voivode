@@ -4,27 +4,6 @@
   "_swipe": "A swipe counts the moment the finger has moved 'distance' pixels (game pixels) mostly up, or mostly to the side. It does not wait for the finger to lift.",
   "swipe": { "distance": 12 },
 
-  "_impale": "The stake bursts up from below in 'stakeMs' (the ruby ring makes it quicker), the prisoner jolts up 'jolt' pixels, everything freezes for 'freezeMs' at the moment of impact, the screen shakes, blood bursts ('burst'), he hangs there for 'hangMs', then he and the stake sink away in 'sinkMs' and the place is free again. 'crows' crows burst off the window hill (and 'bats' bats from stage 4).",
-  "impale": {
-    "stakeMs": 110,
-    "jolt": 10,
-    "freezeMs": 60,
-    "shakeMs": 220,
-    "shake": 0.022,
-    "hangMs": 420,
-    "sinkMs": 260,
-    "stakeColor": "bone",
-    "stakeShade": "wood",
-    "burst": { "count": 46, "distance": [14, 64], "ms": [220, 460], "pixelSize": [2, 4] },
-    "frenzyBurst": { "count": 80, "distance": [20, 100], "ms": [260, 560], "pixelSize": [2, 5] },
-    "drips": [2, 4],
-    "crows": 3,
-    "bats": 2
-  },
-
-  "_clang": "The armoured soldier's first swipe: sparks, a small shake, he rocks back.",
-  "clang": { "shakeMs": 90, "shake": 0.008, "sparks": 10 },
-
   "_multi": "2 or more impalings within 'withinMs': slow motion at 'slow' for 'slowMs', and a DOUBLE / TRIPLE banner.",
   "multi": { "withinMs": 1000, "slow": 0.3, "slowMs": 450, "words": { "2": "DOUBLE!", "3": "TRIPLE!", "4": "QUADRUPLE!" }, "moreWords": "MASSACRE!" },
 

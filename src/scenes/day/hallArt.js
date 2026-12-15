@@ -64,7 +64,8 @@ export function drawWindowStakes (scene)
 }
 
 // Adds stake number `index` (a new one rises with a drop of blood when `fresh`).
-export function addWindowStake (scene, index, fresh = true)
+// `bleeding`: a small red drip runs down from the body (a fresh impaling, FULL gore).
+export function addWindowStake (scene, index, fresh = true, bleeding = false)
 {
     const s = LAYOUT.windowStakes;
 
@@ -82,6 +83,15 @@ export function addWindowStake (scene, index, fresh = true)
     {
         pole.setScale(1, 0.1);
         scene.tweens.add({ targets: pole, scaleY: 1, duration: 160, ease: 'Back.easeOut' });
+        body.setScale(1, 0.1);
+        scene.tweens.add({ targets: body, scaleY: 1, duration: 160, ease: 'Back.easeOut' });
+    }
+
+    if (bleeding)
+    {
+        const drip = scene.add.rectangle(spot.x, spot.y - 7, 1, 1, toNumber(palette.red)).setOrigin(0.5, 0);
+        scene.windowStakes.add(drip);
+        scene.tweens.addCounter({ from: 1, to: 4, duration: 500, delay: 150, onUpdate: (t) => drip.scene && drip.setSize(1, Math.round(t.getValue())) });
     }
 }
 
