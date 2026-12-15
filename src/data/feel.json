@@ -2,7 +2,7 @@
   "_about": "Everything that makes an impaling feel good. Times are in milliseconds unless the name says seconds. Shake intensity is a share of the screen (0.02 = 2%).",
 
   "_swipe": "A swipe counts the moment the finger has moved 'distance' pixels (game pixels) mostly up, or mostly to the side. It does not wait for the finger to lift.",
-  "swipe": { "distance": 12 },
+  "swipe": { "distance": 12, "axisBias": 1.15, "diagonalDistance": 20 },
 
   "_multi": "2 or more impalings within 'withinMs': slow motion at 'slow' for 'slowMs', and a DOUBLE / TRIPLE banner.",
   "multi": { "withinMs": 1000, "slow": 0.3, "slowMs": 450, "words": { "2": "DOUBLE!", "3": "TRIPLE!", "4": "QUADRUPLE!" }, "moreWords": "MASSACRE!" },
