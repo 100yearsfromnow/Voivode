@@ -6,7 +6,7 @@
 // Numbers in juice.json "prisoner"; which model each type uses in cast.json "types".
 import * as THREE from 'three';
 import Phaser from 'phaser';
-import { makeCharacter, modelForType } from '../../three/models.js';
+import { makeCharacter, modelForType, applyCharacterCloth } from '../../three/models.js';
 import { color } from '../../three/textures.js';
 import { world } from '../../three/world.js';
 import { addPixelText } from '../../ui/pixelFont.js';
@@ -49,6 +49,7 @@ export function worldX (scene, x)
 export function addView (scene, prisoner)
 {
     const character = makeCharacter(modelForType(prisoner.typeId), P.height);
+    applyCharacterCloth(character.body, prisoner.typeId, prisoner.id);
     const view = {
         prisoner,
         ...character,
