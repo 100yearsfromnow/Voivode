@@ -187,6 +187,8 @@ function nextKind (day)
         return 'kneeler';
     }
 
+    if (day.run.day === 2 && day.count === 0) return 'civilian';
+
     return pickWeighted(day.plan.mix);
 }
 
@@ -293,10 +295,9 @@ export function swipeUp (day, x)
     {
         day.prisoners.filter(isAlive).forEach((prisoner) =>
         {
-            if (prisoner.kind === 'messenger')
+            if (prisoner.kind === 'messenger' || prisoner.kind === 'civilian')
             {
-                leave(prisoner);
-                events.push({ type: 'dismiss', prisoner });
+                spare(day, prisoner, events);
             }
             else
             {
@@ -359,7 +360,7 @@ function impale (day, prisoner, events)
         pourIntoChalice(run, prisoner.noble, day.streak);
     }
 
-    if (prisoner.kind === 'messenger')
+    if (prisoner.kind === 'messenger' || prisoner.kind === 'civilian')
     {
         events.push({ type: 'impale', prisoner, multi, streak: day.streak, frenzy: day.frenzyLeft > 0 });
         events.push({ type: 'wrongImpale', prisoner });
@@ -407,13 +408,15 @@ export function swipeAside (day, x, direction)
         return events;
     }
 
+    if (prisoner.kind === 'civilian' || prisoner.kind === 'messenger')
+    {
+        spare(day, prisoner, events);
+        return events;
+    }
+
     leave(prisoner);
 
-    if (prisoner.kind === 'messenger')
-    {
-        events.push({ type: 'dismiss', prisoner });
-    }
-    else if (prisoner.kind === 'briber')
+    if (prisoner.kind === 'briber')
     {
         day.run.coins += 1;
         events.push({ type: 'bribe', prisoner });
@@ -425,6 +428,18 @@ export function swipeAside (day, x, direction)
     }
 
     return events;
+}
+
+// A protected subject leaves unharmed. Their help supports the defence of Wallachia.
+function spare (day, prisoner, events)
+{
+    leave(prisoner);
+    if (prisoner.kind === 'civilian')
+    {
+        day.army = Math.max(0, day.army - armyData.mercyKnock);
+        day.run.spared = (day.run.spared ?? 0) + 1;
+    }
+    events.push({ type: 'dismiss', prisoner });
 }
 
 // ---------------------------------------------------------------- Drinking
