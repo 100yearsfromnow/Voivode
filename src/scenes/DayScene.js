@@ -57,6 +57,7 @@ export class DayScene extends Phaser.Scene
         // banner and bat timer, which were destroyed with yesterday's hall.
         this.arrow = null;
         this.banner = null;
+        this.bannerTimers = [];
         this.batTimer = null;
         this.dying = false;
         this.ready = false;
@@ -64,6 +65,7 @@ export class DayScene extends Phaser.Scene
         this.chainAt = -1;
         this.chainCount = 0;
         this.grey = 0;
+        this.lastBeat = null;
 
         // The 3D hall needs the models: they load from the moment the game starts, so they
         // are nearly always in by now. Until then the screen stays dark and nothing moves.
@@ -270,6 +272,7 @@ DayScene.prototype.shows = {
             view.shout?.destroy();
             view.shout = null;
         }
+        slamBanner(this, 'WRONG VERDICT', 0, palette.bone);
         crackScreen(this, view ? screenXOf(view) : 180, 170, 'bone');
         this.cameras.main.shake(300, 0.03);
     },
@@ -285,10 +288,13 @@ DayScene.prototype.shows = {
         }
     },
 
+    release () { slamBanner(this, 'ESCAPED', 0, palette.bone); },
+
     bribe (event, view)
     {
         doneArrow(this, 'aside');
         if (view) flyCoin(this, view);
+        slamBanner(this, 'TRIBUTE', 0, palette.gold);
     },
 
     multi (event)
