@@ -14,6 +14,7 @@ import palette from '../data/palette.json';
 import sunset from '../data/sunset.json';
 import letters from '../data/letters.json';
 import { letterFor } from '../game/letters.js';
+import { awardTrophies } from '../game/trophies.js';
 import { drawKingdomPanorama } from './hill/kingdomPanorama.js';
 import { drawHillBackground, drawForest, addArmy, armyFlees } from './hill/hillArt.js';
 import { drawHands, drawRings } from './day/hands.js';
@@ -164,6 +165,7 @@ export class SunsetScene extends Phaser.Scene
         this.picking = true;
 
         this.run.rings.push(ring.id);
+        awardTrophies(this.run, this.run.day);
         fire(this, 'ringPicked', { ring: ring.id });
 
         const target = LAYOUT.hands.left;
