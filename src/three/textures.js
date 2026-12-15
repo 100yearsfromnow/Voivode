@@ -1,6 +1,9 @@
 // Textures for the 3D world: the game's own pictures (public/assets) and stone made in code.
 // Every texture uses hard pixels (NearestFilter), never smoothing.
 import * as THREE from 'three';
+import juice from '../data/juice.json';
+import army from '../data/army.json';
+import ending from '../data/ending.json';
 
 const pictures = new Map();
 const loader = new THREE.TextureLoader();
@@ -125,4 +128,19 @@ export function woodTexture (look, seed = 7)
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     return texture;
+}
+
+// Loads the pictures the 3D scenes use up front (the hills behind the window, the soldiers),
+// so none of them pops in late the first time it is shown.
+export function warmPictures ()
+{
+    const kinds = new Set(army.soldiers.flatMap((entry) => entry.kinds));
+    const names = [ ...Object.values(juice.window.backdrop) ];
+
+    kinds.forEach((kind) => [ 'a', 'b' ].forEach((step) =>
+    {
+        names.push(`far_${kind}_${step}`, `march_${kind}_${step}`, `${ending.gate.soldier}${kind}_${step}`);
+    }));
+
+    names.forEach(picture);
 }

@@ -34,7 +34,6 @@ let target = null;      // the small picture the world is drawn into
 let post = null;        // the post shader's material
 let postScene = null;
 let postCamera = null;
-let lastTime = 0;
 
 // Makes the renderer and its canvas once, inside `parent` (the <div id="game">).
 export function createWorld (parent)
@@ -117,11 +116,10 @@ export function aimCamera (position, lookAt, fov = juice.camera.fov)
 
 // Every frame: run the shot, follow the Phaser camera's shake, fade the effects, draw.
 // `phaserCamera` is the main camera of the scene on top (or null).
-export function renderWorld (phaserCamera)
+// `deltaMs` is the time since the last frame (Phaser's game loop delta).
+export function renderWorld (phaserCamera, deltaMs)
 {
-    const now = performance.now();
-    const realDt = Math.min(0.05, (now - (lastTime || now)) / 1000);
-    lastTime = now;
+    const realDt = Math.min(0.05, deltaMs / 1000);
 
     if (!world.visible || !world.renderer) return;
 

@@ -9,6 +9,7 @@ import palette from './data/palette.json';
 import { startSound } from './sound/sound.js';
 import { createWorld, placeWorld, renderWorld, world } from './three/world.js';
 import { loadModels } from './three/models.js';
+import { warmPictures } from './three/textures.js';
 
 // The size of the game in game pixels. Every scene lays itself out inside this.
 const GAME_WIDTH = 360;
@@ -82,10 +83,11 @@ function fitWholePixels ()
 // following the shake and turn of the top scene's camera.
 createWorld(document.getElementById('game'));
 loadModels();
+warmPictures();
 game.events.on(Phaser.Core.Events.POST_RENDER, () =>
 {
     const top = game.scene.getScenes(true)[0];
-    renderWorld(top ? top.cameras.main : null);
+    renderWorld(top ? top.cameras.main : null, game.loop.delta);
 });
 
 // Fit once the game has started, and again whenever the window changes size (turning the
