@@ -39,14 +39,14 @@ export function createEnsemble (context)
     const active = new Set();
     const atLeast = (n) => Math.max(0.0001, n);
 
-    function envelope (start, duration, volume, attack, release)
+    function envelope (start, duration, volume, attack, release, percussive = false)
     {
         const g = context.createGain();
         g.gain.setValueAtTime(0.0001, start);
         const peak = start + Math.min(attack, duration * 0.35);
         const end = start + duration;
         g.gain.exponentialRampToValueAtTime(atLeast(volume), peak);
-        g.gain.exponentialRampToValueAtTime(atLeast(volume * 0.72), Math.max(peak + 0.001, end - Math.min(release, duration * 0.4)));
+        g.gain.exponentialRampToValueAtTime(atLeast(volume * (percussive ? 0.07 : 0.72)), Math.max(peak + 0.001, end - Math.min(release, duration * 0.4)));
         g.gain.exponentialRampToValueAtTime(0.0001, end);
         g.connect(dry); g.connect(room);
         return g;
@@ -88,7 +88,7 @@ export function createEnsemble (context)
         const voice = e.voice;
         const attack = voice === 'strings' || voice === 'cello' || voice === 'organ' ? 0.18 : voice === 'flute' || voice === 'lowFlute' ? 0.075 : 0.009;
         const release = voice === 'lute' || voice === 'drum' ? 0.11 : 0.24;
-        const g = envelope(start, duration, e.volume, attack, release);
+        const g = envelope(start, duration, e.volume, attack, release, ['lute', 'drum', 'bell'].includes(voice));
         // Give each voice its own tone colour with additive harmonics.
         const main = (type, hz, weight, detune = 0) => oscillator(type, hz, start, end, g, weight, detune);
         if (voice === 'flute' || voice === 'lowFlute')
@@ -153,7 +153,7 @@ export function createEnsemble (context)
     {
         if (context.state !== 'running' || timer === null) return;
         const now = context.currentTime;
-        if (nextTime < now - BEAT) { nextTime = now + 0.07; events = []; cursor = 0; }
+        if (nextTime + 4 * BEAT < now - BEAT) { nextTime = now + 0.07; events = []; cursor = 0; }
         while (nextTime < now + 0.28)
         {
             if (!events.length) { events = eventsForBar(bar, style); cursor = 0; }
