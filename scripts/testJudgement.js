@@ -7,6 +7,7 @@ try
 {
     const { newRun } = await vite.ssrLoadModule('/src/game/run.js');
     const { newDay, updateDay, swipeUp, swipeAside, shouldDie } = await vite.ssrLoadModule('/src/game/day.js');
+    const { letterFor } = await vite.ssrLoadModule('/src/game/letters.js');
     const { makePrisoner } = await vite.ssrLoadModule('/src/game/prisoner.js');
     function encounter (kind)
     {
@@ -30,6 +31,7 @@ try
         assert.equal(prisoner.state, 'leaving');
         assert.ok(day.army < 0.5);
         assert.equal(run.spared, 1);
+        assert.equal(day.judgement.spared, 1);
         assert.equal(run.impaled, 0);
         assert.equal(run.chalice, blood);
     }
@@ -40,6 +42,7 @@ try
         assert.ok(swipeUp(day, 180).some((event) => event.type === 'wrongImpale'));
         assert.ok(day.army > 0.5);
         assert.equal(run.spared, 0);
+        assert.equal(day.judgement.wrong, 1);
     }
 
     // Frenzy retains simple swipe controls and automatically lets protected subjects go.
@@ -77,6 +80,24 @@ try
         {
             assert.notEqual(makePrisoner('assassin', 180, 1, run).typeId, 'peasant_woman');
         }
+    }
+    // Letters advance the narrative without forcing a new screen after every later day.
+    {
+        const run = newRun();
+        assert.equal(letterFor(run).title, "THE PEOPLE'S PLEA");
+        run.day = 2;
+        run.lastCourtDay = { spared: 2, wrong: 0, drinks: 1 };
+        assert.match(letterFor(run).response, /mercy/i);
+        run.lastCourtDay.wrong = 1;
+        assert.match(letterFor(run).response, /mercy and fear/i);
+        run.lastCourtDay.spared = 0;
+        assert.match(letterFor(run).response, /cruelty/i);
+        run.lastCourtDay.wrong = 0;
+        assert.match(letterFor(run).response, /darkness/i);
+        run.day = 7;
+        assert.equal(letterFor(run), null);
+        run.day = 9;
+        assert.ok(letterFor(run));
     }
     console.log('Court judgement regression checks passed.');
 }
