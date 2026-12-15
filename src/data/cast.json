@@ -28,6 +28,7 @@
   "_commonTypes": "The everyday prisoners kneelers, runners, assassins and bribers are made from.",
   "commonTypes": ["beggar", "thief", "saxon_merchant", "spy", "ottoman_envoy", "priest", "peasant_woman"],
   "nobleTypes": ["boyar", "noblewoman"],
+  "civilianTypes": ["peasant_woman", "beggar", "priest"],
   "messengerTypes": ["messenger"],
   "briberTypes": ["saxon_merchant", "ottoman_envoy", "spy", "thief"],
 
@@ -40,6 +41,7 @@
   "_kinds": "kneeler: kneels and begs. runner: kneels for 'boltAfter', then runs off the side at 'speed' pixels a second (faster each day by 'speedPerDay'); if he gets out of view he has escaped. assassin: kneels for 'drawAfter', pulls a dagger for 'drawSeconds', then lunges at Vlad for 'lungeSeconds'; if he reaches the desk, Vlad dies. armoured: the rebel soldier, needs 'hits' swipes. noble: a kneeler who is worth more. messenger: Vlad's own man with the eagle banner: swipe him aside; left alone he goes after 'leaveAfter'. briber: holds up a bag of gold; 'disguisedChance' of them are assassins: after 'revealAfter' (or at once if you swipe aside to take the gold) the dagger glints for 'glintSeconds', then he lunges. An honest briber left alone goes after 'leaveAfter', with his gold.",
   "kinds": {
     "kneeler":   {},
+    "civilian":  { "leaveAfter": 5 },
     "runner":    { "boltAfter": [0.5, 1.5], "speed": 170, "speedPerDay": 8 },
     "assassin":  { "drawAfter": [0.4, 1.0], "drawSeconds": 0.35, "lungeSeconds": 1.5 },
     "armoured":  { "hits": 2 },
@@ -50,7 +52,8 @@
 
   "_shouts": "What each kind shouts as he comes in: 2-3 words, the only words during a day. 'clang' is the armoured soldier after the first swipe, 'reveal' the briber pulling his dagger, 'gold' an honest briber paying.",
   "shouts": {
-    "kneeler":   ["Mercy!", "Not the stake!", "Spare me!", "I beg you!", "Have pity!", "I'm innocent!", "Please, lord!"],
+    "kneeler":   ["I betrayed you!", "The Sultan pays!", "I stole supplies!", "I broke faith!"],
+    "civilian":  ["Loyal subject!", "I seek shelter!", "I bring bread!"],
     "runner":    ["Not me!", "Let me go!", "Mercy!", "Have pity!"],
     "assassin":  ["Mercy!", "Spare me!", "Please, lord!"],
     "draw":      ["Die, tyrant!", "For the Sultan!", "Death to Vlad!"],
