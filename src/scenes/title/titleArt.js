@@ -11,16 +11,19 @@ import { fire } from '../../game/gameEvents.js';
 import title from '../../data/title.json';
 import palette from '../../data/palette.json';
 import { DEPTH } from './layout.js';
+import { world } from '../../three/world.js';
 
 const storm = title.storm;
 
 // Draws the whole background and starts its small animations.
-export function drawTitleArt (scene)
+export function drawTitleArt (scene, cinematic = false)
 {
     // The castle, dimmed by a grey tint (a tint multiplies every colour, so 0.6 makes it
     // a bit darker). A lightning flash takes the tint off for a moment.
     scene.castle = scene.add.image(0, 0, title.background).setOrigin(0, 0).setDepth(DEPTH.background);
     scene.castle.setTint(grey(title.dim));
+    scene.castle.setVisible(!cinematic);
+    scene.cinematic = cinematic;
 
     // Rain: a tile of thin streaks repeated over the whole screen, moved on every frame.
     const rain = title.rain;
@@ -131,6 +134,7 @@ function flicker (scene, step)
     scene.bolt.setVisible(on);
     scene.flash.setAlpha(on ? (step === 0 ? storm.flashAlpha : storm.flashAlpha / 3) : 0);
     scene.castle.setTint(on ? grey(1) : grey(title.dim));
+    if (scene.cinematic && on) world.fx.lightning = step === 0 ? 0.8 : 0.3;
     scene.time.delayedCall(storm.flicker[step], () => flicker(scene, step + 1));
 }
 
