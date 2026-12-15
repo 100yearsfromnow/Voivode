@@ -6,6 +6,7 @@ const vite = await createServer({ server: { middlewareMode: true }, appType: 'cu
 try
 {
     const { classifySwipe } = await vite.ssrLoadModule('/src/game/gestures.js');
+    const { characterHeight, characterLook } = await vite.ssrLoadModule('/src/game/characterLooks.js');
     const { newRun } = await vite.ssrLoadModule('/src/game/run.js');
     const { newDay, updateDay, swipeUp, swipeAside, shouldDie } = await vite.ssrLoadModule('/src/game/day.js');
     const { legacyFor } = await vite.ssrLoadModule('/src/game/legacy.js');
@@ -128,6 +129,19 @@ try
         assert.equal(classifySwipe(3, -4), null);
         assert.equal(classifySwipe(0, 30), null);
         assert.equal(classifySwipe(20, 20), null);
+    }
+    // Every civilian appears before the casting bag repeats, and visual profiles differ.
+    {
+        const run = newRun();
+        for (let cycle = 0; cycle < 8; cycle++)
+        {
+            const seen = new Set();
+            for (let i = 0; i < 3; i++) seen.add(makePrisoner('civilian', 180, 1, run).typeId);
+            assert.equal(seen.size, 3);
+        }
+        assert.ok(characterHeight('pretenders_man') > characterHeight('beggar'));
+        assert.ok(characterLook('saxon_merchant').build > characterLook('thief').build);
+        assert.notEqual(characterLook('priest').idle, characterLook('thief').idle);
     }
     console.log('Court judgement regression checks passed.');
 }
