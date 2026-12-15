@@ -15,7 +15,7 @@ import { LAYOUT, DEPTH } from './layout.js';
 // Draws the hall, the window hill, the desk and the candles, and the stage's signs.
 export function drawHall (scene)
 {
-    drawHallWithWindow(scene);
+    scene.hallPicture = drawHallWithWindow(scene);
 
     addArt(scene, 'desk_surface', 0, LAYOUT.deskTop, DEPTH.desk);
     addArt(scene, 'desk_front', 0, LAYOUT.deskFront, DEPTH.desk);
@@ -31,7 +31,7 @@ export function drawHall (scene)
 export function drawHallWithWindow (scene)
 {
     const glass = hallWindow();
-    scene.add.image(glass.x + glass.width / 2, glass.y + glass.height / 2, 'window_hill').setDepth(DEPTH.windowHill);
+    scene.windowPicture = scene.add.image(glass.x + glass.width / 2, glass.y + glass.height / 2, 'window_hill').setDepth(DEPTH.windowHill);
 
     return addArt(scene, 'court_hall', 0, 0, DEPTH.hall);
 }

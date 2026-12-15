@@ -1,8 +1,8 @@
-// The blood of an impaling (Impaling 2.0, beats 3-5; the beats are in impaleFx.js):
-// the spray bursting from the wound with the bloody tip, then the AFTERMATH: the stake
-// turns blood-stained, blood runs down it in streams, drips fall and grow a pool on the
-// floor, splatters land on the floor and the desk (and stay till dawn), and the body
-// sags and twitches once. In a frenzy, blood also flies up into the chalice.
+// The blood of an impaling (the beats are in impaleFx.js): the big burst from the exit
+// wound at his shoulder, then the bleeding: the stake turns blood-stained, streams run
+// down the shaft, blood splashes and pools where the shaft comes up past the desk edge,
+// drops fall, and splatters land on the floor and the desk (they stay till dawn). In a
+// frenzy, blood also flies up into the chalice.
 // With GORE: REDUCED every picture is its dark-dust twin ('ash_...', made by npm run art).
 // Numbers in src/data/effects.json "impale".
 import Phaser from 'phaser';
@@ -42,29 +42,57 @@ function howMany (range, bleed)
     return Math.round(inRange(range) * bleed);
 }
 
-// ---------------------------------------------------------------- The spray
+// ---------------------------------------------------------------- The burst
 
-// The spray bursts from the wound above his shoulder, along the stake (turned a little
-// differently every time), growing through its 4 frames and then fading. In a frenzy it
-// is drawn twice as big, and drops fly up into the chalice.
+// The blood bursts from the exit wound at his shoulder: the splash grows through its 4
+// frames, drawn 2 times as big (3 in a frenzy), along the stake and turned a little
+// differently every time, and big splatters fly out round it. In a frenzy, drops also fly
+// up into the chalice.
 export function burstSpray (scene, view)
 {
     const fx = view.fx;
     const { exit, dir, angle } = fx.line;
-    const spray = scene.add.image(Math.round(exit.x + dir.x * 30), Math.round(exit.y + dir.y * 30), gore('spray_1'))
-        .setOrigin(0.5, 1).setAngle(angle + fx.sprayTurn).setScale(fx.frenzy ? 2 : 1);
+    const scale = fx.frenzy ? settings.frenzySprayScale : settings.sprayScale;
+    const spray = scene.add.image(Math.round(exit.x + dir.x * 4), Math.round(exit.y + dir.y * 4), gore('spray_1'))
+        .setOrigin(0.5, 1).setAngle(angle + fx.sprayTurn).setScale(scale);
     view.figure.add(spray);
 
     for (let frame = 2; frame <= 4; frame++)
     {
-        fx.timers.push(scene.time.delayedCall(settings.sprayFrameMs * (frame - 1), () => spray.setTexture(gore('spray_' + frame))));
+        fx.timers.push(scene.time.delayedCall(settings.sprayFrameMs * (frame - 1), () => spray.scene && spray.setTexture(gore('spray_' + frame))));
     }
 
-    scene.tweens.add({ targets: spray, alpha: 0, delay: settings.sprayFrameMs * 4, duration: 200, onComplete: () => spray.destroy() });
+    scene.tweens.add({ targets: spray, alpha: 0, delay: settings.sprayFrameMs * 4, duration: 120, onComplete: () => spray.destroy() });
+
+    const from = toWorld(view.figure, exit.x, exit.y);
+    flyingSplats(scene, fx, from);
 
     if (fx.frenzy)
     {
-        bloodToChalice(scene, toWorld(view.figure, exit.x, exit.y));
+        bloodToChalice(scene, from);
+    }
+}
+
+// Big splatters fly out from the wound, mostly up and to the sides, and fade.
+function flyingSplats (scene, fx, from)
+{
+    const scale = settings.splatScale;
+
+    for (let i = 0; i < howMany(settings.burstSplats, fx.bleed); i++)
+    {
+        const turn = Phaser.Math.DegToRad(Phaser.Math.Between(-80, 80));
+        const reach = inRange(settings.splatReach);
+        const splat = scene.add.image(from.x, from.y, gore('splat_' + Phaser.Math.Between(1, 6)))
+            .setScale(scale).setDepth(DEPTH.spray).setAngle(90 * Phaser.Math.Between(0, 3));
+
+        scene.tweens.add({
+            targets: splat,
+            x: Math.round(from.x + Math.sin(turn) * reach),
+            y: Math.round(from.y - Math.cos(turn) * reach),
+            duration: 160, ease: 'Quad.easeOut',
+            onUpdate: () => splat.setPosition(Math.round(splat.x), Math.round(splat.y))
+        });
+        scene.tweens.add({ targets: splat, alpha: 0, delay: 140, duration: 120, onComplete: () => splat.destroy() });
     }
 }
 
@@ -89,34 +117,39 @@ function bloodToChalice (scene, from)
     }
 }
 
-// ---------------------------------------------------------------- 5 AFTERMATH
+// ---------------------------------------------------------------- The bleeding
 
-export function startAftermath (scene, view)
+// Right after the jolt: the stake turns blood-stained, a splat marks the wound in his
+// belly, streams run down the shaft to the desk edge, where blood splashes and pools,
+// drops fall, and splatters land on the floor and the desk (they stay till dawn).
+export function bleed (scene, view)
 {
     const fx = view.fx;
     const fig = view.figure;
-    const ms = settings.aftermathMs;
 
     fx.stake?.setTexture(gore('stake_bloody'));
+
+    // How far down the shaft from the wound the desk edge is (in his own pixels).
+    const { dir } = fx.line;
+    const deskY = (LAYOUT.deskTop - fig.y) / fig.scaleY;
+    fx.shaftDown = Math.max(8, (deskY - fx.wound.y) / -dir.y);
+
+    const wound = scene.add.image(Math.round(fx.wound.x), Math.round(fx.wound.y), gore('splat_' + Phaser.Math.Between(1, 6)));
+    fig.add(wound);
+    if (fx.tip) fig.bringToTop(fx.tip);
+
     streams(scene, view);
-    pool(scene, view);
+    baseSplash(scene, view);
     drips(scene, view);
     splatters(scene, view);
     addBlood(scene, fig.x, fx.bleed);
-
-    // He sags down the stake and leans a little further, and twitches once.
-    scene.tweens.add({ targets: fig, y: fig.y + settings.sag, angle: fig.angle + Math.sign(fx.tilt || 1) * settings.sagTilt, duration: ms, ease: 'Sine.easeInOut' });
-    fx.timers.push(scene.time.delayedCall(ms * inRange([ 0.3, 0.6 ]), () =>
-    {
-        scene.tweens.add({ targets: view.picture, y: -settings.twitch, duration: 50, yoyo: true });
-    }));
 }
 
-// Blood runs from the wound down along the stake (over his body, in front of him).
+// Blood runs from the wound down the shaft (in front of him) to the desk edge.
 function streams (scene, view)
 {
     const fx = view.fx;
-    const { exit, angle } = fx.line;
+    const { dir, angle } = fx.line;
     const colors = goreColors();
 
     if (!showBlood())
@@ -126,34 +159,45 @@ function streams (scene, view)
 
     for (let i = 0; i < howMany(settings.streams, fx.bleed); i++)
     {
-        const stream = scene.add.rectangle(exit.x + Phaser.Math.Between(-3, 3), exit.y + Phaser.Math.Between(0, 6), 2, 1, colors[i % colors.length])
-            .setOrigin(0.5, 0).setAngle(angle + 180);
+        const across = (i % 2 ? 1 : -1) * Phaser.Math.Between(1, 4);
+        const stream = scene.add.rectangle(
+            Math.round(fx.wound.x - dir.y * across), Math.round(fx.wound.y + dir.x * across),
+            2, 1, colors[i % colors.length]).setOrigin(0.5, 0).setAngle(angle + 180);
         view.figure.add(stream);
 
-        const length = Math.round(inRange(settings.streamLength));
+        const length = Math.round(fx.shaftDown * inRange([ 0.7, 1 ]));
         scene.tweens.addCounter({
-            from: 1, to: length, duration: settings.aftermathMs * 0.8, delay: i * 60, ease: 'Quad.easeIn',
+            from: 1, to: length, duration: settings.streamMs, delay: i * 40, ease: 'Quad.easeIn',
             onUpdate: (tween) => stream.scene && stream.setSize(2, Math.round(tween.getValue()))
         });
     }
 }
 
-// The pool on the floor under him grows (small, then big); at the end it is stamped
-// into the floor, where it stays till dawn.
-function pool (scene, view)
+// Where the shaft comes up past the desk edge, blood splashes up and pools on the desk.
+// The pool is stamped into the desk when he leaves, and stays till dawn.
+function baseSplash (scene, view)
 {
     const fx = view.fx;
-    const x = view.figure.x;
-    const big = fx.bleed > 1;
-    const image = scene.add.image(x, settings.floorY, gore(big ? 'pool_2' : 'pool_1')).setDepth(DEPTH.floorBlood + 0.05).setAlpha(0);
+    const { dir } = fx.line;
+    const base = toWorld(view.figure, fx.wound.x - dir.x * fx.shaftDown, fx.wound.y - dir.y * fx.shaftDown);
+    const y = LAYOUT.deskTop + 2;
+    const splash = scene.add.image(base.x, y, gore('spray_1')).setOrigin(0.5, 1)
+        .setDepth(DEPTH.deskBlood + 0.1).setScale(fx.frenzy ? 2 : 1);
 
-    scene.tweens.add({ targets: image, alpha: 1, duration: 120, delay: 150 });
-    fx.timers.push(scene.time.delayedCall(settings.aftermathMs * 0.6, () => image.setTexture(gore('pool_2'))));
+    for (let frame = 2; frame <= 3; frame++)
+    {
+        fx.timers.push(scene.time.delayedCall(settings.sprayFrameMs * (frame - 1) + 60, () => splash.scene && splash.setTexture(gore('spray_' + frame))));
+    }
+    scene.tweens.add({ targets: splash, alpha: 0, delay: 200, duration: 140, onComplete: () => splash.destroy() });
+
+    const key = gore(fx.bleed > 1 ? 'pool_2' : 'pool_1');
+    const pool = scene.add.image(base.x, y + 4, key).setDepth(DEPTH.deskBlood + 0.05).setAlpha(0);
+    scene.tweens.add({ targets: pool, alpha: 1, duration: 80, delay: 60 });
 
     fx.finishBlood = () =>
     {
-        stampBlood(scene, 'floor', image.texture.key, image.x, image.y);
-        image.destroy();
+        stampBlood(scene, 'desk', key, pool.x, pool.y);
+        pool.destroy();
     };
 }
 
@@ -167,7 +211,7 @@ function drips (scene, view)
     {
         const drop = scene.add.image(from.x + Phaser.Math.Between(-12, 12), from.y + Phaser.Math.Between(0, 30), gore('drip_1'))
             .setOrigin(0.5, 0).setDepth(DEPTH.dust).setVisible(false);
-        const delay = Phaser.Math.Between(0, settings.aftermathMs * 0.5);
+        const delay = Phaser.Math.Between(0, settings.holdMs * 0.5);
         const fall = settings.floorY - drop.y;
 
         scene.tweens.add({

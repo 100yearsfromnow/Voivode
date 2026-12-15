@@ -17,7 +17,7 @@ import { drawHands, reach } from './day/hands.js';
 import { createArmyView, drawArmy } from './day/armyView.js';
 import { createChalice, drawChalice, drinkAnimation, drawCoins, nextCoinSpot, createHourglass, drawHourglass } from './day/deskThings.js';
 import { prepareLooks, addView, syncViews, shout, addDagger, glintDagger } from './day/prisonerViews.js';
-import { playImpale, playClang, hurryToHill } from './day/impaleFx.js';
+import { playImpale, playClang, hurryOff } from './day/impaleFx.js';
 import { createBloodPool } from './day/bloodPool.js';
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
 import { listenForSwipes } from './day/swipe.js';
@@ -41,6 +41,7 @@ export class DayScene extends Phaser.Scene
         this.freezeLeft = 0;
         this.realTimers = [];
         this.frenzyOn = false;
+        this.hallTinted = false;
         this.shadowShown = false;
         this.moonShown = false;
         this.hangingBats = [];
@@ -161,8 +162,8 @@ DayScene.prototype.shows = {
 
     kneel (event)
     {
-        // A body still on its stake where he kneels goes to the hill now.
-        if (event.prisoner) hurryToHill(this, event.prisoner.homeX);
+        // A body still on its stake where he kneels drops out of sight now.
+        if (event.prisoner) hurryOff(this, event.prisoner.homeX);
 
         if (this.run.day === 1 && this.day.count === 1)
         {

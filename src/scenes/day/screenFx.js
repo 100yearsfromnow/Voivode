@@ -1,12 +1,12 @@
 // Whole-screen effects in court:
-//   the FRENZY: the screen turns blood red (red pixels in an even pattern over everything)
+//   the FRENZY: a red vignette round the edges, and the hall (only the hall: the hands and
+//   the desk stay clean) pulses red
 //   WITHERING: the colours fade to grey while the chalice is empty (WebGL only)
 //   the red flash round the edges while an assassin lunges, and the HEARTBEAT in the
 //   last seconds of the day
 //   BANNERS: big pixel words that slam onto the hall (DOUBLE!, BLOODBATH, DAY 3)
 //   the CRACK: the screen cracks like glass (an impaled messenger) or red (the dagger)
 import Phaser from 'phaser';
-import { ditherTexture } from '../../effects/redDither.js';
 import { makeEdges, setEdges } from '../../effects/edgePulse.js';
 import { addPixelText } from '../../ui/pixelFont.js';
 import { toNumber } from '../../ui/colors.js';
@@ -17,8 +17,7 @@ import { DEPTH } from './layout.js';
 
 export function createScreenFx (scene)
 {
-    scene.frenzyLayer = scene.add.tileSprite(0, 0, 360, 640, ditherTexture(scene, dracula.frenzy.redLevel, palette.blood))
-        .setOrigin(0, 0).setDepth(DEPTH.frenzy).setVisible(false);
+    scene.frenzyLayer = scene.add.image(0, 0, vignetteTexture(scene)).setOrigin(0, 0).setDepth(DEPTH.frenzy).setVisible(false);
 
     scene.edges = makeEdges(scene, feel.danger.width, DEPTH.edge);
     scene.grey = 0;
@@ -35,7 +34,7 @@ export function createScreenFx (scene)
 // Every frame: the frenzy's red, the fade to grey, and the red edges.
 export function updateScreenFx (scene, day, realDt)
 {
-    scene.frenzyLayer.setVisible(day.frenzyLeft > 0);
+    showFrenzy(scene, day.frenzyLeft > 0);
 
     // Fade to grey over witherFadeSeconds while withered, and back.
     const target = day.withered ? 1 : 0;
@@ -64,6 +63,78 @@ export function updateScreenFx (scene, day, realDt)
     }
 
     setEdges(scene, scene.edges, level, palette.red);
+}
+
+// ---------------------------------------------------------------- The frenzy's red
+
+// The red vignette, made once: rings of red that get stronger towards the edges and
+// corners, in a few hard steps (no blur), all one colour from the palette.
+function vignetteTexture (scene)
+{
+    const key = 'frenzyVignette';
+
+    if (scene.textures.exists(key))
+    {
+        return key;
+    }
+
+    const v = dracula.frenzy.vignette;
+    const w = scene.scale.width;
+    const h = scene.scale.height;
+    const texture = scene.textures.createCanvas(key, w, h);
+    const ctx = texture.getContext();
+    const color = Phaser.Display.Color.HexStringToColor(palette[v.color]);
+    const image = ctx.createImageData(w, h);
+
+    for (let y = 0; y < h; y++)
+    {
+        for (let x = 0; x < w; x++)
+        {
+            // How far out this pixel is: 0 in the centre, 1 at the middle of an edge,
+            // more in the corners. Then which ring it is in.
+            const dx = (x + 0.5 - w / 2) / (w / 2);
+            const dy = (y + 0.5 - h / 2) / (h / 2);
+            const out = (Math.hypot(dx, dy) / Math.SQRT2 - v.start) / (1 - v.start);
+            const ring = Math.min(v.alphas.length - 1, Math.floor(out * v.alphas.length));
+            const at = (y * w + x) * 4;
+
+            image.data[at] = color.red;
+            image.data[at + 1] = color.green;
+            image.data[at + 2] = color.blue;
+            image.data[at + 3] = out < 0 ? 0 : Math.round(v.alphas[ring] * 255);
+        }
+    }
+
+    ctx.putImageData(image, 0, 0);
+    texture.refresh();
+    return key;
+}
+
+// During a frenzy: the vignette shows, and the hall picture (with the hill in its
+// window) pulses red. The tint is taken off again when the frenzy ends.
+function showFrenzy (scene, on)
+{
+    const t = dracula.frenzy.hallTint;
+    const pictures = [ scene.hallPicture, scene.windowPicture ].filter(Boolean);
+
+    scene.frenzyLayer.setVisible(on);
+
+    if (!on)
+    {
+        if (scene.hallTinted) pictures.forEach((picture) => picture.clearTint());
+        scene.hallTinted = false;
+        return;
+    }
+
+    // A smooth pulse between 'least' and 'most' of the way from no tint to full red.
+    const wave = (1 - Math.cos((scene.time.now / t.pulseMs) * Math.PI * 2)) / 2;
+    const share = t.least + (t.most - t.least) * wave;
+    const tint = Phaser.Display.Color.Interpolate.ColorWithColor(
+        new Phaser.Display.Color(255, 255, 255),   // white: no tint at all
+        Phaser.Display.Color.HexStringToColor(palette[t.color]), 100, Math.round(share * 100));
+
+    pictures.forEach((picture) => picture.setTint(Phaser.Display.Color.GetColor(tint.r, tint.g, tint.b)));
+    scene.hallTinted = true;
 }
 
 // ---------------------------------------------------------------- Banners

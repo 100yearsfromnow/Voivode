@@ -45,7 +45,7 @@
   "mirrorChance": 0.5,
 
   "_types": "Per prisoner type (ids from prisoners.json): which pixels are the clothes, the colours they may wear, and names to pick from.",
-  "_stake": "Impaling 2.0: where the stake goes through each character's jolted picture (types below, 'stake'), in pixels from the middle of the picture's bottom edge (y up is minus): 'entry' between the knees, 'exit' on the shoulder, where the bloody tip bursts out. For a mirrored prisoner x is flipped. The shaft is drawn along the line from entry to exit, behind the body.",
+  "_stake": "Impaling 2.0: where the stake goes through each character's jolted picture (types below, 'stake'), in pixels from the middle of the picture's bottom edge (y up is minus): 'entry' between the knees, 'exit' on the shoulder, where the bloody tip bursts out. For a mirrored prisoner x is flipped. The stake runs along the line from entry to exit: its shaft shows in front of him from the desk edge up to his belly, the tip bursts out at 'exit'.",
   "types": {
     "beggar": {
       "stake": { "entry": [ 1, -12 ], "exit": [ -35, -145 ] },
