@@ -5,6 +5,7 @@ import { StoryScene } from './scenes/StoryScene.js';
 import { DayScene } from './scenes/DayScene.js';
 import { SunsetScene } from './scenes/SunsetScene.js';
 import { EndScene } from './scenes/EndScene.js';
+import { TrophyScene } from './scenes/TrophyScene.js';
 import palette from './data/palette.json';
 import { startSound } from './sound/sound.js';
 import { createWorld, placeWorld, renderWorld, world } from './three/world.js';
@@ -15,6 +16,12 @@ import { warmPictures } from './three/textures.js';
 const GAME_WIDTH = 360;
 const GAME_HEIGHT = 640;
 
+async function boot ()
+{
+    try {
+        const face = new FontFace('Cinzel', `url(${import.meta.env.BASE_URL}fonts/Cinzel.ttf)`, {weight:'400 900'});
+        document.fonts.add(await face.load());
+    } catch (_) { /* Local font unavailable: Georgia fallback. */ }
 const game = new Phaser.Game({
     type: Phaser.AUTO,           // use WebGL, or Canvas if the phone can't do WebGL
     parent: 'game',              // the <div id="game"> in index.html
@@ -38,7 +45,7 @@ const game = new Phaser.Game({
     },
 
     // The first scene in the list starts first.
-    scene: [ TitleScene, StoryScene, DayScene, SunsetScene, EndScene ]
+    scene: [ TitleScene, StoryScene, DayScene, SunsetScene, EndScene, TrophyScene ]
 });
 
 // Makes every game pixel exactly the same size on screen: a square of 1, 2, 3... real screen
@@ -105,3 +112,6 @@ if (import.meta.hot)
 {
     import.meta.hot.dispose(() => game.destroy(true));
 }
+
+}
+boot();

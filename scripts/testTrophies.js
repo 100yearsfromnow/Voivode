@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { trophies, awardTrophies, earnedTrophies } from '../src/game/trophies.js';
+const run={spared:0,wrongfulVerdicts:0,stage:1,rings:[]};
+assert.equal(trophies.length,6);
+assert.equal(awardTrophies(run,0).length,0);
+assert.equal(awardTrophies(run,1)[0].id,'first-dawn');
+assert.equal(awardTrophies(run,1).length,0);
+assert.equal(awardTrophies({...run,spared:5,wrongfulVerdicts:1},2).length,0);
+assert.equal(awardTrophies({...run,spared:5},2)[0].id,'protector');
+assert.deepEqual(awardTrophies({...run,stage:5,rings:[1,2,3,4,5]},10).map(t=>t.id),['chronicle','dragon','treasury','unbroken']);
+assert.equal(earnedTrophies().length,6);
+console.log('Trophy criteria checks passed.');

@@ -20,6 +20,7 @@ import { drawHands, reach } from './day/hands.js';
 import { royalText, ink } from '../ui/royalUI.js';
 import { chapterFor } from '../game/campaign.js';
 import { kingdomState } from '../game/kingdom.js';
+import { awardTrophies } from '../game/trophies.js';
 import { refreshCourtHand, updateCourtHand, removeCourtHand, playCourtGesture } from './day/courtHand3d.js';
 import { createChalice, drawChalice, drinkAnimation, createHourglass, drawHourglass } from './day/deskThings.js';
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
@@ -366,11 +367,14 @@ DayScene.prototype.shows = {
 
     sunset ()
     {
+        const unlocked = awardTrophies(this.run, this.run.day);
+        this.run.newTrophies = unlocked.map(t => t.title);
         this.time.delayedCall(250, () => this.scene.start('Sunset', { run: this.run }));
     },
 
     gameOver (event, view)
     {
+        awardTrophies(this.run, this.run.day - 1);
         removeCourtHand(this);
         this.time.timeScale = 1;
         this.tweens.timeScale = 1;
