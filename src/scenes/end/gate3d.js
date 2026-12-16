@@ -90,17 +90,20 @@ export function gateFalls(scene,run,then)
                 scene.cameras.main.shake(T.shakeMs*2,T.smashShake);
                 breakDoor(gate.debris,gate);gate.breached=true;
                 gate.ram.carrying=false;
-                gate.ram.root.position.x=1.35;gate.ram.root.rotation.z=.58;
-                sendCrowd(gate.crowd,'breach',gate.doorZ,T.afterMs);
-                gate.world.fx.flash=S.breachFlash;
-                aimCamera(S.interiorCamera,S.interiorLook,S.interiorFov);
+                // Keep the final exterior camera on the splitting planks.
+                gate.breakView=true;gate.world.fx.flash=S.breachFlash;
             }else{
                 fire(scene,'gateCracks');scene.cameras.main.shake(T.shakeMs,T.shake);
                 gate.lean=-G.rock*phase.hit;
             }
         }
         if(!next){finish();return;}
-        if(next.kind==='charge'){
+        if(next.kind==='breach'){
+            gate.breakView=false;
+            gate.ram.root.position.x=1.35;gate.ram.root.rotation.z=.58;
+            sendCrowd(gate.crowd,'breach',gate.doorZ,next.ms);
+            aimCamera(S.interiorCamera,S.interiorLook,S.interiorFov);
+        }else if(next.kind==='charge'){
             moveRam(gate.ram,gate.doorZ+S.ramLength/2+S.ramContact,next.ms);
             sendCrowd(gate.crowd,'charge',gate.doorZ,next.ms);
         }else if(next.kind==='recoil'){

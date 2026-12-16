@@ -5,7 +5,9 @@ export function createGateClock(timing){
         phases.push({kind:'charge',hit,ms:timing.chargeMs});
         if(hit<timing.hits)phases.push({kind:'recoil',hit,ms:timing.recoilMs});
     }
-    phases.push({kind:'breach',ms:timing.afterMs});
+    const hold=Math.max(0,Math.min(timing.breakHoldMs??0,timing.afterMs-1));
+    if(hold>0)phases.push({kind:'shatter',ms:hold});
+    phases.push({kind:'breach',ms:timing.afterMs-hold});
     return {phases,index:0,elapsed:0,total:0,done:false};
 }
 export function advanceGateClock(clock,ms,step,boundary){
