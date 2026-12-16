@@ -251,7 +251,8 @@ DayScene.prototype.shows = {
         const p = event.prisoner;
         view = addView(this, p);
         const disguise = { runner: 'kneeler', assassin: 'assassin' }[p.kind] ?? p.kind;
-        shout(this, view, disguise, true);
+        // Reveal testimony when the character reaches the judgement position.
+        view.arrivalDisguise = disguise;
 
         if (p.kind === 'messenger' || p.kind === 'briber' || p.kind === 'civilian')
         {
@@ -262,7 +263,7 @@ DayScene.prototype.shows = {
     kneel (event, view)
     {
         // The guards shove him to his knees.
-        if (view) kneelDown(this, view);
+        if (view) { kneelDown(this, view); shout(this, view, view.arrivalDisguise ?? event.prisoner.kind, true); }
 
         if (this.run.day === 1 && this.day.count === 1)
         {
@@ -369,7 +370,7 @@ DayScene.prototype.shows = {
     {
         const unlocked = awardTrophies(this.run, this.run.day);
         this.run.newTrophies = unlocked.map(t => t.title);
-        this.time.delayedCall(250, () => this.scene.start('Sunset', { run: this.run }));
+        this.time.delayedCall(900, () => this.scene.start('Sunset', { run: this.run }));
     },
 
     gameOver (event, view)
