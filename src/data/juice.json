@@ -546,7 +546,8 @@
       "doorStone": "#84715d",
       "doorWidth": 1,
       "doorHeight": 2.65,
-      "guardRetreat": 0.6
+      "guardRetreat": 0.6,
+      "exitSeconds": 2.4
     }
   },
   "_impale": "The impaling (src/scenes/day/impale3d.js). The stake enters from under his hips ('entryBack' behind his middle) and runs up inside his body to burst out at one shoulder ('exitHeight' of his height up, 'exitForward' in front of his middle, 'shoulder' metres to the left or right), its bloody tip 'tipOut' past the shoulder, beside his head, so it is plainly THROUGH him and never in front of him. It rises in 'riseSeconds', then a hit-stop of 'hitStopMs', a white 'flash', a 'shake' ([ms, strength] of a Phaser shake), the red edges, a punch-in. 'spray' drops burst from the chest at 'sprayPower' (nobles 'nobleTimes' more), then 'gush' drops a frame while he hangs. He plays the first half of impaled_spasm (sped up to last 'spasmSeconds'), is lifted 'lift' up the stake, then goes limp over 'limpSeconds' (bones bent from their animated pose every frame, never piling up: 'limp'). After 'hangSeconds' the stake tips back 'haulTip' radians and is hauled 'haulDistance' metres into the dark over 'haulSeconds', leaving a trail. The armoured soldier's first hit: the stake rises only 'clang.rise' of the way, sparks fly, and it drops back. In a frenzy the impalings go off one after another, 'frenzyChainMs' apart, each with a shorter hit-stop.",

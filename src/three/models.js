@@ -10,6 +10,7 @@
 // The files are meshopt-compressed with WebP textures, so the loader gets the meshopt decoder.
 import * as THREE from 'three';
 import {fitLongY} from './stakeAxis.js';
+import {inPlaceClip} from './inPlaceClip.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -35,6 +36,8 @@ function loadModel(name)
         const base=name.replace(/^lod\//,'');
         const legacy=cast.models.legacy?.[base];
         if(legacy) Object.entries(legacy.clips).forEach(([alias,original])=>{if(clips[original])clips[alias]=clips[original];});
+        // Apply only to court locomotion/idle; attack and impale clips stay intact.
+        for(const key of ['walk','flee','kneel_beg'])if(clips[key])clips[key]=inPlaceClip(gltf.scene,clips[key]);
         const height=legacy?.normalize||heroes.includes(base)||cast.models.normalize?.includes(base)?Math.max(.001,new THREE.Box3().setFromObject(gltf.scene,true).getSize(new THREE.Vector3()).y):1;
         loaded.set(name,{scene:gltf.scene,clips,height});
     }).catch(error=>console.warn('Model '+name+' did not load',error)).finally(()=>pending.delete(name));

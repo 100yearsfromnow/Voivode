@@ -35,7 +35,7 @@ import { buildEntranceDoors, removeEscort } from './day/entrance3d.js';
 import { buildDeadPile, updateDeadPile, disposeDeadPile } from './day/deadPile3d.js';
 import { buildHall, flickerHall, blueCandles, showCoins } from './day/hall3d.js';
 import { buildWindow, updateWindow, moveArmy, addEyes, showBloodMoon } from './day/window3d.js';
-import { measureKneelLine, addView, syncViews, shout, addDagger, glintDagger, kneelDown } from './day/prisoners3d.js';
+import { measureKneelLine, addView, syncViews, shout, addDagger, glintDagger, kneelDown, removeView } from './day/prisoners3d.js';
 import { playImpale, updateImpales, playClang, updateClangs, impaledHeight } from './day/impale3d.js';
 import { showWorld, world, toScreen } from '../three/world.js';
 import { loadCourtModels, streamCourtModels, clipsOf } from '../three/models.js';
@@ -109,7 +109,7 @@ export class DayScene extends Phaser.Scene
         {
             this.hall = buildHall(w, this.run.stage);
             const clearDoors=buildEntranceDoors(w.scene);
-            this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{clearDoors();this.views.forEach(removeEscort);});
+            this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{clearDoors();this.views.forEach(view=>{if(!view.dying)removeView(this,view);else removeEscort(view);});});
             this.deadHeap = buildDeadPile(w.scene, this.run);
             this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { disposeDeadPile(this.deadHeap); this.deadHeap=null; });
             this.view3d = buildWindow(w, this.run);

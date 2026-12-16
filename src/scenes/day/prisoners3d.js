@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import Phaser from 'phaser';
 import { makeCharacter, modelForType, applyCharacterCloth } from '../../three/models.js';
 import { characterHeight, characterLook } from '../../game/characterLooks.js';
+import {departurePose,runnerExitPose,angleTowards} from '../../game/entrancePath.js';
 import { entrancePose, makeEscort, updateEscort, removeEscort } from './entrance3d.js';
 import { roleEquipment } from './characterEquipment.js';
 import { addRoleWardrobe } from './roleWardrobe.js';
@@ -65,7 +66,9 @@ export function addView (scene, prisoner)
         actions: {},
         playing: null,
         dying: false,
-        walkX: null
+        walkX: null,
+        exit: null,
+        fadeMaterials: null
     };
 
     const at=entrancePose(prisoner.homeX,prisoner.fromSide,0,scene.metresPerPixel,P);
@@ -155,13 +158,14 @@ export function syncViews (scene, dt)
     {
         if (view.dying) { removeEscort(view);return; }
 
-        if (view.prisoner.state === 'gone')
+        if (view.prisoner.state === 'gone'&&!view.exit)
         {
-            removeView(scene, view);
-            return;
+            // A runner already outside the hit area can finish its exit visually.
+            beginExit(view);
         }
 
         syncView(scene, view, dt);
+        if(!scene.views.has(view.prisoner.id))return;
         view.mixer?.update(dt);
         updateEscort(view,dt);
     });
@@ -171,6 +175,18 @@ function syncView (scene, view, dt)
 {
     const p = view.prisoner;
     const root = view.root;
+    if(p.state==='leaving'||p.state==='gone'){
+        beginExit(view);
+        const exit=view.exit;exit.time=Math.min(exit.duration,exit.time+dt);
+        const u=exit.time/exit.duration;
+        const at=exit.runner?runnerExitPose(exit.start,exit.side,u):departurePose(exit.start,exit.side,u,P);
+        root.position.set(at.x,exit.y*(1-Math.min(1,exit.time/.25)),at.z);
+        root.rotation.y=at.turn;
+        play(view,exit.runner?'flee':view.clips.walk?'walk':'flee',exit.runner?P.fleeSpeed:P.entrance.walkSpeed*.85);
+        if(at.opacity<1)fadeView(view,at.opacity);
+        if(exit.time>=exit.duration){removeView(scene,view);return;}
+        return;
+    }
     let x = worldX(scene, p.x);
     let z = P.kneelZ;
     let y = 0;
@@ -184,7 +200,7 @@ function syncView (scene, view, dt)
             const u=Math.min(1,p.t/p.wait);
             const at=entrancePose(p.homeX,p.fromSide,u,scene.metresPerPixel,P);
             x=at.x;z=at.z;turn=at.turn/(Math.PI/2);
-            play(view,view.clips.walk?'walk':'flee',P.entrance.walkSpeed);
+            play(view,view.clips.walk?'walk':'flee',P.entrance.walkSpeed*(.75+.25*Math.sin(Math.PI*u)));
             break;
         }
 
@@ -194,7 +210,7 @@ function syncView (scene, view, dt)
 
         case 'bolting':
             play(view, 'flee', P.fleeSpeed);
-            turn = p.runDir;
+            turn = angleTowards(root.rotation.y,p.runDir*Math.PI/2,1-Math.exp(-dt*12))/(Math.PI/2);
             break;
 
         case 'drawing':
@@ -208,19 +224,6 @@ function syncView (scene, view, dt)
             z = P.kneelZ + (P.lungeZ - P.kneelZ) * p.lunge * p.lunge;
             y = P.lungeRise * p.lunge;
             break;
-
-        case 'leaving':
-        {
-            // Off he goes, to the side he is nearer (the rules don't move him: we do).
-            const dir = p.runDir || (p.x < 180 ? -1 : 1);
-            const u = Math.min(1, p.t / p.wait);
-            const eased = u * u * (3 - 2 * u);
-            x = worldX(scene, p.x + dir * 320 * eased);
-            z = P.kneelZ - 1.5 * eased;
-            play(view, 'flee', 0.9);
-            turn = dir * Math.min(1, u * 4);
-            break;
-        }
 
         default:
             break;
@@ -236,11 +239,31 @@ function syncView (scene, view, dt)
     }
 }
 
+function beginExit(view){
+    if(view.exit)return;
+    const p=view.prisoner,r=view.root;
+    const runner=p.state==='gone'&&p.kind==='runner';
+    view.exit={start:{x:r.position.x,z:r.position.z,turn:r.rotation.y},y:r.position.y,side:p.runDir||(r.position.x<0?-1:1),time:0,runner,duration:runner?.35:(P.entrance.exitSeconds??2.4)};
+    view.shout?.destroy();view.shout=null;
+}
+function fadeView(view,alpha){
+    if(!view.fadeMaterials){
+        const cache=new Map();view.root.traverse(o=>{
+            if(!o.isMesh)return;
+            const copy=m=>{if(!cache.has(m)){const c=m.clone();c.transparent=true;c.depthWrite=false;cache.set(m,c);}return cache.get(m);};
+            o.material=Array.isArray(o.material)?o.material.map(copy):copy(o.material);
+        });view.fadeMaterials=[...cache.values()];
+    }
+    view.fadeMaterials.forEach(m=>m.opacity=alpha);
+}
 // Takes his model away.
 export function removeView (scene, view)
 {
     removeEscort(view);
     view.root.removeFromParent();
+    view.mixer?.stopAllAction();if(view.body)view.mixer?.uncacheRoot(view.body);
+    const skins=new Set();view.root.traverse(o=>{if(o.isSkinnedMesh)skins.add(o.skeleton);});skins.forEach(s=>s.dispose());
+    view.fadeMaterials?.forEach(m=>m.dispose());
     view.shout?.destroy();
     scene.views.delete(view.prisoner.id);
 }
