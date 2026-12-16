@@ -5,11 +5,14 @@
 // The rules live in src/game/day.js (the same rules `npm run sim` plays). This scene
 // passes the swipes to them, and shows what they report. Its pieces are in src/scenes/day/.
 import Phaser from 'phaser';
+import { startScene, prepareScene } from './sceneLoader.js';
+import { loadArt } from '../ui/art.js';
+import { warmPictures } from '../three/textures.js';
 import * as THREE from 'three';
 import { newDay, updateDay, swipeUp, swipeAside, drink, daySpeed } from '../game/day.js';
 import { fire } from '../game/gameEvents.js';
 import { scoreStage } from '../sound/score.js';
-import { playSceneLoops, setDanger, dangerOf } from '../sound/sound.js';
+import { playSceneLoops, setDanger, dangerOf, loadSounds, readySounds } from '../sound/sound.js';
 import days from '../data/days.json';
 import cast from '../data/cast.json';
 import ending from '../data/ending.json';
@@ -33,7 +36,7 @@ import { buildWindow, updateWindow, moveArmy, addEyes, showBloodMoon } from './d
 import { measureKneelLine, addView, syncViews, shout, addDagger, glintDagger, kneelDown } from './day/prisoners3d.js';
 import { playImpale, updateImpales, playClang, updateClangs, impaledHeight } from './day/impale3d.js';
 import { showWorld, world, toScreen } from '../three/world.js';
-import { whenModelsReady, clipsOf } from '../three/models.js';
+import { loadCourtModels, streamCourtModels, clipsOf } from '../three/models.js';
 import { createBlood, updateBlood } from '../three/blood.js';
 import { crowBurst } from '../effects/crows.js';
 import { batBurst } from '../effects/bats.js';
@@ -47,6 +50,8 @@ export class DayScene extends Phaser.Scene
     }
 
     // data.run: the run going on (src/game/run.js).
+    preload () { loadArt(this); loadSounds(this,'Day'); }
+
     create (data)
     {
         this.run = data.run;
@@ -77,7 +82,14 @@ export class DayScene extends Phaser.Scene
 
         // The 3D hall needs the models: they load from the moment the game starts, so they
         // are nearly always in by now. Until then the screen stays dark and nothing moves.
-        whenModelsReady(() => this.build());
+        warmPictures();
+        readySounds(this.game);
+        loadCourtModels(this.run).then(() => {
+            if (!this.sys.isActive()) return;
+            this.build();
+            streamCourtModels();
+            prepareScene(this,'Sunset').catch(console.warn);
+        });
     }
 
     // Builds the day: the 3D hall (src/scenes/day/hall3d.js, window3d.js) under the 2D desk
@@ -370,7 +382,7 @@ DayScene.prototype.shows = {
     {
         const unlocked = awardTrophies(this.run, this.run.day);
         this.run.newTrophies = unlocked.map(t => t.title);
-        this.time.delayedCall(900, () => this.scene.start('Sunset', { run: this.run }));
+        this.time.delayedCall(900, () => startScene(this,'Sunset', { run: this.run }));
     },
 
     gameOver (event, view)
@@ -386,12 +398,12 @@ DayScene.prototype.shows = {
             // His dagger strikes, blood splashes over Vlad's eyes, he falls, the screen
             // goes red and then black (src/scenes/day/deathFall.js).
             daggerDeath(this, view ? screenXOf(view) : 180, 260,
-                () => this.scene.start('End', { run: this.run, cause: event.cause }));
+                () => startScene(this,'End', { run: this.run, cause: event.cause }));
             return;
         }
 
         fire(this, 'hornsSound');
-        this.time.delayedCall(ending.strikeMs, () => this.scene.start('End', { run: this.run, cause: event.cause }));
+        this.time.delayedCall(ending.strikeMs, () => startScene(this,'End', { run: this.run, cause: event.cause }));
     }
 };
 
