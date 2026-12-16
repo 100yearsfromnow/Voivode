@@ -33,7 +33,7 @@ export function newDay (run)
         time: 0,                 // game seconds since dawn
         clock: 0,                // real seconds since dawn (slow motion doesn't slow it)
         prisoners: [],
-        spawnIn: 0.4,            // seconds until the next prisoner may be dragged in
+        spawnIn: 1.0,            // seconds until the next prisoner may be dragged in
         count: 0,                // prisoners dragged in today
         army: Math.max(0, Math.min(0.95, armyData.start + aid.pressure)),    // 0 far away ... 1 at the gate (src/game/army.js)
         streak: 0,
@@ -168,7 +168,9 @@ function mistake (day, events, armyStep)
 // Where a new prisoner may kneel: a place of today's layout that nobody is near.
 function freePlace (day)
 {
-    const most = Math.min(3, day.plan.atOnce + (day.frenzyLeft > 0 ? 1 : 0));
+    const most = Math.min(2, day.plan.atOnce + (day.frenzyLeft > 0 ? 1 : 0));
+    // Never introduce a new face while a verdict is still leaving the hall.
+    if (day.prisoners.some(p => ['arriving', 'impaled', 'leaving'].includes(p.state))) return null;
     const taken = day.prisoners.map((p) => p.homeX);
 
     if (day.prisoners.length >= most)
@@ -221,7 +223,7 @@ function spawnPrisoners (day, dt, events)
 
     day.prisoners.push(prisoner);
     day.count += 1;
-    day.spawnIn = day.frenzyLeft > 0 ? 0.15 : 0.35;
+    day.spawnIn = day.frenzyLeft > 0 ? 0.65 : 1.0;
     events.push({ type: 'arrive', prisoner });
 }
 
