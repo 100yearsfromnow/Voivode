@@ -60,6 +60,7 @@ export function addView (scene, prisoner)
     const view = {
         prisoner,
         ...character,
+        model,
         look,
         actions: {},
         playing: null,

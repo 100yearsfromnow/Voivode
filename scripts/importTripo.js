@@ -35,6 +35,11 @@ const folder=join(root,'public/models');
 const castPath=join(root,'src/data/cast.json');
 const inputs=[root,join(root,'incoming')].filter(existsSync).flatMap(dir=>readdirSync(dir,{withFileTypes:true}).filter(e=>e.isFile()&&/\.glb$/i.test(e.name)).map(e=>({name:e.name,path:join(dir,e.name)})));
 const cast=JSON.parse(readFileSync(castPath,'utf8'));
+if(process.argv.includes('--lod-only')){
+ const {generateLods}=await import('./generateCharacterLods.js');
+ await generateLods(folder,[...cast.models.characters,'janissary']);
+ process.exit(0);
+}
 const registered=new Set([...cast.models.characters,...cast.models.props,...(cast.models.heroes??[])]);
 const partial=process.argv.includes('--allow-partial');
 const rawInputs=[];

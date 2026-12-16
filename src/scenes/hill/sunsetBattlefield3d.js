@@ -2,7 +2,7 @@
 // as the court. Shared low-poly geometry for the distant landscape, no extra downloads.
 import * as THREE from 'three';
 import { showWorld, aimCamera } from '../../three/world.js';
-import { makeCharacter, makeFittedProp, modelForType } from '../../three/models.js';
+import { makeLodCharacter, makeFittedProp, modelForType } from '../../three/models.js';
 import {makeFlyer,makeWalker,flap,disposeAmbient} from '../../three/ambient3d.js';
 import { kingdomState } from '../../game/kingdom.js';
 import { showBlood } from '../../settings.js';
@@ -120,7 +120,7 @@ export function showSunsetBattlefield (scene, run, retreat = true)
             let detailed=false;
             if(i<4)
             {
-                const c=makeCharacter(modelForType(['thief','spy','pretenders_man','boyar'][i]),1.62);
+                const c=makeLodCharacter(modelForType(['thief','spy','pretenders_man','boyar'][i]),1.62);
                 const clip=c.clips.impaled_spasm;
                 if(c.body&&clip)
                 {
@@ -161,7 +161,7 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         const runners=[];
         if(retreat)for(let i=0;i<6;i++)
         {
-            const c=makeCharacter(modelForType(i%2?'pretenders_man':'ottoman_envoy'),1.65);
+            const c=makeLodCharacter(modelForType(i%2?'pretenders_man':'ottoman_envoy'),1.65);
             const clip=c.clips.flee;
             if(!c.body||!clip)continue;
             const x=(i%3-1)*.8+Math.sin(i*4)*.26,z=-4-i*.92;
