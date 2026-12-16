@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import juice from '../../data/juice.json';
-import {makeCharacter} from '../../three/models.js';
+import {makeLodCharacter} from '../../three/models.js';
 import {world} from '../../three/world.js';
 import {color,stoneMaterial} from '../../three/textures.js';
 import {entrancePose} from '../../game/entrancePath.js';
@@ -10,7 +10,7 @@ const E=juice.prisoner.entrance;
 export function makeEscort(prisoner)
 {
     if(prisoner.kind==='civilian'||prisoner.kind==='messenger')return null;
-    const c=makeCharacter('char_e',E.guardHeight);
+    const c=makeLodCharacter('char_e',E.guardHeight);
     if(!c.body)return null;
     const clip=c.clips.walk??c.clips.flee;
     if(clip){const action=c.mixer.clipAction(clip);action.play();action.time=clip.duration*.23;action.setEffectiveTimeScale(E.walkSpeed);}

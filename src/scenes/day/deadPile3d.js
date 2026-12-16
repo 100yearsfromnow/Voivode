@@ -3,13 +3,14 @@
 import * as THREE from 'three';
 import juice from '../../data/juice.json';
 import { visibleVictims, visibleSkulls, newPile } from '../../game/deadPile.js';
-import { makeCharacter, modelForType, applyCharacterCloth, makeFittedProp } from '../../three/models.js';
+import { makeLodCharacter, modelForType, applyCharacterCloth, makeFittedProp } from '../../three/models.js';
 import { characterHeight } from '../../game/characterLooks.js';
 import { showBlood } from '../../settings.js';
 import { color } from '../../three/textures.js';
 import { spray } from '../../three/blood.js';
 import { fire } from '../../game/gameEvents.js';
 
+import {bakePose,copyBonePose,releaseRig} from '../../three/bakePose.js';
 const P=juice.pile;
 const dummy=new THREE.Object3D();
 const random=(n)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -76,7 +77,7 @@ function disposeBody(root)
 {
     root.removeFromParent();
     for(const material of root.userData.heapMaterials??[]) material.dispose();
-    root.traverse(part=>{if(part.isSkinnedMesh)part.skeleton.dispose();});
+    root.traverse(part=>{if(part.isMesh)part.geometry.dispose();});
 }
 function restingRotation(record)
 {
@@ -126,7 +127,7 @@ function placeBody(heap,root,record,landing)
 }
 function restoreBody(heap,record)
 {
-    const c=makeCharacter(modelForType(record.typeId),characterHeight(record.typeId));
+    const c=makeLodCharacter(modelForType(record.typeId),characterHeight(record.typeId));
     if(!c.body)return;
     applyCharacterCloth(c.body,record.typeId,record.seed);
     const clip=c.clips.impaled_spasm??c.clips.kneel_beg;
@@ -138,7 +139,8 @@ function restoreBody(heap,record)
     // A held animation frame plus the existing limp neck/spine angles, never a T pose.
     for(const [name,angle] of [['Spine01',juice.impale.limp.spine],['Spine02',juice.impale.limp.spine],['NeckTwist01',juice.impale.limp.neck],['Head',juice.impale.limp.head]])
         c.body.getObjectByName(name)?.rotateX(angle);
-    placeBody(heap,c.root,record,heapLanding(heap,c.root,record));
+    const baked=bakePose(c.root);releaseRig(c);
+    placeBody(heap,baked,record,heapLanding(heap,baked,record));
 }
 export function buildDeadPile(parent,run)
 {
@@ -173,9 +175,15 @@ export function landVictim(scene,view,record,landing)
 {
     const heap=scene.deadHeap;
     if(!heap||!record){view.root.removeFromParent();return;}
-    // Equipment remains on the floor, not attached to a horizontal body.
-    for(const part of [...view.root.children])if(part!==view.body)part.removeFromParent();
-    placeBody(heap,view.root,record,landing);
+    // Transfer the actual final pose onto the low-detail rig, bake once, then release both rigs.
+    const c=makeLodCharacter(view.model??modelForType(record.typeId),characterHeight(record.typeId));
+    if(c.body){
+        applyCharacterCloth(c.body,record.typeId,record.seed);
+        c.body.scale.copy(view.body.scale);copyBonePose(view.body,c.body);
+        const baked=bakePose(c.root);releaseRig(c);
+        placeBody(heap,baked,record,heapLanding(heap,baked,record));
+    }
+    releaseRig(view);
     heap.count=Math.max(heap.count,record.serial);
     rebuildSkulls(heap);
     heap.tumbles.forEach((t,i)=>{t.time=.01;t.angle=record.serial*1.7+i*2.1;t.skull.visible=true;});

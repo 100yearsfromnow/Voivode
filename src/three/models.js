@@ -32,9 +32,10 @@ function loadModel(name)
     const job=loader.loadAsync(`${folder}/${name}.glb`).then(gltf=>{
         makeRetro(gltf.scene);
         const clips=Object.fromEntries(gltf.animations.map(clip=>[clip.name,clip]));
-        const legacy=cast.models.legacy?.[name];
+        const base=name.replace(/^lod\//,'');
+        const legacy=cast.models.legacy?.[base];
         if(legacy) Object.entries(legacy.clips).forEach(([alias,original])=>{if(clips[original])clips[alias]=clips[original];});
-        const height=legacy?.normalize||heroes.includes(name)||cast.models.normalize?.includes(name)?Math.max(.001,new THREE.Box3().setFromObject(gltf.scene,true).getSize(new THREE.Vector3()).y):1;
+        const height=legacy?.normalize||heroes.includes(base)||cast.models.normalize?.includes(base)?Math.max(.001,new THREE.Box3().setFromObject(gltf.scene,true).getSize(new THREE.Vector3()).y):1;
         loaded.set(name,{scene:gltf.scene,clips,height});
     }).catch(error=>console.warn('Model '+name+' did not load',error)).finally(()=>pending.delete(name));
     pending.set(name,job);
@@ -44,6 +45,10 @@ export function loadModels(names=[]) { return Promise.all([...new Set(names)].ma
 export function modelsReady() { return characters.some(name=>loaded.has(name)); }
 export function whenModelsReady(fn) { loadModels([...characters,...props,...heroes]).then(fn); }
 
+const distantProps=["window","throne","pillar","banner","candelabra","brazier","cage","sconce","chains"];
+const lodNames=[...characters,'janissary',...distantProps].map(n=>'lod/'+n);
+export function loadCrowdLods(){return loadModels(lodNames);}
+export function makeLodCharacter(name,height){return makeCharacter('lod/'+name,height);}
 const hallProps=['window','throne','pillar','banner','candelabra','brazier','cage','coins','quill_scroll'];
 export async function loadCourtModels(run)
 {
@@ -51,6 +56,7 @@ export async function loadCourtModels(run)
     const {caseFor}=await import('../game/campaign.js');
     const first=Array.from({length:3},(_,i)=>caseFor(run,i)?.type).map(type=>cast.types[type]?.model).filter(Boolean);
     await Promise.all([loadModels([...heroes,...hallProps,...first,'char_e',cast.models.fallback.male,cast.models.fallback.female]),loadRegisteredModels(['stake_bloody','stake_clean','skull_pile','desk','chalice','hourglass','sconce','chains','crow','bat'])]);
+    await loadCrowdLods();
     if(!modelsReady()) throw new Error('No court character could be loaded');
 }
 // Two downloads at a time, after the first court is visible. End-only props are deferred.
@@ -60,7 +66,7 @@ export function streamCourtModels()
     if(!stream) stream=(async()=>{for(let i=0;i<characters.length;i+=2)await loadModels(characters.slice(i,i+2));})().finally(()=>{stream=null;});
     return stream;
 }
-export function loadSunsetModels(){return Promise.all([loadModels([...heroes,cast.models.fallback.male,'char_e','char_h','char_i','char_d',cast.types.thief.model,cast.types.boyar.model]),loadRegisteredModels(['skull_pile','crow','bat','horse','wolf','tent','ladder','skull_stake'])]);}
+export function loadSunsetModels(){return Promise.all([loadCrowdLods(),loadModels([...heroes,cast.models.fallback.male,'char_e','char_h','char_i','char_d',cast.types.thief.model,cast.types.boyar.model]),loadRegisteredModels(['skull_pile','crow','bat','horse','wolf','tent','ladder','skull_stake'])]);}
 export function loadEndingModels(){return Promise.all([loadSunsetModels(),loadModels(['gate','severed_head','block_axe']),loadRegisteredModels(['janissary'])]);}
 
 // Textures with hard pixels (no smoothing) and matte surfaces: the retro look.
@@ -205,7 +211,7 @@ export function makeCharacter (name, height)
 // turned to face the camera (the models face +x). Shares the mesh and textures.
 export function makeProp (name, size = 1)
 {
-    const model = loaded.get(name);
+    const model = (distantProps.includes(name)?loaded.get('lod/'+name):null)??loaded.get(name);
     const root = new THREE.Group();
 
     if (!model)
