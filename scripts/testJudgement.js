@@ -74,6 +74,7 @@ try
         const first = updateDay(day, 1.1).find(e => e.type === 'arrive').prisoner;
         assert.equal(first.state, 'arriving');
         assert.ok(!swipeUp(day, first.x).some(e => e.type === 'impale'));
+        day.plan = { ...day.plan, atOnce: 1 };
         updateDay(day, 1.3);
         assert.equal(first.state, 'kneeling');
         swipeUp(day, first.x);
@@ -87,6 +88,7 @@ try
         for (let i = 0; i < 150 && day.count < 2; i++) updateDay(day, 0.05);
         assert.ok(day.count >= 2);
         assert.equal(first.state, 'gone');
+        day.plan = { ...day.plan, atOnce: 3 };
         for (let i = 0; i < 100; i++)
         {
             updateDay(day, 0.05);
