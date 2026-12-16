@@ -11,7 +11,7 @@ try{
  await page.waitForFunction(()=>window.game.scene.getScene('Day')?.ready,{},{timeout:90000});
  await page.screenshot({path:out+'/prince.png'});
  // Trigger the real stage handler, with the same run object used in gameplay.
- await page.evaluate(()=>{const s=window.game.scene.getScene('Day');s.run.stage=3;s.stage({stage:3});});
+ await page.evaluate(()=>{const s=window.game.scene.getScene('Day');s.run.stage=3;s.handle([{type:'stage',stage:3}]);});
  await page.waitForFunction(()=>window.game.scene.getScene('Day').courtHand?.mode==='vampire',{},{timeout:10000});
  await page.waitForTimeout(900);
  await page.screenshot({path:out+'/vampire-idle.png'});
@@ -27,7 +27,7 @@ try{
  if(!metrics.independent||!metrics.hidden||!metrics.mirrored||metrics.triangles>20000||metrics.gestureDelta<10||metrics.fingerRotation<.01)throw Error(JSON.stringify(metrics));
  await page.evaluate(()=>{const s=window.game.scene.getScene('Day');s.handReaching=true;s.freezeLeft=3;});
  await page.waitForTimeout(300);await page.screenshot({path:out+'/vampire-reaching.png'});
- await page.evaluate(()=>{const s=window.game.scene.getScene('Day');s.handReaching=false;s.run.rings=['ruby'];s.run.stage=4;s.stage({stage:4});});
+ await page.evaluate(()=>{const s=window.game.scene.getScene('Day');s.handReaching=false;s.run.rings=['ruby'];s.run.stage=4;s.handle([{type:'stage',stage:4}]);});
  await page.waitForTimeout(800);await page.screenshot({path:out+'/shadow.png'});
  if(errors.length)throw Error(errors.join('\n'));
  writeFileSync(out+'/gameplay.json',JSON.stringify({...metrics,errors},null,2));
