@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { world, toScreen } from '../../three/world.js';
 import { color } from '../../three/textures.js';
-import { spray, addPool, growPool } from '../../three/blood.js';
+import { spray, drip, addPool, growPool } from '../../three/blood.js';
 import { crowBurst } from '../../effects/crows.js';
 import { batBurst } from '../../effects/bats.js';
 import { showBlood } from '../../settings.js';
@@ -216,7 +216,9 @@ function hang (scene, view, im, dt)
         if (im.streamIn <= 0)
         {
             im.streamIn = I.streamEvery;
-            spray(scene.blood, tipOf(im), I.streamDrops, I.gushPower*.55);
+            const along = I.stakeLength - I.tipLength - Math.random() * I.goreGrow;
+            const wet = im.stake.localToWorld(new THREE.Vector3(I.radius[0]*.5,along,I.radius[0]*.65));
+            drip(scene.blood, wet, I.streamDrops, I.gushPower);
         }
         growPool(scene.blood, im.pool, I.basePool[0] + (I.basePool[1]-I.basePool[0])*Math.min(1,im.t/I.hangSeconds));
     }
