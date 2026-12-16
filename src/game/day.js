@@ -9,6 +9,7 @@ import days from '../data/days.json';
 import dracula from '../data/dracula.json';
 import feel from '../data/feel.json';
 import armyData from '../data/army.json';
+import { recordVictim } from './deadPile.js';
 import { inRange, pickWeighted } from './random.js';
 import { caseFor, rememberCase, campaignAid } from './campaign.js';
 import { ringAmount, nextStage } from './run.js';
@@ -347,6 +348,7 @@ function impale (day, prisoner, events)
     const run = day.run;
     rememberCase(run, prisoner, 'condemned');
     run.impaled += 1;
+    prisoner.pileRecord = recordVictim(run, prisoner);
     run.forest += 1;
     day.impaledToday += 1;
     day.lastImpaleAt = day.time;
