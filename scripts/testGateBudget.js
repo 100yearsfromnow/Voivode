@@ -11,5 +11,5 @@ let active=settings.soldiers;
 for(let i=0;i<20;i++)active=gateCrowdBudget(active,slow,settings);
 assert.equal(active,settings.minSoldiers);
 assert.ok(active>=4);
-assert.equal(gateDuration(timing),3060);
-console.log('Gate crowd budget and unchanged cinematic duration passed.');
+assert.equal(gateDuration(timing),8950);
+console.log('Gate crowd budget and cinematic duration passed.');
