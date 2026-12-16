@@ -1,0 +1,43 @@
+name: Fix 20 visual verification
+on:
+  push:
+    branches: ['chatgpt/fix20-stake-read']
+permissions:
+  contents: read
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check && for test in scripts/test*.js; do node "$test" || exit 1; done && npm run build
+      - run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium
+      - uses: actions/checkout@v7
+        with:
+          ref: 8726d429ad6315acf0ba119dbb8077dbd132d5e3
+          path: before
+      - run: |
+          mkdir -p artifacts/fix20
+          ln -s "$PWD/node_modules" before/node_modules
+          cp scripts/captureFix20.js before/scripts/
+          for variant in before after; do
+            root="$PWD"
+            if [ "$variant" = before ]; then app="$root/before"; flag=0; else app="$root"; flag=1; fi
+            (cd "$app"; exec "$root/node_modules/.bin/vite" --host 127.0.0.1 --port 4173 --strictPort) >/tmp/voivode-$variant.log 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            for i in $(seq 1 45); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+            OUT="$root/artifacts/fix20/$variant" AFTER="$flag" node "$app/scripts/captureFix20.js"
+            kill "$pid"; wait "$pid" || true
+            trap - EXIT
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fix20-before-after
+          path: artifacts/fix20/
