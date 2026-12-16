@@ -111,6 +111,7 @@ function clearWorld ()
     world.onFrame = null;
     world.deskGrade=false;
     impactPunch = null;
+    world.scene.traverse(object => object.userData.disposeArchitecture?.());
     world.scene.clear();
     world.foreground.clear();
     world.scene.background = null;
@@ -275,3 +276,4 @@ export function toScreen (point)
     SPOT.copy(point).project(world.camera);
     return { x: (SPOT.x + 1) * 180, y: (1 - SPOT.y) * 320, behind: SPOT.z > 1 };
 }
+

@@ -198,9 +198,9 @@
   ],
   "testimony": {
     "kneeler": [
-      "I opened the enemy's gates.",
-      "I stole grain from the army.",
-      "I sold their prisoners.",
+      "I opened our gates to the enemy.",
+      "I stole grain from your army.",
+      "I sold your captured prisoners.",
       "I gave away the watchword.",
       "I burned the storehouse.",
       "I took silver for your maps.",
@@ -209,7 +209,7 @@
       "I sold the horses to the enemy.",
       "I hid their scouts in my barn.",
       "I robbed your supply wagons.",
-      "I cut the bridge ropes."
+      "I cut our bridge to stop your army."
     ],
     "civilian": [
       "I bring bread for the guards.",
@@ -283,3 +283,4 @@
     ]
   }
 }
+

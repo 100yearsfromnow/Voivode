@@ -6,6 +6,8 @@ import { makeLodCharacter, makeFittedProp, modelForType } from '../../three/mode
 import {makeFlyer,makeWalker,flap,disposeAmbient} from '../../three/ambient3d.js';
 import { kingdomState } from '../../game/kingdom.js';
 import { showBlood } from '../../settings.js';
+import {masonry,cottage,monastery,pine,fence} from '../../three/architecture.js';
+import style from '../../data/architecture.json';
 import { terrainSize, terrainSegments, terrainVertex, terrainHeight as terrain } from '../../game/sunsetTerrain.js';
 
 export function showSunsetBattlefield (scene, run, retreat = true)
@@ -34,7 +36,7 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         const cone = own(new THREE.ConeGeometry(1,1,4));
         const sphere = own(new THREE.SphereGeometry(1,9,6));
         const cyl = own(new THREE.CylinderGeometry(1,1,1,8));
-        const stone=mat(0x726a61), timber=mat(0x413029), roofs=mat(0x503b36), field=mat(0x655340), road=mat(0x917252);
+        const field=mat(0x655340), road=mat(0x917252);
         function mesh(g,m,x,y,z,sx,sy,sz,parent=w.scene)
         {
             const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o;
@@ -69,22 +71,35 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         const cloudTex=own(new THREE.CanvasTexture(cloudCanvas));cloudTex.colorSpace=THREE.SRGBColorSpace;
         const cloudMat=own(new THREE.SpriteMaterial({map:cloudTex,transparent:true,depthWrite:false,fog:false}));
         const clouds=Array.from({length:7},(_,i)=>{const c=new THREE.Sprite(cloudMat);c.position.set((i-3)*4.8,8.5+(i%3)*1.25,-25-i%2*3);c.scale.set(7+i%3*2,.65+i%2*.4,1);w.scene.add(c);return c;});
-        const houseLights=[];
-        for(let i=0;i<12;i++)
-        {
-            const side=i<6?-1:1, j=i%6;
-            const x=side*(3.5+(j%3)*1.35),z=-8-Math.floor(j/3)*3.0-(j%3)*.8;
-            const y=terrain(x,z);
-            mesh(box,stone,x,y+.43,z,1.1,.86,.82);
-            mesh(cone,roofs,x,y+1.06,z,.83,.6,.68).rotation.y=Math.PI/4;
-            mesh(box,timber,x,y+.28,z+.42,.22,.53,.05);
-            const light=own(new THREE.MeshBasicMaterial({color:state.lights>(i+1)/13?0xf3bd72:0x322b2d}));
-            mesh(box,light,x-.34,y+.53,z+.43,.19,.23,.04);
-            mesh(box,light,x+.34,y+.53,z+.43,.19,.23,.04);
-            houseLights.push(light);
-            if(state.severity===2 && j%3===0)
-                mesh(cone,own(new THREE.MeshBasicMaterial({color:0xe7803b})),x,y+1.1,z+.25,.28,.58,.28);
+        const detail=masonry(w.scene);
+        for(let i=0;i<16;i++){
+            const side=i<8?-1:1,j=i%8;
+            const x=side*(3.3+(j%3)*1.58),z=-7-Math.floor(j/3)*3.0-(j%3)*.75;
+            const y=terrain(x,z),s=.88+(i%3)*.14,turn=(i%3-1)*.17;
+            cottage(detail,x,y,z,s,turn,i);
+            // A hot ember above a threatened roof; the core architecture remains intact.
+            if(state.severity===2&&j%4===0)mesh(cone,own(new THREE.MeshBasicMaterial({color:0xe7803b})),x,y+1.4,z+.25,.23,.48,.23);
+            if(state.lights<(i+1)/17){
+                for(const side of [-1,1]){
+                    const wx=side*.29*(1+(i%3)*.14)*s,wz=(.78+(i%2)*.13)*s/2+.035;
+                    const light=mesh(box,own(new THREE.MeshBasicMaterial({color:0x322b2d})),
+                        x+Math.cos(turn)*wx+Math.sin(turn)*wz,y+.48*(.85+(i%2)*.12)*s,z-Math.sin(turn)*wx+Math.cos(turn)*wz,.16*s,.23*s,.045);
+                    light.rotation.y=turn;
+                }
+            }
+            if(j%3===0)fence(detail,x,y,z+1.05,1.4,turn);
         }
+        monastery(detail,-2.15,terrain(-2.15,-15),-15,1.38,.12);
+        // Rocky slopes, pine groves, field edges and scattered stones, all real geometry.
+        for(let i=0;i<46;i++){
+            const side=i%2?1:-1,x=side*(7.5+(i%6)*.92+Math.sin(i)*.5),z=-4-Math.floor(i/2)*.95;
+            pine(detail,x,terrain(x,z),z,1.2+(i%4)*.30,i);
+        }
+        for(let i=0;i<60;i++){
+            const side=i%2?1:-1,x=side*(1.36+(i%7)*.92),z=6-Math.floor(i/2)*.83;
+            detail.add('rock',style.landscape.rocks[i%3],x,terrain(x,z)+.035,z,.23+(i%3)*.14,.15+(i%4)*.07,.28,0,i*.77,0);
+        }
+        detail.finish();
         // A small roadside camp and animated animals, grounded to the actual terrain.
         const scenery=[];
         const propAt=(name,size,x,z,turn=0)=>{
@@ -109,13 +124,6 @@ export function showSunsetBattlefield (scene, run, retreat = true)
                 rider={c,offset:1.15-b.min.y};w.scene.add(c.root);
             }
         }
-        // Fortified church in the distance, with a cross silhouette.
-        const churchGround=terrain(-2,-15);
-        mesh(box,stone,-2,churchGround+.9,-15,1.8,1.8,1.45);
-        mesh(box,stone,-2,churchGround+2.3,-15,.65,1.5,.65);
-        mesh(cone,roofs,-2,churchGround+3.25,-15,.55,.65,.55).rotation.y=Math.PI/4;
-        mesh(box,timber,-2,churchGround+3.75,-15,.08,.52,.08);
-        mesh(box,timber,-2,churchGround+3.85,-15,.39,.08,.08);
         // Every visible stake has a human silhouette. A few close figures reuse the
         // original clothed character sculpts; farther figures are batched anatomically
         // shaped silhouettes, avoiding hundreds of animated skeletons.
@@ -198,31 +206,34 @@ export function showSunsetBattlefield (scene, run, retreat = true)
             const geo=own(new THREE.BufferGeometry());geo.setAttribute('position',new THREE.Float32BufferAttribute(shadowPositions,3));
             mesh(geo,own(new THREE.MeshBasicMaterial({color:0x291b25,transparent:true,opacity:.48,depthWrite:false,side:THREE.DoubleSide})),0,0,0,1,1,1);
         }
-        // Enemy retreat is distant and irregular, not a parade of oversized runners.
-        // Use only real animated skinned models; no floating box placeholders.
+        // Panic spreads through the line. The front rank hesitates, turns and
+        // scatters down different paths; discarded equipment stays on the ground.
         const runners=[];
-        if(retreat)for(let i=0;i<6;i++)
-        {
-            const c=makeLodCharacter('janissary',1.65);
-            const clip=c.clips.flee;
+        const shieldGeo=own(new THREE.CylinderGeometry(.23,.23,.06,12));
+        const spearGeo=own(new THREE.CylinderGeometry(.022,.025,1.48,6));
+        const shieldMat=mat(0x754831),iron=mat(0x777274,.5);
+        if(retreat)for(let i=0;i<10;i++){
+            const c=makeLodCharacter('janissary',1.55+(i%4)*.04),clip=c.clips.flee;
             if(!c.body||!clip)continue;
-            const x=(i%3-1)*.8+Math.sin(i*4)*.26,z=-6-i*.92;
+            const x=(i%5-2)*.60+Math.sin(i*4)*.19,z=-2.2-Math.floor(i/5)*1.28-i*.14;
             c.root.updateMatrixWorld(true);
-            const bounds = new THREE.Box3().setFromObject(c.root,true);
-            const footOffset = Number.isFinite(bounds.min.y) ? -bounds.min.y : 0;
+            const bounds=new THREE.Box3().setFromObject(c.root,true);
+            const footOffset=Number.isFinite(bounds.min.y)?-bounds.min.y:0;
             c.root.position.set(x,terrain(x,z)+footOffset,z);
-            // Remove planar root motion from the clip; world translation and heading
-            // are controlled by the retreat path so feet do not slide sideways.
             const tracks=clip.tracks.map(track=>{
                 const t=track.clone();
-                if(/(?:^|[./])(?:Root|Hips|Pelvis|Hip)\.position$/i.test(t.name))
+                if(/(?:^|[./])(?:Root|Hips|Pelvis|Hip|Armature)\.position$/i.test(t.name))
                     for(let k=0;k<t.values.length;k+=3){t.values[k]=t.values[0];t.values[k+2]=t.values[2];}
                 return t;
             });
             const action=c.mixer.clipAction(new THREE.AnimationClip(clip.name+'-retreat',clip.duration,tracks));
-            action.play();action.time=clip.duration*(i/6);action.setEffectiveTimeScale(.91+i*.035);
-            c.root.rotation.y=Math.PI+(i%2?-.13:.13);
-            w.scene.add(c.root);runners.push({c,footOffset,speed:1.15+i*.12,drift:(i%2?1:-1)*(.07+i*.014)});
+            action.play();action.time=clip.duration*(i/10);action.paused=true;
+            action.setEffectiveTimeScale(1.10+(i%5)*.11);
+            c.root.rotation.y=0;
+            w.scene.add(c.root);
+            const item=mesh(i%2?shieldGeo:spearGeo,i%2?shieldMat:iron,x,0,z,1,1,1);
+            item.visible=false;
+            runners.push({c,action,item,footOffset,speed:2.0+(i%5)*.24,drift:(i%2?1:-1)*(.29+i%3*.24),delay:.16+(i%5)*.13+i*.035,dropped:false});
         }
         // A few circling birds as small dark wing silhouettes.
         const birdMat=own(new THREE.MeshBasicMaterial({color:0x211d26,side:THREE.DoubleSide}));
@@ -240,9 +251,27 @@ export function showSunsetBattlefield (scene, run, retreat = true)
             const t=Math.min(8,elapsed);
             aimCamera([Math.sin(t*.19)*.70,3.5+t*.025,10.6-t*.12],[0,2.25,-9],48);
             clouds.forEach((c,i)=>{c.position.x=(i-3)*4.8+elapsed*(.10+i%3*.035);});
-            runners.forEach(({c,speed,drift,footOffset})=>{
-                c.mixer.update(dt);c.root.position.z-=dt*speed;c.root.position.x+=drift*dt;
+            runners.forEach(r=>{
+                const {c,action,item,footOffset,speed,drift,delay}=r;
+                if(!c.root.visible)return;
+                const age=elapsed-delay;
+                if(age<0)return;
+                if(age<.38){
+                    c.root.rotation.y=Math.PI*THREE.MathUtils.smoothstep(age,0,.38);
+                    c.root.position.y=terrain(c.root.position.x,c.root.position.z)+footOffset+Math.sin(age/.38*Math.PI)*.09;
+                    return;
+                }
+                action.paused=false;c.mixer.update(dt);
+                const scatter=drift*(.7+.3*Math.sin(age*2+r.delay));
+                c.root.position.z-=dt*speed;c.root.position.x+=dt*scatter;
+                c.root.rotation.y=Math.atan2(scatter,-speed);
                 c.root.position.y=terrain(c.root.position.x,c.root.position.z)+footOffset;
+                if(!r.dropped&&age>.62+r.delay){
+                    r.dropped=true;item.visible=true;item.position.copy(c.root.position);
+                    item.position.y=terrain(item.position.x,item.position.z)+.10;
+                    item.rotation.set(Math.PI/2,.4+r.delay,.8+r.delay);
+                }
+                if(c.root.position.z<-24)c.root.visible=false;
             });
             for(const a of animals){
                 const u=elapsed*a.speed*.32+a.phase, x=a.horse?a.x+Math.sin(u)*.35:a.x+Math.sin(u)*1.1,z=a.horse?a.z-elapsed*.68:a.z+Math.cos(u)*1.6;
@@ -261,3 +290,4 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         });
     });
 }
+

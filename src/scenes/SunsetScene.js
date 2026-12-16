@@ -10,6 +10,7 @@ import { playSceneLoops, loadSounds, readySounds } from '../sound/sound.js';
 import { ringOffer, spendCoinsOnPicks } from '../game/run.js';
 import { fire } from '../game/gameEvents.js';
 import { royalText, royalParagraph, royalPanel, ink } from '../ui/royalUI.js';
+import {addButton} from '../ui/button.js';
 import { toNumber } from '../ui/colors.js';
 import palette from '../data/palette.json';
 import sunset from '../data/sunset.json';
@@ -55,6 +56,7 @@ export class SunsetScene extends Phaser.Scene
         this.leaving = false;
         this.picking = false;
         this.offer = null;
+        this.continuing=false;
 
         this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
         fire(this, 'sunset');
@@ -76,13 +78,22 @@ export class SunsetScene extends Phaser.Scene
         const total = royalText(this, 180, 611, `Reign: ${realm.condemned} condemned · ${realm.wrong} wrongful`, { size: 14, maxWidth: 304, color: ink.muted }).setDepth(11);
         this.battlefieldReport = [panel,title,status,hint,tally,condemned,spared,cLabel,sLabel,total];
 
+        const showContinue=()=>{
+            const button=addButton(this,180,500,'CONTINUE',()=>{
+                if(this.continuing)return;
+                this.continuing=true;this.showLetter();
+            },2,{width:184,height:40}).setDepth(12);
+            this.battlefieldReport.push(button);
+        };
         if(hasHeap) this.time.delayedCall(Math.min(juice.pile.shotMs,sunset.victoryMs*.4),()=>{
             closeHeap();
             showSunsetBattlefield(this,this.run);
             hint.setText('The enemy retreats');
+            showContinue();
         });
-        this.picksLeft = spendCoinsOnPicks(this.run);
-        this.time.delayedCall(sunset.victoryMs, () => this.showLetter());
+        else showContinue();
+        this.picksLeft=spendCoinsOnPicks(this.run);
+        // No time limit on the town view: the player decides when to continue.
     }
 
     // A single short dispatch. Tap anywhere to continue, or let it close automatically.
@@ -237,3 +248,4 @@ export class SunsetScene extends Phaser.Scene
         startScene(this,'Day', { run: this.run });
     }
 }
+

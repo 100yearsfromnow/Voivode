@@ -44,7 +44,7 @@ export class TitleScene extends Phaser.Scene
 
         const { width, height } = this.scale;
 
-        const cinematic = false; // Painted title is ready before downloading the 3D engine.
+        const cinematic = false; // Immediate fallback while the lightweight 3D engine starts.
         this.cameras.main.setBackgroundColor(cinematic ? 'rgba(0,0,0,0)' : palette.night);
 
         // Phaser reuses this scene object, so forget a button from an earlier visit.
@@ -61,9 +61,8 @@ export class TitleScene extends Phaser.Scene
             const logo = this.add.image(0, title.logo.top, 'title_logo').setOrigin(0, 0).setDepth(DEPTH.logo);
             logo.x = Math.floor((width - logo.width) / 2);
             startLogoDrips(this, logo);
-            // Avoid a second graphics context during the first tap on iOS/WebKit phones.
-            const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-            if(!ios)this.time.delayedCall(900, async () => {
+            // All platforms use the same lightweight title; no character/prop downloads.
+            this.time.delayedCall(100, async () => {
                 if(!this.sys.isActive()||this.starting)return;
                 try {
                     const [engine,cinema]=await Promise.all([ensureWorld(this.game),import('./title/cinematic3d.js')]);
@@ -155,3 +154,4 @@ export class TitleScene extends Phaser.Scene
         this.soundButton.setDepth(DEPTH.text);
     }
 }
+

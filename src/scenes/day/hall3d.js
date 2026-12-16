@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { makeProp, makeFittedProp } from '../../three/models.js';
 import { color, stoneMaterial, woodTexture, picture } from '../../three/textures.js';
 import { aimCamera } from '../../three/world.js';
+import { addPalaceDetails } from './palaceDetails3d.js';
 import juice from '../../data/juice.json';
 import { addRoyalRunner, addWindowMasonry, croppedPlane, addCourtFlame, animateCourtFlames, turnCourtFlamesBlue } from './courtDecor.js';
 
@@ -26,6 +27,7 @@ export function buildHall (world, stage)
     const hall = { candles: [], flames: [] };
 
     addRoom(scene);
+    addPalaceDetails(scene);
     addLights(scene, hall, stage);
     addThrone(scene);
     addPillarsAndBanners(scene);
@@ -343,3 +345,4 @@ export function blueCandles (hall)
     hall.candles.forEach((light) => {if(!light.userData.desk)light.color.set(L.candle.blue);});
     turnCourtFlamesBlue(hall);
 }
+
