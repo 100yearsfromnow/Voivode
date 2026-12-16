@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { kingdomState } from '../../game/kingdom.js';
 import juice from '../../data/juice.json';
 import {masonry,cottage,monastery,pine,fence} from '../../three/architecture.js';
+import {windowGroundZ} from './windowLandscape3d.js';
 
 const W = juice.window;
 const housePlans = [
@@ -29,14 +30,15 @@ export function buildVillage (scene, view, run)
     scene.add(group);
     const houses = [];
     const detail=masonry(group,{unlit:true});
+    const ground=y=>windowGroundZ(view,W.y+y)-group.position.z;
     housePlans.forEach(([x,y,s],i) =>
     {
         const house = new THREE.Group();
-        house.position.set(x,y,0);
+        house.position.set(x,y,ground(y));
         house.scale.setScalar(s);
         group.add(house);
         // Place the visible cottages along the same pressure-sensitive settlement.
-        cottage(detail,x,y,0,s*.37,(i%3-1)*.18,i);
+        cottage(detail,x,y,ground(y),s*.37,(i%3-1)*.18,i);
         const windowMat=new THREE.MeshBasicMaterial({color:0xffc16b});
         for(const side of [-1,1])
             piece(house,box,windowMat,side*.108,.17,.17,.064,.074,.025);
@@ -46,13 +48,14 @@ export function buildVillage (scene, view, run)
         const fire = piece(house,emberShape,fireMat,0.03,0.32,0.15,1,1,1);
         houses.push({house,windowMat,smokeMat,smoke,fire,fireMat,i});
     });
-    monastery(detail,-.96,1.81,-.13,.30);
+    monastery(detail,-.96,1.81,ground(1.81),.30);
     for(let i=0;i<13;i++){
         const side=i%2?1:-1;
-        pine(detail,side*(1.7+(i%5)*.22),1.45+(i%3)*.22,-.23,.28+(i%4)*.08,i);
+        const y=1.45+(i%3)*.22;
+        pine(detail,side*(1.7+(i%5)*.22),y,ground(y),.28+(i%4)*.08,i);
     }
-    fence(detail,-1.95,1.55,.31,.7);
-    fence(detail,1.95,1.55,.31,.7);
+    fence(detail,-1.95,1.55,ground(1.55)+.19,.7);
+    fence(detail,1.95,1.55,ground(1.55)+.19,.7);
     detail.finish();
     view.village={group,houses,run,time:0};
     updateVillage(view,0,0);

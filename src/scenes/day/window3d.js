@@ -1,11 +1,10 @@
-// What shows through the hall's Gothic window (juice.json "window"): the painted hill on a
-// big board behind the wall, the army marching down it towards the castle, the stakes of
+// What shows through the hall's Gothic window (juice.json "window"): a dimensional hill, the army marching down it towards the castle, the stakes of
 // Vlad's forest (one per impaling this run), rain, and lightning. And the signs: the glass
 // pulses red when the army is near, two red eyes at stage 4, the blood moon at stage 5.
 import * as THREE from 'three';
 import { buildVillage, updateVillage } from './village3d.js';
-import {buildWindowLandscape,miniatureArmy} from './windowLandscape3d.js';
-import { picture, color } from '../../three/textures.js';
+import {buildWindowLandscape,miniatureArmy,windowGroundZ} from './windowLandscape3d.js';
+import { color } from '../../three/textures.js';
 import { soldiersFor } from '../../game/army.js';
 import { fire } from '../../game/gameEvents.js';
 import { inRange } from '../../game/random.js';
@@ -22,15 +21,8 @@ export function buildWindow (world, run)
     const z = HALL.back - W.distance;
     const view = { z, stakes: 0 };
 
-    // The painted hill: lit by nothing (it is far away), a little dimmed.
-    view.boardMaterial = new THREE.MeshBasicMaterial({ map: picture(run.stage >= 5 ? W.backdrop.moon : W.backdrop.storm) });
+    buildWindowLandscape(scene,view,run.stage);
     view.boardMaterial.color.setScalar(W.brightness);
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(W.size[0], W.size[1]), view.boardMaterial);
-    board.position.set(0,W.y,z-1.25);
-    scene.add(board);
-    view.board = board;
-
-    buildWindowLandscape(scene,view);
     buildVillage(scene, view, run);
     addArmy(scene, view, run);
     addForest(scene, view, run.forest);
@@ -46,7 +38,7 @@ export function buildWindow (world, run)
 // A point on the board ([x, y] metres from its middle) in the world, a hair in front of it.
 function onBoard (view, x, y, out = new THREE.Vector3())
 {
-    return out.set(x, W.y + y, view.z + 0.05);
+    return out.set(x,W.y+y,windowGroundZ(view,W.y+y));
 }
 
 // ---------------------------------------------------------------- The army
@@ -74,8 +66,9 @@ export function moveArmy (view, place, stage, dt)
     view.stepTime+=dt*1000;
     view.soldiers.forEach((u,i)=>{
         const tremble=stage>=5?Math.sin(view.stepTime*.031+i)*.012:0;
+        const ground=W.y+y-u.row*a.rowGap*(1+share);
         view.army3d.pose(i,x+u.dx*a.spread*(.5+share)+tremble,
-            W.y+y-u.row*a.rowGap*(1+share),view.z+.43+u.row*.12,size,
+            ground,windowGroundZ(view,ground),size,
             view.stepTime/a.stepMs*Math.PI+i*.9,u.kind);
     });
     view.army3d.flush();
@@ -127,7 +120,8 @@ export function addWindowStake (view, fresh = true)
     const shrink = 1 - row * 0.08;
 
     const spot = new THREE.Object3D();
-    onBoard(view, x, y + f.height * shrink / 2, spot.position);
+    onBoard(view,x,y,spot.position);
+    spot.position.y+=f.height*shrink/2;
     spot.scale.setScalar(shrink);
     spot.updateMatrix();
     pole.setMatrixAt(i, spot.matrix);
@@ -220,8 +214,7 @@ export function addEyes (scene, view)
 // Stage 5: the blood moon hill.
 export function showBloodMoon (view)
 {
-    view.boardMaterial.map = picture(W.backdrop.moon);
-    view.boardMaterial.needsUpdate = true;
+    if(view.bloodMoon)view.bloodMoon.visible=true;
 }
 
 // ---------------------------------------------------------------- Every frame

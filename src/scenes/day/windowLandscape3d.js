@@ -2,26 +2,58 @@ import * as THREE from 'three';
 import {masonry,pine} from '../../three/architecture.js';
 import style from '../../data/architecture.json';
 import juice from '../../data/juice.json';
+import {hardPixels} from '../../three/textures.js';
 const W=juice.window;
 
 // The small window scene is deliberately unlit: the distant landscape must not
 // be warmed by the palace candle lights. All buildings and ridgelines are solid.
-export function buildWindowLandscape(scene,view)
+export function windowGroundZ(view,y){
+    return view.z-2.2+(4.8-y)/1.32;
+}
+
+export function buildWindowLandscape(scene,view,stage)
 {
-    const batch=masonry(scene,{unlit:true}), p=style.landscape;
-    const z=view.z-.38;
-    for(let i=0;i<8;i++){
-        const x=(i-3.5)*1.38;
-        batch.add('rock',i%2?'#514a59':'#414655',x,W.y+2.0+Math.sin(i*1.8)*.30,z-.15,2.7,2.2+(i%3)*.45,1.05,0,i*.71,.2);
+    const resources=[],own=r=>{resources.push(r);return r;};
+    const root=new THREE.Group();scene.add(root);
+    root.userData.disposeArchitecture=()=>{resources.forEach(r=>r.dispose());resources.length=0;};
+    const canvas=document.createElement('canvas');canvas.width=128;canvas.height=256;
+    const ctx=canvas.getContext('2d'),gradient=ctx.createLinearGradient(0,0,0,256);
+    gradient.addColorStop(0,'#181d38');gradient.addColorStop(.39,'#34466b');
+    gradient.addColorStop(.54,'#756579');gradient.addColorStop(1,'#272e45');
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,128,256);
+    for(let i=0;i<18;i++){
+        ctx.fillStyle=i%3===0?'#393e59':'#41455d';
+        ctx.fillRect((i*43)%128,31+(i*17)%99,13+(i%5)*9,2+(i%3)*2);
     }
-    for(let i=0;i<9;i++){
-        const x=(i-4)*1.35;
-        batch.add('rock',i%2?'#4c4c49':'#5c514a',x,W.y+.6,z+.17,2.40,1.45+(i%4)*.25,1.14,0,i*.38,.1);
+    const skyMap=own(hardPixels(new THREE.CanvasTexture(canvas)));
+    view.boardMaterial=own(new THREE.MeshBasicMaterial({map:skyMap,color:0xffffff}));
+    const board=new THREE.Mesh(own(new THREE.PlaneGeometry(W.size[0]*1.35,W.size[1])),view.boardMaterial);
+    board.position.set(0,W.y,view.z-3.6);root.add(board);view.board=board;
+    const moon=new THREE.Mesh(own(new THREE.SphereGeometry(.51,18,12)),own(new THREE.MeshBasicMaterial({color:0xc1453e})));
+    moon.position.set(1.48,5.26,view.z-3.40);root.add(moon);moon.visible=stage>=5;view.bloodMoon=moon;
+    // A sloping triangulated hill with colored rocky patches. The soldiers and
+    // village are positioned on the same equation, and cast silhouettes in depth.
+    const slope=own(new THREE.PlaneGeometry(11,3.7,33,15));slope.rotateX(-Math.PI/2);
+    const positions=slope.attributes.position, colors=[];
+    for(let i=0;i<positions.count;i++){
+        const x=positions.getX(i),z=view.z-.43+positions.getZ(i);
+        const y=4.8-(z-(view.z-2.2))*1.32-.075;
+        positions.setXYZ(i,x,y+.06*Math.sin(x*3.1)*Math.cos(z*3.9),z);
+        const c=new THREE.Color(['#42474c','#4b4a4b','#4d4c52','#565157'][(i*7+Math.floor(i/34))%4]);
+        colors.push(c.r,c.g,c.b);
+    }
+    slope.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));slope.computeVertexNormals();
+    const hill=new THREE.Mesh(slope,own(new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));
+    root.add(hill);
+    const batch=masonry(root,{unlit:true});
+    for(let i=0;i<8;i++){
+        const x=(i-3.5)*1.40;
+        batch.add('rock',i%2?'#44495e':'#3c4358',x,W.y+3.10+Math.sin(i*1.8)*.30,view.z-2.65,2.8,2.1+(i%3)*.40,.68,0,i*.71,.2);
     }
     for(let i=0;i<16;i++){
         const side=i%2===0?-1:1,x=side*(2.03+Math.sin(i*3.1)*.65);
         const y=W.y+.45+(i%5)*.29;
-        pine(batch,x,y,z+.65,.35+(i%4)*.11,i);
+        pine(batch,x,y,windowGroundZ(view,y),.35+(i%4)*.11,i);
     }
     batch.finish();
 }
