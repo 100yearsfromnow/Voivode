@@ -4,12 +4,14 @@ import juice from '../../data/juice.json';
 import {color,stoneMaterial,woodTexture} from '../../three/textures.js';
 import {masonry} from '../../three/architecture.js';
 import style from '../../data/architecture.json';
+import {gateOpeningTop,makeGateWallGeometry} from './gateWallGeometry.js';
 const G=juice.gate,S=G.siege,D=G.door;
 export function buildGatehouse(parent,owned)
 {
     const own=r=>{owned.push(r);return r;};
     const cube=own(new THREE.BoxGeometry(1,1,1));
-    const stone=own(stoneMaterial(juice.hall.stone,4,4,17));
+    const stoneSpan=4;
+    const stone=own(stoneMaterial(juice.hall.stone,stoneSpan,stoneSpan,17));
     own(stone.map);
     const arch=own(new THREE.MeshStandardMaterial({color:color(S.stone),roughness:1}));
     const woodMap=own(woodTexture({base:S.wood,dark:D.color,light:juice.hall.desk.wood.light}));
@@ -25,22 +27,22 @@ export function buildGatehouse(parent,owned)
     }
     const half=D.width/2,H=S.wallHeight,W=S.wallWidth;
     const spring=D.height-S.archRise;
-    const topAt=x=>spring+S.archRise*Math.sqrt(Math.max(0,1-(x/half)**2));
+    const topAt=x=>gateOpeningTop(x,D.width,D.height,S.archRise);
+    // One continuous stone facade instead of narrow textured strips above the arch.
+    // Strips repeated the entire stone texture across each thin slice, producing
+    // vertical bars in the siege cinematic instead of horizontal masonry courses.
+    const wall=new THREE.Mesh(own(makeGateWallGeometry({
+        wallWidth:W,wallHeight:H,wallDepth:S.wallDepth,
+        doorWidth:D.width,doorHeight:D.height,archRise:S.archRise
+    },stoneSpan)),stone);
+    wall.position.z=doorZ-.35;
+    parent.add(wall);
     for(const side of [-1,1])
     {
-        const width=(W-D.width)/2;
-        box(parent,stone,side*(half+width/2),H/2,doorZ-.35,width,H,S.wallDepth);
         box(parent,stone,side*(W/2-.65),H/2+.25,doorZ-.35,1.30,H+.5,1.25);
         for(let i=0;i<3;i++)
             box(parent,arch,side*(W/2-.65)+(i-1)*.43,H+.70,doorZ-.35,.30,.55,1.2);
         box(parent,arch,side*(half+.15),spring/2,doorZ+.04,.30,spring,.28);
-    }
-    // Fill above the curved arch without putting a single opaque panel across the door.
-    for(let i=0;i<18;i++)
-    {
-        const width=D.width/18,x=-half+(i+.5)*width;
-        const bottom=Math.max(topAt(x-width/2),topAt(x+width/2),topAt(x));
-        box(parent,stone,x,(H+bottom)/2,doorZ-.35,width+.005,H-bottom,S.wallDepth);
     }
     for(let i=0;i<11;i++)
     {
@@ -156,4 +158,5 @@ export function stepRam(ram,dt)
     ram.root.position.lerpVectors(ram.from,ram.to,u*u*(3-2*u));
     ram.root.rotation.x=Math.sin(u*Math.PI)*.085;
 }
+
 
