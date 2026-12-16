@@ -30,7 +30,7 @@ function loadModel(name)
         const clips=Object.fromEntries(gltf.animations.map(clip=>[clip.name,clip]));
         const legacy=cast.models.legacy?.[name];
         if(legacy) Object.entries(legacy.clips).forEach(([alias,original])=>{if(clips[original])clips[alias]=clips[original];});
-        const height=legacy?.normalize||heroes.includes(name)?Math.max(.001,new THREE.Box3().setFromObject(gltf.scene,true).getSize(new THREE.Vector3()).y):1;
+        const height=legacy?.normalize||heroes.includes(name)||name==='janissary'?Math.max(.001,new THREE.Box3().setFromObject(gltf.scene,true).getSize(new THREE.Vector3()).y):1;
         loaded.set(name,{scene:gltf.scene,clips,height});
     }).catch(error=>console.warn('Model '+name+' did not load',error)).finally(()=>pending.delete(name));
     pending.set(name,job);
@@ -57,7 +57,10 @@ export function streamCourtModels()
     return stream;
 }
 export function loadSunsetModels(){return loadModels([...heroes,cast.models.fallback.male,'char_e','char_h','char_i','char_d']);}
-export function loadEndingModels(){return Promise.all([loadSunsetModels(),loadModels(['gate','severed_head','block_axe'])]);}
+export function loadEndingModels(){return Promise.all([loadSunsetModels(),loadModels(['gate','severed_head','block_axe']),loadOptionalJanissary()]);}
+async function loadOptionalJanissary(){
+    try{const response=await fetch(`${folder}/janissary.glb`,{method:'HEAD'});if(response.ok&&!response.headers.get('content-type')?.includes('text/html'))await loadModel('janissary');}catch(_){/* Existing soldier rigs remain available offline. */}
+}
 
 // Textures with hard pixels (no smoothing) and matte surfaces: the retro look.
 function makeRetro (root)
