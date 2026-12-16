@@ -77,6 +77,8 @@ try
         day.plan = { ...day.plan, atOnce: 1 };
         updateDay(day, 1.3);
         assert.equal(first.state, 'kneeling');
+        // Armoured prisoners need two swipes; this tests pacing, not armour.
+        while (first.state === 'kneeling' && first.hitsLeft > 1) swipeUp(day, first.x);
         swipeUp(day, first.x);
         assert.equal(first.state, 'impaled');
         assert.ok(first.wait >= 3);

@@ -1,0 +1,46 @@
+name: Verify cleanup and judgement stability
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  cleanup:
+    if: github.head_ref == 'chatgpt/repo-cleanup-stable-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Confirm root uploads are not referenced before removing them
+        run: |
+          files=('Char_F.glb' 'Char_H.glb' 'Char_I.glb' 'Char_K.glb' 'char_G.glb' 'char_J.glb' 'Vampire_upper.glb' 'Vlad full.glb' 'voivode_models_part1.zip')
+          for file in "${files[@]}"; do
+            if git grep -n -F -- "$file" -- src/ scripts/; then echo "Reference to $file; stop"; exit 1; fi
+            if test -f "$file"; then git rm -- "$file"; else echo "$file already absent"; fi
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then git commit -m 'Remove unused root-only model uploads after source reference check'; git push origin HEAD:${{ github.head_ref }}; fi
+      - name: Thirty consecutive judgement runs
+        run: |
+          for i in $(seq 1 30); do
+            node scripts/testJudgement.js >/tmp/judgement.log || { cat /tmp/judgement.log; exit 1; }
+            echo "PASS $i/30"
+          done
+      - run: npm run check
+      - run: for test in scripts/test*.js; do node "$test" || exit 1; done
+      - run: npm run build
+      - name: Record verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr edit "$PR" --body 'Removed the unused source model uploads from the repository root, after checking src/ and scripts/ for references. The game still uses the processed models under public/models/. The requested ZIP was already absent. Root-level GLBs and ZIPs are now ignored; public/models GLBs remain tracked. The cinematic pacing regression now swipes through armour rather than assuming every prisoner needs one hit. Verified: all 30 consecutive judgement runs passed; npm run check, every scripts/test*.js and npm run build passed.'
