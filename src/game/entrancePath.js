@@ -2,6 +2,7 @@
 export function entrancePose(homeX,side,progress,metres,P)
 {
     const e=P.entrance,t=Math.max(0,Math.min(1,progress)),home=(homeX-180)*metres;
+    if(t===1)return {x:home,z:P.kneelZ,turn:0};
     // Two connected segments with smooth velocity at the join.
     const join=.38,lerp=(a,b,k)=>a+(b-a)*k;
     if(t<join){
