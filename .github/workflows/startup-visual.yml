@@ -1,0 +1,31 @@
+name: Production startup smoke test
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check && for test in scripts/test*.js; do node "$test" || exit 1; done && npm run build
+      - run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium webkit
+      - run: |
+          mkdir -p /tmp/voivode-preview
+          ln -s "$PWD/dist" /tmp/voivode-preview/Voivode
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory /tmp/voivode-preview >/tmp/voivode-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/Voivode/ >/dev/null && break; sleep 1; done
+          node scripts/checkProductionStart.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-startup-screenshots
+          path: artifacts/startup/

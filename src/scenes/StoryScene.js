@@ -1,7 +1,7 @@
 // The story at the start of a new run from the title screen: two short cards. Tap
 // anywhere for the next card; SKIP goes straight to the court. Words in src/data/story.json.
 import Phaser from 'phaser';
-import { prepareScene, startScene } from './sceneLoader.js';
+import { startScene } from './sceneLoader.js';
 import { playSceneLoops } from '../sound/sound.js';
 import { toNumber } from '../ui/colors.js';
 import { royalText, royalParagraph, royalPanel, ink } from '../ui/royalUI.js';
@@ -9,6 +9,7 @@ import { addButton } from '../ui/button.js';
 import storyData from '../data/story.json';
 import { newRun } from '../game/run.js';
 import palette from '../data/palette.json';
+import {startupReady} from '../ui/startupStatus.js';
 import { hideLoadedWorld } from '../three/worldLoader.js';
 
 export class StoryScene extends Phaser.Scene
@@ -22,7 +23,8 @@ export class StoryScene extends Phaser.Scene
     {
         hideLoadedWorld();   // a 2D screen: no 3D world under it
         // The loops sound.json lists for this scene, if any (src/sound/sound.js).
-        playSceneLoops(this);
+        // Audio must never prevent the first story card from appearing.
+        try{playSceneLoops(this);}catch(error){console.warn('Story audio unavailable',error);}
 
         this.cameras.main.setBackgroundColor(palette.night);
 
@@ -39,8 +41,8 @@ export class StoryScene extends Phaser.Scene
         this.card = null;
         this.cardIndex = -1;
         this.showCard(0);
-        prepareScene(this,'Day').catch(console.warn);
-        import('../three/models.js').then(m=>m.loadCourtModels(newRun())).catch(console.warn);
+        startupReady('Story');
+        // No 3D renderer or large model burst while the phone displays the story.
     }
 
     // Shows card number `index` (0 = the first). After the last card, the reign begins.

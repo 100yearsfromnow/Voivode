@@ -16,6 +16,7 @@ import { startLogoDrips } from './title/logoDrips.js';
 import { DEPTH } from './title/layout.js';
 import title from '../data/title.json';
 import palette from '../data/palette.json';
+import {startupReady} from '../ui/startupStatus.js';
 import { hideLoadedWorld, ensureWorld } from '../three/worldLoader.js';
 
 export class TitleScene extends Phaser.Scene
@@ -60,7 +61,9 @@ export class TitleScene extends Phaser.Scene
             const logo = this.add.image(0, title.logo.top, 'title_logo').setOrigin(0, 0).setDepth(DEPTH.logo);
             logo.x = Math.floor((width - logo.width) / 2);
             startLogoDrips(this, logo);
-            this.time.delayedCall(900, async () => {
+            // Avoid a second graphics context during the first tap on iOS/WebKit phones.
+            const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+            if(!ios)this.time.delayedCall(900, async () => {
                 if(!this.sys.isActive()||this.starting)return;
                 try {
                     const [engine,cinema]=await Promise.all([ensureWorld(this.game),import('./title/cinematic3d.js')]);
@@ -81,6 +84,7 @@ export class TitleScene extends Phaser.Scene
         this.drawSoundButton();
         this.drawScoreButton(false);
         addButton(this, 256, 617, 'TROPHIES', () => startScene(this,'Trophies'), 2, { width: 144, height: 36, primary: false }).setDepth(DEPTH.text);
+        startupReady('Title');
         restoreScore(this.game, (loaded) => { if (this.sys.isActive()) this.drawScoreButton(loaded); });
     }
 
