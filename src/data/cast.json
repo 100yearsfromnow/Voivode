@@ -137,7 +137,8 @@
       "char_i",
       "char_h",
       "char_g",
-      "char_f"
+      "char_f",
+      "char_l"
     ],
     "legacy": {
       "char_d": {
@@ -238,11 +239,34 @@
       "quill_scroll",
       "severed_head",
       "throne",
-      "window"
+      "window",
+      "janissary",
+      "wolf",
+      "horse",
+      "crow",
+      "bat",
+      "stake_bloody",
+      "stake_clean",
+      "skull_pile",
+      "skull_stake",
+      "desk",
+      "chalice",
+      "hourglass",
+      "chains",
+      "sconce",
+      "tent",
+      "ladder",
+      "logo"
     ],
     "heroes": [
       "vlad_dracula_fullbody",
       "vlad_vampire_upperbody"
+    ],
+    "normalize": [
+      "char_l",
+      "janissary",
+      "horse",
+      "wolf"
     ]
   },
   "_commonTypes": "The everyday prisoners kneelers, runners, assassins and bribers are made from.",
@@ -300,12 +324,18 @@
       "leaveAfter": 5
     },
     "runner": {
-      "boltAfter": [1.4, 2.4],
+      "boltAfter": [
+        1.4,
+        2.4
+      ],
       "speed": 170,
       "speedPerDay": 8
     },
     "assassin": {
-      "drawAfter": [1.3, 2.0],
+      "drawAfter": [
+        1.3,
+        2
+      ],
       "drawSeconds": 0.35,
       "lungeSeconds": 1.5
     },
