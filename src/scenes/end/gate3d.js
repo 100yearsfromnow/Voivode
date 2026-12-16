@@ -1,178 +1,116 @@
-// The fall of the gate in 3D, when the army reaches the castle: the castle gate model in the
-// storm, and the army (big charge_ soldiers standing up as flat pictures) charging its door.
-// Each charge rocks the gate and throws stones; the last smashes the door in, and the army
-// pours through. Times come from ending.json "gate" (the same as before), places and sizes
-// from juice.json "gate".
+// A short, fully 3D siege: real animated soldiers, a carried ram, a destructible
+// gatehouse, and a final camera cut to the soldiers pouring through the opening.
+import Phaser from 'phaser';
 import * as THREE from 'three';
-import { showWorld, aimCamera } from '../../three/world.js';
-import { makeProp } from '../../three/models.js';
-import { picture, color, stoneMaterial } from '../../three/textures.js';
-import { createBlood, updateBlood, spray } from '../../three/blood.js';
-import { soldiersFor } from '../../game/army.js';
-import { fire } from '../../game/gameEvents.js';
+import {showWorld,aimCamera} from '../../three/world.js';
+import {color,stoneMaterial} from '../../three/textures.js';
+import {fire} from '../../game/gameEvents.js';
+import {royalText,ink} from '../../ui/royalUI.js';
+import {buildGatehouse,moveRam,stepRam} from './gateArchitecture3d.js';
+import {buildCrowd,sendCrowd,stepCrowd,disposeCrowd} from './gateCrowd3d.js';
+import {buildDebris,burstDebris,breakDoor,stepDebris,buildRain,stepRain} from './gateEffects3d.js';
 import ending from '../../data/ending.json';
 import juice from '../../data/juice.json';
+const G=juice.gate,T=ending.gate,S=G.siege;
 
-const G = juice.gate;
-const T = ending.gate;
-
-// Plays the whole fall, then calls `then` (the black and the blade).
-export function gateFalls (scene, run, then)
+export function gateFalls(scene,run,then)
 {
-    showWorld((world) => buildGate(scene, world, run));
-
-    fire(scene, 'hornsSound');
-    scene.cameras.main.shake(T.hornsMs, 0.004);
-    scene.time.delayedCall(T.hornsMs, () => charge(scene, 1, then));
-}
-
-function buildGate (scene, world, run)
-{
-    const s = world.scene;
-    s.background = color(juice.render.background);
-    aimCamera(G.camera, G.lookAt, G.fov);
-
-    // The storm hill far behind, the ground in front of the castle.
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(40, 71), new THREE.MeshBasicMaterial({ map: picture(juice.window.backdrop.storm) }));
-    board.material.color.setScalar(0.55);
-    board.position.set(0, 14, -22);
-    s.add(board);
-
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), stoneMaterial({ ...juice.hall.floorStone, block: [1.4, 1.4] }, 40, 30, 2));
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    s.add(ground);
-
-    s.add(new THREE.AmbientLight(color(juice.lights.ambient.color), 2.4));
-    const moon = new THREE.DirectionalLight(color(juice.lights.rim.color), 1.6);
-    moon.position.set(-4, 10, 8);
-    moon.castShadow = true;
-    moon.shadow.mapSize.set(juice.render.shadowMapSize, juice.render.shadowMapSize);
-    Object.assign(moon.shadow.camera, { left: -8, right: 8, top: 10, bottom: -2, far: 40 });
-    s.add(moon);
-    const torches = new THREE.PointLight(color(juice.lights.brazier.color), 30, 0, 1.6);
-    torches.position.set(0, 3, -1.5);
-    s.add(torches);
-
-    // The castle gate, with a door slab over its painted door that can crack and fall.
-    const castle = makeProp('gate', G.size);
-    castle.position.fromArray(G.at);
-    s.add(castle);
-
-    const d = G.door;
-    const hinge = new THREE.Group();
-    hinge.position.set(G.at[0], 0, G.at[2] + d.z);
-    const door = new THREE.Mesh(new THREE.BoxGeometry(d.width, d.height, 0.15), new THREE.MeshStandardMaterial({ color: color(d.color), roughness: 0.9 }));
-    door.position.y = d.height / 2;
-    door.castShadow = true;
-    hinge.add(door);
-    const opening = new THREE.Mesh(new THREE.PlaneGeometry(d.width, d.height), new THREE.MeshBasicMaterial({ color: color(juice.render.background) }));
-    opening.position.set(G.at[0], d.height / 2, G.at[2] + d.z - 0.1);
-    s.add(opening, hinge);
-
-    scene.gate3d = { world, hinge, door, soldiers: lineUp(s, run), stones: createBlood(s, [], { drop: G.stone, poolChance: 0 }) };
-
-    world.onFrame = (dt) =>
-    {
-        updateBlood(scene.gate3d.stones, dt);
-        stepSoldiers(scene.gate3d, dt);
+    let gate;
+    const owned=[],timers=new Set();
+    let finished=false;
+    const schedule=(ms,fn)=>{
+        const timer=scene.time.delayedCall(ms,()=>{timers.delete(timer);if(!finished)fn();});
+        timers.add(timer);
     };
-}
-
-// The army in rows in front of the gate: flat pictures that always face the camera.
-function lineUp (s, run)
-{
-    const kinds = soldiersFor(run.day).kinds;
-    const soldiers = [];
-
-    for (let row = 0; row < T.rows; row++)
-    {
-        for (let i = 0; i < T.perRow; i++)
-        {
-            const kind = kinds[(i + row) % kinds.length];
-            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: picture(`${T.soldier}${kind}_a`), alphaTest: 0.5 }));
-            sprite.center.set(0.5, 0);
-            const x = (i - (T.perRow - 1) / 2) * (G.spread * 2 / T.perRow) + (row % 2) * 0.3;
-            const z = G.startZ + row * G.rowGap;
-            sprite.userData = { kind, home: new THREE.Vector3(x, 0, z), from: new THREE.Vector3(x, 0, z), to: new THREE.Vector3(x, 0, z), t: 1, ms: 1, step: 0 };
-            sprite.position.set(x, 0, z);
-            s.add(sprite);
-            soldiers.push(sprite);
+    const cleanup=()=>{
+        if(finished)return false;
+        finished=true;
+        for(const timer of timers)timer.remove(false);
+        timers.clear();
+        scene.input.off(Phaser.Input.Events.POINTER_DOWN,finish);
+        scene.events.off(Phaser.Scenes.Events.SHUTDOWN,cleanup);
+        if(gate){
+            gate.world.onFrame=null;
+            disposeCrowd(gate.crowd);
+            owned.forEach(resource=>resource.dispose());
         }
-    }
-
-    return soldiers;
-}
-
-// Every frame: each soldier runs towards where he is going, stepping as he runs.
-function stepSoldiers (gate, dt)
-{
-    gate.soldiers.forEach((sprite) =>
-    {
-        const u = sprite.userData;
-        u.t = Math.min(1, u.t + dt * 1000 / u.ms);
-        const ease = u.t * u.t;
-        sprite.position.lerpVectors(u.from, u.to, ease);
-
-        u.step += dt;
-        const frame = Math.floor(u.step / 0.12) % 2 ? 'b' : 'a';
-        sprite.material.map = picture(`${T.soldier}${u.kind}_${frame}`);
-        const image = sprite.material.map.image;
-        const aspect = image && image.width ? image.width / image.height : 0.7;
-        sprite.scale.set(G.soldierSize * aspect, G.soldierSize, 1);
+        return true;
+    };
+    const finish=()=>{if(cleanup())then();};
+    showWorld(w=>{
+        const parent=w.scene;
+        parent.background=color(S.sky);
+        parent.fog=new THREE.FogExp2(color(S.fog),.032);
+        aimCamera(G.camera,G.lookAt,G.fov);
+        const geo=new THREE.PlaneGeometry(32,36);
+        const mat=stoneMaterial(juice.hall.floorStone,32,36,2);
+        owned.push(geo,mat,mat.map);
+        const floor=new THREE.Mesh(geo,mat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;parent.add(floor);
+        parent.add(new THREE.HemisphereLight(color(juice.lights.rim.color),color(S.mortar),2.1));
+        const moon=new THREE.DirectionalLight(color(juice.lights.rim.color),1.9);
+        moon.position.set(-3,7,4);parent.add(moon);
+        const torch=new THREE.PointLight(color(S.torch),S.torchIntensity,0,1.6);parent.add(torch);
+        const architecture=buildGatehouse(parent,owned);
+        gate={...architecture,world:w,moon,torch,crowd:buildCrowd(parent,owned),debris:buildDebris(parent,owned),rain:buildRain(parent,owned),time:0,lightningIn:.25,lean:0,breached:false};
+        scene.gate3d=gate;
+        w.onFrame=dt=>stepGate(scene,gate,dt);
     });
-}
+    royalText(scene,180,612,'TAP TO SKIP',{size:12,color:ink.muted}).setDepth(10);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN,cleanup);
+    scene.input.once(Phaser.Input.Events.POINTER_DOWN,finish);
+    fire(scene,'hornsSound');
+    scene.cameras.main.shake(T.hornsMs,.004);
+    schedule(T.hornsMs,()=>charge(1));
 
-// Sends a soldier from where he is to `to` in `ms`.
-function runTo (sprite, to, ms)
-{
-    const u = sprite.userData;
-    u.from.copy(sprite.position);
-    u.to.copy(to);
-    u.t = 0;
-    u.ms = ms;
-}
-
-// Charge number `hit`: every soldier runs at the door; when they strike, the gate rocks,
-// stones fly, and they fall back to charge again, until the door is smashed in.
-function charge (scene, hit, then)
-{
-    const gate = scene.gate3d;
-    const doorZ = G.at[2] + G.door.z + 0.6;
-
-    gate.soldiers.forEach((sprite) =>
+    function charge(hit)
     {
-        const spot = new THREE.Vector3((Math.random() - 0.5) * G.door.width * 2.2, 0, doorZ + (sprite.userData.home.z - G.startZ) * 0.4);
-        runTo(sprite, spot, T.chargeMs);
-    });
-
-    scene.time.delayedCall(T.chargeMs, () =>
-    {
-        const smashed = hit >= T.pictures.length - 1;
-        spray(gate.stones, new THREE.Vector3(0, G.door.height * 0.6, doorZ), G.stones, 4);
-
-        if (smashed)
-        {
-            // The door falls in and the army pours through.
-            fire(scene, 'gateBreaks');
-            scene.cameras.main.shake(T.shakeMs * 2, T.smashShake);
-            gate.hinge.rotation.x = -G.fall;
-            gate.soldiers.forEach((sprite) => runTo(sprite, new THREE.Vector3(sprite.position.x * 0.3, 0, G.at[2] - 3), T.afterMs));
-            scene.time.delayedCall(T.afterMs, then);
-            return;
-        }
-
-        // The door cracks and leans in; the soldiers stagger back for the next charge.
-        fire(scene, 'gateCracks');
-        scene.cameras.main.shake(T.shakeMs, T.shake);
-        gate.hinge.rotation.x = -G.rock * hit;
-        gate.soldiers.forEach((sprite) =>
-        {
-            const back = sprite.position.clone();
-            back.z += T.recoil / 40;
-            back.x += (Math.random() - 0.5) * 0.4;
-            runTo(sprite, back, T.recoilMs);
+        moveRam(gate.ram,gate.doorZ+S.ramLength/2+.13,T.chargeMs);
+        sendCrowd(gate.crowd,'charge',gate.doorZ,T.chargeMs);
+        schedule(T.chargeMs,()=>{
+            const smashed=hit>=T.pictures.length-1;
+            burstDebris(gate.debris,gate.doorZ,smashed);
+            gate.world.fx.lightning=.72;
+            if(smashed)
+            {
+                fire(scene,'gateBreaks');
+                scene.cameras.main.shake(T.shakeMs*2,T.smashShake);
+                breakDoor(gate.debris,gate);
+                gate.breached=true;
+                gate.ram.carrying=false;
+                gate.ram.root.position.x=1.35;gate.ram.root.rotation.z=.58;
+                sendCrowd(gate.crowd,'breach',gate.doorZ,T.afterMs);
+                // See the open gateway from inside, as the first rank reaches Vlad.
+                gate.world.fx.flash=S.breachFlash;
+                aimCamera(S.interiorCamera,S.interiorLook,S.interiorFov);
+                schedule(T.afterMs,finish);
+                return;
+            }
+            fire(scene,'gateCracks');
+            scene.cameras.main.shake(T.shakeMs,T.shake);
+            gate.lean=-G.rock*hit;
+            moveRam(gate.ram,gate.ram.root.position.z+S.ramRecoil,T.recoilMs);
+            sendCrowd(gate.crowd,'recoil',gate.doorZ,T.recoilMs);
+            schedule(T.recoilMs,()=>charge(hit+1));
         });
-        scene.time.delayedCall(T.recoilMs, () => charge(scene, hit + 1, then));
-    });
+    }
+}
+
+function stepGate(scene,gate,dt)
+{
+    gate.time+=dt;
+    stepRam(gate.ram,dt);
+    stepCrowd(gate.crowd,dt,gate.ram);
+    stepDebris(gate.debris,dt);
+    stepRain(gate.rain,dt);
+    if(!gate.breached)gate.hinge.rotation.x=THREE.MathUtils.lerp(gate.hinge.rotation.x,gate.lean,Math.min(1,dt*18));
+    gate.torch.position.set(gate.ram.root.position.x,2.15,gate.ram.root.position.z);
+    gate.torch.intensity=S.torchIntensity*(.87+.15*Math.sin(gate.time*22));
+    gate.lightningIn-=dt;
+    if(gate.lightningIn<=0)
+    {
+        gate.lightningIn=S.lightningEvery*(.8+Math.random()*.5);
+        gate.world.fx.lightning=.75;
+        fire(scene,'thunder');
+    }
+    gate.moon.intensity=1.9+gate.world.fx.lightning*2.1;
 }
