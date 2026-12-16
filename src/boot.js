@@ -5,6 +5,7 @@ import { StoryScene } from './scenes/StoryScene.js';
 import {startupFailed} from './ui/startupStatus.js';
 import palette from './data/palette.json';
 import { startSound } from './sound/sound.js';
+import { installFrameReadout } from './ui/frameReadout.js';
 import { placeWorld } from './three/worldLoader.js';
 
 // The size of the game in game pixels. Every scene lays itself out inside this.
@@ -68,6 +69,8 @@ function fitWholePixels ()
 // they are in long before the first day. After each Phaser frame the 3D world draws too,
 // following the shake and turn of the top scene's camera.
 // The first 3D scene initializes and attaches its renderer on demand.
+
+installFrameReadout(game);
 
 // Fit once the game has started, and again whenever the window changes size (turning the
 // phone, resizing the browser, zooming the page, moving to another screen).

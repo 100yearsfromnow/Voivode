@@ -150,6 +150,7 @@ export function renderWorld (phaserCamera, deltaMs)
     u.black.value = world.fx.black;
     u.desk.value = world.deskGrade?1:0;
 
+    if (world.measurePerformance) { world.renderer.info.autoReset = false; world.renderer.info.reset(); }
     world.renderer.setRenderTarget(target);
     world.renderer.render(world.scene, world.camera);
     // First-person props use game-pixel coordinates; composite into the same low-res
