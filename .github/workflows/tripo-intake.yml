@@ -47,5 +47,5 @@ jobs:
         if: always()
         with:
           name: tripo-scene-screenshots
-          path: artifacts/tripo-screens/*.png
+          path: artifacts/tripo-screens/
           if-no-files-found: warn

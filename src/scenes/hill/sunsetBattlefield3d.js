@@ -11,6 +11,7 @@ import { terrainSize, terrainSegments, terrainVertex, terrainHeight as terrain }
 export function showSunsetBattlefield (scene, run, retreat = true)
 {
     const state = kingdomState(run);
+    scene.battlefield3d=true;
     const owned = [];
     const own = (resource) => { owned.push(resource); return resource; };
     showWorld(w =>
@@ -208,6 +209,7 @@ export function showSunsetBattlefield (scene, run, retreat = true)
             birds.forEach((bird,i)=>{const a=elapsed*.24+i*2.1;bird.root.position.set(Math.sin(a)*5.5,4.7+i*.19+Math.sin(a*2)*.25,-10+Math.cos(a)*4);bird.root.rotation.y=Math.atan2(5.5*Math.cos(a),-4*Math.sin(a));bird.root.rotation.z=Math.sin(elapsed*4+i)*.12;flap(bird,elapsed,i);});
         };
         scene.events.once('shutdown',()=>{
+            scene.battlefield3d=false;
             [...figures,...runners.map(r=>r.c)].forEach(c=>{c.mixer.stopAllAction();c.mixer.uncacheRoot(c.body);});
             [...scenery,...animals.map(a=>a.c),...birds].forEach(disposeAmbient);
             owned.forEach(r=>r.dispose());
