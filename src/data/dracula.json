@@ -7,13 +7,13 @@
     "streakPour": 0.1,
     "streakCap": 15,
     "size": {
-      "1": 12,
-      "2": 30,
-      "3": 75,
-      "4": 170,
+      "1": 7,
+      "2": 11,
+      "3": 15,
+      "4": 22,
       "5": 1500
     },
-    "drain": 0.35,
+    "drain": 0.14,
     "witherFadeSeconds": 1.2,
     "witherAfterSeconds": 2
   },
@@ -24,8 +24,22 @@
     "speed": 0.6,
     "gapTimes": 0.3,
     "_red": "How the frenzy looks: a red vignette round the screen edges ('vignette': colour name from palette.json, the 'alphas' of its stepped rings from the inside out, starting 'start' of the way from the centre to the corners), and a red tint on the hall picture only (the hands and desk stay clean), pulsing between 'least' and 'most' of the way to 'color' every 'pulseMs'.",
-    "vignette": { "color": "blood", "start": 0.62, "alphas": [ 0.18, 0.32, 0.46, 0.6 ] },
-    "hallTint": { "color": "red", "least": 0.25, "most": 0.6, "pulseMs": 520 }
+    "vignette": {
+      "color": "blood",
+      "start": 0.62,
+      "alphas": [
+        0.18,
+        0.32,
+        0.46,
+        0.6
+      ]
+    },
+    "hallTint": {
+      "color": "red",
+      "least": 0.25,
+      "most": 0.6,
+      "pulseMs": 520
+    }
   },
   "_stages": "Each drink moves Vlad one stage on, for the rest of the run. 1 PRINCE: his own hands. 2 PALE: hands tinted deathly white, swipes hit a wider area ('hitWidth' pixels either side of a prisoner, instead of 'hitWidth' of stage 1). 3 CLAWS: the vampire hands, and each impaling slows time to 'impaleSlow' for 'impaleSlowSeconds'. 4 SHADOW: bats in the hall, blue candle flames, red eyes in the window, assassins lunge 'lungeTimes' times slower. 5 DRACULA: a blood moon, many bats, the army creeps 'armyCreepTimes' as fast and trembles, frenzies last longer.",
   "stages": {
