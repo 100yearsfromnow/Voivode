@@ -44,6 +44,8 @@ export function createBlood (scene, surfaces = [], look = {})
         nextDrop: 0,
         nextPool: 0,
         poolCount: 0,
+        poolTokens: new Uint32Array(B.mostPools),
+        poolSerial: 0,
         onLand: null,
         poolChance: look.poolChance ?? B.poolChance
     };
@@ -65,10 +67,26 @@ export function spray (blood, at, count, power, tag = null)
     }
 }
 
+// Small downward drops released along the blood-coated shaft, never sprayed upward.
+export function drip(blood, at, count, power)
+{
+    for (let i=0;i<count;i++)
+    {
+        const q=blood.particles[blood.nextDrop];
+        blood.nextDrop=(blood.nextDrop+1)%B.most;
+        q.life=B.life;
+        q.p.copy(at);
+        q.v.set((Math.random()-.5)*power*.18,-power*(.7+Math.random()*.3),(Math.random()-.5)*power*.18);
+        q.tag=null;
+    }
+}
+
 // A pool of `size` metres at (x, y, z), on the floor or the desk.
 export function addPool (blood, x, y, z, size)
 {
     const i = blood.nextPool;
+    const token = ++blood.poolSerial;
+    blood.poolTokens[i] = token;
     blood.nextPool = (blood.nextPool + 1) % B.mostPools;
     blood.poolCount = Math.min(B.mostPools, blood.poolCount + 1);
 
@@ -78,6 +96,19 @@ export function addPool (blood, x, y, z, size)
     spot.scale.set(size, 1, size * (0.7 + Math.random() * 0.6));
     spot.updateMatrix();
     blood.pools.setMatrixAt(i, spot.matrix);
+    blood.pools.instanceMatrix.needsUpdate = true;
+    return { i, token, x, y:spot.position.y, z, angle:spot.rotation.y };
+}
+
+// Resize the same pool rather than allocating a new pool each frame.
+export function growPool(blood, pool, size)
+{
+    if (!pool || blood.poolTokens[pool.i] !== pool.token) return;
+    spot.position.set(pool.x,pool.y,pool.z);
+    spot.rotation.set(0,pool.angle,0);
+    spot.scale.set(size,1,size*.83);
+    spot.updateMatrix();
+    blood.pools.setMatrixAt(pool.i,spot.matrix);
     blood.pools.instanceMatrix.needsUpdate = true;
 }
 
