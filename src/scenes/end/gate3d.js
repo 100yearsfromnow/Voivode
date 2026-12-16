@@ -51,9 +51,12 @@ export function gateFalls(scene,run,then)
         const architecture=buildGatehouse(parent,owned);
         gate={...architecture,world:w,moon,torch,crowd:buildCrowd(parent,owned),debris:buildDebris(parent,owned),rain:buildRain(parent,owned),time:0,lightningIn:.25,lean:0,breached:false};
         scene.gate3d=gate;
-        w.onFrame=(_dt,realDt)=>{
-            sampleCrowd(gate.crowd,realDt*1000);
-            advanceGateClock(clock,realDt*1000,(dt,phase,u)=>{
+        let previousFrame=performance.now();
+        w.onFrame=()=>{
+            const now=performance.now(),frameMs=Math.min(250,Math.max(0,now-previousFrame));
+            previousFrame=now;
+            sampleCrowd(gate.crowd,frameMs);
+            advanceGateClock(clock,frameMs,(dt,phase,u)=>{
             if(phase.kind==='charge'||phase.kind==='recoil') gate.ram.root.position.z=ramPosition(gate.ram.from.z,gate.ram.to.z,u);
             stepGate(scene,gate,dt);
             if(phase.kind==='charge'){
