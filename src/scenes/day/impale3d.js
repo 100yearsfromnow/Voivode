@@ -1,6 +1,6 @@
 // The impaling in 3D, as in 3d/prototype_3d.html (every number in juice.json "impale"):
-//   1 BURST   a stake aimed from under his hips to out of one shoulder shoots up through
-//             him in 0.11 s, its bloody point beside his head
+//   1 BURST   a stake aimed from under his hips to the front of his chest shoots up through
+//             him in 0.11 s, its point visible at the front of his chest
 //   2 IMPACT  a hit-stop, a white flash, a shake, a punch-in, red edges, a spray of blood from
 //             the wound that leaves pools on the floor and the desk, crows burst off
 //   3 HANG    he plays the first half of impaled_spasm while he is jerked up the stake, blood
@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { world, toScreen } from '../../three/world.js';
 import { color } from '../../three/textures.js';
-import { spray, addPool } from '../../three/blood.js';
+import { spray, addPool, growPool } from '../../three/blood.js';
 import { crowBurst } from '../../effects/crows.js';
 import { batBurst } from '../../effects/bats.js';
 import { showBlood } from '../../settings.js';
@@ -23,6 +23,7 @@ import { DEPTH } from './layout.js';
 import { play } from './prisoners3d.js';
 import { posedHeight, modelForType } from '../../three/models.js';
 import { characterHeight } from '../../game/characterLooks.js';
+import { impaleAim } from '../../game/impaleAim.js';
 import { stumbleArmy, addWindowStake } from './window3d.js';
 
 const I = juice.impale;
@@ -48,21 +49,10 @@ function startImpale (scene, view, event)
     // per model from the drawn mesh), so the point always bursts out at his shoulder.
     const H = impaledHeight(view);
 
-    // Aim from his body: under his hips, below the floor ...
-    const entry = new THREE.Vector3(root.position.x, root.position.y, root.position.z - I.entryBack);
-    // ... to his shoulder.
-    const exit = new THREE.Vector3(root.position.x, root.position.y + H * I.exitHeight, root.position.z + I.exitForward);
-    // Out at one shoulder, beside his head: the stake runs up inside him, slanted a little.
-    const side = Math.random() < 0.5 ? -1 : 1;
-    exit.x += side * I.shoulder;
-    entry.x -= side * I.shoulder * 0.3;
-    const dir = exit.clone().sub(entry);
-    const length = dir.length();
-    dir.normalize();
-
+    const aim = impaleAim(root.position, H, I, Math.random() < .5 ? -1 : 1);
     const pivot = new THREE.Group();
-    pivot.position.copy(entry);
-    pivot.quaternion.setFromUnitVectors(UP, dir);
+    pivot.position.copy(aim.entry);
+    pivot.quaternion.setFromUnitVectors(UP, aim.direction);
     const stake = makeStake();
     stake.position.y = -I.startBelow;
     pivot.add(stake);
@@ -80,7 +70,11 @@ function startImpale (scene, view, event)
         pivot,
         stake,
         spasm,
-        stakeEnd: length + I.tipOut - I.stakeLength,
+        stakeEnd: aim.stakeEnd,
+        entry: aim.entry.clone(),
+        orientation: pivot.quaternion.clone(),
+        streamIn: 0,
+        pool: null,
         startY: root.position.y,
         startZ: root.position.z,
         noble: Boolean(event.prisoner?.noble),
@@ -100,25 +94,31 @@ export function impaledHeight (view)
 
 // The stake: a rough wooden shaft, a blood-red point, and a sleeve of gore that grows down
 // the shaft from the point while he hangs.
-function makeStake ()
+function makeStake (clean = !showBlood())
 {
     const group = new THREE.Group();
     const shaftLength = I.stakeLength - I.tipLength;
-    const clean = !showBlood();
-    const wood = new THREE.MeshStandardMaterial({ color: color(I.wood), roughness: 0.9, flatShading: true });
-
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(I.radius[0], I.radius[1], shaftLength, 7), wood);
+    const wood = new THREE.MeshStandardMaterial({ color: color(I.wood), roughness: .88, flatShading: true });
+    // Uneven radial edges and subtle longitudinal splinters, not a smooth red cone.
+    const shaftGeo = new THREE.CylinderGeometry(I.radius[0], I.radius[1], shaftLength, 11, 5);
+    const points = shaftGeo.attributes.position;
+    for (let i=0;i<points.count;i++) {
+        const x=points.getX(i), z=points.getZ(i), y=points.getY(i);
+        const variation=1+.13*Math.sin(Math.atan2(z,x)*5+y*3);
+        points.setXYZ(i,x*variation,y,z*variation);
+    }
+    shaftGeo.computeVertexNormals();
+    const shaft = new THREE.Mesh(shaftGeo, wood);
     shaft.position.y = shaftLength / 2;
     shaft.castShadow = true;
-
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(I.radius[0], I.tipLength, 7),
-        clean ? wood : new THREE.MeshStandardMaterial({ color: color(I.tip), roughness: 0.4, flatShading: true }));
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(I.radius[0], I.tipLength, 11), wood);
     tip.position.y = shaftLength + I.tipLength / 2;
-
-    const gore = new THREE.Mesh(new THREE.CylinderGeometry(I.radius[0] * 1.1, I.radius[1] * 1.07, 1, 7),
-        new THREE.MeshStandardMaterial({ color: color(clean ? juice.blood.dustPool : I.gore), roughness: 0.25 }));
-    gore.scale.y = 0.001;
+    const goreMat = new THREE.MeshStandardMaterial({color:color(I.gore),roughness:.46,metalness:0,flatShading:true});
+    const gore = new THREE.Mesh(new THREE.CylinderGeometry(I.radius[0]*1.025,I.radius[0]*1.16,1,11),goreMat);
+    gore.scale.y = .001;
     gore.position.y = shaftLength;
+    gore.visible = !clean;
+    if (!clean) tip.material = goreMat;
 
     group.add(shaft, tip, gore);
     group.userData = { gore, shaftLength };
@@ -190,7 +190,8 @@ function impact (scene, view, im)
     scene.cameras.main.shake(ms, strength);
 
     const times = (im.noble ? I.nobleTimes : 1) * (im.frenzy ? I.frenzyTimes : 1);
-    spray(scene.blood, tipOf(im), Math.round(I.spray * times), I.sprayPower, view);
+    spray(scene.blood, tipOf(im), Math.round(I.spray * times * (showBlood() ? 1 : .28)), I.sprayPower * (showBlood() ? 1 : .65), view);
+    im.pool = addPool(scene.blood, im.entry.x, 0, im.entry.z, I.basePool[0]);
 
     // Crows burst off (and bats from stage 4), from where he is on the screen.
     const at = toScreen(tipOf(im));
@@ -207,9 +208,18 @@ function hang (scene, view, im, dt)
     const u = Math.min(1, im.t / I.liftSeconds);
     const lift = I.lift * (1 - (1 - u) ** 3);
     view.root.position.y = im.startY + lift + Math.sin(im.t * 38) * I.twitch * (1 - u);
-    im.pivot.position.y = im.startY + lift;
+    im.pivot.position.y = im.entry.y + lift;
 
-    if (dt > 0 && Math.random() < I.gushChance) spray(scene.blood, tipOf(im), I.gush, I.gushPower);
+    if (showBlood() && dt > 0)
+    {
+        im.streamIn -= dt;
+        if (im.streamIn <= 0)
+        {
+            im.streamIn = I.streamEvery;
+            spray(scene.blood, tipOf(im), I.streamDrops, I.gushPower*.55);
+        }
+        growPool(scene.blood, im.pool, I.basePool[0] + (I.basePool[1]-I.basePool[0])*Math.min(1,im.t/I.hangSeconds));
+    }
 
     const gore = im.stake.userData.gore;
     gore.scale.y = Math.max(I.tipOut, Math.min(I.goreGrow, I.tipOut + u * I.goreGrow));
@@ -230,8 +240,8 @@ function haul (scene, view, im)
     const u = Math.min(1, im.t / I.haulSeconds);
     const ease = u * u * (3 - 2 * u);
     const z = im.startZ - ease * I.haulDistance;
-    im.pivot.rotation.x = I.haulTip * ease;
-    im.pivot.position.z = z - I.entryBack;
+    im.pivot.quaternion.copy(im.orientation).premultiply(new THREE.Quaternion().setFromAxisAngle(AXIS,I.haulTip*ease));
+    im.pivot.position.z = z + im.entry.z - im.startZ;
     view.root.position.z = z;
     view.root.rotation.x = I.haulTip * ease;
 
@@ -279,7 +289,7 @@ export function playClang (scene, view)
     const c = I.clang;
     const pivot = new THREE.Group();
     pivot.position.set(root.position.x, 0, root.position.z + I.exitForward * 2);
-    const stake = makeStake();
+    const stake = makeStake(true);
     stake.position.y = -I.startBelow;
     pivot.add(stake);
     world.scene.add(pivot);
