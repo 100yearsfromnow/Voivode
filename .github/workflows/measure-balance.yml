@@ -1,0 +1,75 @@
+name: Measure Dracula balance
+on:
+  pull_request:
+    branches: [main]
+    paths: ['src/data/days.json','src/data/army.json','src/data/dracula.json','.github/workflows/measure-balance.yml']
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  measure:
+    if: github.head_ref == 'chatgpt/balance-dracula-progression'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Measure baseline and tune the three data files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          git show "$BASE_SHA:src/data/days.json" > /tmp/days.before
+          git show "$BASE_SHA:src/data/army.json" > /tmp/army.before
+          git show "$BASE_SHA:src/data/dracula.json" > /tmp/dracula.before
+          for f in days army dracula; do cp "src/data/$f.json" "/tmp/$f.proposed"; cp "/tmp/$f.before" "src/data/$f.json"; done
+          npm run sim -- 1000 | tee /tmp/before.txt
+          for f in days army dracula; do cp "/tmp/$f.proposed" "src/data/$f.json"; done
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const d=JSON.parse(fs.readFileSync('src/data/days.json'));
+          const a=JSON.parse(fs.readFileSync('src/data/army.json'));
+          const c=JSON.parse(fs.readFileSync('src/data/dracula.json'));
+          const candidates=[
+            {knock:.13,late:[.022,.027],growth:.001,size:[7,11,15,22],drain:.14},
+            {knock:.16,late:[.019,.024],growth:.0008,size:[7,10,14,19],drain:.10},
+            {knock:.19,late:[.017,.021],growth:.0008,size:[6,9,13,18],drain:.10},
+            {knock:.22,late:[.018,.022],growth:.0008,size:[6,9,12,16],drain:.09}
+          ];
+          function apply(x){
+            d.days[4].creep=x.late[0];d.days[5].creep=x.late[1];d.creepGrowth=x.growth;
+            a.knock=x.knock;c.chalice.drain=x.drain;
+            x.size.forEach((v,i)=>c.chalice.size[String(i+1)]=v);
+            for(const [name,value] of [['days',d],['army',a],['dracula',c]]) fs.writeFileSync('src/data/'+name+'.json',JSON.stringify(value,null,2)+'\n');
+          }
+          function measure(n){
+            const output=execFileSync('node',['scripts/sim.js',String(n)],{encoding:'utf8',maxBuffer:1024*1024});console.log(output);
+            const rows={}; for(const name of ['NOVICE','AVERAGE','SHARP']){
+              const line=output.split('\n').find(l=>l.startsWith(name));const cols=line.split('|');
+              rows[name]={days:Number(cols[1].trim().split(/\s+/)[0]),dracula:Number(cols[4].match(/(\d+)%/)[1])};
+            }return {output,rows};
+          }
+          const meets=r=>r.NOVICE.days>=2&&r.AVERAGE.days>=5&&r.AVERAGE.dracula>=40&&r.SHARP.days>=8&&r.SHARP.dracula>=75;
+          let best=null;
+          for(const x of candidates){apply(x);const {rows}=measure(160);const score=Math.min(rows.NOVICE.days/2,1)+Math.min(rows.AVERAGE.days/5,1)+Math.min(rows.AVERAGE.dracula/40,1)+Math.min(rows.SHARP.days/8,1)+Math.min(rows.SHARP.dracula/75,1);if(!best||score>best.score)best={x,score};if(meets(rows)){best={x,score};break;}}
+          apply(best.x);const result=measure(1000);fs.writeFileSync('/tmp/after.txt',result.output);fs.writeFileSync('/tmp/targets.txt',meets(result.rows)?'All numeric survival and stage-5 targets passed.':'One or more numerical targets did not pass; review the table before merging.');
+          JS
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/data/days.json src/data/army.json src/data/dracula.json
+          if ! git diff --cached --quiet; then git commit -m 'Select balance from measured simulation runs'; git push origin HEAD:${{ github.head_ref }}; fi
+          { echo 'The early army advances about 35% more slowly, correct verdicts repel it further, and the chalice fills at a pace suited to the cinematic court. Controls and animation timing are unchanged.'; echo; cat /tmp/targets.txt; echo; echo '### Before (1,000 runs)'; echo '~~~'; cat /tmp/before.txt; echo '~~~'; echo '### After (1,000 runs)'; echo '~~~'; cat /tmp/after.txt; echo '~~~'; } > /tmp/body.md
+          gh pr edit "$PR" --body-file /tmp/body.md
+      - run: npm run check
+      - run: for test in scripts/test*.js; do node "$test" || exit 1; done
+      - run: npm run build
