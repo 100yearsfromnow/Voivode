@@ -89,7 +89,7 @@
         "armoured": 1.6,
         "civilian": 1.2
       },
-      "creep": 0.022
+      "creep": 0.036
     },
     {
       "from": 10,
@@ -108,7 +108,7 @@
         "armoured": 1.8,
         "civilian": 1.2
       },
-      "creep": 0.027
+      "creep": 0.044
     }
   ],
   "_places": "Where the prisoners kneel (x of their middle): one place for one prisoner, and so on.",
