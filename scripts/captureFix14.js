@@ -42,7 +42,8 @@ try{
  await page.waitForTimeout(150);
  await page.screenshot({path:out+'/court.png'});
  await page.evaluate(async()=>{const scene=window.game.scene.getScene('Day');const {swipeUp}=await import('/src/game/day.js');const p=scene.day.prisoners.find(p=>p.state==='kneeling');scene.handle(swipeUp(scene.day,p.x));});
- await page.waitForFunction(()=>[...window.game.scene.getScene('Day').views.values()].some(v=>v.impale?.state==='hang'&&v.impale.t>.15),{},{timeout:20000});
+ await page.waitForFunction(()=>[...window.game.scene.getScene('Day').views.values()].some(v=>v.impale?.state==='hang'&&v.impale.t>.65&&v.impale.t<1.1),{},{timeout:20000});
+ await page.evaluate(()=>window.game.scene.getScene('Day').freeze(600));
  await page.screenshot({path:out+'/stake-mid-hang.png'});
  if(errors.length)throw Error(errors.join('\n'));
 }finally{await browser.close();}

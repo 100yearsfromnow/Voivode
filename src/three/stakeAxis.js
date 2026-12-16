@@ -34,3 +34,12 @@ export function alignLongY(root){
     root.updateMatrixWorld(true);
     return before;
 }
+
+// Fit the same root used in the game, with its narrow tip exactly at the target height.
+export function fitLongY(root,size){
+    alignLongY(root);
+    const box=new THREE.Box3().setFromObject(root,true),center=box.getCenter(new THREE.Vector3()),height=box.max.y-box.min.y;
+    if(!Number.isFinite(height)||height<.00001){root.clear();return root;}
+    root.children[0].position.sub(new THREE.Vector3(center.x,box.min.y,center.z));
+    root.scale.setScalar(size/height);root.updateMatrixWorld(true);return root;
+}
