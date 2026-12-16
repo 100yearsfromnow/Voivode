@@ -29,6 +29,7 @@ export const world = {
     // Screen effects, each from 0 (none) to 1, set by the scenes and faded here.
     fx: { flash: 0, red: 0, frenzy: 0, grey: 0, lightning: 0, punch: 0, black: 0 },
     onFrame: null,      // a function (realDt) the current shot runs every frame, or null
+    deskGrade: false,
     visible: false
 };
 
@@ -108,6 +109,7 @@ export function hideWorld ()
 function clearWorld ()
 {
     world.onFrame = null;
+    world.deskGrade=false;
     impactPunch = null;
     world.scene.clear();
     world.foreground.clear();
@@ -146,6 +148,7 @@ export function renderWorld (phaserCamera, deltaMs)
     u.grey.value = world.fx.grey;
     u.lightning.value = world.fx.lightning;
     u.black.value = world.fx.black;
+    u.desk.value = world.deskGrade?1:0;
 
     world.renderer.setRenderTarget(target);
     world.renderer.render(world.scene, world.camera);
@@ -226,12 +229,13 @@ function makePostShader ()
             flash: { value: 0 },
             grey: { value: 0 },
             lightning: { value: 0 },
-            black: { value: 0 }
+            black: { value: 0 },
+            desk: { value: 0 }
         },
         vertexShader: 'varying vec2 v; void main () { v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
         fragmentShader: `
             uniform sampler2D t;
-            uniform float red, flash, grey, lightning, black;
+            uniform float red, flash, grey, lightning, black, desk;
             varying vec2 v;
             void main () {
                 vec3 c = texture2D(t, v).rgb;
@@ -242,7 +246,10 @@ function makePostShader ()
                 vec2 pixel = mod(floor(gl_FragCoord.xy), 2.0);
                 float threshold = mod(2.0 * pixel.x + 3.0 * pixel.y, 4.0);
                 float dither = ((threshold + 0.5) / 4.0 - 0.5) * ${f(R.ditherStrength)};
-                c = floor(clamp(c, 0.0, 1.0) * ${f(R.posterize)} + 0.5 + dither) / ${f(R.posterize)};
+                // Lower court foreground: keep the polished grain and soft stains.
+                float smoothDesk=desk*(1.0-smoothstep(0.25,0.43,v.y));
+                float levels=mix(${f(R.posterize)},255.0,smoothDesk);
+                c = floor(clamp(c, 0.0, 1.0) * levels + 0.5 + dither*(1.0-smoothDesk)) / levels;
                 float d = distance(v, vec2(${f(v.centre[0])}, ${f(v.centre[1])}));
                 // GLSL smoothstep requires increasing bounds; invert its output for dark corners.
                 c *= 1.0 - smoothstep(${f(v.inner)}, ${f(v.outer)}, d);
