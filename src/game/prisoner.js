@@ -20,16 +20,13 @@ import cast from '../data/cast.json';
 import dracula from '../data/dracula.json';
 import juice from '../data/juice.json';
 import { inRange, chance, pickOne } from './random.js';
-import { hasRing, ringAmount } from './run.js';
+import { hasRing } from './run.js';
 import { testimonyFor } from './campaign.js';
 
 let lastId = 0;
 
-// How long he keeps his place after the swipe, in seconds (effects.json "impale"
-// "placeFreeMs"): the warning, the burst, the impact and the lift. The bloody aftermath
-// plays on after that, so the next prisoner never waits for it. The ruby ring makes the
-// warning and the burst quicker.
-export function impaleSeconds (run)
+// Keep the slot reserved until the entire 3D exit has finished.
+export function impaleSeconds ()
 {
     const i = juice.impale;
     // Keep the logical slot occupied through the entire visible exit, including a
