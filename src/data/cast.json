@@ -23,7 +23,7 @@
         "jolt": "thief_jolt"
       },
       "male": true,
-      "fallbackModel": "nobleman"
+      "fallbackModel": "char_k"
     },
     "saxon_merchant": {
       "model": "char_j",
@@ -78,7 +78,7 @@
       "soldier": true
     },
     "boyar": {
-      "model": "char_m",
+      "model": "char_d",
       "art": {
         "kneel": "boyar_kneel",
         "walk": "boyar_walk",
@@ -90,7 +90,7 @@
         "fear": "boyar_fear"
       },
       "noble": true,
-      "fallbackModel": "char_d"
+      "fallbackModel": "char_j"
     },
     "noblewoman": {
       "model": "noblewoman",
@@ -119,7 +119,7 @@
       "raise": 30
     }
   },
-  "_models": "The 3D models in public/models (GLB files). The game loads every name in 'characters' by its file name (public/models/<name>.glb), so a new character is added by dropping its file there and writing its name here. Every character has the animations in 'animations'; 'props' are still objects with no animation. Each type in 'types' names its character in 'model'; a model that isn't in 'characters' yet falls back to 'fallback' (by the type's 'female'). npm run check makes sure every file is here and every character has all its animations.",
+  "_models": "The 3D models in public/models (GLB files). The game loads every name in 'characters' by its file name (public/models/<name>.glb), so a new character is added by dropping its file there and writing its name here. Every character has the animations in 'animations'; 'props' are still objects with no animation. Each type in 'types' names its character in 'model'; a model that isn't in 'characters' yet falls back to 'fallback' (by the type's 'female'). npm run check makes sure every file is here and every character has all its animations. 'playerOnly' reserves the original Vlad-like sculpts and legacy first-person rig; neither those nor 'heroes' may be cast as prisoners, escorts or crowd characters.",
   "models": {
     "folder": "models",
     "animations": [
@@ -226,7 +226,7 @@
       }
     },
     "fallback": {
-      "male": "nobleman",
+      "male": "char_j",
       "female": "noblewoman"
     },
     "props": [
@@ -271,6 +271,10 @@
       "janissary",
       "horse",
       "wolf",
+      "char_m"
+    ],
+    "playerOnly": [
+      "nobleman",
       "char_m"
     ]
   },
