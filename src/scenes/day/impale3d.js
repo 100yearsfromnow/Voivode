@@ -228,11 +228,12 @@ function hang (scene, view, im, dt)
 function haul (scene, view, im)
 {
     const u = Math.min(1, im.t / I.haulSeconds);
-    const z = im.startZ - u * u * I.haulDistance;
-    im.pivot.rotation.x = I.haulTip * Math.min(1, im.t / 0.25);
+    const ease = u * u * (3 - 2 * u);
+    const z = im.startZ - ease * I.haulDistance;
+    im.pivot.rotation.x = I.haulTip * ease;
     im.pivot.position.z = z - I.entryBack;
     view.root.position.z = z;
-    view.root.rotation.x = I.haulTip * Math.min(1, im.t / 0.25);
+    view.root.rotation.x = I.haulTip * ease;
 
     if (Math.random() < I.trailChance)
     {
