@@ -1,13 +1,13 @@
 // Original built-in score and optional personal soundtrack. Never fetches the user's file from a server.
-import { createEnsemble } from './ensemble.js';
+import { arrangement } from './composition.js';
 // Music bypasses the short-effect normaliser and retains its original dynamics.
 // Web Audio lets us control volume reliably on mobile; use HTML audio as a fallback.
-const LEVELS = { Title: 0.30, Story: 0.26, Day: 0.16, Sunset: 0.24, End: 0.25 };
+const LEVELS = { Title: 0.48, Story: 0.35, Day: 0.25, Sunset: 0.44, End: 0.37, Trophies: 0.24 };
 const DB = 'voivode-personal-score';
 const KEY = 'score';
 let audio = null, objectUrl = null, context = null, gain = null, filter = null;
 let sceneName = 'Title', stage = 1, muted = false, selected = false, loaded = false;
-let target = 0, revision = 0, ensemble = null;
+let target = 0, revision = 0, currentMovement = '';
 
 function openDB ()
 {
@@ -40,8 +40,9 @@ function initAudio (game)
     if (audio) return;
     audio = new Audio();
     audio.loop = true;
-    audio.preload = 'metadata';
+    audio.preload = 'auto';
     audio.playsInline = true;
+    audio.addEventListener('canplay', () => syncPlayback());
     // Route the music separately, so SFX master-volume and limiter remain unchanged.
     context = game?.sound?.context ?? null;
     if (!context)
@@ -49,7 +50,6 @@ function initAudio (game)
         const AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext;
         try { if (AudioContextClass) context = new AudioContextClass(); } catch (_) {}
     }
-    try { ensemble = createEnsemble(context); } catch (error) { console.warn('Built-in score unavailable', error); }
     if (context)
     {
         try
@@ -75,14 +75,9 @@ function initAudio (game)
 function syncPlayback (gesture = false)
 {
     if (!audio) return;
-    if (muted || document.hidden) { audio.pause(); ensemble?.stop(); return; }
+    if (muted || document.hidden) { audio.pause(); return; }
     if (gesture && context && context.state !== 'running') context.resume().then(() => syncPlayback()).catch(() => {});
-    if (selected)
-    {
-        ensemble?.stop();
-        if (!context || context.state === 'running' || gesture) if (audio.paused) audio.play().catch(() => {});
-    }
-    else if (context?.state === 'running') ensemble?.start();
+    if (audio.src && (!context || context.state === 'running' || gesture) && audio.paused) audio.play().catch(() => {});
 }
 
 function setMix ()
@@ -90,12 +85,27 @@ function setMix ()
     if (!audio) return;
     target = muted ? 0 : (LEVELS[sceneName] ?? 0.18);
     if (sceneName === 'Day' && stage >= 3) target *= 0.84;
-    ensemble?.set(sceneName, stage, Math.min(0.42, target * 1.35));
+    if (!selected)
+    {
+        const movement = arrangement(sceneName, stage);
+        if (movement !== currentMovement)
+        {
+            const oldTime = audio.currentTime || 0;
+            currentMovement = movement;
+            audio.src = import.meta.env.BASE_URL + 'audio/score/' + movement + '.mp3';
+            // All four recordings share a tempo and bar structure. Carry the playhead
+            // across arrangements rather than repeating the opening on every scene.
+            audio.addEventListener('loadedmetadata', () => {
+                if (!selected && movement === currentMovement && Number.isFinite(audio.duration))
+                    audio.currentTime = oldTime % audio.duration;
+            }, { once: true });
+        }
+    }
     if (gain && context)
     {
         gain.gain.cancelScheduledValues(context.currentTime);
         gain.gain.setTargetAtTime(target, context.currentTime, 0.32);
-        filter.frequency.setTargetAtTime(sceneName === 'Day' && stage >= 3 ? 1700 : sceneName === 'Day' ? 6500 : 12000, context.currentTime, 0.35);
+        filter.frequency.setTargetAtTime(selected && sceneName === 'Day' && stage >= 3 ? 3500 : 18000, context.currentTime, 0.35);
     }
     else { audio.volume = target; audio.muted = muted; }
     syncPlayback();

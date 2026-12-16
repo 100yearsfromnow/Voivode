@@ -5,21 +5,19 @@
 import Phaser from 'phaser';
 import { playSceneLoops } from '../sound/sound.js';
 import { ringOffer, spendCoinsOnPicks } from '../game/run.js';
-import { soldiersFor } from '../game/army.js';
 import { fire } from '../game/gameEvents.js';
 import { royalText, royalParagraph, royalPanel, ink } from '../ui/royalUI.js';
 import { toNumber } from '../ui/colors.js';
-import { crowCircling } from '../effects/crows.js';
 import palette from '../data/palette.json';
 import sunset from '../data/sunset.json';
 import letters from '../data/letters.json';
 import { letterFor } from '../game/letters.js';
 import { awardTrophies } from '../game/trophies.js';
-import { drawKingdomPanorama } from './hill/kingdomPanorama.js';
-import { drawHillBackground, drawForest, addArmy, armyFlees } from './hill/hillArt.js';
+import { kingdomState } from '../game/kingdom.js';
+import { showSunsetBattlefield } from './hill/sunsetBattlefield3d.js';
 import { drawHands, drawRings } from './day/hands.js';
+import { refreshCourtHand, updateCourtHand, removeCourtHand } from './day/courtHand3d.js';
 import { LAYOUT } from './day/layout.js';
-import { hideWorld } from '../three/world.js';
 
 export class SunsetScene extends Phaser.Scene
 {
@@ -30,11 +28,12 @@ export class SunsetScene extends Phaser.Scene
 
     create (data)
     {
-        hideWorld();   // a 2D screen: no 3D world under it
         // The loops sound.json lists for this scene, if any (src/sound/sound.js).
-        playSceneLoops(this);
-
         this.run = data.run;
+        playSceneLoops(this);
+        this.courtHand = null;
+        this.dying = false;
+        this.events.once('shutdown', () => removeCourtHand(this));
 
         // Phaser keeps the same scene object from one sunset to the next, so the flags
         // from the last sunset must be cleared here, or nextDay() and pick() would think
@@ -43,17 +42,23 @@ export class SunsetScene extends Phaser.Scene
         this.picking = false;
         this.offer = null;
 
-        this.cameras.main.setBackgroundColor(palette.night);
+        this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
         fire(this, 'sunset');
 
-        // The victory: the forest, the army fleeing, crows over the rainy dusk hill.
-        drawHillBackground(this, sunset.background, sunset.shade);
-        drawKingdomPanorama(this, this.run);
-        drawForest(this, this.run.forest, 5, sunset.forestGrowMs);
-        const today = soldiersFor(this.run.day);
-        const soldiers = addArmy(this, today.count * 3, today.kinds, 2);
-        this.time.delayedCall(sunset.fleeAfterMs, () => armyFlees(this, soldiers, sunset.fleeWithinMs));
-        for (let i = 0; i < sunset.crows; i++) crowCircling(this, { x: 0, y: 120, width: 360, height: 120 }, 3, true);
+        showSunsetBattlefield(this, this.run);
+        const realm = kingdomState(this.run);
+        const report = this.run.lastCourtDay ?? {};
+        const panel = royalPanel(this, 180, 55, 326, 82, {alpha:0.84}).setDepth(10);
+        const title = royalText(this, 180, 31, `DAY ${this.run.day} SURVIVED`, { size: 23, color: ink.gold }).setDepth(11);
+        const status = royalText(this, 180, 56, realm.mood, { size: 16, color: ink.ivory }).setDepth(11);
+        const hint = royalText(this, 180, 79, 'The enemy retreats', { size: 15, bold: false, color: ink.muted }).setDepth(11);
+        const tally = royalPanel(this, 180, 580, 326, 94, {alpha:0.86}).setDepth(10);
+        const condemned = royalText(this, 95, 558, String(report.condemned ?? 0), { size: 34, color: ink.gold }).setDepth(11);
+        const spared = royalText(this, 265, 558, String(report.spared ?? 0), { size: 34, color: ink.gold }).setDepth(11);
+        const cLabel = royalText(this, 95, 584, 'Condemned today', { size: 14, bold: false }).setDepth(11);
+        const sLabel = royalText(this, 265, 584, 'Spared today', { size: 14, bold: false }).setDepth(11);
+        const total = royalText(this, 180, 611, `Reign: ${realm.condemned} condemned · ${realm.wrong} wrongful`, { size: 14, maxWidth: 304, color: ink.muted }).setDepth(11);
+        this.battlefieldReport = [panel,title,status,hint,tally,condemned,spared,cLabel,sLabel,total];
 
         this.picksLeft = spendCoinsOnPicks(this.run);
         this.time.delayedCall(sunset.victoryMs, () => this.showLetter());
@@ -63,6 +68,8 @@ export class SunsetScene extends Phaser.Scene
     // It sits between the victory shot and ring rewards; no controls during combat change.
     showLetter ()
     {
+        this.battlefieldReport?.forEach(part => part.destroy());
+        this.battlefieldReport = null;
         const letter = letterFor(this.run);
         if (!letter)
         {
@@ -71,12 +78,12 @@ export class SunsetScene extends Phaser.Scene
         }
 
         const l = letters.layout;
-        const ink = toNumber(palette.earth);
+        const earth = toNumber(palette.earth);
         const shade = this.add.rectangle(180, 320, 360, 640, toNumber(palette.night), 0.75);
         const paper = this.add.rectangle(l.x, l.y, l.width, l.height, toNumber(palette.bone));
         paper.setStrokeStyle(3, toNumber(palette.brass));
-        const inner = this.add.rectangle(l.x, l.y, l.width - 12, l.height - 12, ink, 0);
-        inner.setStrokeStyle(1, ink);
+        const inner = this.add.rectangle(l.x, l.y, l.width - 12, l.height - 12, earth, 0);
+        inner.setStrokeStyle(1, earth);
         const seal = this.add.rectangle(l.x, l.sealY, 30, 26, toNumber(palette.blood));
         seal.setStrokeStyle(2, toNumber(palette.earth));
         const eagle = royalText(this, l.x, l.sealY, 'V', { size: 17, color: ink.gold });
@@ -111,20 +118,22 @@ export class SunsetScene extends Phaser.Scene
     // big framed rings fill the screen); they come back to catch the ring he takes.
     startPicking ()
     {
-        this.add.rectangle(0, 0, 360, 640, toNumber(palette.night), sunset.sheetAlpha).setOrigin(0, 0).setDepth(20);
+        this.add.rectangle(0, 0, 360, 512, toNumber(palette.night), sunset.sheetAlpha).setOrigin(0, 0).setDepth(20);
         royalText(this, 180, 48, 'THE ROYAL TREASURY', { size: 15, color: ink.gold }).setDepth(21);
         royalText(this, 180, 82, 'Choose a ring', { size: 28 }).setDepth(21);
         royalText(this, 180, 112, 'One power for the rest of your reign', { size: 14, bold: false, color: ink.muted }).setDepth(21);
         const honours = this.run.newTrophies ?? [];
         if (honours.length) royalText(this, 180, 133, `HONOUR EARNED · ${honours[0]}`, { size: 12, maxWidth: 320, color: ink.gold }).setDepth(21);
         drawHands(this, 21);
+        refreshCourtHand(this);
         this.showOffer();
     }
 
     // Shows or hides Vlad's hands and the rings on them.
     showHands (on)
     {
-        [ this.leftHand, this.rightHand, this.handRings ].forEach((part) => part?.setVisible(on));
+        if (this.courtHand) this.courtHand.root.visible = on;
+        [ this.leftHand, this.rightHand, this.handRings ].forEach((part) => part?.setVisible(on && !this.courtHand));
     }
 
     // Three rings to choose from (or the next day, if no picks or rings are left).
@@ -186,12 +195,15 @@ export class SunsetScene extends Phaser.Scene
             {
                 picture.destroy();
                 drawRings(this);
+                refreshCourtHand(this);
                 this.picksLeft -= 1;
                 this.picking = false;
                 this.time.delayedCall(sunset.nextOfferMs, () => this.showOffer());
             }
         });
     }
+
+    update (time, delta) { updateCourtHand(this, Math.min(delta, 50)/1000); }
 
     nextDay ()
     {

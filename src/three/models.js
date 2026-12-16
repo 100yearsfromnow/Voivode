@@ -26,8 +26,8 @@ export function loadModels ()
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
 
-    const { folder, characters, props } = cast.models;
-    const names = [ ...characters, ...props ];
+    const { folder, characters, props, heroes = [] } = cast.models;
+    const names = [ ...characters, ...props, ...heroes ];
 
     ready = Promise.all(names.map((name) =>
         loader.loadAsync(`${folder}/${name}.glb`)
@@ -45,7 +45,7 @@ export function loadModels ()
                     });
                 }
                 let height = 1;
-                if (legacy?.normalize)
+                if (legacy?.normalize || heroes.includes(name))
                 {
                     const box = new THREE.Box3().setFromObject(gltf.scene, true);
                     height = Math.max(0.001, box.max.y - box.min.y);

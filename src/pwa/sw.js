@@ -32,12 +32,29 @@ self.addEventListener('fetch', (event) =>
 {
     if (event.request.method !== 'GET') return;
 
+    const range = event.request.headers.get('Range');
+    if (range && /\/audio\/score\/[^/]+\.mp3$/i.test(new URL(event.request.url).pathname))
+    {
+        event.respondWith((async () => {
+            const cached = await caches.match(event.request.url);
+            const match = /^bytes=(\d+)-(\d*)$/.exec(range);
+            if (!cached || !match) return fetch(event.request);
+            const bytes = await cached.arrayBuffer();
+            const start = Number(match[1]), end = Math.min(bytes.byteLength - 1, match[2] ? Number(match[2]) : bytes.byteLength - 1);
+            if (start > end) return new Response(null, {status:416,headers:{'Content-Range':`bytes */${bytes.byteLength}`}});
+            return new Response(bytes.slice(start,end+1),{status:206,headers:{'Content-Type':'audio/mpeg','Content-Range':`bytes ${start}-${end}/${bytes.byteLength}`,'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'}});
+        })());
+        return;
+    }
     event.respondWith(
         fetch(event.request)
             .then((response) =>
             {
-                const copy = response.clone();
-                caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+                if (response.status === 200)
+                {
+                    const copy = response.clone();
+                    caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                }
                 return response;
             })
             .catch(() => caches.match(event.request, { ignoreSearch: true }))
