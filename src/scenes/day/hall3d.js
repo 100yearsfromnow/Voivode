@@ -6,7 +6,7 @@
 // Every place and size is in juice.json "hall"; the lights are juice.json "lights".
 import * as THREE from 'three';
 import { makeProp } from '../../three/models.js';
-import { color, stoneMaterial, picture } from '../../three/textures.js';
+import { color, stoneMaterial, woodTexture, picture } from '../../three/textures.js';
 import { aimCamera } from '../../three/world.js';
 import juice from '../../data/juice.json';
 import { addRoyalRunner, addWindowMasonry, croppedPlane, addCourtFlame, animateCourtFlames, turnCourtFlamesBlue } from './courtDecor.js';
@@ -242,8 +242,9 @@ function addDesk (scene, hall)
     const depth = d.near - d.far;
     // The top: dark polished planks, lit by Vlad's own desk candle (below), so it never goes
     // muddy in the hall's shadows.
-    const planks = picture(d.surfaceArt);
-    const wood = new THREE.MeshLambertMaterial({ map: planks });
+    const planks = woodTexture(d.wood);
+    planks.repeat.set(d.width / d.plank, depth / d.plank);
+    const wood = new THREE.MeshStandardMaterial({ map: planks, roughness: .53, metalness: 0 });
     const edge = new THREE.MeshStandardMaterial({ color: color(d.edge), roughness: 0.8 });
 
     // A box: its sides are the dark edge, its top the wood.
@@ -256,7 +257,7 @@ function addDesk (scene, hall)
     // A heraldic wooden inlay laid into the desk surface; it uses the original eagle art.
     const band = H.decor.deskBand;
     const inset = new THREE.Mesh(new THREE.PlaneGeometry(band.width, band.height),
-        new THREE.MeshLambertMaterial({ map: picture(band.picture) }));
+        new THREE.MeshStandardMaterial({ map: picture(band.picture), color: color(d.wood.light), roughness: .7 }));
     inset.rotation.x = -Math.PI / 2;
     inset.position.set(0, d.top + 0.003, 2.98);
     inset.receiveShadow = true;
