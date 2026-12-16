@@ -1,5 +1,6 @@
 // Only import the next scene when it is actually needed. Phaser adds it to
 // the existing scene manager, so returning to it keeps the same cached assets.
+import { ensureWorld } from '../three/worldLoader.js';
 const scenes = {
     Story: () => import('./StoryScene.js').then(m => m.StoryScene),
     Day: () => import('./DayScene.js').then(m => m.DayScene),
@@ -15,7 +16,8 @@ export async function prepareScene(scene,key)
     if (registered.has(key)) return;
     if (!pending.has(key))
     {
-        const job = scenes[key]().then(Scene => {
+        const ready = key==='Story'?Promise.resolve():ensureWorld(scene.game);
+        const job = Promise.all([ready,scenes[key]()]).then(([,Scene]) => {
             scene.scene.add(key,Scene,false);
             registered.add(key);
         }).finally(()=>pending.delete(key));
