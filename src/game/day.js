@@ -18,9 +18,13 @@ import { armyCreeps, knockArmyBack, bringArmyCloser } from './army.js';
 import { pourIntoChalice, drainChalice, frenzySeconds } from './chalice.js';
 
 // What day `number` is like: the last entry of days.json "days" that has begun.
-export function planFor (number)
+export function planFor (number, run)
 {
-    return days.days.filter((entry) => entry.from <= number).pop();
+    const plan=days.days.filter(entry=>entry.from<=number).pop();
+    if(!run || run.stage<5) return plan;
+    const late=days.postDracula;
+    const age=Math.max(1,number-(run.stageDays[5]??number)+1);
+    return {...plan,atOnce:late.atOnce,creep:plan.creep+age*late.creepPerDay,mix:{...plan.mix,assassin:(plan.mix.assassin??0)+age*late.assassinPerDay,armoured:(plan.mix.armoured??0)+age*late.armouredPerDay}};
 }
 
 // A new day for `run`.
@@ -30,7 +34,7 @@ export function newDay (run)
     return {
         run,
         aid,
-        plan: planFor(run.day),
+        plan: planFor(run.day,run),
         time: 0,                 // game seconds since dawn
         clock: 0,                // real seconds since dawn (slow motion doesn't slow it)
         prisoners: [],
@@ -169,7 +173,7 @@ function mistake (day, events, armyStep)
 // Where a new prisoner may kneel: a place of today's layout that nobody is near.
 function freePlace (day)
 {
-    const most = Math.min(2, day.plan.atOnce + (day.frenzyLeft > 0 ? 1 : 0));
+    const most = Math.min(day.run.stage >= 5 ? 3 : 2, day.plan.atOnce + (day.frenzyLeft > 0 ? 1 : 0));
     // Never introduce a new face while a verdict is still leaving the hall.
     if (day.prisoners.some(p => ['arriving', 'impaled', 'leaving'].includes(p.state))) return null;
     const taken = day.prisoners.map((p) => p.homeX);
@@ -484,6 +488,7 @@ export function drink (day)
 
     if (nextStage(run))
     {
+        if(run.stage===5)day.plan=planFor(run.day,run);
         events.push({ type: 'stage', stage: run.stage });
         day.frenzyLength = frenzySeconds(run);
         day.frenzyLeft = day.frenzyLength;
