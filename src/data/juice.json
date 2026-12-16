@@ -6,12 +6,12 @@
     "height": 960,
     "gamma": 0.94,
     "grade": [
+      0.96,
       1,
-      0.98,
-      0.97
+      1.03
     ],
-    "posterize": 255,
-    "ditherStrength": 0,
+    "posterize": 96,
+    "ditherStrength": 0.08,
     "vignette": {
       "centre": [
         0.5,
@@ -71,12 +71,12 @@
   "_lights": "One light casts shadows ('key', a warm light from high in front). 'rim' is the cold light from the window behind. The candles and the brazier are point lights that flicker ('flicker': how much, 'speed'). From stage 4 the candle flames burn 'blue'.",
   "lights": {
     "ambient": {
-      "color": "#554b58",
-      "intensity": 2.6
+      "color": "#777381",
+      "intensity": 1.85
     },
     "key": {
-      "color": "#ffcf9f",
-      "intensity": 2.5,
+      "color": "#f0e4d1",
+      "intensity": 1.8,
       "position": [
         -1,
         5,
@@ -91,29 +91,29 @@
       }
     },
     "rim": {
-      "color": "#8fa6ff",
-      "intensity": 1.5,
+      "color": "#c0d6ff",
+      "intensity": 2.35,
       "position": [
         1.5,
         3,
-        -6
+        -3
       ]
     },
     "candle": {
-      "color": "#ffb070",
+      "color": "#e8c5a0",
       "blue": "#5a78ff",
-      "intensity": 9,
+      "intensity": 4.5,
       "distance": 0,
       "decay": 1.6,
-      "flicker": 2,
+      "flicker": 1,
       "speed": 0.013
     },
     "brazier": {
-      "color": "#ff6a20",
-      "intensity": 12,
+      "color": "#eab082",
+      "intensity": 5.5,
       "distance": 0,
       "decay": 1.6,
-      "flicker": 4,
+      "flicker": 2,
       "speed": 0.02
     }
   },
@@ -152,9 +152,9 @@
     },
     "decor": {
       "rug": {
-        "red": "#63191a",
-        "dark": "#401112",
-        "light": "#7d2522",
+        "red": "#413033",
+        "dark": "#292025",
+        "light": "#573c3d",
         "gold": "#b48746",
         "emblem": {
           "picture": "desk_front",
@@ -364,13 +364,13 @@
       "thickness": 0.09,
       "plank": 0.9,
       "wood": {
-        "base": "#4a2414",
-        "dark": "#2a1008",
-        "light": "#5a2e1a"
+        "base": "#302722",
+        "dark": "#1c1715",
+        "light": "#42362d"
       },
       "candle": {
-        "color": "#ffb060",
-        "intensity": 7,
+        "color": "#e8c6a0",
+        "intensity": 2.5,
         "distance": 0,
         "decay": 1.4,
         "at": [
@@ -379,7 +379,7 @@
           2.1
         ]
       },
-      "edge": "#2e140c"
+      "edge": "#251e1a"
     },
     "deskProps": {
       "coins": {

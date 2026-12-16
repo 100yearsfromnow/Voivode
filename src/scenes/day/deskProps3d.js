@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import { world } from '../../three/world.js';
 import { LAYOUT } from './layout.js';
 
-const gold = 0xbb9250;
-const darkGold = 0x695033;
+const gold = 0x9b835c;
+const darkGold = 0x56483a;
 function surface (color, options = {})
 {
     return new THREE.MeshStandardMaterial({ color, roughness: 0.44, metalness: 0.35, ...options });
@@ -92,11 +92,11 @@ function build (scene)
     band(timer, 10, 66, 0.8, materials.trim);
     const amber = mesh(timer, new THREE.SphereGeometry(3.2, 10, 6), materials.glow, 0, 75, 0);
     amber.visible = false;
-    const key = new THREE.DirectionalLight(0xffe0ac, 2.7);
+    const key = new THREE.DirectionalLight(0xf4e3c8, 1.8);
     key.position.set(-70, 500, 250);
     const rim = new THREE.DirectionalLight(0xbed3ff, 1.25);
     rim.position.set(390, 340, 80);
-    root.add(new THREE.HemisphereLight(0xe7d4bb, 0x594337, 1.7), key, rim);
+    root.add(new THREE.HemisphereLight(0xe0e0df, 0x49454a, 1.2), key, rim);
     world.foreground.add(root);
     const props = { root, cup, fluid, liquidRim, timer, upper, lower, stream, amber, materials, owned };
     scene.courtProps = props;
