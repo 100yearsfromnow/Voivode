@@ -2,7 +2,7 @@
 // retains the real shoulder, elbow, wrist and three joints of each finger. No rigid
 // detached hand sprites: the visible mesh follows the skeleton, from below the frame.
 import * as THREE from 'three';
-import { makeCharacter } from '../../three/models.js';
+import { makeCharacter, hasModel, loadRegisteredModels } from '../../three/models.js';
 import { world } from '../../three/world.js';
 import { courtGesture, gesturePose } from '../../game/courtGestures.js';
 import {createVampireHands,poseVampireHand} from './vampireHands3d.js';
@@ -247,17 +247,33 @@ export function refreshCourtHand (scene)
 {
     removeCourtHand(scene);
     if (scene.dying) return;
+    // A transformed player must never be permanently stuck with the human fallback
+    // after an interrupted download. Recover asynchronously without blocking input.
+    if(scene.run.stage>=2&&!hasModel('vampire_hands')&&!scene.vampireHandLoad){
+        const generation=scene.run;
+        const load=loadRegisteredModels(['vampire_hands']);
+        scene.vampireHandLoad=load;
+        load.then(()=>{
+            if(scene.vampireHandLoad!==load)return;
+            scene.vampireHandLoad=null;
+            if(scene.sys.isActive()&&scene.run===generation&&!scene.dying&&scene.run.stage>=2&&hasModel('vampire_hands')&&scene.courtHand?.model!=='vampire_hands'){
+                const visible=scene.courtHand?.root.visible??scene.leftHand?.visible??true;
+                refreshCourtHand(scene);
+                if(scene.courtHand)scene.courtHand.root.visible=visible;
+            }
+        });
+    }
     const owned = [],skins=[];
     try
     {
         // Use both arms from the same hero mesh and rig; never mix costumes.
         let left, right, model, mode;
-        if(scene.run.stage>=3){
+        if(scene.run.stage>=2){
             try{const vampire=createVampireHands(scene.run,owned,skins);if(vampire)({left,right,model,mode}=vampire);}
             catch(error){console.warn('Dedicated vampire hand rig unavailable',error);}
             if(!model){owned.splice(0).forEach(o=>o.dispose());skins.splice(0).forEach(s=>s.dispose());}
         }
-        const candidates = scene.run.stage >= 3 ? ['vlad_vampire_upperbody', 'vlad_dracula_fullbody', 'nobleman'] : ['vlad_dracula_fullbody', 'nobleman'];
+        const candidates = scene.run.stage >= 2 ? ['vlad_vampire_upperbody', 'vlad_dracula_fullbody', 'nobleman'] : ['vlad_dracula_fullbody', 'nobleman'];
         for (const name of model?[]:candidates)
         {
             try
@@ -283,7 +299,7 @@ export function refreshCourtHand (scene)
         if(mode==='vampire'){poseVampireHand(left,0,0);poseVampireHand(right,0,0);}
         else{pose(left, 0, 0, scene.run.stage);pose(right, 0, 0, scene.run.stage);}
         world.foreground.add(root);
-        scene.courtHand = { root, owned, skins, left, right, model, mode, reach: 0, time: 0 };
+        scene.courtHand = { root, owned, skins, left, right, model, mode, reach: 0, time: 0, stage:scene.run.stage };
         scene.leftHand?.setVisible(false);
         scene.rightHand?.setVisible(false);
         scene.handRings?.setVisible(false);
@@ -302,6 +318,12 @@ export function playCourtGesture (scene, kind, x)
 
 export function updateCourtHand (scene, dt)
 {
+    // Reconcile real run state, including ring screens and scene re-entry.
+    if(scene.run?.stage>=2&&scene.courtHand?.mode!=='vampire'&&hasModel('vampire_hands')&&!scene.vampireRigAttempted&&world.visible&&!scene.dying){
+        scene.vampireRigAttempted=true;
+        const visible=scene.courtHand?.root.visible??scene.leftHand?.visible??true;
+        refreshCourtHand(scene);if(scene.courtHand)scene.courtHand.root.visible=visible;
+    }
     const view = scene.courtHand;
     if (!view) return;
     if (scene.dying) { removeCourtHand(scene); return; }
