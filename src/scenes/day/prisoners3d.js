@@ -76,7 +76,7 @@ export function addView (scene, prisoner)
     if (prisoner.kind === 'armoured') view.root.add(roleEquipment('shield'));
     if (prisoner.kind === 'messenger') view.root.add(roleEquipment('pennant'));
 
-    play(view, prisoner.kind === 'messenger' ? 'flee' : 'kneel_beg', prisoner.kind === 'messenger' ? 1 : P.kneelSpeed * look.idle);
+    play(view, 'flee', 0.75);
     scene.views.set(prisoner.id, view);
     return view;
 }
@@ -174,16 +174,9 @@ function syncView (scene, view, dt)
     switch (p.state)
     {
         case 'arriving':
-            if (p.kind === 'messenger')
-            {
-                play(view, 'flee');
-                turn = -p.fromSide;          // he walks in by himself, facing where he goes
-            }
-            else
-            {
-                play(view, 'kneel_beg', P.kneelSpeed * view.look.idle);     // dragged in on his knees, leaning back
-                tilt = -P.dragTilt * Math.min(1, Math.abs(p.x - p.homeX) / 120);
-            }
+            play(view, 'flee', 0.75);
+            turn = -p.fromSide * (1 - Math.min(1, Math.max(0, (p.t / p.wait - 0.65) / 0.35)));
+            z = P.kneelZ - 1.2 * (1 - Math.min(1, p.t / p.wait)) ** 2;
             break;
 
         case 'kneeling':
@@ -211,10 +204,12 @@ function syncView (scene, view, dt)
         {
             // Off he goes, to the side he is nearer (the rules don't move him: we do).
             const dir = p.runDir || (p.x < 180 ? -1 : 1);
-            view.walkX = (view.walkX ?? x) + dir * P.fleeSpeed * 1.8 * dt;
-            x = view.walkX;
-            play(view, 'flee', P.fleeSpeed);
-            turn = dir;
+            const u = Math.min(1, p.t / p.wait);
+            const eased = u * u * (3 - 2 * u);
+            x = worldX(scene, p.x + dir * 320 * eased);
+            z = P.kneelZ - 1.5 * eased;
+            play(view, 'flee', 0.9);
+            turn = dir * Math.min(1, u * 4);
             break;
         }
 
@@ -244,7 +239,6 @@ export function removeView (scene, view)
 export function kneelDown (scene, view)
 {
     fire(scene, 'shove');
-    view.playing = null;
     play(view, 'kneel_beg', P.kneelSpeed * view.look.idle);
 }
 
