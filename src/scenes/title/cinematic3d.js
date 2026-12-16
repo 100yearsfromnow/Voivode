@@ -36,7 +36,8 @@ export function startCinematicTitle (scene)
         const source = scene.textures.get('title_logo').getSourceImage();
         const logo = new THREE.Group();
         const flatLogo=buildLogo(source,mesh,textures);logo.add(flatLogo);
-        let active=true,flyers=[];
+        let active=true,flyers=[],intro=null;
+        scene.logoIntroProgress=-1;
         scene.events.once('shutdown',()=>{active=false;flyers.forEach(disposeAmbient);});
         // Keep the original title visible immediately. Upgrade only while this
         // title is still active; no first-render wait for the GLB downloads.
@@ -45,7 +46,13 @@ export function startCinematicTitle (scene)
             const sculpt=makeFittedProp('logo',1,'x');
             if(sculpt.children.length){
                 const size=new THREE.Box3().setFromObject(sculpt,true).getSize(new THREE.Vector3());
-                sculpt.position.y=-size.y/2;logo.add(sculpt);flatLogo.visible=false;
+                sculpt.position.y=-size.y/2;logo.add(sculpt);
+                // Preserve the highly legible original title; the sculpt is a brief, polished intro.
+                const gold=[];
+                sculpt.traverse(o=>{if(!o.isMesh)return;const polish=source=>{const m=source.clone();m.color.set(0xf3c878);m.metalness=.48;m.roughness=.26;m.emissive.set(0x9c5a19);m.emissiveIntensity=.42;m.transparent=true;m.opacity=0;m.depthWrite=false;materials.add(m);gold.push(m);return m;};o.material=Array.isArray(o.material)?o.material.map(polish):polish(o.material);});
+                const flat=[];flatLogo.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material)){m.transparent=true;flat.push(m);}});
+                const glint=new THREE.PointLight(0xffe4aa,0,1.5,1.1);logo.add(glint);
+                intro={sculpt,gold,flat,glint,elapsed:0,baseY:sculpt.position.y,scale:sculpt.scale.clone()};
             }
             for(const [name,size] of [['crow',.24],['bat',.19]]){
                 const f=makeFlyer(name,size);
@@ -63,6 +70,8 @@ export function startCinematicTitle (scene)
             const rim = new THREE.DirectionalLight(C.colors.rim, C.rim);
             rim.position.set(6, 4, -7);
             w.scene.add(key, rim);
+            const warm=new THREE.DirectionalLight(0xffd28a,2.7);warm.position.set(-2,4,7);w.scene.add(warm);
+            const cold=new THREE.DirectionalLight(0xaacbff,1.6);cold.position.set(4,2,-4);w.scene.add(cold);
             buildCastle(w.scene, mesh, textures);
             w.scene.add(logo);
             const framing = new THREE.PerspectiveCamera(C.fov, w.camera.aspect, 0.05, 60);
@@ -83,7 +92,19 @@ export function startCinematicTitle (scene)
                 logo.position.copy(framing.position).addScaledVector(forward, C.logoDistance)
                     .addScaledVector(up, halfH * (1 - 2 * C.logoCenter / 640));
                 logo.quaternion.copy(framing.quaternion);
-                logo.rotateY(Math.sin(time * C.logoSpeed) * C.logoTurn);
+                logo.rotateY(Math.sin(time * C.logoSpeed) * C.logoTurn*.4);
+                if(intro){
+                    intro.elapsed+=dt;const u=Math.min(1,intro.elapsed/2),smooth=x=>x*x*(3-2*x);
+                    const alpha=smooth(Math.min(1,u/.22))*smooth(Math.min(1,(1-u)/.24));
+                    scene.logoIntroProgress=u;
+                    intro.sculpt.visible=u<1;intro.sculpt.position.y=intro.baseY+(1-smooth(Math.min(1,u/.5)))*.30;
+                    intro.sculpt.position.z=.04;
+                    intro.sculpt.scale.copy(intro.scale).multiplyScalar(.82+.18*smooth(Math.min(1,u/.5)));
+                    intro.gold.forEach(m=>m.opacity=alpha);
+                    intro.flat.forEach(m=>{m.opacity=1-alpha*.78;m.depthWrite=alpha<.01;});
+                    intro.glint.position.set(-.6+1.2*u,.08,.15);intro.glint.intensity=alpha*1.4;
+                    if(u>=1){intro.sculpt.removeFromParent();intro.glint.removeFromParent();intro.flat.forEach(m=>{m.opacity=1;m.depthWrite=true;});intro=null;}
+                }
                 flyers.forEach((f,i)=>{
                     const a=time*(.30+i*.08)+i*2.5;
                     f.root.position.set(Math.sin(a)*5,4.2+i*.6+Math.sin(a*3)*.15,-4+Math.cos(a)*1.5);
