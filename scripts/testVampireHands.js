@@ -10,6 +10,6 @@ const mesh=g.scene.getObjectByProperty('isSkinnedMesh',true);
 assert.ok(mesh&&mesh.skeleton.bones.length===25);
 const p=mesh.geometry.attributes.position,i=mesh.geometry.index;
 let low=0,high=0,cross=0;
-for(let j=0;j<i.count;j+=3){const ys=[p.getY(i.getX(j)),p.getY(i.getX(j+1)),p.getY(i.getX(j+2))];if(ys.every(y=>y<.5))low++;else if(ys.every(y=>y>.5))high++;else cross++;}
-assert.ok(low>5000&&high>5000&&cross===0&&low*2<20000);
+for(let j=0;j<i.count;j+=3){const ys=[p.getY(i.getX(j)),p.getY(i.getX(j+1)),p.getY(i.getX(j+2))];if(ys.every(y=>y<.53))low++;else if(ys.every(y=>y>.53))high++;else cross++;}
+assert.ok(low>5000&&high>5000&&cross===0&&low*2<20000,JSON.stringify({low,high,cross}));
 console.log('Vampire hands: rigged half '+low+' triangles; mirrored pair '+low*2+' triangles; separate unrigged half '+high);

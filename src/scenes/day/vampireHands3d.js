@@ -1,5 +1,5 @@
 // Dedicated first-person vampire hands. The supplied GLB has two disconnected
-// sculptures but its 25-bone rig covers only the lower (y < .5) one. Use the
+// sculptures but its 25-bone rig covers only the lower (y < .53) one. Use the
 // rigged sculpture twice, mirroring the right-hand instance. No second GPU
 // renderer or texture download. Both hands retain independent skeletons.
 import * as THREE from 'three';
@@ -23,7 +23,7 @@ export function extractRiggedHand(mesh){
     const p=g.attributes.position,keep=[],vertices=[],remap=new Map();
     for(let i=0;i<g.index.count;i+=3){
         const ids=[g.index.getX(i),g.index.getX(i+1),g.index.getX(i+2)];
-        if(ids.some(id=>p.getY(id)>=.5))continue;
+        if(ids.some(id=>p.getY(id)>=.53))continue;
         for(const id of ids){if(!remap.has(id)){remap.set(id,vertices.length);vertices.push(id);}keep.push(remap.get(id));}
     }
     if(keep.length<300||keep.length>=g.index.count)throw Error('Unexpected vampire hand mesh split');
