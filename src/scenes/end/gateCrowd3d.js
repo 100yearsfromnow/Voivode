@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import juice from '../../data/juice.json';
 import {makeLodCharacter} from '../../three/models.js';
 import {color} from '../../three/textures.js';
+import {torchGlow,shieldFace} from './gateVisuals.js';
 import {gateCrowdBudget} from '../../game/gateBudget.js';
 const G=juice.gate,S=G.siege;
 
@@ -22,14 +23,14 @@ export function buildCrowd(parent,owned)
 {
     const soldiers=[],clips=new Map(),materials=new Map();
     const geometry=new THREE.CylinderGeometry(.035,.04,1,7);
-    const shieldGeo=new THREE.CylinderGeometry(.27,.27,.045,10);shieldGeo.rotateX(Math.PI/2);
+    const shieldGeo=new THREE.CylinderGeometry(.27,.27,.045,24);shieldGeo.rotateX(Math.PI/2);
     const flagGeo=new THREE.PlaneGeometry(.65,.78,4,4);
-    const flameGeo=new THREE.IcosahedronGeometry(1,0);
+    const glow=torchGlow(owned),face=shieldFace(owned);
     const turbanGeo=new THREE.TorusGeometry(.115,.055,6,12);turbanGeo.rotateX(Math.PI/2);
     const capGeo=new THREE.SphereGeometry(.117,10,6);
     owned.push(turbanGeo,capGeo);
     const spearGeo=new THREE.ConeGeometry(.07,.28,5);
-    owned.push(geometry,shieldGeo,flagGeo,flameGeo,spearGeo);
+    owned.push(geometry,shieldGeo,flagGeo,spearGeo);
     const material=(hex,options={})=>{const m=new THREE.MeshStandardMaterial({color:color(hex),roughness:.85,...options});owned.push(m);return m;};
     const iron=material(S.spearMetal,{metalness:.6,roughness:.38}),wood=material(S.wood),red=material(S.banner,{side:THREE.DoubleSide}),gold=material(S.gold),fire=material(S.torch,{emissive:color(S.torch),emissiveIntensity:1.8});
     const turban=material(S.turban),band=material(S.turbanBand);
@@ -74,7 +75,7 @@ export function buildCrowd(parent,owned)
             if(head){c.root.updateMatrixWorld(true);head.attach(hat);}
         }
         const flames=[];
-        const shield=part(c.root,shieldGeo,i%3===0?gold:iron,-.27,.77,.25);
+        const shield=part(c.root,shieldGeo,[iron,face,face],-.27,.77,.25);
         shield.rotation.y=-.28;
         if(i%6===5)
         {
@@ -85,7 +86,7 @@ export function buildCrowd(parent,owned)
         else if(i%6===4)
         {
             const pole=part(c.root,geometry,wood,.40,1.24,0);pole.scale.y=1.6;
-            for(let n=0;n<S.torchParticles;n++){const flame=part(c.root,flameGeo,fire,.4,2.13,0);flame.scale.setScalar(.045);flames.push(flame);}
+            for(let n=0;n<Math.min(8,S.torchParticles);n++){const flame=new THREE.Sprite(glow);flame.position.set(.4,2.13,0);flame.scale.set(.14,.24,1);c.root.add(flame);flames.push(flame);}
         }
         else if(i>=4)
         {
@@ -150,7 +151,7 @@ export function stepCrowd(crowd,dt,ram)
             s.slash.clampWhenFinished=true;
         }
         s.mixer.update(dt);
-        for(const [n,flame] of s.flames.entries()){const u=(crowd.age*2.8+n/S.torchParticles)%1;flame.position.set(.4+Math.sin(n*3+crowd.age*15)*.06*(1-u),2.10+u*.35,Math.cos(n*7)*.045);flame.scale.set(.06*(1-u)+.015,.10*(1-u)+.02,.06*(1-u)+.015);}
+        for(const [n,flame] of s.flames.entries()){const u=(crowd.age*2.8+n/S.torchParticles)%1;flame.position.set(.4+Math.sin(n*3+crowd.age*15)*.06*(1-u),2.10+u*.35,Math.cos(n*7)*.045);flame.scale.set(.22*(1-u)+.035,.36*(1-u)+.06,1);}
     });
 }
 export function disposeCrowd(crowd)
