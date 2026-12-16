@@ -6,9 +6,13 @@ export function bakePose(root){
     const inverse=root.matrixWorld.clone().invert(),baked=new THREE.Group(),v=new THREE.Vector3();
     root.traverse(mesh=>{
         if(!mesh.isMesh||!mesh.geometry?.attributes.position)return;
-        const g=mesh.geometry.clone(),p=g.attributes.position;
+        const g=mesh.geometry.clone(),count=mesh.geometry.attributes.position.count;
+        const p=new THREE.Float32BufferAttribute(new Float32Array(count*3),3);
         const transform=inverse.clone().multiply(mesh.matrixWorld);
         for(let i=0;i<p.count;i++){mesh.getVertexPosition(i,v).applyMatrix4(transform);p.setXYZ(i,v.x,v.y,v.z);}
+        // Meshopt exports can use normalized integer positions. Never write posed
+        // metre coordinates back into those integer attributes (they can wrap).
+        g.setAttribute('position',p);g.deleteAttribute('normal');
         g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');g.morphAttributes={};
         g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
         const staticMesh=new THREE.Mesh(g,mesh.material);staticMesh.castShadow=false;staticMesh.receiveShadow=true;baked.add(staticMesh);
