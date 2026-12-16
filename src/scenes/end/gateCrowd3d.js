@@ -1,7 +1,7 @@
 // Real skinned soldiers, each with independent clip phase and movement.
 import * as THREE from 'three';
 import juice from '../../data/juice.json';
-import {makeCharacter} from '../../three/models.js';
+import {makeLodCharacter} from '../../three/models.js';
 import {color} from '../../three/textures.js';
 import {gateCrowdBudget} from '../../game/gateBudget.js';
 const G=juice.gate,S=G.siege;
@@ -41,9 +41,9 @@ export function buildCrowd(parent,owned)
     {
         let model='janissary';
         const height=G.soldierSize*(.92+(i%5)*.035);
-        let c=makeCharacter(model,height);
-        if(!c.body){model=i%5===0?'char_i':'char_e';c=makeCharacter(model,height);}
-        if(!c.body)c=makeCharacter('nobleman',G.soldierSize);
+        let c=makeLodCharacter(model,height);
+        if(!c.body){model=i%5===0?'char_i':'char_e';c=makeLodCharacter(model,height);}
+        if(!c.body)c=makeLodCharacter('nobleman',G.soldierSize);
         if(!c.body)continue;
         if(!clips.has(model))clips.set(model,{walk:stationaryClip(c.clips.walk??c.clips.flee),slash:stationaryClip(c.clips.slash)});
         const clip=clips.get(model);

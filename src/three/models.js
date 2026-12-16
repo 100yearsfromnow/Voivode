@@ -44,7 +44,8 @@ export function loadModels(names=[]) { return Promise.all([...new Set(names)].ma
 export function modelsReady() { return characters.some(name=>loaded.has(name)); }
 export function whenModelsReady(fn) { loadModels([...characters,...props,...heroes]).then(fn); }
 
-const lodNames=[...characters,'janissary'].map(n=>'lod/'+n);
+const distantProps=["window","throne","pillar","banner","candelabra","brazier","cage","sconce","chains"];
+const lodNames=[...characters,'janissary',...distantProps].map(n=>'lod/'+n);
 export function loadCrowdLods(){return loadModels(lodNames);}
 export function makeLodCharacter(name,height){return makeCharacter('lod/'+name,height);}
 const hallProps=['window','throne','pillar','banner','candelabra','brazier','cage','coins','quill_scroll'];
@@ -209,7 +210,7 @@ export function makeCharacter (name, height)
 // turned to face the camera (the models face +x). Shares the mesh and textures.
 export function makeProp (name, size = 1)
 {
-    const model = loaded.get(name);
+    const model = (distantProps.includes(name)?loaded.get('lod/'+name):null)??loaded.get(name);
     const root = new THREE.Group();
 
     if (!model)

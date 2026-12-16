@@ -37,7 +37,7 @@ const inputs=[root,join(root,'incoming')].filter(existsSync).flatMap(dir=>readdi
 const cast=JSON.parse(readFileSync(castPath,'utf8'));
 if(process.argv.includes('--lod-only')){
  const {generateLods}=await import('./generateCharacterLods.js');
- await generateLods(folder,[...cast.models.characters,'janissary']);
+ await generateLods(folder,[...cast.models.characters,'janissary'],["window","throne","pillar","banner","candelabra","brazier","cage","sconce","chains"]);
  process.exit(0);
 }
 const registered=new Set([...cast.models.characters,...cast.models.props,...(cast.models.heroes??[])]);

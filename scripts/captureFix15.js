@@ -43,8 +43,8 @@ try{
  await page.screenshot({path:out+'/court.png'});
  await page.evaluate(async()=>{const s=window.game.scene.getScene('Day');const {recordVictim}=await import('/src/game/deadPile.js');const {disposeDeadPile,buildDeadPile}=await import('/src/scenes/day/deadPile3d.js');const {world}=await import('/src/three/world.js');for(let i=0;i<12;i++)recordVictim(s.run,{typeId:['thief','boyar','beggar'][i%3],id:i+1});disposeDeadPile(s.deadHeap);s.deadHeap=buildDeadPile(world.scene,s.run);});
  await page.waitForTimeout(300);
- const stats=await page.evaluate(async()=>{const {triangleCount}=await import('/src/three/bakePose.js');const {world}=await import('/src/three/world.js');const h=window.game.scene.getScene('Day').deadHeap;let skinned=0;h.root.traverse(p=>{if(p.isSkinnedMesh)skinned++;});return {bodies:h.bodies.size,heap:triangleCount(h.root),court:triangleCount(world.scene),skinned};});
- if(stats.bodies!==12||stats.skinned||stats.heap>200000)throw Error(JSON.stringify(stats));
- writeFileSync(out+'/budget.json',JSON.stringify(stats,null,2));await page.screenshot({path:out+'/full-heap-court.png'});
+ const stats=await page.evaluate(async()=>{const {triangleCount}=await import('/src/three/bakePose.js');const {world}=await import('/src/three/world.js');const h=window.game.scene.getScene('Day').deadHeap;let skinned=0;h.root.traverse(p=>{if(p.isSkinnedMesh)skinned++;});return {bodies:h.bodies.size,heap:triangleCount(h.root),court:triangleCount(world.scene),foreground:triangleCount(world.foreground),skinned,largest:world.scene.children.map(o=>({name:o.name||o.type,tri:triangleCount(o)})).sort((a,b)=>b.tri-a.tri).slice(0,10)};});
+ writeFileSync(out+'/budget.json',JSON.stringify(stats,null,2));
+ if(stats.bodies!==12||stats.skinned||stats.heap>200000||stats.court+stats.foreground>450000)throw Error(JSON.stringify(stats));await page.screenshot({path:out+'/full-heap-court.png'});
  if(errors.length)throw Error(errors.join('\n'));
 }finally{await browser.close();}

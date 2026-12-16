@@ -20,7 +20,7 @@ const PUBLIC_FILES = [
     'icons/apple-touch-icon.png',
     ...ART_FILES,
     ...MODEL_FILES,
-    ...[...MODELS.characters,'janissary'].map(n=>`models/lod/${n}.glb`).filter(n=>existsSync('public/'+n)),
+    ...[...MODELS.characters,'janissary',...["window","throne","pillar","banner","candelabra","brazier","cage","sconce","chains"]].map(n=>`models/lod/${n}.glb`).filter(n=>existsSync('public/'+n)),
     ...(existsSync('public/models/janissary.glb')?['models/janissary.glb']:[]),
     'fonts/Cinzel.ttf',
     ...['royal','court','dragon','elegy'].map(name => `audio/score/${name}.mp3`)
