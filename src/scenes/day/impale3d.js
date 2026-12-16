@@ -100,6 +100,13 @@ function makeStake (clean = !showBlood())
 {
     const group = new THREE.Group();
     const shaftLength = I.stakeLength - I.tipLength;
+    const sculpt=makeFittedProp(clean?'stake_clean':'stake_bloody',I.stakeLength,'longY');
+    if(sculpt.children.length){
+        sculpt.traverse(part=>{if(part.isMesh)part.userData.sharedTripo=true;});
+        group.add(sculpt);
+        group.userData={gore:null,shaftLength};
+        return group;
+    }
     const wood = new THREE.MeshStandardMaterial({ color: color(I.wood), roughness: .74, flatShading: true, emissive:color(I.rim), emissiveIntensity:I.stakeRimIntensity*.25 });
     // Uneven radial edges and subtle longitudinal splinters, not a smooth red cone.
     const shaftGeo = new THREE.CylinderGeometry(I.radius[0], I.radius[1], shaftLength, 11, 5);
@@ -122,14 +129,7 @@ function makeStake (clean = !showBlood())
     gore.visible = !clean;
     if (!clean) tip.material = goreMat;
 
-    const sculpt=makeFittedProp(clean?'stake_clean':'stake_bloody',I.stakeLength,'longY');
-    if(sculpt.children.length){
-        // The point still ends at the exact y used by tipOf/impaleAim. Imported
-        // mesh resources are shared; only the procedural parts are disposable.
-        sculpt.traverse(part=>{if(part.isMesh)part.userData.sharedTripo=true;});
-        group.add(sculpt,gore);
-        shaftGeo.dispose();tip.geometry.dispose();wood.dispose();
-    }else group.add(shaft, tip, gore);
+    group.add(shaft, tip, gore);
     group.userData = { gore, shaftLength };
     return group;
 }
@@ -234,8 +234,10 @@ function hang (scene, view, im, dt)
     }
 
     const gore = im.stake.userData.gore;
-    gore.scale.y = Math.max(I.goreGrow*.75, Math.min(I.goreGrow, I.goreGrow*.75 + u * I.goreGrow*.25));
-    gore.position.y = im.stake.userData.shaftLength - gore.scale.y / 2;
+    if(gore){
+        gore.scale.y = Math.max(I.goreGrow*.75, Math.min(I.goreGrow, I.goreGrow*.75 + u * I.goreGrow*.25));
+        gore.position.y = im.stake.userData.shaftLength - gore.scale.y / 2;
+    }
 
     im.limp = Math.min(1, Math.max(0, (im.t - I.spasmSeconds) / I.limpSeconds));
 

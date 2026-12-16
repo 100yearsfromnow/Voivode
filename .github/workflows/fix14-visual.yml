@@ -1,0 +1,28 @@
+name: Fix 14 visual verification
+on:
+  push:
+    branches: ['chatgpt/fix14-stake-axis']
+permissions:
+  contents: read
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check && for test in scripts/test*.js; do node "$test" || exit 1; done && npm run build
+      - run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium
+      - run: |
+          npm run dev -- --host 127.0.0.1 --port 4173 >/tmp/voivode-vite.log 2>&1 &
+          for i in $(seq 1 45); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/captureFix14.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fix14-screenshots
+          path: artifacts/fix14/

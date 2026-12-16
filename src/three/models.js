@@ -9,6 +9,7 @@
 //
 // The files are meshopt-compressed with WebP textures, so the loader gets the meshopt decoder.
 import * as THREE from 'three';
+import {alignLongY} from './stakeAxis.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -229,9 +230,7 @@ export function makeFittedProp(name,size=1,axis='max')
     const body=root.children[0];
     let box=new THREE.Box3().setFromObject(root,true);
     if(axis==='longY'){
-        const s=box.getSize(new THREE.Vector3());
-        if(s.x>s.y&&s.x>=s.z)body.rotateOnWorldAxis(new THREE.Vector3(0,0,1),Math.PI/2);
-        else if(s.z>s.y)body.rotateOnWorldAxis(new THREE.Vector3(1,0,0),Math.PI/2);
+        alignLongY(root);
         box=new THREE.Box3().setFromObject(root,true);
     }
     const s=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
