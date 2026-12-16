@@ -100,14 +100,15 @@ export class SunsetScene extends Phaser.Scene
 
         const l = letters.layout;
         const earth = toNumber(palette.earth);
-        const shade = this.add.rectangle(180, 320, 360, 640, toNumber(palette.night), 0.75);
+        // The letter is a modal: prevent bright background objects showing through.
+        const shade = this.add.rectangle(180, 320, 360, 640, toNumber(palette.night), 1);
         const paper = this.add.rectangle(l.x, l.y, l.width, l.height, toNumber(palette.bone));
         paper.setStrokeStyle(3, toNumber(palette.brass));
         const inner = this.add.rectangle(l.x, l.y, l.width - 12, l.height - 12, earth, 0);
         inner.setStrokeStyle(1, earth);
-        const seal = this.add.rectangle(l.x, l.sealY, 30, 26, toNumber(palette.blood));
+        const seal = this.add.circle(l.x, l.sealY, 10, toNumber(palette.blood));
         seal.setStrokeStyle(2, toNumber(palette.earth));
-        const eagle = royalText(this, l.x, l.sealY, 'V', { size: 17, color: ink.gold });
+        const eagle = royalText(this, l.x, l.sealY, 'V', { size: 12, color: ink.gold });
         const title = royalText(this, l.x, l.headerY + 9, letter.title, { size: 20, maxWidth: 270, color: palette.earth });
         const body = royalParagraph(this, l.x, l.bodyY - 9, letter.body, { size: 19, maxWidth: 268, color: palette.earth });
         const hint = royalText(this, l.x, l.hintY, 'Tap to continue', { size: 14, color: palette.earth });
@@ -119,6 +120,7 @@ export class SunsetScene extends Phaser.Scene
         const tap = this.add.zone(180, 320, 360, 640).setInteractive();
         parts.push(tap);
         const card = this.add.container(0, 0, parts).setDepth(24);
+        this.letterCard=card;
 
         let closed = false;
         let timer;
@@ -128,6 +130,7 @@ export class SunsetScene extends Phaser.Scene
             closed = true;
             timer?.remove();
             card.destroy();
+            this.letterCard=null;
             this.startPicking();
         };
         tap.once(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, dismiss);
