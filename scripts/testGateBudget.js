@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gateCrowdBudget,gateDuration} from '../src/game/gateBudget.js';
+const settings=JSON.parse(readFileSync(new URL('../src/data/juice.json',import.meta.url))).gate.siege;
+const timing=JSON.parse(readFileSync(new URL('../src/data/ending.json',import.meta.url))).gate;
+const good=Array(settings.qualitySamples).fill(17),slow=Array(settings.qualitySamples).fill(45);
+assert.ok(settings.soldiers>=20&&settings.soldiers<=40);
+assert.equal(gateCrowdBudget(settings.soldiers,good,settings),settings.soldiers);
+assert.equal(gateCrowdBudget(settings.soldiers,[100],settings),settings.soldiers);
+let active=settings.soldiers;
+for(let i=0;i<20;i++)active=gateCrowdBudget(active,slow,settings);
+assert.equal(active,settings.minSoldiers);
+assert.ok(active>=4);
+assert.equal(gateDuration(timing),3060);
+console.log('Gate crowd budget and unchanged cinematic duration passed.');

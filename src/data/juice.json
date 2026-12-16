@@ -619,31 +619,85 @@
     ],
     "size": 7,
     "ground": "#2a2420",
-    "soldierSize": 1.5,
-    "startZ": 3.5,
-    "rowGap": 0.8,
-    "spread": 3.2,
+    "soldierSize": 1.63,
+    "startZ": 2.6,
+    "rowGap": 1.05,
+    "spread": 3.6,
     "rock": 0.08,
     "stones": 14,
     "stone": "#5e5450",
     "door": {
-      "width": 1.5,
-      "height": 2.2,
+      "width": 2.3,
+      "height": 2.55,
       "z": 1,
-      "color": "#3b2418"
+      "color": "#36271e"
     },
     "fall": 1.45,
     "camera": [
       0,
-      2,
-      7.5
+      3.1,
+      8.7
     ],
     "lookAt": [
       0,
-      2.6,
-      -4
+      2,
+      -3.7
     ],
-    "fov": 55
+    "fov": 51,
+    "siege": {
+      "soldiers": 24,
+      "minSoldiers": 12,
+      "drop": 4,
+      "targetMs": 33.34,
+      "qualitySamples": 12,
+      "qualityWarmup": 0.24,
+      "columns": 6,
+      "planks": 8,
+      "archRise": 0.53,
+      "wallHeight": 5.9,
+      "wallWidth": 9.2,
+      "wallDepth": 0.68,
+      "wood": "#473329",
+      "iron": "#5d5b57",
+      "stone": "#544d4e",
+      "mortar": "#24242b",
+      "sky": "#272935",
+      "fog": "#333440",
+      "torch": "#ffad5a",
+      "torchCore": "#ffe2a8",
+      "banner": "#61302c",
+      "gold": "#b8995a",
+      "cloth": [
+        "#c0aba0",
+        "#a5aaa2",
+        "#b5a3a1"
+      ],
+      "dust": "#9b9286",
+      "spark": "#ffc675",
+      "rain": "#99a8c6",
+      "rainCount": 95,
+      "debris": 52,
+      "gravity": 9.8,
+      "ramLength": 2.2,
+      "ramRadius": 0.19,
+      "ramHeight": 0.85,
+      "ramRecoil": 1,
+      "interiorCamera": [
+        0,
+        1.75,
+        -7.3
+      ],
+      "interiorLook": [
+        0,
+        1.45,
+        -2.5
+      ],
+      "interiorFov": 57,
+      "breachZ": -6.85,
+      "breachFlash": 0.38,
+      "torchIntensity": 13,
+      "lightningEvery": 0.85
+    }
   },
   "_head": "Vlad's head on a stake under the blood moon (src/scenes/end/head3d.js): the severed_head model ('headSize' metres) on a stake 'stakeHeight' tall at 'at', the block and axe beside it ('block'). The camera slowly creeps in ('creep' metres over the scene). 'eyes' are the red eyes that open at stage 5 (on the face, from the head's middle). With GORE: REDUCED the head is a dark 'silhouette' on a clean stake.",
   "head": {
