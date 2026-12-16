@@ -210,7 +210,7 @@ export function makeProp (name, size = 1)
         return root;
     }
 
-    const copy = model.scene.clone();
+    const copy = SkeletonUtils.clone(model.scene);
     copy.scale.setScalar(size);
     copy.rotation.y = -Math.PI / 2;
     root.add(copy);

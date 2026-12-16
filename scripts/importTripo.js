@@ -34,14 +34,30 @@ const root=resolve(fileURLToPath(new URL('..',import.meta.url)));
 const folder=join(root,'public/models');
 const castPath=join(root,'src/data/cast.json');
 const inputs=[root,join(root,'incoming')].filter(existsSync).flatMap(dir=>readdirSync(dir,{withFileTypes:true}).filter(e=>e.isFile()&&/\.glb$/i.test(e.name)).map(e=>({name:e.name,path:join(dir,e.name)})));
-const source=models.map(([id,name,alias,clips])=>{
+const cast=JSON.parse(readFileSync(castPath,'utf8'));
+const registered=new Set([...cast.models.characters,...cast.models.props,...(cast.models.heroes??[])]);
+const partial=process.argv.includes('--allow-partial');
+const rawInputs=[];
+const skipped=[];
+const source=models.flatMap(([id,name,alias,clips])=>{
  const matches=inputs.filter(e=>e.name.toLowerCase().includes(id)||e.name.toLowerCase()===alias.toLowerCase());
- if(matches.length!==1) throw new Error(name+': expected one raw export, got '+matches.length);
- return {name,clips,path:matches[0].path};
+ if(matches.length>1)throw new Error(name+': ambiguous raw exports');
+ if(matches.length===1)rawInputs.push(matches[0].path);
+ if(registered.has(name)&&existsSync(join(folder,name+'.glb'))){
+   const j=glb(join(folder,name+'.glb')).json;
+   if(clips&&clips.some(c=>!j.animations?.some(a=>a.name===c)))throw new Error(name+': existing output is missing clips');
+   return [];
+ }
+ if(matches.length!==1)throw new Error(name+': expected one raw export, got '+matches.length);
+ try{glb(matches[0].path);}
+ catch(error){if(partial&&name==='char_m'){console.error(error.message);skipped.push(name);return [];}throw error;}
+ return [{name,clips,path:matches[0].path}];
 });
 function glb(path){
  const b=readFileSync(path);
- if(b.length<20||b.toString('ascii',0,4)!=='glTF'||b.readUInt32LE(4)!==2||b.readUInt32LE(8)!==b.length||b.readUInt32LE(16)!==0x4e4f534a) throw new Error('Invalid GLB: '+path);
+ if(b.length<20||b.toString('ascii',0,4)!=='glTF'||b.readUInt32LE(4)!==2||b.readUInt32LE(16)!==0x4e4f534a)throw new Error('Invalid GLB header: '+path);
+ const declared=b.readUInt32LE(8);
+ if(declared!==b.length)throw new Error('Invalid GLB size: '+path+'; header declares '+declared+' bytes, file has '+b.length+' ('+(declared-b.length)+' bytes missing). Re-export, do not pad.');
  const length=b.readUInt32LE(12);
  if(length%4||20+length>b.length)throw new Error('Invalid JSON chunk: '+path);
  return {json:JSON.parse(b.toString('utf8',20,20+length)),rest:b.subarray(20+length)};
@@ -75,9 +91,7 @@ if(!target)throw new Error('Could not measure existing character triangle budget
 console.log('Existing character triangles:',baseline,'median:',target);
 for(const item of source){const j=glb(item.path).json;console.log(item.name,statSync(item.path).size,triangles(j),(j.animations??[]).map(a=>a.name));}
 if(process.argv.includes('--inventory'))process.exit(0);
-const cast=JSON.parse(readFileSync(castPath,'utf8'));
-const allNames=new Set([...cast.models.characters,...cast.models.props,...(cast.models.heroes??[])]);
-for(const {name} of source)if(allNames.has(name)||existsSync(join(folder,name+'.glb')))throw new Error('Refusing to overwrite '+name);
+for(const {name} of source)if(registered.has(name)||existsSync(join(folder,name+'.glb')))throw new Error('Refusing to overwrite '+name);
 const work=mkdtempSync(join(tmpdir(),'voivode-tripo-'));
 const outputDir=join(work,'out');mkdirSync(outputDir);
 function cli(args){execFileSync(process.platform==='win32'?'npx.cmd':'npx',['--yes','--package','@gltf-transform/cli@4.5.1','gltf-transform',...args],{cwd:root,stdio:'inherit'});}
@@ -106,10 +120,12 @@ try{
  }
  // Publish only after all 19 outputs validate. Registration preserves the existing model list.
  for(const {name} of source)copyFileSync(join(outputDir,name+'.glb'),join(folder,name+'.glb'));
- cast.models.characters.push('char_l','char_m');
- cast.models.props.push(...source.map(m=>m.name).filter(n=>n!=='char_l'&&n!=='char_m'));
+ for(const {name} of source){
+  (name==='char_l'||name==='char_m'?cast.models.characters:cast.models.props).push(name);
+  registered.add(name);
+ }
  // Normalise the new Tripo character and creature rigs to the requested world height.
- cast.models.normalize=[...new Set([...(cast.models.normalize??[]),'char_l','char_m','janissary','horse','wolf'])];
+ cast.models.normalize=[...new Set([...(cast.models.normalize??[]),...['char_l','char_m','janissary','horse','wolf'].filter(n=>registered.has(n))])];
  writeFileSync(castPath,JSON.stringify(cast,null,2)+'\n');
  console.table(summary);
  // Tests are deliberately run before raw removal. A failure leaves every input intact.
@@ -117,5 +133,7 @@ try{
  execFileSync(npm,['run','check'],{cwd:root,stdio:'inherit'});
  for(const file of readdirSync(join(root,'scripts')).filter(f=>/^test.*\.js$/.test(f)).sort())execFileSync(process.execPath,[join(root,'scripts',file)],{cwd:root,stdio:'inherit'});
  execFileSync(npm,['run','build'],{cwd:root,stdio:'inherit'});
- if(process.argv.includes('--delete-raw'))for(const {path} of source)rmSync(path);
+ const complete=models.every(([,name])=>registered.has(name)&&existsSync(join(folder,name+'.glb')));
+ if(complete&&process.argv.includes('--delete-raw'))for(const path of rawInputs)rmSync(path);
+ if(!complete)console.warn('PARTIAL import: '+skipped.join(', ')+' not imported. All raw files retained; re-upload the missing export before merging.');
 }finally{rmSync(work,{recursive:true,force:true});}

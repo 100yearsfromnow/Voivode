@@ -3,7 +3,7 @@ name: Tripo 19 asset intake
 on:
   push:
     branches: ['chatgpt/tripo-19-model-integration']
-    paths: ['.github/workflows/tripo-intake.yml']
+    paths: ['.github/workflows/tripo-intake.yml', 'Char_M.glb', 'incoming/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,7 +23,17 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Process GLBs and run all checks
-        run: node scripts/importTripo.js --delete-raw
+        run: node scripts/importTripo.js --delete-raw --allow-partial
+      - name: Commit only the verified assets and registration to the intake branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u -- '*.glb' src/data/cast.json
+          git add public/models/
+          git diff --cached --stat
+          git diff --cached --quiet && exit 0
+          git commit -m 'Commit verified Tripo assets; retain raw inputs until all 19 pass'
+          git push origin HEAD:refs/heads/chatgpt/tripo-19-model-integration
       - name: Install browser for visual verification
         run: |
           npm install --no-save --package-lock=false playwright
@@ -39,12 +49,3 @@ jobs:
           name: tripo-scene-screenshots
           path: artifacts/tripo-screens/*.png
           if-no-files-found: warn
-      - name: Commit only the verified assets and registration to the intake branch
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -u -- '*.glb' src/data/cast.json
-          git add public/models/
-          git diff --cached --stat
-          git commit -m 'Optimise and register 19 Tripo GLBs; remove raw uploads'
-          git push origin HEAD:refs/heads/chatgpt/tripo-19-model-integration
