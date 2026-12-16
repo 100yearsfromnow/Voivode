@@ -8,7 +8,7 @@ import {color,stoneMaterial} from '../../three/textures.js';
 import {fire} from '../../game/gameEvents.js';
 import {royalText,ink} from '../../ui/royalUI.js';
 import {buildGatehouse,moveRam,stepRam} from './gateArchitecture3d.js';
-import {buildCrowd,sendCrowd,stepCrowd,disposeCrowd} from './gateCrowd3d.js';
+import {buildCrowd,sendCrowd,stepCrowd,sampleCrowd,disposeCrowd} from './gateCrowd3d.js';
 import {buildDebris,burstDebris,breakDoor,stepDebris,buildRain,stepRain} from './gateEffects3d.js';
 import ending from '../../data/ending.json';
 import juice from '../../data/juice.json';
@@ -51,14 +51,17 @@ export function gateFalls(scene,run,then)
         const architecture=buildGatehouse(parent,owned);
         gate={...architecture,world:w,moon,torch,crowd:buildCrowd(parent,owned),debris:buildDebris(parent,owned),rain:buildRain(parent,owned),time:0,lightningIn:.25,lean:0,breached:false};
         scene.gate3d=gate;
-        w.onFrame=(_dt,realDt)=>advanceGateClock(clock,realDt*1000,(dt,phase,u)=>{
+        w.onFrame=(_dt,realDt)=>{
+            sampleCrowd(gate.crowd,realDt*1000);
+            advanceGateClock(clock,realDt*1000,(dt,phase,u)=>{
             if(phase.kind==='charge'||phase.kind==='recoil') gate.ram.root.position.z=ramPosition(gate.ram.from.z,gate.ram.to.z,u);
             stepGate(scene,gate,dt);
             if(phase.kind==='charge'){
                 const push=S.cameraPush*(phase.hit-1+u);
                 aimCamera([G.camera[0],G.camera[1]-.16*push,G.camera[2]-push],G.lookAt,G.fov);
             }
-        },boundary);
+            },boundary);
+        };
     });
     royalText(scene,180,612,'TAP TO SKIP',{size:12,color:ink.muted}).setDepth(10);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN,cleanup);
@@ -101,7 +104,7 @@ function stepGate(scene,gate,dt)
     gate.time+=dt;
     if(gate.ram.carrying)gate.ram.root.rotation.x=Math.sin(gate.time*5)*.035;
     stepCrowd(gate.crowd,dt,gate.ram);
-    stepDebris(gate.debris,dt);
+    stepDebris(gate.debris,dt,gate.world.camera);
     stepRain(gate.rain,dt);
     if(!gate.breached)gate.hinge.rotation.x=THREE.MathUtils.lerp(gate.hinge.rotation.x,gate.lean,Math.min(1,dt*18));
     gate.torch.position.set(gate.ram.root.position.x,2.15,gate.ram.root.position.z);
