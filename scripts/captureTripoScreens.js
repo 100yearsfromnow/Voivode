@@ -29,14 +29,16 @@ try{
  });
  await page.waitForFunction(()=>window.game.scene.getScene('Day')?.ready,{},{timeout:90000});
  await loaded(['stake_bloody','skull_pile','desk','chalice','hourglass','sconce','chains']);
- await page.waitForTimeout(700);
+ // Wait for the real first prisoner to kneel, not simply for the renderer.
+ await page.waitForFunction(()=>[...(window.game.scene.getScene('Day')?.views?.values()??[])].some(v=>v.body&&v.prisoner?.state==='kneeling'),{},{timeout:90000});
+ await page.waitForTimeout(150);
  await page.screenshot({path:out+'/court.png'});
  await page.evaluate(async()=>{
   const {startScene}=await import('/src/scenes/sceneLoader.js');
   const {recordVictim}=await import('/src/game/deadPile.js');
   const day=window.game.scene.getScene('Day'),run=day.run;
   for(let i=0;i<12;i++)recordVictim(run,{typeId:['beggar','spy','boyar'][i%3],id:i+1});
-  run.impaled=12;
+  run.impaled=12;run.forest=12;run.lastCourtDay={condemned:12,spared:0,pressure:0};
   await startScene(day,'Sunset',{run});
  });
  await page.waitForFunction(()=>window.game.scene.getScene('Sunset')?.battlefieldReport?.length,{},{timeout:90000});
@@ -48,7 +50,7 @@ try{
  });
  await page.waitForFunction(()=>window.game.scene.getScene('End')?.run&&window.game.scene.isActive('End'),{},{timeout:90000});
  await loaded(['janissary']);
- await page.waitForTimeout(1100);
+ await page.waitForFunction(()=>window.game.scene.getScene('End')?.gate3d?.time>1.8,{},{timeout:60000});
  await page.screenshot({path:out+'/gate.png'});
  if(errors.length)throw new Error(errors.join('\n'));
  console.log('Captured real title, court, heap and gate screenshots.');

@@ -3,7 +3,7 @@ name: Tripo 19 asset intake
 on:
   push:
     branches: ['chatgpt/tripo-19-model-integration']
-    paths: ['.github/workflows/tripo-intake.yml', 'Char_M.glb', 'incoming/**']
+    paths: ['.github/workflows/tripo-intake.yml', 'Char_M.glb', 'incoming/**', 'scripts/captureTripoScreens.js']
   workflow_dispatch:
 permissions:
   contents: write

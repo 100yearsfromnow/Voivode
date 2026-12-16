@@ -50,6 +50,9 @@ export function gateFalls(scene,run,then)
         const moon=new THREE.DirectionalLight(color(juice.lights.rim.color),1.9);
         moon.position.set(-3,7,4);parent.add(moon);
         const torch=new THREE.PointLight(color(S.torch),S.torchIntensity,0,1.6);parent.add(torch);
+        // Warm wall bounce makes the gate readable without flattening the night sky.
+        const wallLight=new THREE.PointLight(0xe8bd86,15,0,1.4);
+        wallLight.position.set(0,2.8,G.at[2]+G.door.z+2.1);parent.add(wallLight);
         const architecture=buildGatehouse(parent,owned);
         gate={...architecture,world:w,moon,torch,crowd:buildCrowd(parent,owned),debris:buildDebris(parent,owned),rain:buildRain(parent,owned),time:0,lightningIn:.25,lean:0,breached:false};
         scene.gate3d=gate;
