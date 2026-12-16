@@ -10,7 +10,7 @@ import { color } from '../../three/textures.js';
 import { spray } from '../../three/blood.js';
 import { fire } from '../../game/gameEvents.js';
 
-import {bakePose,copyBonePose,releaseRig} from '../../three/bakePose.js';
+import {bakePose,copyBonePose,releaseRig,triangleCount} from '../../three/bakePose.js';
 const P=juice.pile;
 const dummy=new THREE.Object3D();
 const random=(n)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -31,24 +31,35 @@ function skullTransform(mesh,index,x,y,z,sx,sy,sz,turn)
     dummy.updateMatrix();
     mesh.setMatrixAt(index,dummy.matrix);
 }
+function moundShape(heap)
+{
+    const growth=1-Math.exp(-(heap.count*.065+Math.max(0,heap.day-1)*.10));
+    return {radius:P.radius*(1.27+.42*growth),height:.35+.88*growth};
+}
 function rebuildSkulls(heap)
 {
-    const count=visibleSkulls(heap.count), r=P.skullRadius;
+    const shape=moundShape(heap),r=P.skullRadius;
     const {head,jaw,eyes,nose,pools}=heap;
-    head.count=jaw.count=nose.count=count;
-    eyes.count=count*2;
     if(heap.sculpt){
         heap.sculpt.visible=heap.count>0;
-        heap.sculpt.scale.copy(heap.sculpt.userData.baseScale).multiplyScalar(Math.min(1.25,.45+heap.count*.035));
-        head.count=jaw.count=nose.count=eyes.count=0;
+        const {baseScale,baseSize}=heap.sculpt.userData;
+        heap.sculpt.scale.copy(baseScale).multiply(new THREE.Vector3(
+            shape.radius*1.72/baseSize.x,shape.height/baseSize.y,shape.radius*1.48/baseSize.z));
     }
-    const mound=Math.min(P.maxHeight*.63,.12+heap.count*.018);
+    // Budget the actual baked bodies and imported sculpt, reserving room for
+    // all three tumbling skulls and ten pools. Spill skulls cost five low-poly pieces each.
+    const fixed=[...heap.bodies.values()].reduce((sum,body)=>sum+triangleCount(body),0)
+        +(heap.sculpt?triangleCount(heap.sculpt):0)+P.tumbling*4*20+120;
+    const count=Math.min(visibleSkulls(heap.count),Math.max(0,Math.floor((200000-fixed)/100)));
+    head.count=jaw.count=nose.count=count;
+    eyes.count=count*2;
+    const mound=shape.height;
     for(let i=0;i<count;i++)
     {
         const a=i*2.399963, ring=Math.sqrt((i+.5)/count);
-        const radius=P.radius*ring;
-        const x=Math.cos(a)*radius,z=Math.sin(a)*radius*.83;
-        const y=r*(.82+random(i)*.65)+mound*(1-ring);
+        const radius=shape.radius*ring;
+        const x=Math.cos(a)*radius,z=Math.sin(a)*radius*.90;
+        const y=r*(.82+random(i)*.65)+mound*Math.max(0,1-ring*1.05);
         const turn=random(i+181)*Math.PI*2;
         const size=r*(.82+random(i+85)*.30);
         const face=(side,front)=>[x+Math.cos(turn)*side+Math.sin(turn)*front,z-Math.sin(turn)*side+Math.cos(turn)*front];
@@ -97,8 +108,9 @@ export function heapLanding(heap,root,record)
     root.updateMatrixWorld(true);
     const slot=(record.serial-1)%P.maxBodies;
     const a=record.serial*2.399963;
-    const level=Math.min(P.maxHeight,.20+Math.min(record.serial,P.maxBodies)*P.bodyLayer*.47+(slot%3)*.055);
-    return {position:new THREE.Vector3(heap.root.position.x+Math.cos(a)*P.radius*.30-center.x,heap.root.position.y+level-low,heap.root.position.z+Math.sin(a)*P.radius*.30-center.z),quaternion:q};
+    const shape=moundShape(heap),ring=.20+(slot%4)*.095;
+    const level=shape.height*(1-ring*.45)+(slot%3)*.055;
+    return {position:new THREE.Vector3(heap.root.position.x+Math.cos(a)*shape.radius*ring-center.x,heap.root.position.y+level-low,heap.root.position.z+Math.sin(a)*shape.radius*ring-center.z),quaternion:q};
 }
 function placeBody(heap,root,record,landing)
 {
@@ -116,6 +128,7 @@ function placeBody(heap,root,record,landing)
         });
     }
     heap.root.add(root);
+    root.userData.heapRecord=record;
     heap.bodies.set(record.serial,root);
     const limit=heap.full?P.maxBodies:P.reducedBodies;
     while(heap.bodies.size>limit)
@@ -146,17 +159,21 @@ export function buildDeadPile(parent,run)
 {
     const full=showBlood(),saved=run.deadPile??newPile();
     const root=new THREE.Group();root.position.fromArray(P.at);parent.add(root);
-    const sphere=new THREE.SphereGeometry(1,9,6), circle=new THREE.CircleGeometry(1,12).rotateX(-Math.PI/2);
+    const sphere=new THREE.SphereGeometry(1,5,3), circle=new THREE.CircleGeometry(1,12).rotateX(-Math.PI/2);
     const bone=new THREE.MeshStandardMaterial({color:color(full?P.bone:P.reducedBone),roughness:.88});
     const socket=new THREE.MeshStandardMaterial({color:color(P.socket),roughness:1});
     const blood=new THREE.MeshStandardMaterial({color:color(P.blood),roughness:.63});
-    const heap={root,full,count:saved.count,bodies:new Map(),owned:[sphere,circle,bone,socket,blood],tumbles:[]};
+    const heap={root,full,count:saved.count,day:run.day??1,bodies:new Map(),owned:[sphere,circle,bone,socket,blood],tumbles:[]};
     heap.head=batch(root,sphere,bone,P.maxSkulls);
     heap.jaw=batch(root,sphere,bone,P.maxSkulls);
     heap.eyes=batch(root,sphere,socket,P.maxSkulls*2);
     heap.nose=batch(root,sphere,socket,P.maxSkulls);
     heap.pools=batch(root,circle,blood,10);
-    if(full){const sculpt=makeFittedProp('skull_pile',P.radius*2);if(sculpt.children.length){sculpt.userData.baseScale=sculpt.scale.clone();root.add(sculpt);heap.sculpt=sculpt;}}
+    if(full){const sculpt=makeFittedProp('skull_pile',P.radius*2);if(sculpt.children.length){
+        sculpt.userData.baseScale=sculpt.scale.clone();
+        sculpt.userData.baseSize=new THREE.Box3().setFromObject(sculpt,true).getSize(new THREE.Vector3());
+        root.add(sculpt);heap.sculpt=sculpt;
+    }}
     for(let i=0;i<P.tumbling;i++)
     {
         const skull=new THREE.Group();
@@ -169,6 +186,7 @@ export function buildDeadPile(parent,run)
     }
     rebuildSkulls(heap);
     for(const record of visibleVictims(saved,full))restoreBody(heap,record);
+    rebuildSkulls(heap);
     return heap;
 }
 export function landVictim(scene,view,record,landing)
@@ -176,6 +194,7 @@ export function landVictim(scene,view,record,landing)
     const heap=scene.deadHeap;
     if(!heap||!record){view.root.removeFromParent();return;}
     // Transfer the actual final pose onto the low-detail rig, bake once, then release both rigs.
+    heap.count=Math.max(heap.count,record.serial);
     const c=makeLodCharacter(view.model??modelForType(record.typeId),characterHeight(record.typeId));
     if(c.body){
         applyCharacterCloth(c.body,record.typeId,record.seed);
@@ -184,7 +203,15 @@ export function landVictim(scene,view,record,landing)
         placeBody(heap,baked,record,heapLanding(heap,baked,record));
     }
     releaseRig(view);
-    heap.count=Math.max(heap.count,record.serial);
+    // Re-seat the earlier bodies when the mound grows, instead of burying them.
+    for(const body of heap.bodies.values()){
+        const record=body.userData.heapRecord;
+        // heapLanding measures unparented geometry in local coordinates.
+        body.removeFromParent();
+        const next=heapLanding(heap,body,record);
+        body.position.copy(next.position).sub(heap.root.position);
+        body.quaternion.copy(next.quaternion);heap.root.add(body);
+    }
     rebuildSkulls(heap);
     heap.tumbles.forEach((t,i)=>{t.time=.01;t.angle=record.serial*1.7+i*2.1;t.skull.visible=true;});
     if(heap.full)spray(scene.blood,landing.position,12,.8);
