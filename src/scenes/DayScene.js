@@ -89,6 +89,9 @@ export class DayScene extends Phaser.Scene
             this.build();
             streamCourtModels();
             prepareScene(this,'Sunset').catch(console.warn);
+        }).catch(error=>{
+            console.warn(error);
+            if(this.sys.isActive()) royalText(this,180,320,'Court assets unavailable. Reopen the game.',{size:16,maxWidth:300});
         });
     }
 
