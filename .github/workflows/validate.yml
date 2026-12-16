@@ -44,6 +44,9 @@ jobs:
       - name: Test living kingdom
         run: node scripts/testKingdom.js
 
+      - name: Test sunset terrain contact
+        run: node scripts/testSunsetTerrain.js
+
       - name: Test trophy criteria
         run: node scripts/testTrophies.js
 
