@@ -335,8 +335,12 @@
       "click"
     ],
     "heapLand": [
+      "impale",
       {
-        "play": "blood_splash"
+        "play": "blood_splash",
+        "when": {
+          "gore": true
+        }
       }
     ]
   },

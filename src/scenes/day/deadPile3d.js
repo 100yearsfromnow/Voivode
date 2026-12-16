@@ -70,6 +70,7 @@ function rebuildSkulls(heap)
 function disposeBody(root)
 {
     root.removeFromParent();
+    for(const material of root.userData.heapMaterials??[]) material.dispose();
     root.traverse(part=>{if(part.isSkinnedMesh)part.skeleton.dispose();});
 }
 function restingRotation(record)
@@ -99,6 +100,15 @@ function placeBody(heap,root,record,landing)
     root.quaternion.copy(landing.quaternion);
     root.scale.setScalar(P.bodyScale);
     // Move without applying a second parent transform.
+    if(!heap.full&&!root.userData.heapMaterials)
+    {
+        root.userData.heapMaterials=[];
+        root.traverse(part=>{
+            if(!part.isMesh)return;
+            const shade=material=>{const copy=material.clone();copy.color?.multiplyScalar(.64);root.userData.heapMaterials.push(copy);return copy;};
+            part.material=Array.isArray(part.material)?part.material.map(shade):shade(part.material);
+        });
+    }
     heap.root.add(root);
     heap.bodies.set(record.serial,root);
     const limit=heap.full?P.maxBodies:P.reducedBodies;
