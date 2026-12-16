@@ -1,7 +1,7 @@
 {
   "_about": "The army marching on the castle, seen through the hall window. Its place is a number from 0 (far away over the hill) to 1 (at the gate: the castle falls). It starts each day at 'start' and creeps forward by itself (how fast is 'creep' in days.json). Every impaling knocks it back 'knock' (a noble 'nobleKnock' times that). An escaped runner, or a prisoner you swipe aside who should have been impaled, brings it forward 'escape'. Impaling your own messenger makes it lurch forward 'lurch'. While Vlad withers (the chalice is empty) it marches 'witherSpeed' times faster.",
   "start": 0.22,
-  "knock": 0.112,
+  "knock": 0.1,
   "nobleKnock": 2,
   "escape": 0.13,
   "lurch": 0.21,
