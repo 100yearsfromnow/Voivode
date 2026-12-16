@@ -1,4 +1,4 @@
-# Temporary branch-only runner for the 19-model intake. Remove before merging.
+# Temporary branch-only full release verification. Remove before merging.
 name: Tripo 19 asset intake
 on:
   push:

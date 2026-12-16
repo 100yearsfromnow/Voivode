@@ -12,6 +12,7 @@ import {buildCrowd,sendCrowd,stepCrowd,sampleCrowd,disposeCrowd} from './gateCro
 import {buildDebris,burstDebris,breakDoor,stepDebris,buildRain,stepRain} from './gateEffects3d.js';
 import ending from '../../data/ending.json';
 import juice from '../../data/juice.json';
+import {makeFittedProp} from '../../three/models.js';
 const G=juice.gate,T=ending.gate,S=G.siege;
 
 export function gateFalls(scene,run,then)
@@ -49,6 +50,13 @@ export function gateFalls(scene,run,then)
         const torch=new THREE.PointLight(color(S.torch),S.torchIntensity,0,1.6);parent.add(torch);
         const wallLight=new THREE.PointLight(color(S.wallWarm),S.gateLightIntensity,0,1.4);wallLight.position.set(0,2.5,G.at[2]+G.door.z+1.7);parent.add(wallLight);
         const architecture=buildGatehouse(parent,owned);
+        // Real siege ladders against the flanking walls; no extra animated rigs.
+        for(const side of [-1,1]){
+            const ladder=makeFittedProp('ladder',S.wallHeight*.83,'y');
+            if(!ladder.children.length)continue;
+            ladder.position.set(side*2.45,0,architecture.doorZ+1.15);
+            ladder.rotation.x=-.20;ladder.rotation.z=side*.05;parent.add(ladder);
+        }
         gate={...architecture,world:w,moon,torch,crowd:buildCrowd(parent,owned),debris:buildDebris(parent,owned),rain:buildRain(parent,owned),time:0,lightningIn:.25,lean:0,breached:false};
         scene.gate3d=gate;
         let previousFrame=performance.now();

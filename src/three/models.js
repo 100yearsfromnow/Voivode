@@ -59,7 +59,7 @@ export function streamCourtModels()
     if(!stream) stream=(async()=>{for(let i=0;i<characters.length;i+=2)await loadModels(characters.slice(i,i+2));})().finally(()=>{stream=null;});
     return stream;
 }
-export function loadSunsetModels(){return Promise.all([loadModels([...heroes,cast.models.fallback.male,'char_e','char_h','char_i','char_d']),loadRegisteredModels(['skull_pile','crow','bat','horse','wolf','tent','ladder','skull_stake'])]);}
+export function loadSunsetModels(){return Promise.all([loadModels([...heroes,cast.models.fallback.male,'char_e','char_h','char_i','char_d',cast.types.thief.model,cast.types.boyar.model]),loadRegisteredModels(['skull_pile','crow','bat','horse','wolf','tent','ladder','skull_stake'])]);}
 export function loadEndingModels(){return Promise.all([loadSunsetModels(),loadModels(['gate','severed_head','block_axe']),loadRegisteredModels(['janissary'])]);}
 
 // Textures with hard pixels (no smoothing) and matte surfaces: the retro look.
@@ -161,6 +161,8 @@ export function modelForType (typeId)
     const wanted = cast.types[typeId]?.model;
     if (wanted && loaded.has(wanted)) return wanted;
 
+    const alternate=cast.types[typeId]?.fallbackModel;
+    if(alternate&&loaded.has(alternate))return alternate;
     const fallback = cast.models.fallback;
     const preferred = cast.types[typeId]?.female ? fallback.female : fallback.male;
     if (loaded.has(preferred)) return preferred;
