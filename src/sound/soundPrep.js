@@ -11,6 +11,7 @@
 import sound from '../data/sound.json';
 
 // Prepares every loaded sound. Call once, after the sounds have loaded.
+const normalized = new WeakSet();
 export function prepareSounds (game)
 {
     const cache = game.cache.audio;
@@ -21,12 +22,13 @@ export function prepareSounds (game)
     cache.getKeys().forEach((name) =>
     {
         const buffer = cache.get(name);
-        if (!(buffer instanceof AudioBuffer)) return;
+        if (!(buffer instanceof AudioBuffer) || normalized.has(buffer)) return;
 
         const isLoop = Boolean(sound.loops[name]) || name === sound.armyMarch.sound;
         const prepared = isLoop ? smoothLoop(context, buffer) : trim(context, buffer);
 
         level(prepared);
+        normalized.add(prepared);
         cache.entries.set(name, prepared);
     });
 }
