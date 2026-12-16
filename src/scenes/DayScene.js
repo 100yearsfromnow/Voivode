@@ -43,6 +43,7 @@ import { createBlood, updateBlood, disposeBlood } from '../three/blood.js';
 import { crowBurst } from '../effects/crows.js';
 import { batBurst } from '../effects/bats.js';
 import juice from '../data/juice.json';
+import {startupLoading,startupReady,startupFailed} from '../ui/startupStatus.js';
 
 export class DayScene extends Phaser.Scene
 {
@@ -56,6 +57,7 @@ export class DayScene extends Phaser.Scene
 
     create (data)
     {
+        startupLoading('Preparing the royal court…');
         this.run = data.run;
         this.day = newDay(this.run);
         this.views = new Map();
@@ -84,16 +86,16 @@ export class DayScene extends Phaser.Scene
 
         // The 3D hall needs the models: they load from the moment the game starts, so they
         // are nearly always in by now. Until then the screen stays dark and nothing moves.
-        warmPictures();
-        readySounds(this.game);
-        loadCourtModels(this.run).then(() => {
+        Promise.resolve().then(()=>{
+            warmPictures();readySounds(this.game);return loadCourtModels(this.run);
+        }).then(() => {
             if (!this.sys.isActive()) return;
             this.build();
             streamCourtModels();
             prepareScene(this,'Sunset').catch(console.warn);
         }).catch(error=>{
             console.warn(error);
-            if(this.sys.isActive()) royalText(this,180,320,'Court assets unavailable. Reopen the game.',{size:16,maxWidth:300});
+            if(this.sys.isActive()) startupFailed('The court could not load. Reload the game to retry.',error);
         });
     }
 
@@ -147,6 +149,7 @@ export class DayScene extends Phaser.Scene
             this.time.delayedCall(350, () => slamBanner(this, this.day.aid.message, 0, palette.gold));
         }
         this.ready = true;
+        startupReady('Day');
     }
 
     // Freezes everything for `ms` milliseconds (the moment a stake hits).

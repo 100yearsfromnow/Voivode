@@ -9,6 +9,7 @@ import { addButton } from '../ui/button.js';
 import storyData from '../data/story.json';
 import { newRun } from '../game/run.js';
 import palette from '../data/palette.json';
+import {startupReady} from '../ui/startupStatus.js';
 import { hideLoadedWorld } from '../three/worldLoader.js';
 
 export class StoryScene extends Phaser.Scene
@@ -39,8 +40,8 @@ export class StoryScene extends Phaser.Scene
         this.card = null;
         this.cardIndex = -1;
         this.showCard(0);
-        prepareScene(this,'Day').catch(console.warn);
-        import('../three/models.js').then(m=>m.loadCourtModels(newRun())).catch(console.warn);
+        startupReady('Story');
+        // No 3D renderer or large model burst while the phone displays the story.
     }
 
     // Shows card number `index` (0 = the first). After the last card, the reign begins.

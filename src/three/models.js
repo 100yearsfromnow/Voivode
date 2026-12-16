@@ -29,7 +29,7 @@ function loadModel(name)
 {
     if (loaded.has(name)) return Promise.resolve();
     if (pending.has(name)) return pending.get(name);
-    const job=loader.loadAsync(`${folder}/${name}.glb`).then(gltf=>{
+    const job=loader.loadAsync(`${import.meta.env.BASE_URL}${folder}/${name}.glb`).then(gltf=>{
         makeRetro(gltf.scene);
         const clips=Object.fromEntries(gltf.animations.map(clip=>[clip.name,clip]));
         const base=name.replace(/^lod\//,'');
@@ -41,29 +41,43 @@ function loadModel(name)
     pending.set(name,job);
     return job;
 }
-export function loadModels(names=[]) { return Promise.all([...new Set(names)].map(loadModel)); }
+// Bound fetch and decode concurrency globally, including overlapping scene requests.
+let activeLoads=0;const queue=[];
+function scheduledLoad(name){
+    if(loaded.has(name))return Promise.resolve();
+    return new Promise(resolve=>{queue.push({name,resolve});pump();});
+}
+function pump(){
+    while(activeLoads<3&&queue.length){
+        const {name,resolve}=queue.shift();activeLoads++;
+        loadModel(name).finally(()=>{activeLoads--;resolve();pump();});
+    }
+}
+export function loadModels(names=[]) { return Promise.all([...new Set(names)].map(scheduledLoad)); }
 export function modelsReady() { return characters.some(name=>loaded.has(name)); }
 export function whenModelsReady(fn) { loadModels([...characters,...props,...heroes]).then(fn); }
 
 const distantProps=["window","throne","pillar","banner","candelabra","brazier","cage","sconce","chains"];
 const lodNames=[...characters,'janissary',...distantProps].map(n=>'lod/'+n);
 export function loadCrowdLods(){return loadModels(lodNames);}
-export function makeLodCharacter(name,height){return makeCharacter('lod/'+name,height);}
+export function makeLodCharacter(name,height){const fallback='lod/'+cast.models.fallback.male;return makeCharacter(loaded.has('lod/'+name)?'lod/'+name:fallback,height);}
 const hallProps=['window','throne','pillar','banner','candelabra','brazier','cage','coins','quill_scroll'];
 export async function loadCourtModels(run)
 {
     // Story encounters are known before dawn. Always load two fallback rigs too.
     const {caseFor}=await import('../game/campaign.js');
     const first=Array.from({length:3},(_,i)=>caseFor(run,i)?.type).map(type=>cast.types[type]?.model).filter(Boolean);
-    await Promise.all([loadModels([...heroes,...hallProps,...first,'char_e',cast.models.fallback.male,cast.models.fallback.female]),loadRegisteredModels(['stake_bloody','stake_clean','skull_pile','desk','chalice','hourglass','sconce','chains','crow','bat'])]);
-    await loadCrowdLods();
+    // Use the already-generated lightweight hall meshes first; full background
+    // meshes are unnecessary when their LOD is present.
+    const requiredLods=[...distantProps,'char_e',...first,cast.models.fallback.male,cast.models.fallback.female,...(run.deadPile?.recent??[]).map(p=>cast.types[p.typeId]?.model).filter(Boolean)].map(n=>'lod/'+n);
+    await Promise.all([loadModels([...heroes,...hallProps.filter(n=>!distantProps.includes(n)),...first,cast.models.fallback.male,cast.models.fallback.female,...requiredLods]),loadRegisteredModels(['stake_bloody','stake_clean','skull_pile','desk','chalice','hourglass'])]);
     if(!modelsReady()) throw new Error('No court character could be loaded');
 }
 // Two downloads at a time, after the first court is visible. End-only props are deferred.
 let stream=null;
 export function streamCourtModels()
 {
-    if(!stream) stream=(async()=>{for(let i=0;i<characters.length;i+=2)await loadModels(characters.slice(i,i+2));})().finally(()=>{stream=null;});
+    if(!stream) stream=(async()=>{for(let i=0;i<characters.length;i+=2){const names=characters.slice(i,i+2);await loadModels([...names,...names.map(n=>'lod/'+n)]);}})().finally(()=>{stream=null;});
     return stream;
 }
 export function loadSunsetModels(){return Promise.all([loadCrowdLods(),loadModels([...heroes,cast.models.fallback.male,'char_e','char_h','char_i','char_d',cast.types.thief.model,cast.types.boyar.model]),loadRegisteredModels(['skull_pile','crow','bat','horse','wolf','tent','ladder','skull_stake'])]);}

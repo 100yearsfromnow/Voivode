@@ -10,9 +10,9 @@ const FILES = __FILES__;
 //    stores the new pictures and icons, not ones the browser fetched minutes ago.
 self.addEventListener('install', (event) =>
 {
-    const fresh = ['./','index.html'].map(file=>new Request(file,{cache:'reload'}));
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(fresh)));
-    self.skipWaiting();
+    // Cache the matching HTML AND hashed JS chunks before activating the update.
+    const fresh=[...new Set(['./','index.html',...FILES.filter(file=>/\.js$/.test(file))])].map(file=>new Request(file,{cache:'reload'}));
+    event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(fresh)).then(()=>self.skipWaiting()));
 });
 
 // The first full session asks for all remaining files in small batches. Avoid competing
@@ -32,12 +32,12 @@ self.addEventListener('message',event=>{
 // 2. Activate: delete files from older versions of the game.
 self.addEventListener('activate', (event) =>
 {
-    event.waitUntil(
-        caches.keys().then((keys) => Promise.all(
-            keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))
-        ))
-    );
-    self.clients.claim();
+    event.waitUntil((async()=>{
+        const old=(await caches.keys()).filter(key=>key.startsWith('voivode-')&&key!==CACHE).sort().reverse();
+        // Keep one previous version for an already-open tab's lazy chunks.
+        await Promise.all(old.slice(1).map(key=>caches.delete(key)));
+        await self.clients.claim();
+    })());
 });
 
 // 3. Fetch: try the internet first (so you always get the newest version),
@@ -45,6 +45,20 @@ self.addEventListener('activate', (event) =>
 self.addEventListener('fetch', (event) =>
 {
     if (event.request.method !== 'GET') return;
+    const requestURL=new URL(event.request.url);
+    if(requestURL.origin!==self.location.origin||!requestURL.href.startsWith(self.registration.scope))return;
+    if(/\/assets\/[^/]+-[\w-]+\.js$/.test(requestURL.pathname)){
+        event.respondWith((async()=>{
+            const cached=await caches.match(event.request);if(cached)return cached;
+            return fetch(event.request);
+        })());return;
+    }
+    if(event.request.mode==='navigate'){
+        event.respondWith((async()=>{
+            try{const response=await fetch(event.request,{cache:'no-cache'});if(response.ok)return response;}catch{}
+            return (await (await caches.open(CACHE)).match('./'))??Response.error();
+        })());return;
+    }
 
     const range = event.request.headers.get('Range');
     if (range && /\/audio\/score\/[^/]+\.mp3$/i.test(new URL(event.request.url).pathname))
@@ -71,6 +85,6 @@ self.addEventListener('fetch', (event) =>
                 }
                 return response;
             })
-            .catch(async () => (await caches.match(event.request, { ignoreSearch: true })) ?? Response.error())
+            .catch(async () => (await (await caches.open(CACHE)).match(event.request, { ignoreSearch: true })) ?? (await caches.match(event.request, { ignoreSearch: true })) ?? Response.error())
     );
 });

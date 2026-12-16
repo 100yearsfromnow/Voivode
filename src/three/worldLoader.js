@@ -1,3 +1,4 @@
+import {startupFailed} from '../ui/startupStatus.js';
 // Keep Phaser's initial title independent of Three.js. The first 3D shot
 // initializes the renderer exactly once, even if the player taps during loading.
 let engine=null,pending=null,placement=null;
@@ -11,6 +12,7 @@ export async function ensureWorld(game){
     if(!pending){
         pending=import('./world.js').then(m=>{
             m.createWorld(document.getElementById('game'));
+            m.world.canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();startupFailed('3D graphics memory was interrupted. Reload to restart the game.');});
             if(placement)m.placeWorld(...placement);
             game.events.on('postrender',()=>{
                 const top=game.scene.getScenes(true)[0];

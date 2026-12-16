@@ -1,6 +1,8 @@
 // The starting point of the game. It creates the Phaser game and lists the scenes.
 import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene.js';
+import { StoryScene } from './scenes/StoryScene.js';
+import {startupFailed} from './ui/startupStatus.js';
 import palette from './data/palette.json';
 import { startSound } from './sound/sound.js';
 import { placeWorld } from './three/worldLoader.js';
@@ -38,7 +40,7 @@ const game = new Phaser.Game({
     },
 
     // The first scene in the list starts first.
-    scene: [ TitleScene ]
+    scene: [ TitleScene, StoryScene ]
 });
 
 // Makes every game pixel exactly the same size on screen: a square of 1, 2, 3... real screen
@@ -70,6 +72,7 @@ function fitWholePixels ()
 // Fit once the game has started, and again whenever the window changes size (turning the
 // phone, resizing the browser, zooming the page, moving to another screen).
 game.events.once(Phaser.Core.Events.READY, fitWholePixels);
+game.canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();startupFailed('Graphics memory was interrupted. Reload to restart Voivode.');});
 
 // Sound: every game event plays its effects from now on (src/sound/sound.js).
 game.events.once(Phaser.Core.Events.READY, () => startSound(game));
@@ -98,4 +101,4 @@ if (import.meta.hot)
 }
 
 }
-boot();
+boot().catch(error=>startupFailed('Voivode could not start. Please reload the game.',error));
