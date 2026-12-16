@@ -3,7 +3,7 @@ import juice from '../../data/juice.json';
 import {makeLodCharacter} from '../../three/models.js';
 import {world} from '../../three/world.js';
 import {color,stoneMaterial} from '../../three/textures.js';
-import {entrancePose} from '../../game/entrancePath.js';
+import {entrancePose,departurePose} from '../../game/entrancePath.js';
 export {entrancePose};
 const E=juice.prisoner.entrance;
 // A single escort uses an already-loaded armoured character and leaves before judgement.
@@ -17,7 +17,7 @@ export function makeEscort(prisoner)
     const materials=[];
     c.body.traverse(mesh=>{if(!mesh.isMesh)return;const tint=m=>{const copy=m.clone();copy.color?.multiply(color(E.guardCloth));materials.push(copy);return copy;};mesh.material=Array.isArray(mesh.material)?mesh.material.map(tint):tint(mesh.material);mesh.castShadow=false;});
     c.root.visible=false;world.scene.add(c.root);
-    return {...c,materials,retreat:0};
+    return {...c,materials,retreat:0,exit:null};
 }
 export function updateEscort(view,dt)
 {
@@ -29,10 +29,12 @@ export function updateEscort(view,dt)
         g.root.position.z-=E.guardBack;
         g.root.rotation.y=view.root.rotation.y;
     }else{
+        if(!g.exit)g.exit={x:g.root.position.x,z:g.root.position.z,turn:g.root.rotation.y};
         g.retreat+=dt;
-        g.root.rotation.y=Math.PI;
-        g.root.position.z-=dt*3.0;
-        if(g.retreat>=E.guardRetreat){removeEscort(view);return;}
+        const u=Math.min(1,g.retreat/(E.exitSeconds??2.4)),at=departurePose(g.exit,view.prisoner.fromSide,u,juice.prisoner);
+        g.root.position.set(at.x,0,at.z);g.root.rotation.y=at.turn;
+        if(at.opacity<1)g.materials.forEach(m=>{m.transparent=true;m.depthWrite=false;m.opacity=at.opacity;});
+        if(u>=1){removeEscort(view);return;}
     }
     g.mixer.update(dt);
 }
