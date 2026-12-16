@@ -131,7 +131,7 @@ export function renderWorld (phaserCamera, deltaMs)
 
     if (!world.visible || !world.renderer) return;
 
-    world.onFrame?.(realDt, Math.max(0,deltaMs)/1000);
+    world.onFrame?.(realDt);
     followPhaserCamera(phaserCamera);
     fadeEffects(realDt);
 
