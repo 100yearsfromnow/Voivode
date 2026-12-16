@@ -1,4 +1,4 @@
-// First-person arms cut from the existing skinned, textured nobleman model. The source
+// First-person arms extracted from the dedicated Vlad model; nobleman is the fallback. The source
 // retains the real shoulder, elbow, wrist and three joints of each finger. No rigid
 // detached hand sprites: the visible mesh follows the skeleton, from below the frame.
 import * as THREE from 'three';
@@ -48,16 +48,38 @@ function armGeometry (mesh, side)
         if (mask[a] && mask[b] && mask[c]) kept.push(a, b, c);
     }
     if (kept.length < 300) return null;
+    // Compact the arm vertex buffers as well as the index buffer. Otherwise each
+    // arm uploads the full character's vertices, including the invisible torso.
+    const remap = new Map();
+    const vertices = [];
+    const compact = kept.map(index =>
+    {
+        if (!remap.has(index)) { remap.set(index, vertices.length); vertices.push(index); }
+        return remap.get(index);
+    });
     const result = new THREE.BufferGeometry();
-    for (const [name, attribute] of Object.entries(g.attributes)) result.setAttribute(name, attribute);
-    result.setIndex(new THREE.BufferAttribute(new Uint32Array(kept), 1));
+    for (const [name, attribute] of Object.entries(g.attributes))
+    {
+        const source = attribute.isInterleavedBufferAttribute ? attribute.data.array : attribute.array;
+        const stride = attribute.isInterleavedBufferAttribute ? attribute.data.stride : attribute.itemSize;
+        const offset = attribute.isInterleavedBufferAttribute ? attribute.offset : 0;
+        const array = new source.constructor(vertices.length * attribute.itemSize);
+        vertices.forEach((index, i) =>
+        {
+            for (let j = 0; j < attribute.itemSize; j++) array[i * attribute.itemSize + j] = source[index * stride + offset + j];
+        });
+        const copy = new THREE.BufferAttribute(array, attribute.itemSize, attribute.normalized);
+        if (attribute.gpuType !== undefined) copy.gpuType = attribute.gpuType;
+        result.setAttribute(name, copy);
+    }
+    result.setIndex(new THREE.BufferAttribute(vertices.length <= 65536 ? new Uint16Array(compact) : new Uint32Array(compact), 1));
     sides[side] = result;
     return result;
 }
 
-function arm (side, run, owned)
+function arm (side, run, owned, model)
 {
-    const character = makeCharacter('nobleman', 1);
+    const character = makeCharacter(model, 1);
     if (!character.body) return null;
     const root = character.root;
     const bone = (name) => character.body.getObjectByName(side + '_' + name);
@@ -76,7 +98,7 @@ function arm (side, run, owned)
         part.receiveShadow = false;
         const clone = material => {
             const copy = material.clone();
-            if (run.stage >= 2 && copy.color) copy.color.set(run.stage >= 3 ? 0xb4bfce : 0xd6d3cd);
+            if (model !== 'vlad_vampire_upperbody' && run.stage >= 2 && copy.color) copy.color.set(run.stage >= 3 ? 0xb4bfce : 0xd6d3cd);
             owned.push(copy);
             return copy;
         };
@@ -88,7 +110,7 @@ function arm (side, run, owned)
     if (digits.some((chain) => chain.length !== 3)) return null;
 
     // Claws are attached to the actual distal finger bones and inherit each joint's motion.
-    if (run.stage >= 3)
+    if (run.stage >= 3 && model !== 'vlad_vampire_upperbody')
     {
         const black = new THREE.MeshStandardMaterial({ color: 0x201a21, roughness: 0.32, metalness: 0.12 });
         const clawGeometry = new THREE.ConeGeometry(0.004, 0.017, 7);
@@ -125,7 +147,12 @@ function arm (side, run, owned)
 
     // Capture rest transforms once; pose from them each frame to avoid accumulated rotation.
     const rest = [shoulder, elbow, wrist, ...digits.flat()].map((b) => [b, b.quaternion.clone()]);
-    root.scale.setScalar(670);
+    // Normalize arm length rather than body height: the transformed model is an upper body.
+    root.updateMatrixWorld(true);
+    const upper = shoulder.getWorldPosition(new THREE.Vector3()).distanceTo(elbow.getWorldPosition(new THREE.Vector3()));
+    const lower = elbow.getWorldPosition(new THREE.Vector3()).distanceTo(wrist.getWorldPosition(new THREE.Vector3()));
+    const length = upper + lower;
+    root.scale.setScalar(length > 0.001 ? THREE.MathUtils.clamp(207 / length, 300, 1000) : 670);
     root.updateMatrixWorld(true);
     shoulder.getWorldPosition(V);
     const left = side === 'L';
@@ -221,8 +248,25 @@ export function refreshCourtHand (scene)
     const owned = [];
     try
     {
-        const left = arm('L', scene.run, owned), right = arm('R', scene.run, owned);
-        if (!left || !right) { owned.forEach((item) => item.dispose()); return; }
+        // Use both arms from the same hero mesh and rig; never mix costumes.
+        let left, right, model;
+        const candidates = scene.run.stage >= 3 ? ['vlad_vampire_upperbody', 'vlad_dracula_fullbody', 'nobleman'] : ['vlad_dracula_fullbody', 'nobleman'];
+        for (const name of candidates)
+        {
+            try
+            {
+                left = arm('L', scene.run, owned, name);
+                right = arm('R', scene.run, owned, name);
+                if (left && right) { model = name; break; }
+            }
+            catch (error)
+            {
+                console.warn(`Court arm rig ${name} failed; trying fallback.`, error);
+            }
+            owned.splice(0).forEach(item => item.dispose());
+            left = right = null;
+        }
+        if (!model) return;
         const root = new THREE.Group();
         const warm = new THREE.DirectionalLight(0xffdab5, 2.3);
         warm.position.set(-100, 150, 220);
@@ -232,7 +276,7 @@ export function refreshCourtHand (scene)
         pose(left, 0, 0, scene.run.stage);
         pose(right, 0, 0, scene.run.stage);
         world.foreground.add(root);
-        scene.courtHand = { root, owned, left, right, reach: 0, time: 0 };
+        scene.courtHand = { root, owned, left, right, model, reach: 0, time: 0 };
         scene.leftHand?.setVisible(false);
         scene.rightHand?.setVisible(false);
         scene.handRings?.setVisible(false);
