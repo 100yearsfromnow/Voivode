@@ -31,6 +31,7 @@ import { listenForSwipes } from './day/swipe.js';
 import { daggerDeath } from './day/deathFall.js';
 import { showArrow, doneArrow } from './day/tutorial.js';
 import { showStageSigns, darkFlash } from './day/stageSigns.js';
+import { buildEntranceDoors, removeEscort } from './day/entrance3d.js';
 import { buildDeadPile, updateDeadPile, disposeDeadPile } from './day/deadPile3d.js';
 import { buildHall, flickerHall, blueCandles, showCoins } from './day/hall3d.js';
 import { buildWindow, updateWindow, moveArmy, addEyes, showBloodMoon } from './day/window3d.js';
@@ -105,6 +106,8 @@ export class DayScene extends Phaser.Scene
         showWorld((w) =>
         {
             this.hall = buildHall(w, this.run.stage);
+            const clearDoors=buildEntranceDoors(w.scene);
+            this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{clearDoors();this.views.forEach(removeEscort);});
             this.deadHeap = buildDeadPile(w.scene, this.run);
             this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { disposeDeadPile(this.deadHeap); this.deadHeap=null; });
             this.view3d = buildWindow(w, this.run);

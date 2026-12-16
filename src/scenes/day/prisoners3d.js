@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import Phaser from 'phaser';
 import { makeCharacter, modelForType, applyCharacterCloth } from '../../three/models.js';
 import { characterHeight, characterLook } from '../../game/characterLooks.js';
+import { entrancePose, makeEscort, updateEscort, removeEscort } from './entrance3d.js';
 import { roleEquipment } from './characterEquipment.js';
 import { addRoleWardrobe } from './roleWardrobe.js';
 import { color } from '../../three/textures.js';
@@ -66,7 +67,10 @@ export function addView (scene, prisoner)
         walkX: null
     };
 
-    view.root.position.set(worldX(scene, prisoner.x), 0, P.kneelZ);
+    const at=entrancePose(prisoner.homeX,prisoner.fromSide,0,scene.metresPerPixel,P);
+    view.root.position.set(at.x,0,at.z);
+    view.root.rotation.y=at.turn;
+    view.escort=makeEscort(prisoner);
     world.scene.add(view.root);
     // Only add procedural hats to the fallback model. Unique Tripo sculpts already
     // have their own fitted clothing, headwear and texture details.
@@ -76,7 +80,7 @@ export function addView (scene, prisoner)
     if (prisoner.kind === 'armoured') view.root.add(roleEquipment('shield'));
     if (prisoner.kind === 'messenger') view.root.add(roleEquipment('pennant'));
 
-    play(view, 'flee', 0.75);
+    play(view, view.clips.walk?'walk':'flee', P.entrance.walkSpeed);
     scene.views.set(prisoner.id, view);
     return view;
 }
@@ -148,7 +152,7 @@ export function syncViews (scene, dt)
 {
     scene.views.forEach((view) =>
     {
-        if (view.dying) return;
+        if (view.dying) { removeEscort(view);return; }
 
         if (view.prisoner.state === 'gone')
         {
@@ -158,6 +162,7 @@ export function syncViews (scene, dt)
 
         syncView(scene, view, dt);
         view.mixer?.update(dt);
+        updateEscort(view,dt);
     });
 }
 
@@ -174,10 +179,13 @@ function syncView (scene, view, dt)
     switch (p.state)
     {
         case 'arriving':
-            play(view, 'flee', 0.75);
-            turn = -p.fromSide * (1 - Math.min(1, Math.max(0, (p.t / p.wait - 0.65) / 0.35)));
-            z = P.kneelZ - 1.2 * (1 - Math.min(1, p.t / p.wait)) ** 2;
+        {
+            const u=Math.min(1,p.t/p.wait);
+            const at=entrancePose(p.homeX,p.fromSide,u,scene.metresPerPixel,P);
+            x=at.x;z=at.z;turn=at.turn/(Math.PI/2);
+            play(view,view.clips.walk?'walk':'flee',P.entrance.walkSpeed);
             break;
+        }
 
         case 'kneeling':
             play(view, 'kneel_beg', P.kneelSpeed * view.look.idle);
@@ -230,6 +238,7 @@ function syncView (scene, view, dt)
 // Takes his model away.
 export function removeView (scene, view)
 {
+    removeEscort(view);
     view.root.removeFromParent();
     view.shout?.destroy();
     scene.views.delete(view.prisoner.id);
