@@ -45,11 +45,11 @@
     "y": 315,
     "width": 310,
     "height": 250,
-    "headerY": 222,
+    "headerY": 225,
     "bodyY": 274,
     "responseY": 374,
     "hintY": 416,
-    "sealY": 192,
+    "sealY": 205,
     "sealScale": 1
   }
 }
