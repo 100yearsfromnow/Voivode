@@ -32,23 +32,8 @@ jobs:
       - name: Validate game data and assets
         run: npm run check
 
-      - name: Test court judgement
-        run: node scripts/testJudgement.js
-
-      - name: Test first-person gestures
-        run: node scripts/testCourtGestures.js
-
-      - name: Test original soundtrack
-        run: node scripts/testScore.js
-
-      - name: Test living kingdom
-        run: node scripts/testKingdom.js
-
-      - name: Test sunset terrain contact
-        run: node scripts/testSunsetTerrain.js
-
-      - name: Test trophy criteria
-        run: node scripts/testTrophies.js
+      - name: Run every regression test
+        run: for test in scripts/test*.js; do node "$test" || exit 1; done
 
       - name: Build the game
         run: npm run build
