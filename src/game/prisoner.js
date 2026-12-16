@@ -18,23 +18,20 @@
 //   t         seconds in this state; `wait` is when the next change comes
 import cast from '../data/cast.json';
 import dracula from '../data/dracula.json';
-import effects from '../data/effects.json';
+import juice from '../data/juice.json';
 import { inRange, chance, pickOne } from './random.js';
-import { hasRing, ringAmount } from './run.js';
+import { hasRing } from './run.js';
 import { testimonyFor } from './campaign.js';
 
 let lastId = 0;
 
-// How long he keeps his place after the swipe, in seconds (effects.json "impale"
-// "placeFreeMs"): the warning, the burst, the impact and the lift. The bloody aftermath
-// plays on after that, so the next prisoner never waits for it. The ruby ring makes the
-// warning and the burst quicker.
-export function impaleSeconds (run)
+// Keep the slot reserved until the entire 3D exit has finished.
+export function impaleSeconds ()
 {
-    const f = effects.impale;
-    const saved = (f.warningMs + f.burstMs) * (1 - ringAmount(run, 'stakeSpeed', 1));
-
-    return (f.placeFreeMs - saved) / 1000;
+    const i = juice.impale;
+    // Keep the logical slot occupied through the entire visible exit, including a
+    // conservative allowance for chained verdicts and frame boundaries.
+    return i.riseSeconds + i.hangSeconds + i.haulSeconds + 0.2 + 2 * i.frenzyChainMs / 1000 + 0.15;
 }
 
 // Which painted character a prisoner of this kind is.
@@ -108,7 +105,7 @@ export function makePrisoner (kind, homeX, fromSide, run, storyCase = null)
 // True while a swipe can still reach him.
 export function isAlive (prisoner)
 {
-    return [ 'arriving', 'kneeling', 'bolting', 'drawing', 'glint', 'lunging' ].includes(prisoner.state);
+    return [ 'kneeling', 'bolting', 'drawing', 'glint', 'lunging' ].includes(prisoner.state);
 }
 
 // True while he is a danger that must die: everyone but Vlad's messenger and an honest briber.
@@ -157,7 +154,7 @@ export function stepPrisoner (prisoner, dt, day)
 function stepArriving (prisoner)
 {
     const share = Math.min(1, prisoner.t / prisoner.wait);
-    prisoner.x = prisoner.homeX + prisoner.fromSide * 240 * (1 - share) ** 2;
+    prisoner.x = prisoner.homeX + prisoner.fromSide * 240 * (1 - share * share * (3 - 2 * share));
 
     if (share < 1)
     {
@@ -216,7 +213,7 @@ export function reveal (prisoner)
 // He walks off by himself (or is sent away). The place is free once he is out of view.
 export function leave (prisoner)
 {
-    setState(prisoner, 'leaving', 0.5);
+    setState(prisoner, 'leaving', 1.25);
     return [ 'leave' ];
 }
 

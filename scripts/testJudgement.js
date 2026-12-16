@@ -63,8 +63,38 @@ try
         const run = newRun();
         run.day = 2;
         const day = newDay(run);
-        const events = updateDay(day, 0.5);
+        const events = updateDay(day, 1.1);
         assert.equal(events.find((event) => event.type === 'arrive').prisoner.kind, 'civilian');
+    }
+    // Cinematic pacing: no early verdict, no arrival while a body is leaving.
+    {
+        const run = newRun();
+        run.day = 7;
+        const day = newDay(run);
+        const first = updateDay(day, 1.1).find(e => e.type === 'arrive').prisoner;
+        assert.equal(first.state, 'arriving');
+        assert.ok(!swipeUp(day, first.x).some(e => e.type === 'impale'));
+        day.plan = { ...day.plan, atOnce: 1 };
+        updateDay(day, 1.3);
+        assert.equal(first.state, 'kneeling');
+        swipeUp(day, first.x);
+        assert.equal(first.state, 'impaled');
+        assert.ok(first.wait >= 3);
+        for (let i = 0; i < 30; i++)
+        {
+            assert.ok(!updateDay(day, 0.05).some(e => e.type === 'arrive'));
+        }
+        assert.equal(first.state, 'impaled');
+        for (let i = 0; i < 150 && day.count < 2; i++) updateDay(day, 0.05);
+        assert.ok(day.count >= 2);
+        assert.equal(first.state, 'gone');
+        day.plan = { ...day.plan, atOnce: 3 };
+        for (let i = 0; i < 100; i++)
+        {
+            updateDay(day, 0.05);
+            assert.ok(day.prisoners.length <= 2);
+            assert.ok(day.prisoners.filter(p => p.state === 'arriving').length <= 1);
+        }
     }
     // Repeated encounters should avoid repeating a character when alternatives exist.
     {

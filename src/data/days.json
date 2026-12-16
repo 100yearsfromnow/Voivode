@@ -1,6 +1,6 @@
 {
   "_about": "How each day plays. A day lasts 'daySeconds' on the hourglass. 'days' lists what changes from a day on: each entry keeps its values until a later entry changes them. 'mix' is how often each kind of prisoner comes (bigger = more often; a kind not listed does not come yet). 'atOnce' is how many prisoners can kneel in front of the desk at the same time. A new prisoner is dragged in 'gap' seconds after a place frees up. 'firstRunnerAt': on day 1 there is one runner, prisoner number 3 (the first two always kneel, to learn the swipe); from day 2 runners come with the mix. 'creep' is how far the army creeps by itself each second (army.json explains the army), growing by 'creepGrowth' each day after the entry's first day: more prisoners at once means more stakes, so the army must push harder.",
-  "daySeconds": 45,
+  "daySeconds": 65,
   "lastSeconds": 10,
   "firstRunnerAt": 3,
   "days": [
@@ -8,21 +8,21 @@
       "from": 1,
       "atOnce": 1,
       "gap": [
-        0.45,
-        0.65
+        0.65,
+        0.95
       ],
       "mix": {
         "kneeler": 6,
         "noble": 1
       },
-      "creep": 0.017
+      "creep": 0.00816
     },
     {
       "from": 2,
       "atOnce": 1,
       "gap": [
-        0.4,
-        0.6
+        0.65,
+        0.95
       ],
       "mix": {
         "kneeler": 5,
@@ -32,14 +32,14 @@
         "messenger": 1.4,
         "civilian": 1.2
       },
-      "creep": 0.022
+      "creep": 0.010559999999999998
     },
     {
       "from": 3,
       "atOnce": 1,
       "gap": [
-        0.4,
-        0.6
+        0.65,
+        0.95
       ],
       "mix": {
         "kneeler": 4,
@@ -51,14 +51,14 @@
         "armoured": 1.3,
         "civilian": 1.2
       },
-      "creep": 0.029
+      "creep": 0.01392
     },
     {
       "from": 4,
       "atOnce": 2,
       "gap": [
-        0.45,
-        0.7
+        0.65,
+        0.95
       ],
       "mix": {
         "kneeler": 4,
@@ -70,14 +70,14 @@
         "armoured": 1.4,
         "civilian": 1.2
       },
-      "creep": 0.05
+      "creep": 0.024
     },
     {
       "from": 7,
       "atOnce": 3,
       "gap": [
-        0.5,
-        0.8
+        0.65,
+        0.95
       ],
       "mix": {
         "kneeler": 4,
@@ -89,14 +89,14 @@
         "armoured": 1.6,
         "civilian": 1.2
       },
-      "creep": 0.08
+      "creep": 0.0384
     },
     {
       "from": 10,
       "atOnce": 3,
       "gap": [
-        0.45,
-        0.7
+        0.65,
+        0.95
       ],
       "mix": {
         "kneeler": 3.5,
@@ -108,7 +108,7 @@
         "armoured": 1.8,
         "civilian": 1.2
       },
-      "creep": 0.087
+      "creep": 0.04176
     }
   ],
   "_places": "Where the prisoners kneel (x of their middle): one place for one prisoner, and so on.",
@@ -126,5 +126,5 @@
       288
     ]
   },
-  "creepGrowth": 0.003
+  "creepGrowth": 0.0015
 }

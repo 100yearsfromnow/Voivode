@@ -488,7 +488,7 @@
     "lungeRise": 0.35,
     "dragTilt": 0.35,
     "shake": 0.02,
-    "fadeMs": 120,
+    "fadeMs": 300,
     "fleeSpeed": 1.6,
     "slashSpeed": 1,
     "kneelSpeed": 1,
@@ -566,7 +566,7 @@
     "hangSeconds": 1.2,
     "haulTip": -0.35,
     "haulDistance": 7.5,
-    "haulSeconds": 1.1,
+    "haulSeconds": 1.65,
     "trailChance": 0.5,
     "crows": 2,
     "clang": {
