@@ -10,7 +10,7 @@ export async function generateLods(folder,names,staticNames=[]){
  mkdirSync(join(folder,'lod'),{recursive:true});
  for(const name of [...names,...staticNames]){
   const input=join(folder,name+'.glb'),output=join(folder,'lod',name+'.glb'),temp=output+'.tmp.glb',before=glbInfo(input);
-  const budget=staticNames.includes(name)?(name==='throne'?5000:2500):15000;
+  const budget=staticNames.includes(name)?(['cage','chains'].includes(name)?10000:name==='throne'?5000:2500):15000;
   const valid=info=>info.triangles<=budget&&(!before.skins||info.skins)&&before.clips.every(c=>info.clips.includes(c));
   if(existsSync(output)&&valid(glbInfo(output)))continue;
   let ratio=Math.min(1,(budget*.92)/before.triangles),ok=false;
