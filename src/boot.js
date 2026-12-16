@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene.js';
 import palette from './data/palette.json';
 import { startSound } from './sound/sound.js';
-import { createWorld, placeWorld, renderWorld, world } from './three/world.js';
+import { placeWorld } from './three/worldLoader.js';
 
 // The size of the game in game pixels. Every scene lays itself out inside this.
 const GAME_WIDTH = 360;
@@ -65,12 +65,7 @@ function fitWholePixels ()
 // The 3D world: its canvas goes under Phaser's, and the models start loading at once, so
 // they are in long before the first day. After each Phaser frame the 3D world draws too,
 // following the shake and turn of the top scene's camera.
-createWorld(document.getElementById('game'));
-game.events.on(Phaser.Core.Events.POST_RENDER, () =>
-{
-    const top = game.scene.getScenes(true)[0];
-    renderWorld(top ? top.cameras.main : null, game.loop.delta);
-});
+// The first 3D scene initializes and attaches its renderer on demand.
 
 // Fit once the game has started, and again whenever the window changes size (turning the
 // phone, resizing the browser, zooming the page, moving to another screen).
@@ -94,7 +89,6 @@ if ('serviceWorker' in navigator && import.meta.env.PROD)
 if (import.meta.env.DEV)
 {
     window.game = game;
-    window.world = world;   // the 3D world (src/three/world.js)
 }
 
 // When you edit code during `npm run dev`, throw away the old game before the new one starts.

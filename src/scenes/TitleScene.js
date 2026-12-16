@@ -16,8 +16,7 @@ import { startLogoDrips } from './title/logoDrips.js';
 import { DEPTH } from './title/layout.js';
 import title from '../data/title.json';
 import palette from '../data/palette.json';
-import { hideWorld } from '../three/world.js';
-import { startCinematicTitle } from './title/cinematic3d.js';
+import { hideLoadedWorld, ensureWorld } from '../three/worldLoader.js';
 
 export class TitleScene extends Phaser.Scene
 {
@@ -37,14 +36,14 @@ export class TitleScene extends Phaser.Scene
 
     create ()
     {
-        hideWorld();   // a 2D screen: no 3D world under it
+        hideLoadedWorld();   // a 2D screen: no 3D world under it
         // The sounds are loaded: trim and level them once, then start the title's rain.
         readySounds(this.game);
         playSceneLoops(this);
 
         const { width, height } = this.scale;
 
-        const cinematic = startCinematicTitle(this);
+        const cinematic = false; // Painted title is ready before downloading the 3D engine.
         this.cameras.main.setBackgroundColor(cinematic ? 'rgba(0,0,0,0)' : palette.night);
 
         // Phaser reuses this scene object, so forget a button from an earlier visit.
@@ -61,6 +60,18 @@ export class TitleScene extends Phaser.Scene
             const logo = this.add.image(0, title.logo.top, 'title_logo').setOrigin(0, 0).setDepth(DEPTH.logo);
             logo.x = Math.floor((width - logo.width) / 2);
             startLogoDrips(this, logo);
+            this.time.delayedCall(900, async () => {
+                if(!this.sys.isActive()||this.starting)return;
+                try {
+                    const [engine,cinema]=await Promise.all([ensureWorld(this.game),import('./title/cinematic3d.js')]);
+                    if(!this.sys.isActive()||this.starting)return;
+                    if(cinema.startCinematicTitle(this)){
+                        this.cinematic=true;this.titleWorld=engine.world;
+                        this.castle.setVisible(false);logo.setVisible(false);
+                        this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
+                    }
+                }catch(error){console.warn('Painted title remains available',error);}
+            });
         }
 
         this.add.rectangle(180, 540, 360, 200, 0x100d12, 0.92).setDepth(DEPTH.text - 0.1);

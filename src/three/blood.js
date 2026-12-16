@@ -67,6 +67,17 @@ export function spray (blood, at, count, power, tag = null)
     }
 }
 
+// Directional impact particles start at the exit point rather than above the tip.
+export function exitBurst(blood,at,count,power)
+{
+    for(let i=0;i<count;i++){
+        const q=blood.particles[blood.nextDrop];blood.nextDrop=(blood.nextDrop+1)%B.most;
+        q.life=B.life;q.p.copy(at);
+        q.v.set((Math.random()-.5)*power*.62,Math.random()*power*.65,power*(.48+Math.random()*.52));
+        q.tag=null;
+    }
+}
+
 // Small downward drops released along the blood-coated shaft, never sprayed upward.
 export function drip(blood, at, count, power)
 {

@@ -12,7 +12,7 @@ export function creepPerSecond (day)
     let creep = day.plan.creep + days.creepGrowth * (day.run.day - day.plan.from);
 
     if (day.withered) creep *= army.witherSpeed;
-    if (day.run.stage >= 5) creep *= dracula.stages.armyCreepTimes;
+    if (day.run.stage >= 5) creep = creep * dracula.stages.armyCreepTimes + (day.plan.escalation ?? 0);
 
     return creep;
 }

@@ -4,11 +4,11 @@
   "render": {
     "width": 540,
     "height": 960,
-    "gamma": 0.94,
+    "gamma": 0.88,
     "grade": [
-      0.96,
-      1,
-      1.03
+      1.035,
+      1.005,
+      0.96
     ],
     "posterize": 96,
     "ditherStrength": 0.08,
@@ -40,7 +40,7 @@
       0.15,
       0.22
     ],
-    "greyMost": 0.65,
+    "greyMost": 0.42,
     "fade": {
       "flash": 0.78,
       "red": 0.93,
@@ -71,12 +71,12 @@
   "_lights": "One light casts shadows ('key', a warm light from high in front). 'rim' is the cold light from the window behind. The candles and the brazier are point lights that flicker ('flicker': how much, 'speed'). From stage 4 the candle flames burn 'blue'.",
   "lights": {
     "ambient": {
-      "color": "#777381",
-      "intensity": 1.85
+      "color": "#a59a87",
+      "intensity": 2.1
     },
     "key": {
-      "color": "#f0e4d1",
-      "intensity": 1.8,
+      "color": "#ffe4bb",
+      "intensity": 2.35,
       "position": [
         -1,
         5,
@@ -91,8 +91,8 @@
       }
     },
     "rim": {
-      "color": "#c0d6ff",
-      "intensity": 2.35,
+      "color": "#c9ddff",
+      "intensity": 1.95,
       "position": [
         1.5,
         3,
@@ -100,21 +100,30 @@
       ]
     },
     "candle": {
-      "color": "#e8c5a0",
+      "color": "#ffd4a1",
       "blue": "#5a78ff",
-      "intensity": 4.5,
+      "intensity": 9.5,
       "distance": 0,
       "decay": 1.6,
-      "flicker": 1,
+      "flicker": 1.5,
       "speed": 0.013
     },
     "brazier": {
-      "color": "#eab082",
-      "intensity": 5.5,
+      "color": "#efba82",
+      "intensity": 10,
       "distance": 0,
       "decay": 1.6,
       "flicker": 2,
       "speed": 0.02
+    },
+    "wallFill": {
+      "color": "#eac69d",
+      "intensity": 2.1,
+      "position": [
+        0,
+        3.8,
+        -1.8
+      ]
     }
   },
   "_hall": "The throne hall, built from the models. 'floor', 'walls' and 'carpet' are drawn in code (stone blocks and a red runner, colours here). Every model is [x, y, z], 'size' metres (its tallest side) and 'turn' degrees round. The back wall has the window at 'window'; the painted hill ('backdrop') hangs behind it.",
@@ -124,9 +133,9 @@
     "back": -8,
     "height": 6.5,
     "stone": {
-      "base": "#463e3a",
-      "dark": "#2a2420",
-      "light": "#5a524c",
+      "base": "#66564b",
+      "dark": "#43382f",
+      "light": "#82705e",
       "mortar": "#1a1614",
       "block": [
         0.9,
@@ -134,9 +143,9 @@
       ]
     },
     "floorStone": {
-      "base": "#3a3430",
-      "dark": "#24201c",
-      "light": "#4c4640",
+      "base": "#524338",
+      "dark": "#392e26",
+      "light": "#6b594a",
       "mortar": "#141210",
       "block": [
         0.8,
@@ -364,13 +373,13 @@
       "thickness": 0.09,
       "plank": 0.9,
       "wood": {
-        "base": "#302722",
-        "dark": "#1c1715",
-        "light": "#42362d"
+        "base": "#614026",
+        "dark": "#352113",
+        "light": "#93603a"
       },
       "candle": {
-        "color": "#e8c6a0",
-        "intensity": 2.5,
+        "color": "#ffe1b2",
+        "intensity": 7.8,
         "distance": 0,
         "decay": 1.4,
         "at": [
@@ -379,7 +388,16 @@
           2.1
         ]
       },
-      "edge": "#251e1a"
+      "edge": "#3b2417",
+      "finish": {
+        "roughness": 0.36,
+        "emissive": "#593720",
+        "emissiveIntensity": 0.19,
+        "grainScale": [
+          1.7,
+          1.25
+        ]
+      }
     },
     "deskProps": {
       "coins": {
@@ -511,6 +529,24 @@
         1,
         0.3
       ]
+    },
+    "entrance": {
+      "doorX": 2.1,
+      "doorZ": -6.4,
+      "aisleZ": -4,
+      "aisleX": 0.62,
+      "walkSpeed": 1.15,
+      "fadeAt": 0.78,
+      "guardOffset": 0.46,
+      "guardBack": 0.24,
+      "guardHeight": 1.72,
+      "guardCloth": "#776d61",
+      "guardMetal": "#817c74",
+      "doorDark": "#211b19",
+      "doorStone": "#84715d",
+      "doorWidth": 1,
+      "doorHeight": 2.65,
+      "guardRetreat": 0.6
     }
   },
   "_impale": "The impaling (src/scenes/day/impale3d.js). The stake enters from under his hips ('entryBack' behind his middle) and runs up inside his body to burst out at one shoulder ('exitHeight' of his height up, 'exitForward' in front of his middle, 'shoulder' metres to the left or right), its bloody tip 'tipOut' past the shoulder, beside his head, so it is plainly THROUGH him and never in front of him. It rises in 'riseSeconds', then a hit-stop of 'hitStopMs', a white 'flash', a 'shake' ([ms, strength] of a Phaser shake), the red edges, a punch-in. 'spray' drops burst from the chest at 'sprayPower' (nobles 'nobleTimes' more), then 'gush' drops a frame while he hangs. He plays the first half of impaled_spasm (sped up to last 'spasmSeconds'), is lifted 'lift' up the stake, then goes limp over 'limpSeconds' (bones bent from their animated pose every frame, never piling up: 'limp'). After 'hangSeconds' the stake tips back 'haulTip' radians and is hauled 'haulDistance' metres into the dark over 'haulSeconds', leaving a trail. The armoured soldier's first hit: the stake rises only 'clang.rise' of the way, sparks fly, and it drops back. In a frenzy the impalings go off one after another, 'frenzyChainMs' apart, each with a shorter hit-stop.",
@@ -521,8 +557,8 @@
     "frenzyChainMs": 85,
     "entryBack": 0.12,
     "exitHeight": 0.65,
-    "exitForward": 0.28,
-    "tipOut": 0.12,
+    "exitForward": 0.32,
+    "tipOut": 0.15,
     "shoulder": 0.065,
     "stakeLength": 2.74,
     "startBelow": 3.2,
@@ -531,9 +567,9 @@
       0.1
     ],
     "tipLength": 0.3,
-    "wood": "#49392f",
-    "tip": "#573d31",
-    "gore": "#421713",
+    "wood": "#896a48",
+    "tip": "#bc9c72",
+    "gore": "#6d2924",
     "flash": 0.28,
     "shake": [
       150,
@@ -562,7 +598,7 @@
       "neck": -0.4,
       "head": -0.65
     },
-    "goreGrow": 0.9,
+    "goreGrow": 1.37,
     "hangSeconds": 1.2,
     "haulTip": -0.35,
     "haulDistance": 7.5,
@@ -581,7 +617,16 @@
     "basePool": [
       0.09,
       0.32
-    ]
+    ],
+    "splinter": "#d1b18a",
+    "rim": "#c6d9ef",
+    "exitSpray": 100,
+    "exitPower": 3.7,
+    "stakeRimIntensity": 0.22,
+    "punchIn": 0.15,
+    "punchOut": 0.38,
+    "punchDistance": 0.29,
+    "punchAim": 0.18
   },
   "_blood": "Blood drops are one instanced mesh of 'most' little cubes (one draw for all of them), falling with 'gravity'. A drop that hits the floor or the desk may leave a pool ('poolChance', 'poolSize' [smallest, biggest] radius). Pools are one instanced mesh too, at most 'mostPools' (the oldest goes first), cleaned at dawn. With GORE: REDUCED the colours are the 'dust' ones.",
   "blood": {
@@ -668,9 +713,9 @@
       "banner": "#61302c",
       "gold": "#b8995a",
       "cloth": [
-        "#c0aba0",
-        "#a5aaa2",
-        "#b5a3a1"
+        "#a77a67",
+        "#b6a58a",
+        "#89968d"
       ],
       "dust": "#9b9286",
       "spark": "#ffc675",
@@ -695,8 +740,17 @@
       "interiorFov": 57,
       "breachZ": -6.85,
       "breachFlash": 0.38,
-      "torchIntensity": 13,
-      "lightningEvery": 0.85
+      "torchIntensity": 22,
+      "lightningEvery": 0.85,
+      "gateLightIntensity": 18,
+      "wallWarm": "#d9ae7b",
+      "turban": "#b6a48a",
+      "turbanBand": "#ded0b3",
+      "spearMetal": "#42464d",
+      "cameraPush": 0.85,
+      "ramContact": 0.02,
+      "torchParticles": 12,
+      "leadZ": -7.04
     }
   },
   "_head": "Vlad's head on a stake under the blood moon (src/scenes/end/head3d.js): the severed_head model ('headSize' metres) on a stake 'stakeHeight' tall at 'at', the block and axe beside it ('block'). The camera slowly creeps in ('creep' metres over the scene). 'eyes' are the red eyes that open at stage 5 (on the face, from the head's middle). With GORE: REDUCED the head is a dark 'silhouette' on a clean stake.",

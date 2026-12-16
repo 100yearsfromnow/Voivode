@@ -1,7 +1,7 @@
 // Real skinned soldiers, each with independent clip phase and movement.
 import * as THREE from 'three';
 import juice from '../../data/juice.json';
-import {makeCharacter,hasModel} from '../../three/models.js';
+import {makeCharacter} from '../../three/models.js';
 import {color} from '../../three/textures.js';
 import {gateCrowdBudget} from '../../game/gateBudget.js';
 const G=juice.gate,S=G.siege;
@@ -24,19 +24,25 @@ export function buildCrowd(parent,owned)
     const geometry=new THREE.CylinderGeometry(.035,.04,1,7);
     const shieldGeo=new THREE.CylinderGeometry(.27,.27,.045,10);shieldGeo.rotateX(Math.PI/2);
     const flagGeo=new THREE.PlaneGeometry(.65,.78,4,4);
-    const flameGeo=new THREE.ConeGeometry(.10,.30,6);
+    const flameGeo=new THREE.IcosahedronGeometry(1,0);
+    const turbanGeo=new THREE.TorusGeometry(.115,.055,6,12);turbanGeo.rotateX(Math.PI/2);
+    const capGeo=new THREE.SphereGeometry(.117,10,6);
+    owned.push(turbanGeo,capGeo);
     const spearGeo=new THREE.ConeGeometry(.07,.28,5);
     owned.push(geometry,shieldGeo,flagGeo,flameGeo,spearGeo);
     const material=(hex,options={})=>{const m=new THREE.MeshStandardMaterial({color:color(hex),roughness:.85,...options});owned.push(m);return m;};
-    const iron=material(S.iron,{metalness:.3}),wood=material(S.wood),red=material(S.banner,{side:THREE.DoubleSide}),gold=material(S.gold),fire=material(S.torch,{emissive:color(S.torch),emissiveIntensity:1.8});
+    const iron=material(S.spearMetal,{metalness:.6,roughness:.38}),wood=material(S.wood),red=material(S.banner,{side:THREE.DoubleSide}),gold=material(S.gold),fire=material(S.torch,{emissive:color(S.torch),emissiveIntensity:1.8});
+    const turban=material(S.turban),band=material(S.turbanBand);
     function part(root,geo,mat,x,y,z)
     {
         const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);root.add(m);return m;
     }
     for(let i=0;i<S.soldiers;i++)
     {
-        const model=hasModel('janissary')?'janissary':i%5===0?'char_i':'char_e';
-        let c=makeCharacter(model,G.soldierSize*(.92+(i%5)*.035));
+        let model='janissary';
+        const height=G.soldierSize*(.92+(i%5)*.035);
+        let c=makeCharacter(model,height);
+        if(!c.body){model=i%5===0?'char_i':'char_e';c=makeCharacter(model,height);}
         if(!c.body)c=makeCharacter('nobleman',G.soldierSize);
         if(!c.body)continue;
         if(!clips.has(model))clips.set(model,{walk:stationaryClip(c.clips.walk??c.clips.flee),slash:stationaryClip(c.clips.slash)});
@@ -59,6 +65,15 @@ export function buildCrowd(parent,owned)
         const action=clip.walk?c.mixer.clipAction(clip.walk):null;
         if(action){action.play();action.time=clip.walk.duration*((i*.381966)%1);action.setEffectiveTimeScale(.9+(i%7)*.048);}
         const slash=clip.slash?c.mixer.clipAction(clip.slash):null;
+        if(model!=='janissary'){
+            const hat=new THREE.Group();
+            part(hat,capGeo,turban,0,.03,0).scale.y=.76;
+            for(let k=0;k<3;k++)part(hat,turbanGeo,k===1?band:turban,0,k*.038,0).rotation.z=(k-1)*.12;
+            c.root.add(hat);hat.position.set(0,height*.96,0);
+            const head=c.body.getObjectByName('Head');
+            if(head){c.root.updateMatrixWorld(true);head.attach(hat);}
+        }
+        const flames=[];
         const shield=part(c.root,shieldGeo,i%3===0?gold:iron,-.27,.77,.25);
         shield.rotation.y=-.28;
         if(i%6===5)
@@ -70,7 +85,7 @@ export function buildCrowd(parent,owned)
         else if(i%6===4)
         {
             const pole=part(c.root,geometry,wood,.40,1.24,0);pole.scale.y=1.6;
-            part(c.root,flameGeo,fire,.4,2.13,0);
+            for(let n=0;n<S.torchParticles;n++){const flame=part(c.root,flameGeo,fire,.4,2.13,0);flame.scale.setScalar(.045);flames.push(flame);}
         }
         else if(i>=4)
         {
@@ -78,7 +93,7 @@ export function buildCrowd(parent,owned)
             part(c.root,spearGeo,iron,.36,2.23,0);
         }
         parent.add(c.root);
-        soldiers.push({...c,action,slash,home:c.root.position.clone(),from:c.root.position.clone(),to:c.root.position.clone(),t:1,duration:1,delay:0,index:i,attacking:false});
+        soldiers.push({...c,action,slash,home:c.root.position.clone(),from:c.root.position.clone(),to:c.root.position.clone(),t:1,duration:1,delay:0,index:i,attacking:false,flames});
     }
     return {soldiers,active:soldiers.length,samples:[],lastFrame:performance.now(),age:0};
 }
@@ -99,24 +114,23 @@ export function sendCrowd(crowd,kind,doorZ,ms)
         {
             s.delay=Math.floor(i/6)*.045;
             s.duration=Math.max(.15,ms/1000-s.delay);
-            s.to.set((i%3-1)*.57+Math.sin(i)*.07,0,S.breachZ+Math.floor(i/3)*.64);
-            s.attacking=i<6;
+            s.to.set(i===0?0:(i%3-1)*.57+Math.sin(i)*.07,0,i===0?S.leadZ:S.breachZ+1.0+Math.floor(i/3)*.64);
+            s.attacking=i===0;
         }
     });
 }
+export function sampleCrowd(crowd,elapsed)
+{
+    if(crowd.age<S.qualityWarmup||elapsed<=0||elapsed>=500)return;
+    crowd.samples.push(elapsed);
+    if(crowd.samples.length>=S.qualitySamples){
+        crowd.active=gateCrowdBudget(crowd.active,crowd.samples,S);
+        crowd.samples.length=0;
+    }
+}
 export function stepCrowd(crowd,dt,ram)
 {
-    const now=performance.now(),elapsed=now-crowd.lastFrame;
-    crowd.lastFrame=now;crowd.age+=dt;
-    if(crowd.age>S.qualityWarmup&&elapsed>0&&elapsed<250)
-    {
-        crowd.samples.push(elapsed);
-        if(crowd.samples.length>=S.qualitySamples)
-        {
-            crowd.active=gateCrowdBudget(crowd.active,crowd.samples,S);
-            crowd.samples.length=0;
-        }
-    }
+    crowd.age+=dt;
     crowd.soldiers.forEach((s,i)=>{
         s.root.visible=i<crowd.active;
         if(!s.root.visible)return;
@@ -136,6 +150,7 @@ export function stepCrowd(crowd,dt,ram)
             s.slash.clampWhenFinished=true;
         }
         s.mixer.update(dt);
+        for(const [n,flame] of s.flames.entries()){const u=(crowd.age*2.8+n/S.torchParticles)%1;flame.position.set(.4+Math.sin(n*3+crowd.age*15)*.06*(1-u),2.10+u*.35,Math.cos(n*7)*.045);flame.scale.set(.06*(1-u)+.015,.10*(1-u)+.02,.06*(1-u)+.015);}
     });
 }
 export function disposeCrowd(crowd)

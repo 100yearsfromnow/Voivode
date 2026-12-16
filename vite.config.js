@@ -2,7 +2,7 @@
 // Vite is the tool that runs the game locally (npm run dev) and
 // packs it into the "dist" folder for the website (npm run build).
 import { defineConfig } from 'vite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 // The art pictures made by `npm run art`, listed in src/data/art.json.
 const ART_FILES = Object.keys(JSON.parse(readFileSync('src/data/art.json', 'utf8')).images)
@@ -20,6 +20,7 @@ const PUBLIC_FILES = [
     'icons/apple-touch-icon.png',
     ...ART_FILES,
     ...MODEL_FILES,
+    ...(existsSync('public/models/janissary.glb')?['models/janissary.glb']:[]),
     'fonts/Cinzel.ttf',
     ...['royal','court','dragon','elegy'].map(name => `audio/score/${name}.mp3`)
 ];
@@ -53,7 +54,16 @@ export default defineConfig({
     base: './',
     plugins: [ serviceWorkerPlugin() ],
     build: {
-        // Phaser is big; this just hides a harmless size warning.
-        chunkSizeWarningLimit: 2000
+        manifest: true,
+        rollupOptions: {
+            output: {
+                manualChunks(id){
+                    const path=id.replaceAll('\\\\','/');
+                    if(path.includes('/node_modules/phaser/'))return 'phaser';
+                    if(path.includes('/node_modules/three/'))return 'three';
+                }
+            }
+        },
+        chunkSizeWarningLimit: 1000
     }
 });

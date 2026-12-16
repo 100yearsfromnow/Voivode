@@ -18,9 +18,13 @@ import { armyCreeps, knockArmyBack, bringArmyCloser } from './army.js';
 import { pourIntoChalice, drainChalice, frenzySeconds } from './chalice.js';
 
 // What day `number` is like: the last entry of days.json "days" that has begun.
-export function planFor (number)
+export function planFor (number, run)
 {
-    return days.days.filter((entry) => entry.from <= number).pop();
+    const base = days.days.filter((entry) => entry.from <= number).pop();
+    if (!run || run.stage < 5) return base;
+    const age = Math.max(0, number - (run.stageDays?.[5] ?? number));
+    const e = days.draculaEscalation;
+    return { ...base, atOnce: 3, mix: { ...base.mix, assassin: (base.mix.assassin ?? 0) + e.assassin + age * e.assassinGrowth, armoured: (base.mix.armoured ?? 0) + e.armoured + age * e.armouredGrowth }, escalation: e.creep + age * e.creepGrowth };
 }
 
 // A new day for `run`.
@@ -30,7 +34,7 @@ export function newDay (run)
     return {
         run,
         aid,
-        plan: planFor(run.day),
+        plan: planFor(run.day, run),
         time: 0,                 // game seconds since dawn
         clock: 0,                // real seconds since dawn (slow motion doesn't slow it)
         prisoners: [],
@@ -169,7 +173,7 @@ function mistake (day, events, armyStep)
 // Where a new prisoner may kneel: a place of today's layout that nobody is near.
 function freePlace (day)
 {
-    const most = Math.min(2, day.plan.atOnce + (day.frenzyLeft > 0 ? 1 : 0));
+    const most = Math.min(day.run.stage >= 5 ? 3 : 2, day.plan.atOnce + (day.frenzyLeft > 0 ? 1 : 0));
     // Never introduce a new face while a verdict is still leaving the hall.
     if (day.prisoners.some(p => ['arriving', 'impaled', 'leaving'].includes(p.state))) return null;
     const taken = day.prisoners.map((p) => p.homeX);

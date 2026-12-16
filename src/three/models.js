@@ -49,7 +49,7 @@ export async function loadCourtModels(run)
     // Story encounters are known before dawn. Always load two fallback rigs too.
     const {caseFor}=await import('../game/campaign.js');
     const first=Array.from({length:3},(_,i)=>caseFor(run,i)?.type).map(type=>cast.types[type]?.model).filter(Boolean);
-    await Promise.all([loadModels([...heroes,...hallProps,...first,cast.models.fallback.male,cast.models.fallback.female]),loadRegisteredModels(['stake_bloody','stake_clean','skull_pile','desk','chalice','hourglass','sconce','chains','crow','bat'])]);
+    await Promise.all([loadModels([...heroes,...hallProps,...first,'char_e',cast.models.fallback.male,cast.models.fallback.female]),loadRegisteredModels(['stake_bloody','stake_clean','skull_pile','desk','chalice','hourglass','sconce','chains','crow','bat'])]);
     if(!modelsReady()) throw new Error('No court character could be loaded');
 }
 // Two downloads at a time, after the first court is visible. End-only props are deferred.
