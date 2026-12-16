@@ -32,6 +32,9 @@ export const world = {
     visible: false
 };
 
+let impactPunch = null;
+export function punchAt(point,attack,release,distance,aim){impactPunch={point:point.clone(),attack,release,distance,aim,t:0};}
+
 let target = null;      // the small picture the world is drawn into
 let post = null;        // the post shader's material
 let postScene = null;
@@ -105,6 +108,7 @@ export function hideWorld ()
 function clearWorld ()
 {
     world.onFrame = null;
+    impactPunch = null;
     world.scene.clear();
     world.foreground.clear();
     world.scene.background = null;
@@ -132,6 +136,7 @@ export function renderWorld (phaserCamera, deltaMs)
     if (!world.visible || !world.renderer) return;
 
     world.onFrame?.(realDt);
+    if(impactPunch){impactPunch.t+=realDt;if(impactPunch.t>=impactPunch.attack+impactPunch.release)impactPunch=null;}
     followPhaserCamera(phaserCamera);
     fadeEffects(realDt);
 
@@ -185,7 +190,15 @@ function followPhaserCamera (cam)
     c.position.y += dy;
     FORWARD.subVectors(world.base.lookAt, world.base.position).normalize();
     c.position.addScaledVector(FORWARD, world.fx.punch * juice.camera.punchMetres);
-    c.lookAt(world.base.lookAt.x + dx, world.base.lookAt.y + dy, world.base.lookAt.z);
+    const look=world.base.lookAt.clone();
+    if(impactPunch){
+        const p=impactPunch, u=p.t<p.attack?p.t/p.attack:1-(p.t-p.attack)/p.release;
+        const k=Math.max(0,Math.min(1,u));const ease=k*k*(3-2*k);
+        const towards=p.point.clone().sub(c.position).normalize();
+        c.position.addScaledVector(towards,p.distance*ease);
+        look.lerp(p.point,p.aim*ease);
+    }
+    c.lookAt(look.x+dx,look.y+dy,look.z);
     c.rotateZ(-roll);
 }
 

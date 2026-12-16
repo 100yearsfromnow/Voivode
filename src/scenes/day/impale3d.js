@@ -12,16 +12,16 @@
 // shoulder, so the shaft runs inside him from his seat to his shoulder.
 // A frenzy's impalings go off one after another (a fast chain), not all at once.
 import * as THREE from 'three';
-import { world, toScreen } from '../../three/world.js';
+import { world, toScreen, punchAt } from '../../three/world.js';
 import { color } from '../../three/textures.js';
-import { spray, drip, addPool, growPool } from '../../three/blood.js';
+import { spray, exitBurst, drip, addPool, growPool } from '../../three/blood.js';
 import { crowBurst } from '../../effects/crows.js';
 import { batBurst } from '../../effects/bats.js';
 import { showBlood } from '../../settings.js';
 import juice from '../../data/juice.json';
 import { DEPTH } from './layout.js';
 import { play } from './prisoners3d.js';
-import { posedHeight, modelForType } from '../../three/models.js';
+import { posedHeight, modelForType, makeFittedProp } from '../../three/models.js';
 import { characterHeight } from '../../game/characterLooks.js';
 import { heapLanding, landVictim } from './deadPile3d.js';
 import { impaleAim } from '../../game/impaleAim.js';
@@ -73,6 +73,7 @@ function startImpale (scene, view, event)
         spasm,
         stakeEnd: aim.stakeEnd,
         entry: aim.entry.clone(),
+        exit: aim.exit.clone(),
         orientation: pivot.quaternion.clone(),
         streamIn: 0,
         pool: null,
@@ -99,7 +100,7 @@ function makeStake (clean = !showBlood())
 {
     const group = new THREE.Group();
     const shaftLength = I.stakeLength - I.tipLength;
-    const wood = new THREE.MeshStandardMaterial({ color: color(I.wood), roughness: .88, flatShading: true });
+    const wood = new THREE.MeshStandardMaterial({ color: color(I.wood), roughness: .74, flatShading: true, emissive:color(I.rim), emissiveIntensity:I.stakeRimIntensity*.25 });
     // Uneven radial edges and subtle longitudinal splinters, not a smooth red cone.
     const shaftGeo = new THREE.CylinderGeometry(I.radius[0], I.radius[1], shaftLength, 11, 5);
     const points = shaftGeo.attributes.position;
@@ -114,14 +115,21 @@ function makeStake (clean = !showBlood())
     shaft.castShadow = true;
     const tip = new THREE.Mesh(new THREE.ConeGeometry(I.radius[0], I.tipLength, 11), wood);
     tip.position.y = shaftLength + I.tipLength / 2;
-    const goreMat = new THREE.MeshStandardMaterial({color:color(I.gore),roughness:.46,metalness:0,flatShading:true});
+    const goreMat = new THREE.MeshStandardMaterial({color:color(I.gore),roughness:.35,metalness:0,flatShading:true});
     const gore = new THREE.Mesh(new THREE.CylinderGeometry(I.radius[0]*1.025,I.radius[0]*1.16,1,11),goreMat);
     gore.scale.y = .001;
     gore.position.y = shaftLength;
     gore.visible = !clean;
     if (!clean) tip.material = goreMat;
 
-    group.add(shaft, tip, gore);
+    const sculpt=makeFittedProp(clean?'stake_clean':'stake_bloody',I.stakeLength,'longY');
+    if(sculpt.children.length){
+        // The point still ends at the exact y used by tipOf/impaleAim. Imported
+        // mesh resources are shared; only the procedural parts are disposable.
+        sculpt.traverse(part=>{if(part.isMesh)part.userData.sharedTripo=true;});
+        group.add(sculpt,gore);
+        shaftGeo.dispose();tip.geometry.dispose();wood.dispose();
+    }else group.add(shaft, tip, gore);
     group.userData = { gore, shaftLength };
     return group;
 }
@@ -186,12 +194,13 @@ function impact (scene, view, im)
     scene.freeze(im.frenzy ? I.frenzyHitStopMs : I.hitStopMs);
     world.fx.flash = I.flash;
     world.fx.red = I.red;
-    world.fx.punch = I.punch;
+    punchAt(im.exit, I.punchIn, I.punchOut, I.punchDistance, I.punchAim);
     const [ ms, strength ] = im.frenzy ? I.frenzyShake : I.shake;
     scene.cameras.main.shake(ms, strength);
 
     const times = (im.noble ? I.nobleTimes : 1) * (im.frenzy ? I.frenzyTimes : 1);
-    spray(scene.blood, tipOf(im), Math.round(I.spray * times * (showBlood() ? 1 : .28)), I.sprayPower * (showBlood() ? 1 : .65), view);
+    spray(scene.blood, im.exit, Math.round(I.spray * times * (showBlood() ? 1 : .28)), I.sprayPower * (showBlood() ? 1 : .65), view);
+    if(showBlood()) exitBurst(scene.blood,im.exit,I.exitSpray,I.exitPower);
     im.pool = addPool(scene.blood, im.entry.x, 0, im.entry.z, I.basePool[0]);
 
     // Crows burst off (and bats from stage 4), from where he is on the screen.
@@ -225,7 +234,7 @@ function hang (scene, view, im, dt)
     }
 
     const gore = im.stake.userData.gore;
-    gore.scale.y = Math.max(I.tipOut, Math.min(I.goreGrow, I.tipOut + u * I.goreGrow));
+    gore.scale.y = Math.max(I.goreGrow*.75, Math.min(I.goreGrow, I.goreGrow*.75 + u * I.goreGrow*.25));
     gore.position.y = im.stake.userData.shaftLength - gore.scale.y / 2;
 
     im.limp = Math.min(1, Math.max(0, (im.t - I.spasmSeconds) / I.limpSeconds));
@@ -281,7 +290,7 @@ function haul (scene, view, im)
         im.pivot.removeFromParent();
         // The stake is unique to this execution. Its shared wood material is disposed once.
         const materials=new Set();
-        im.stake.traverse(part=>{if(part.isMesh){part.geometry.dispose();materials.add(part.material);}});
+        im.stake.traverse(part=>{if(part.isMesh&&!part.userData.sharedTripo){part.geometry.dispose();for(const m of [].concat(part.material))materials.add(m);}});
         for(const material of materials)material.dispose();
         if(heap&&record&&im.landing)landVictim(scene,view,record,im.landing);
         else view.root.removeFromParent();

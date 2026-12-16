@@ -12,7 +12,7 @@
       "male": true
     },
     "thief": {
-      "model": "nobleman",
+      "model": "char_l",
       "clothTints": [
         "#41474a",
         "#534454"
@@ -22,7 +22,8 @@
         "walk": "thief_walk",
         "jolt": "thief_jolt"
       },
-      "male": true
+      "male": true,
+      "fallbackModel": "nobleman"
     },
     "saxon_merchant": {
       "model": "char_j",
@@ -77,7 +78,7 @@
       "soldier": true
     },
     "boyar": {
-      "model": "char_d",
+      "model": "char_m",
       "art": {
         "kneel": "boyar_kneel",
         "walk": "boyar_walk",
@@ -88,7 +89,8 @@
         ],
         "fear": "boyar_fear"
       },
-      "noble": true
+      "noble": true,
+      "fallbackModel": "char_d"
     },
     "noblewoman": {
       "model": "noblewoman",
@@ -137,7 +139,9 @@
       "char_i",
       "char_h",
       "char_g",
-      "char_f"
+      "char_f",
+      "char_l",
+      "char_m"
     ],
     "legacy": {
       "char_d": {
@@ -238,11 +242,35 @@
       "quill_scroll",
       "severed_head",
       "throne",
-      "window"
+      "window",
+      "janissary",
+      "wolf",
+      "horse",
+      "crow",
+      "bat",
+      "stake_bloody",
+      "stake_clean",
+      "skull_pile",
+      "skull_stake",
+      "desk",
+      "chalice",
+      "hourglass",
+      "chains",
+      "sconce",
+      "tent",
+      "ladder",
+      "logo"
     ],
     "heroes": [
       "vlad_dracula_fullbody",
       "vlad_vampire_upperbody"
+    ],
+    "normalize": [
+      "char_l",
+      "janissary",
+      "horse",
+      "wolf",
+      "char_m"
     ]
   },
   "_commonTypes": "The everyday prisoners kneelers, runners, assassins and bribers are made from.",
@@ -300,12 +328,18 @@
       "leaveAfter": 5
     },
     "runner": {
-      "boltAfter": [1.4, 2.4],
+      "boltAfter": [
+        1.4,
+        2.4
+      ],
       "speed": 170,
       "speedPerDay": 8
     },
     "assassin": {
-      "drawAfter": [1.3, 2.0],
+      "drawAfter": [
+        1.3,
+        2
+      ],
       "drawSeconds": 0.35,
       "lungeSeconds": 1.5
     },

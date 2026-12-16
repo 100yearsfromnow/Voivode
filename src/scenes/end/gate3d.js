@@ -2,32 +2,29 @@
 // gatehouse, and a final camera cut to the soldiers pouring through the opening.
 import Phaser from 'phaser';
 import * as THREE from 'three';
+import {createGateClock,advanceGateClock,ramPosition} from '../../game/gateClock.js';
 import {showWorld,aimCamera} from '../../three/world.js';
 import {color,stoneMaterial} from '../../three/textures.js';
 import {fire} from '../../game/gameEvents.js';
 import {royalText,ink} from '../../ui/royalUI.js';
 import {buildGatehouse,moveRam,stepRam} from './gateArchitecture3d.js';
-import {buildCrowd,sendCrowd,stepCrowd,disposeCrowd} from './gateCrowd3d.js';
+import {buildCrowd,sendCrowd,stepCrowd,sampleCrowd,disposeCrowd} from './gateCrowd3d.js';
 import {buildDebris,burstDebris,breakDoor,stepDebris,buildRain,stepRain} from './gateEffects3d.js';
 import ending from '../../data/ending.json';
 import juice from '../../data/juice.json';
+import {makeFittedProp} from '../../three/models.js';
 const G=juice.gate,T=ending.gate,S=G.siege;
 
 export function gateFalls(scene,run,then)
 {
     let gate;
-    const owned=[],timers=new Set();
+    const owned=[];
+    const clock=createGateClock(T);
     let finished=false;
-    const schedule=(ms,fn)=>{
-        const timer=scene.time.delayedCall(ms,()=>{timers.delete(timer);if(!finished)fn();});
-        timers.add(timer);
-    };
     const cleanup=()=>{
         if(finished)return false;
         finished=true;
-        for(const timer of timers)timer.remove(false);
-        timers.clear();
-        scene.input.off(Phaser.Input.Events.POINTER_DOWN,finish);
+        scene.input.off(Phaser.Input.Events.POINTER_DOWN,skip);
         scene.events.off(Phaser.Scenes.Events.SHUTDOWN,cleanup);
         if(gate){
             gate.world.onFrame=null;
@@ -37,6 +34,7 @@ export function gateFalls(scene,run,then)
         return true;
     };
     const finish=()=>{if(cleanup())then();};
+    const skip=()=>{if(clock.total>=T.skipAfterMs)finish();};
     showWorld(w=>{
         const parent=w.scene;
         parent.background=color(S.sky);
@@ -50,57 +48,74 @@ export function gateFalls(scene,run,then)
         const moon=new THREE.DirectionalLight(color(juice.lights.rim.color),1.9);
         moon.position.set(-3,7,4);parent.add(moon);
         const torch=new THREE.PointLight(color(S.torch),S.torchIntensity,0,1.6);parent.add(torch);
+        const wallLight=new THREE.PointLight(color(S.wallWarm),S.gateLightIntensity,0,1.4);wallLight.position.set(0,2.5,G.at[2]+G.door.z+1.7);parent.add(wallLight);
         const architecture=buildGatehouse(parent,owned);
+        // Real siege ladders against the flanking walls; no extra animated rigs.
+        for(const side of [-1,1]){
+            const ladder=makeFittedProp('ladder',S.wallHeight*.83,'y');
+            if(!ladder.children.length)continue;
+            ladder.position.set(side*2.45,0,architecture.doorZ+1.15);
+            ladder.rotation.x=-.20;ladder.rotation.z=side*.05;parent.add(ladder);
+        }
         gate={...architecture,world:w,moon,torch,crowd:buildCrowd(parent,owned),debris:buildDebris(parent,owned),rain:buildRain(parent,owned),time:0,lightningIn:.25,lean:0,breached:false};
         scene.gate3d=gate;
-        w.onFrame=dt=>stepGate(scene,gate,dt);
+        let previousFrame=performance.now();
+        w.onFrame=()=>{
+            const now=performance.now(),frameMs=Math.min(250,Math.max(0,now-previousFrame));
+            previousFrame=now;
+            sampleCrowd(gate.crowd,frameMs);
+            advanceGateClock(clock,frameMs,(dt,phase,u)=>{
+            if(phase.kind==='charge'||phase.kind==='recoil') gate.ram.root.position.z=ramPosition(gate.ram.from.z,gate.ram.to.z,u);
+            stepGate(scene,gate,dt);
+            if(phase.kind==='charge'){
+                const push=S.cameraPush*(phase.hit-1+u);
+                aimCamera([G.camera[0],G.camera[1]-.16*push,G.camera[2]-push],G.lookAt,G.fov);
+            }
+            },boundary);
+        };
     });
     royalText(scene,180,612,'TAP TO SKIP',{size:12,color:ink.muted}).setDepth(10);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN,cleanup);
-    scene.input.once(Phaser.Input.Events.POINTER_DOWN,finish);
+    scene.input.on(Phaser.Input.Events.POINTER_DOWN,skip);
     fire(scene,'hornsSound');
     scene.cameras.main.shake(T.hornsMs,.004);
-    schedule(T.hornsMs,()=>charge(1));
-
-    function charge(hit)
+    function boundary(phase,next)
     {
-        moveRam(gate.ram,gate.doorZ+S.ramLength/2+.13,T.chargeMs);
-        sendCrowd(gate.crowd,'charge',gate.doorZ,T.chargeMs);
-        schedule(T.chargeMs,()=>{
-            const smashed=hit>=T.pictures.length-1;
+        if(phase.kind==='charge'){
+            const smashed=phase.hit===T.hits;
             burstDebris(gate.debris,gate.doorZ,smashed);
             gate.world.fx.lightning=.72;
-            if(smashed)
-            {
+            if(smashed){
                 fire(scene,'gateBreaks');
                 scene.cameras.main.shake(T.shakeMs*2,T.smashShake);
-                breakDoor(gate.debris,gate);
-                gate.breached=true;
+                breakDoor(gate.debris,gate);gate.breached=true;
                 gate.ram.carrying=false;
                 gate.ram.root.position.x=1.35;gate.ram.root.rotation.z=.58;
                 sendCrowd(gate.crowd,'breach',gate.doorZ,T.afterMs);
-                // See the open gateway from inside, as the first rank reaches Vlad.
                 gate.world.fx.flash=S.breachFlash;
                 aimCamera(S.interiorCamera,S.interiorLook,S.interiorFov);
-                schedule(T.afterMs,finish);
-                return;
+            }else{
+                fire(scene,'gateCracks');scene.cameras.main.shake(T.shakeMs,T.shake);
+                gate.lean=-G.rock*phase.hit;
             }
-            fire(scene,'gateCracks');
-            scene.cameras.main.shake(T.shakeMs,T.shake);
-            gate.lean=-G.rock*hit;
-            moveRam(gate.ram,gate.ram.root.position.z+S.ramRecoil,T.recoilMs);
-            sendCrowd(gate.crowd,'recoil',gate.doorZ,T.recoilMs);
-            schedule(T.recoilMs,()=>charge(hit+1));
-        });
+        }
+        if(!next){finish();return;}
+        if(next.kind==='charge'){
+            moveRam(gate.ram,gate.doorZ+S.ramLength/2+S.ramContact,next.ms);
+            sendCrowd(gate.crowd,'charge',gate.doorZ,next.ms);
+        }else if(next.kind==='recoil'){
+            moveRam(gate.ram,gate.ram.root.position.z+S.ramRecoil,next.ms);
+            sendCrowd(gate.crowd,'recoil',gate.doorZ,next.ms);
+        }
     }
 }
 
 function stepGate(scene,gate,dt)
 {
     gate.time+=dt;
-    stepRam(gate.ram,dt);
+    if(gate.ram.carrying)gate.ram.root.rotation.x=Math.sin(gate.time*5)*.035;
     stepCrowd(gate.crowd,dt,gate.ram);
-    stepDebris(gate.debris,dt);
+    stepDebris(gate.debris,dt,gate.world.camera);
     stepRain(gate.rain,dt);
     if(!gate.breached)gate.hinge.rotation.x=THREE.MathUtils.lerp(gate.hinge.rotation.x,gate.lean,Math.min(1,dt*18));
     gate.torch.position.set(gate.ram.root.position.x,2.15,gate.ram.root.position.z);

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import juice from '../../data/juice.json';
 import { visibleVictims, visibleSkulls, newPile } from '../../game/deadPile.js';
-import { makeCharacter, modelForType, applyCharacterCloth } from '../../three/models.js';
+import { makeCharacter, modelForType, applyCharacterCloth, makeFittedProp } from '../../three/models.js';
 import { characterHeight } from '../../game/characterLooks.js';
 import { showBlood } from '../../settings.js';
 import { color } from '../../three/textures.js';
@@ -36,6 +36,11 @@ function rebuildSkulls(heap)
     const {head,jaw,eyes,nose,pools}=heap;
     head.count=jaw.count=nose.count=count;
     eyes.count=count*2;
+    if(heap.sculpt){
+        heap.sculpt.visible=heap.count>0;
+        heap.sculpt.scale.copy(heap.sculpt.userData.baseScale).multiplyScalar(Math.min(1.25,.45+heap.count*.035));
+        head.count=jaw.count=nose.count=eyes.count=0;
+    }
     const mound=Math.min(P.maxHeight*.63,.12+heap.count*.018);
     for(let i=0;i<count;i++)
     {
@@ -149,6 +154,7 @@ export function buildDeadPile(parent,run)
     heap.eyes=batch(root,sphere,socket,P.maxSkulls*2);
     heap.nose=batch(root,sphere,socket,P.maxSkulls);
     heap.pools=batch(root,circle,blood,10);
+    if(full){const sculpt=makeFittedProp('skull_pile',P.radius*2);if(sculpt.children.length){sculpt.userData.baseScale=sculpt.scale.clone();root.add(sculpt);heap.sculpt=sculpt;}}
     for(let i=0;i<P.tumbling;i++)
     {
         const skull=new THREE.Group();

@@ -11,7 +11,6 @@ import { fire } from '../../game/gameEvents.js';
 import title from '../../data/title.json';
 import palette from '../../data/palette.json';
 import { DEPTH } from './layout.js';
-import { world } from '../../three/world.js';
 
 const storm = title.storm;
 
@@ -134,7 +133,7 @@ function flicker (scene, step)
     scene.bolt.setVisible(on);
     scene.flash.setAlpha(on ? (step === 0 ? storm.flashAlpha : storm.flashAlpha / 3) : 0);
     scene.castle.setTint(on ? grey(1) : grey(title.dim));
-    if (scene.cinematic && on) world.fx.lightning = step === 0 ? 0.8 : 0.3;
+    if (scene.cinematic && on && scene.titleWorld) scene.titleWorld.fx.lightning = step === 0 ? 0.8 : 0.3;
     scene.time.delayedCall(storm.flicker[step], () => flicker(scene, step + 1));
 }
 

@@ -5,7 +5,7 @@
 // and the quill and scroll on it. The window and what shows through it are in window3d.js.
 // Every place and size is in juice.json "hall"; the lights are juice.json "lights".
 import * as THREE from 'three';
-import { makeProp } from '../../three/models.js';
+import { makeProp, makeFittedProp } from '../../three/models.js';
 import { color, stoneMaterial, woodTexture, picture } from '../../three/textures.js';
 import { aimCamera } from '../../three/world.js';
 import juice from '../../data/juice.json';
@@ -32,6 +32,13 @@ export function buildHall (world, stage)
     addCandelabras(scene, hall, stage);
     addBrazier(scene, hall);
     addCage(scene);
+    for(const side of [-1,1]){
+        const sconce=makeFittedProp('sconce',.65,'y');
+        if(sconce.children.length){
+            sconce.position.set(side*(H.width/2-.22),2.05,-2.25);
+            sconce.rotation.y=-side*Math.PI/2;scene.add(sconce);
+        }
+    }
     addDesk(scene, hall);
 
     return hall;
@@ -126,6 +133,9 @@ function addLights (scene, hall, stage)
     key.target.position.set(0, 0, -1);
     scene.add(key, key.target);
     hall.key = key;
+    const fill = new THREE.PointLight(color(L.wallFill.color), L.wallFill.intensity, 0, 1.1);
+    fill.position.fromArray(L.wallFill.position);
+    scene.add(fill);
 
     // The cold light from the window, behind the prisoners: it outlines them.
     const rim = new THREE.DirectionalLight(color(L.rim.color), L.rim.intensity);
@@ -229,9 +239,12 @@ function addCage (scene)
     place(scene, 'cage', c.at, c.size);
 
     const top = c.at[1] + c.size;
-    const chain = new THREE.Mesh(new THREE.BoxGeometry(0.03, H.height - top, 0.03), new THREE.MeshStandardMaterial({ color: color(c.chain) }));
-    chain.position.set(c.at[0], (top + H.height) / 2, c.at[2]);
-    scene.add(chain);
+    const chain=makeFittedProp('chains',H.height-top,'longY');
+    if(chain.children.length){chain.position.set(c.at[0],top,c.at[2]);scene.add(chain);}
+    else{
+        const fallback=new THREE.Mesh(new THREE.BoxGeometry(.03,H.height-top,.03),new THREE.MeshStandardMaterial({color:color(c.chain)}));
+        fallback.position.set(c.at[0],(top+H.height)/2,c.at[2]);scene.add(fallback);
+    }
 }
 
 // Vlad's desk: a thick wooden top in front of the camera, with the coins and the quill and
@@ -243,8 +256,8 @@ function addDesk (scene, hall)
     // The top: dark polished planks, lit by Vlad's own desk candle (below), so it never goes
     // muddy in the hall's shadows.
     const planks = woodTexture(d.wood);
-    planks.repeat.set(d.width / d.plank, depth / d.plank);
-    const wood = new THREE.MeshStandardMaterial({ map: planks, roughness: .53, metalness: 0 });
+    planks.repeat.set(...d.finish.grainScale);
+    const wood = new THREE.MeshPhysicalMaterial({ map: planks, roughness: d.finish.roughness, metalness: 0, clearcoat:.38, clearcoatRoughness:.25, emissive:color(d.finish.emissive), emissiveIntensity:d.finish.emissiveIntensity });
     const edge = new THREE.MeshStandardMaterial({ color: color(d.edge), roughness: 0.8 });
 
     // A box: its sides are the dark edge, its top the wood.
@@ -267,6 +280,17 @@ function addDesk (scene, hall)
     const front = new THREE.Mesh(new THREE.BoxGeometry(d.width, d.top, 0.08), edge);
     front.position.set(0, d.top / 2, d.far + 0.04);
     scene.add(front);
+    // Retain the calibrated top and interaction plane; dress the front with the
+    // imported desk only if its bounds are usable.
+    const carved=makeFittedProp('desk',d.width,'x');
+    if(carved.children.length){
+        const size=new THREE.Box3().setFromObject(carved,true).getSize(new THREE.Vector3());
+        if(size.y>0&&size.z>0){
+            carved.scale.y*=d.top/size.y;carved.scale.z*=depth/size.z;
+            carved.position.set(0,0,(d.far+d.near)/2);
+            scene.add(carved);front.visible=false;
+        }
+    }
 
     // Vlad's candle by the hourglass: it lights the desk and the faces of the prisoners.
     const c = d.candle;
@@ -274,6 +298,7 @@ function addDesk (scene, hall)
     candle.position.fromArray(c.at);
     candle.userData.phase = 4;
     candle.userData.base = c.intensity;
+    candle.userData.desk = true;
     scene.add(candle);
     hall.candles.push(candle);
 
@@ -312,6 +337,6 @@ export function flickerHall (hall, dim = 0)
 // From stage 4 the candle flames burn blue.
 export function blueCandles (hall)
 {
-    hall.candles.forEach((light) => light.color.set(L.candle.blue));
+    hall.candles.forEach((light) => {if(!light.userData.desk)light.color.set(L.candle.blue);});
     turnCourtFlamesBlue(hall);
 }

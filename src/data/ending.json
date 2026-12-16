@@ -74,16 +74,18 @@
     "columnGap": 60,
     "rowGap": 18,
     "startY": 606,
-    "chargeMs": 650,
+    "chargeMs": 1300,
     "recoil": 40,
-    "recoilMs": 260,
+    "recoilMs": 650,
     "shakeMs": 200,
     "shake": 0.012,
     "smashShake": 0.03,
     "stones": 8,
-    "afterMs": 800,
-    "hornsMs": 700,
-    "soldier": "charge_"
+    "afterMs": 2050,
+    "hornsMs": 1700,
+    "soldier": "charge_",
+    "hits": 3,
+    "skipAfterMs": 1500
   },
   "_head": "Vlad's head on a stake against the blood moon (src/scenes/end/headOnStake.js). 'background' is the hill. The stake ('stake'; 'reducedStake' with GORE: REDUCED) stands at 'stakeX', its foot at 'stakeBottom', blown up 'stakeScale' times. The head ('picture') is blown up 'scale' times and centred on 'x', its top at 'y'; the stake's tip goes 'stakeInto' pixels up into it. 'eyes' are the two eyes on the head picture (left, top, in head pixels); until stage 5 they are shut ('lid' and 'lash' palette colours), then open red ('open'). 'drip' is the blood under the neck (x on the head picture, longest drip, ms). 'textY' is where the words sit, on a dark band 'bandHeight' tall.",
   "head": {

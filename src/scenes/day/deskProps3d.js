@@ -2,6 +2,7 @@
 // no paid model generation or texture download. Screen-space placement matches the
 // existing interaction zones and the first-person arm layer.
 import * as THREE from 'three';
+import { makeFittedProp } from '../../three/models.js';
 import { world } from '../../three/world.js';
 import { LAYOUT } from './layout.js';
 
@@ -61,6 +62,8 @@ function build (scene)
         gem.scale.set(1, 1.35, 1);
         gem.rotation.y = -angle;
     }
+    const sculptedCup=makeFittedProp('chalice',63,'y');
+    if(sculptedCup.children.length){cup.children.forEach(part=>part.visible=false);cup.add(sculptedCup);}
     const fluid = mesh(cup, new THREE.CircleGeometry(1, 32), materials.red);
     fluid.rotation.x = -Math.PI / 2;
     const liquidRim = band(cup, 18.5, 62.7, 0.65, materials.glow);
@@ -90,6 +93,8 @@ function build (scene)
     const stream = mesh(timer, new THREE.CylinderGeometry(0.55, 0.35, 25, 6), materials.sand, 0, 24.5, 0);
     band(timer, 10, 7, 0.8, materials.trim);
     band(timer, 10, 66, 0.8, materials.trim);
+    const sculptedTimer=makeFittedProp('hourglass',73,'y');
+    if(sculptedTimer.children.length){timer.children.forEach(part=>{if(![upper,lower,stream].includes(part))part.visible=false;});timer.add(sculptedTimer);}
     const amber = mesh(timer, new THREE.SphereGeometry(3.2, 10, 6), materials.glow, 0, 75, 0);
     amber.visible = false;
     const key = new THREE.DirectionalLight(0xf4e3c8, 1.8);

@@ -2,7 +2,8 @@
 // as the court. Shared low-poly geometry for the distant landscape, no extra downloads.
 import * as THREE from 'three';
 import { showWorld, aimCamera } from '../../three/world.js';
-import { makeCharacter, makeProp, modelForType } from '../../three/models.js';
+import { makeCharacter, makeFittedProp, modelForType } from '../../three/models.js';
+import {makeFlyer,makeWalker,flap,disposeAmbient} from '../../three/ambient3d.js';
 import { kingdomState } from '../../game/kingdom.js';
 import { showBlood } from '../../settings.js';
 import { terrainSize, terrainSegments, terrainVertex, terrainHeight as terrain } from '../../game/sunsetTerrain.js';
@@ -10,6 +11,7 @@ import { terrainSize, terrainSegments, terrainVertex, terrainHeight as terrain }
 export function showSunsetBattlefield (scene, run, retreat = true)
 {
     const state = kingdomState(run);
+    scene.battlefield3d=true;
     const owned = [];
     const own = (resource) => { owned.push(resource); return resource; };
     showWorld(w =>
@@ -64,6 +66,18 @@ export function showSunsetBattlefield (scene, run, retreat = true)
             if(state.severity===2 && j%3===0)
                 mesh(cone,own(new THREE.MeshBasicMaterial({color:0xe7803b})),x,y+1.1,z+.25,.28,.58,.28);
         }
+        // A small roadside camp and animated animals, grounded to the actual terrain.
+        const scenery=[];
+        const propAt=(name,size,x,z,turn=0)=>{
+            const p=makeFittedProp(name,size);if(!p.children.length)return;
+            p.position.set(x,terrain(x,z),z);p.rotation.y=turn;
+            p.traverse(o=>{if(o.isMesh)o.castShadow=false;});w.scene.add(p);scenery.push({root:p});
+        };
+        propAt('tent',1.9,4.5,-3.8,.3);propAt('tent',1.65,6.1,-6.1,-.45);
+        propAt('ladder',1.7,5.1,-4.8,.7);
+        if(showBlood()&&state.condemned>0)propAt('skull_stake',1.65,-2.6,-.9,-.2);
+        const animals=[{c:makeWalker('horse',1.65),x:3.5,z:-4,speed:.65,phase:0},{c:makeWalker('wolf',.76),x:-4.4,z:-2.5,speed:.9,phase:2}].filter(a=>a.c);
+        for(const a of animals)w.scene.add(a.c.root);
         // Fortified church in the distance, with a cross silhouette.
         const churchGround=terrain(-2,-15);
         mesh(box,stone,-2,churchGround+.9,-15,1.8,1.8,1.45);
@@ -173,7 +187,11 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         const wingGeo=own(new THREE.BufferGeometry());
         wingGeo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,-.38,.035,.16,-.19,0,-.08,0,0,0,.19,0,-.08,.38,.035,.16],3));
         wingGeo.computeVertexNormals();
-        const birds=Array.from({length:4},()=>{const bird=new THREE.Mesh(wingGeo,birdMat);w.scene.add(bird);return bird;});
+        const birds=Array.from({length:3},(_,i)=>{
+            const f=makeFlyer(i===2&&state.severity===2?'bat':'crow',.56);
+            if(f){w.scene.add(f.root);return f;}
+            const root=new THREE.Mesh(wingGeo,birdMat);w.scene.add(root);return {root,wings:[],frequency:3};
+        });
         let elapsed=0;
         w.onFrame=dt=>{
             elapsed+=dt;
@@ -183,10 +201,17 @@ export function showSunsetBattlefield (scene, run, retreat = true)
                 c.mixer.update(dt);c.root.position.z-=dt*speed;c.root.position.x+=drift*dt;
                 c.root.position.y=terrain(c.root.position.x,c.root.position.z)+footOffset;
             });
-            birds.forEach((bird,i)=>{const a=elapsed*.19+i*1.6;bird.position.set(Math.sin(a)*6,4.7+i*.19+Math.sin(a*2)*.25,-10+Math.cos(a)*4);bird.rotation.y=-a;bird.rotation.z=Math.sin(elapsed*4+i)*.12;});
+            for(const a of animals){
+                const u=elapsed*a.speed*.32+a.phase, x=a.x+Math.sin(u)*1.1,z=a.z+Math.cos(u)*1.6;
+                a.c.root.position.set(x,terrain(x,z)+a.c.footOffset,z);
+                a.c.root.rotation.y=Math.atan2(1.1*Math.cos(u),-1.6*Math.sin(u));a.c.mixer.update(dt);
+            }
+            birds.forEach((bird,i)=>{const a=elapsed*.24+i*2.1;bird.root.position.set(Math.sin(a)*5.5,4.7+i*.19+Math.sin(a*2)*.25,-10+Math.cos(a)*4);bird.root.rotation.y=Math.atan2(5.5*Math.cos(a),-4*Math.sin(a));bird.root.rotation.z=Math.sin(elapsed*4+i)*.12;flap(bird,elapsed,i);});
         };
         scene.events.once('shutdown',()=>{
+            scene.battlefield3d=false;
             [...figures,...runners.map(r=>r.c)].forEach(c=>{c.mixer.stopAllAction();c.mixer.uncacheRoot(c.body);});
+            [...scenery,...animals.map(a=>a.c),...birds].forEach(disposeAmbient);
             owned.forEach(r=>r.dispose());
             poles.dispose();bodies.dispose();heads.dispose();marks.dispose();
         });

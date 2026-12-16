@@ -18,6 +18,7 @@ export function startLogoDrips (scene, logo)
 
     const next = () =>
     {
+        if(scene.cinematic || !logo.scene)return;
         const spot = Phaser.Utils.Array.GetRandom(spots);
 
         if (showBlood())
