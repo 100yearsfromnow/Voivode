@@ -16,6 +16,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run check && for test in scripts/test*.js; do node "$test" || exit 1; done && npm run build
       - run: node scripts/inspectVampireHands.js
       - run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium
       - run: |

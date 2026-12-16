@@ -135,6 +135,12 @@ const readGlbJson = (name) =>
     if (!modelFiles.includes(name)) problems.push(`cast.json models: no file public/${models.folder}/${name}.glb`);
     else if (!readGlbJson(name)) problems.push(`public/${models.folder}/${name}.glb is not a GLB file`);
 });
+// The bespoke vampire model has a generic rig, not humanoid joint names.
+if(modelFiles.includes('vampire_hands')){
+ const rig=readGlbJson('vampire_hands');const bones=new Set((rig?.skins?.[0]?.joints??[]).map(i=>rig.nodes[i]?.name));
+ for(const n of [3,6,9,12,15,18])if(!bones.has('bone_'+n))problems.push('Vampire hands missing bone_'+n);
+ const primitive=rig?.meshes?.[0]?.primitives?.[0];if(primitive?.attributes?.JOINTS_0===undefined||primitive?.attributes?.WEIGHTS_0===undefined)problems.push('Vampire hands require skinning');
+}
 // Hero rigs are procedurally posed rather than using prisoner animation clips.
 for (const name of models.heroes ?? [])
 {

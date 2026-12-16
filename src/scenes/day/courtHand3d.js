@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { makeCharacter } from '../../three/models.js';
 import { world } from '../../three/world.js';
 import { courtGesture, gesturePose } from '../../game/courtGestures.js';
+import {createVampireHands,poseVampireHand} from './vampireHands3d.js';
 
 const fingers = ['Index', 'Mid', 'Ring', 'Pinky', 'Thumb'];
 const ringOrder = ['Ring', 'Mid', 'Index', 'Pinky', 'Thumb'];
@@ -234,6 +235,7 @@ export function removeCourtHand (scene)
     {
         old.root.removeFromParent();
         old.owned.forEach((item) => item.dispose());
+        old.skins?.forEach(s=>s.dispose());
         scene.courtHand = null;
     }
     if (scene.leftHand?.active) scene.leftHand.setVisible(true);
@@ -245,13 +247,18 @@ export function refreshCourtHand (scene)
 {
     removeCourtHand(scene);
     if (scene.dying) return;
-    const owned = [];
+    const owned = [],skins=[];
     try
     {
         // Use both arms from the same hero mesh and rig; never mix costumes.
-        let left, right, model;
+        let left, right, model, mode;
+        if(scene.run.stage>=3){
+            try{const vampire=createVampireHands(scene.run,owned,skins);if(vampire)({left,right,model,mode}=vampire);}
+            catch(error){console.warn('Dedicated vampire hand rig unavailable',error);}
+            if(!model){owned.splice(0).forEach(o=>o.dispose());skins.splice(0).forEach(s=>s.dispose());}
+        }
         const candidates = scene.run.stage >= 3 ? ['vlad_vampire_upperbody', 'vlad_dracula_fullbody', 'nobleman'] : ['vlad_dracula_fullbody', 'nobleman'];
-        for (const name of candidates)
+        for (const name of model?[]:candidates)
         {
             try
             {
@@ -273,17 +280,17 @@ export function refreshCourtHand (scene)
         const rim = new THREE.DirectionalLight(0xb7c9ff, 1.1);
         rim.position.set(100, 60, -120);
         root.add(left.root, right.root, new THREE.AmbientLight(0xe2d4c9, 1.4), warm, rim);
-        pose(left, 0, 0, scene.run.stage);
-        pose(right, 0, 0, scene.run.stage);
+        if(mode==='vampire'){poseVampireHand(left,0,0);poseVampireHand(right,0,0);}
+        else{pose(left, 0, 0, scene.run.stage);pose(right, 0, 0, scene.run.stage);}
         world.foreground.add(root);
-        scene.courtHand = { root, owned, left, right, model, reach: 0, time: 0 };
+        scene.courtHand = { root, owned, skins, left, right, model, mode, reach: 0, time: 0 };
         scene.leftHand?.setVisible(false);
         scene.rightHand?.setVisible(false);
         scene.handRings?.setVisible(false);
     }
     catch (error)
     {
-        owned.forEach((item) => item.dispose());
+        owned.forEach((item) => item.dispose());skins.forEach(s=>s.dispose());
         console.warn('Articulated court arms unavailable; using the illustrated fallback.', error);
     }
 }
@@ -306,6 +313,11 @@ export function updateCourtHand (scene, dt)
         view.gesture.time += dt;
         if (view.gesture.time >= view.gesture.duration) view.gesture = null;
     }
-    pose(view.left, view.reach, view.time, scene.run.stage, view.gesture);
-    pose(view.right, view.reach, view.time, scene.run.stage, view.gesture);
+    if(view.mode==='vampire'){
+        poseVampireHand(view.left,view.reach,view.time,view.gesture);
+        poseVampireHand(view.right,view.reach,view.time,view.gesture);
+    }else{
+        pose(view.left, view.reach, view.time, scene.run.stage, view.gesture);
+        pose(view.right, view.reach, view.time, scene.run.stage, view.gesture);
+    }
 }
