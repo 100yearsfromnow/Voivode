@@ -23,6 +23,7 @@ import { DEPTH } from './layout.js';
 import { play } from './prisoners3d.js';
 import { posedHeight, modelForType } from '../../three/models.js';
 import { characterHeight } from '../../game/characterLooks.js';
+import { heapLanding, landVictim } from './deadPile3d.js';
 import { impaleAim } from '../../game/impaleAim.js';
 import { stumbleArmy, addWindowStake } from './window3d.js';
 
@@ -160,7 +161,7 @@ export function updateImpales (scene, dt)
 
         if (im.state === 'rise') rise(scene, view, im);
         else if (im.state === 'hang') hang(scene, view, im, dt);
-        else if (im.state === 'haul') haul(scene, view, im);
+        else if (im.state === 'haul') { limpPose(im); haul(scene, view, im); return; }
 
         limpPose(im);
     });
@@ -233,31 +234,59 @@ function hang (scene, view, im, dt)
     {
         im.state = 'haul';
         im.t = 0;
+        im.haulStart = view.root.position.clone();
+        im.haulRotation = view.root.quaternion.clone();
     }
 }
 
 // The stake tips back and is hauled off into the dark with him on it.
 function haul (scene, view, im)
 {
-    const u = Math.min(1, im.t / I.haulSeconds);
-    const ease = u * u * (3 - 2 * u);
-    const z = im.startZ - ease * I.haulDistance;
-    im.pivot.quaternion.copy(im.orientation).premultiply(new THREE.Quaternion().setFromAxisAngle(AXIS,I.haulTip*ease));
-    im.pivot.position.z = z + im.entry.z - im.startZ;
-    view.root.position.z = z;
-    view.root.rotation.x = I.haulTip * ease;
-
-    if (Math.random() < I.trailChance)
+    const heap=scene.deadHeap, record=view.prisoner.pileRecord;
+    const u=Math.min(1,im.t/I.haulSeconds);
+    const share=juice.pile.haulShare;
+    if(heap&&record)
     {
-        addPool(scene.blood, view.root.position.x + (Math.random() - 0.5) * 0.2, 0, z + 0.2, 0.04 + Math.random() * 0.05);
+        const approach=new THREE.Vector3(heap.root.position.x*.82,im.haulStart.y,heap.root.position.z+.75);
+        const k=Math.min(1,u/share),ease=k*k*(3-2*k);
+        view.root.position.lerpVectors(im.haulStart,approach,ease);
+        im.pivot.position.copy(im.entry).add(view.root.position.clone().sub(im.haulStart));
+        im.pivot.position.y+=view.root.position.y-im.startY;
+        im.pivot.quaternion.copy(im.orientation).premultiply(new THREE.Quaternion().setFromAxisAngle(AXIS,I.haulTip*ease));
+        view.root.quaternion.copy(im.haulRotation).premultiply(new THREE.Quaternion().setFromAxisAngle(AXIS,I.haulTip*ease));
+        if(u>=share)
+        {
+            if(!im.landing)
+            {
+                im.landing=heapLanding(heap,view.root,record);
+                im.throwStart=view.root.position.clone();
+                im.throwRotation=view.root.quaternion.clone();
+                im.pivot.removeFromParent();
+            }
+            const t=Math.min(1,(u-share)/(1-share));
+            view.root.position.lerpVectors(im.throwStart,im.landing.position,t);
+            view.root.position.y+=Math.sin(t*Math.PI)*juice.pile.throwHeight;
+            view.root.quaternion.slerpQuaternions(im.throwRotation,im.landing.quaternion,t);
+            view.root.scale.setScalar(1+(juice.pile.bodyScale-1)*t);
+        }
     }
-
-    if (im.t >= I.haulSeconds + 0.2)
+    else
+    {
+        view.root.position.z=im.startZ-u*I.haulDistance;
+    }
+    if(showBlood()&&u<share&&Math.random()<I.trailChance)
+        addPool(scene.blood,view.root.position.x,0,view.root.position.z+.2,.06);
+    if(im.t>=I.haulSeconds+.2)
     {
         im.pivot.removeFromParent();
-        view.root.removeFromParent();
-        if (scene.views.get(view.prisoner.id) === view) scene.views.delete(view.prisoner.id);
-        if (scene.view3d) addWindowStake(scene.view3d);
+        // The stake is unique to this execution. Its shared wood material is disposed once.
+        const materials=new Set();
+        im.stake.traverse(part=>{if(part.isMesh){part.geometry.dispose();materials.add(part.material);}});
+        for(const material of materials)material.dispose();
+        if(heap&&record&&im.landing)landVictim(scene,view,record,im.landing);
+        else view.root.removeFromParent();
+        if(scene.views.get(view.prisoner.id)===view)scene.views.delete(view.prisoner.id);
+        if(scene.view3d)addWindowStake(scene.view3d);
     }
 }
 
