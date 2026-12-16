@@ -4,11 +4,11 @@
   "render": {
     "width": 540,
     "height": 960,
-    "gamma": 0.94,
+    "gamma": 0.91,
     "grade": [
-      0.96,
+      1.035,
       1,
-      1.03
+      0.97
     ],
     "posterize": 96,
     "ditherStrength": 0.08,
@@ -71,12 +71,12 @@
   "_lights": "One light casts shadows ('key', a warm light from high in front). 'rim' is the cold light from the window behind. The candles and the brazier are point lights that flicker ('flicker': how much, 'speed'). From stage 4 the candle flames burn 'blue'.",
   "lights": {
     "ambient": {
-      "color": "#777381",
-      "intensity": 1.85
+      "color": "#a29284",
+      "intensity": 2
     },
     "key": {
-      "color": "#f0e4d1",
-      "intensity": 1.8,
+      "color": "#ffe1ba",
+      "intensity": 2.15,
       "position": [
         -1,
         5,
@@ -92,7 +92,7 @@
     },
     "rim": {
       "color": "#c0d6ff",
-      "intensity": 2.35,
+      "intensity": 2.1,
       "position": [
         1.5,
         3,
@@ -100,20 +100,20 @@
       ]
     },
     "candle": {
-      "color": "#e8c5a0",
+      "color": "#f8bb78",
       "blue": "#5a78ff",
-      "intensity": 4.5,
+      "intensity": 7,
       "distance": 0,
       "decay": 1.6,
-      "flicker": 1,
+      "flicker": 1.4,
       "speed": 0.013
     },
     "brazier": {
-      "color": "#eab082",
-      "intensity": 5.5,
+      "color": "#f1a864",
+      "intensity": 8.5,
       "distance": 0,
       "decay": 1.6,
-      "flicker": 2,
+      "flicker": 2.2,
       "speed": 0.02
     }
   },
@@ -124,9 +124,9 @@
     "back": -8,
     "height": 6.5,
     "stone": {
-      "base": "#463e3a",
-      "dark": "#2a2420",
-      "light": "#5a524c",
+      "base": "#665448",
+      "dark": "#42372f",
+      "light": "#816c58",
       "mortar": "#1a1614",
       "block": [
         0.9,
@@ -134,9 +134,9 @@
       ]
     },
     "floorStone": {
-      "base": "#3a3430",
-      "dark": "#24201c",
-      "light": "#4c4640",
+      "base": "#58483b",
+      "dark": "#3a3029",
+      "light": "#705b48",
       "mortar": "#141210",
       "block": [
         0.8,
@@ -364,13 +364,13 @@
       "thickness": 0.09,
       "plank": 0.9,
       "wood": {
-        "base": "#302722",
-        "dark": "#1c1715",
-        "light": "#42362d"
+        "base": "#593921",
+        "dark": "#302016",
+        "light": "#805538"
       },
       "candle": {
-        "color": "#e8c6a0",
-        "intensity": 2.5,
+        "color": "#ffe0ad",
+        "intensity": 5.8,
         "distance": 0,
         "decay": 1.4,
         "at": [
@@ -379,7 +379,7 @@
           2.1
         ]
       },
-      "edge": "#251e1a"
+      "edge": "#392319"
     },
     "deskProps": {
       "coins": {

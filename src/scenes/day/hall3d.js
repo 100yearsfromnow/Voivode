@@ -244,7 +244,7 @@ function addDesk (scene, hall)
     // muddy in the hall's shadows.
     const planks = woodTexture(d.wood);
     planks.repeat.set(d.width / d.plank, depth / d.plank);
-    const wood = new THREE.MeshStandardMaterial({ map: planks, roughness: .53, metalness: 0 });
+    const wood = new THREE.MeshPhysicalMaterial({ map: planks, roughness: .36, metalness: 0, clearcoat:.52, clearcoatRoughness:.32 });
     const edge = new THREE.MeshStandardMaterial({ color: color(d.edge), roughness: 0.8 });
 
     // A box: its sides are the dark edge, its top the wood.
