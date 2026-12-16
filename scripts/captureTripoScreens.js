@@ -50,7 +50,9 @@ try{
  });
  await page.waitForFunction(()=>window.game.scene.getScene('End')?.run&&window.game.scene.isActive('End'),{},{timeout:90000});
  await loaded(['janissary']);
- await page.waitForFunction(()=>window.game.scene.getScene('End')?.gate3d?.time>1.8,{},{timeout:60000});
+ // In software WebGL, the render clock can run slower than Phaser timers.
+ await page.waitForFunction(()=>window.game.scene.getScene('End')?.gate3d?.crowd?.soldiers?.length>0,{},{timeout:60000});
+ await page.waitForTimeout(1000);
  await page.screenshot({path:out+'/gate.png'});
  if(errors.length)throw new Error(errors.join('\n'));
  console.log('Captured real title, court, heap and gate screenshots.');

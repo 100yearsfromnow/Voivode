@@ -23,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Process GLBs and run all checks
-        run: node scripts/importTripo.js --delete-raw --allow-partial
+        run: node scripts/importTripo.js --delete-raw
       - name: Commit only the verified assets and registration to the intake branch
         run: |
           git config user.name 'github-actions[bot]'
