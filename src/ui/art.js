@@ -8,11 +8,11 @@ import art from '../data/art.json';
 // Asks Phaser to load every picture. Call it from a scene's preload().
 // Each picture's key is its name, for example 'court_hall'.
 // Spare art (made by npm run art but not in the game yet) is not loaded.
-export function loadArt (scene)
+export function loadArt (scene, scope = 'all')
 {
     const spare = new Set(art.spare ?? []);
 
-    Object.keys(art.images).filter((name) => !spare.has(name)).forEach((name) =>
+    Object.keys(art.images).filter((name) => !spare.has(name) && !scene.textures.exists(name) && (scope !== 'Title' || /^(castle_exterior|title_logo|bat_fly_[123]|lightning_[1-4])$/.test(name))).forEach((name) =>
     {
         scene.load.image(name, `assets/${name}.png`);
     });
