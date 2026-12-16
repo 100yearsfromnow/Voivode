@@ -3,6 +3,7 @@
 import dracula from '../data/dracula.json';
 import ringData from '../data/rings.json';
 import { pickSome } from './random.js';
+import { newPile } from './deadPile.js';
 
 // A brand new run.
 export function newRun ()
@@ -14,6 +15,7 @@ export function newRun ()
         rings: [],                          // ring ids, in the order he put them on
         coins: 0,                           // the honest bribers' gold on the desk
         impaled: 0,                         // everyone impaled this run
+        deadPile: newPile(),                // exact total and bounded recent victims
         forest: 0,                          // stakes on the hill (one per impaling)
         drinks: 0,
         spared: 0,                         // loyal civilians granted protection

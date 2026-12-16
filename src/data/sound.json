@@ -1,84 +1,382 @@
 {
   "_about": "Sound (src/sound/sound.js). The files live in audio/raw/<name>.mp3. Every file is first trimmed and turned to the same loudness ('prepare'), so a 'volume' of 1 means the same for every sound: 1 = as loud as the loudest moments, 0.3 = quietly in the background. 'pitch' is [lowest, highest] playback speed, picked at random each time ([0.9, 1.1] = up to 10% lower or higher). Times are in milliseconds.",
-
   "_master": "The whole mix: 'volume' for everything, then a limiter that only catches the loudest peaks, so sounds piling up never crackle ('limiter': above 'thresholdDb' it turns them down by 'ratio'). Keep 'thresholdDb' near 0: the browser's limiter turns the whole mix up a little to make up for what it squeezes, more the lower it is set.",
-  "master": { "volume": 0.55, "limiter": { "thresholdDb": -4, "kneeDb": 0, "ratio": 20, "attackMs": 1, "releaseMs": 150 } },
-
+  "master": {
+    "volume": 0.55,
+    "limiter": {
+      "thresholdDb": -4,
+      "kneeDb": 0,
+      "ratio": 20,
+      "attackMs": 1,
+      "releaseMs": 150
+    }
+  },
   "_prepare": "How the files are got ready when the game starts (src/sound/soundPrep.js): every sound is turned to 'loudnessDb' (its loudest tenth of a second), but its biggest sample never past 'maxPeakDb'. Quiet before and after an effect (more than 'silenceDb' below its peak) is cut, keeping 'keepMs'. The last 'loopFadeMs' of a loop is faded into its start.",
-  "prepare": { "loudnessDb": -18, "maxPeakDb": -1, "silenceDb": -45, "keepMs": 6, "loopFadeMs": 60 },
-
+  "prepare": {
+    "loudnessDb": -18,
+    "maxPeakDb": -1,
+    "silenceDb": -45,
+    "keepMs": 6,
+    "loopFadeMs": 60
+  },
   "_maxEffects": "No more than this many effects (not loops) at once. A new one with a higher 'priority' fades out the oldest lower-priority one; otherwise it is skipped.",
   "maxEffects": 4,
-
   "_effects": "Every effect: 'volume', 'pitch' range, 'priority' (bigger = more important), 'cooldownMs' (it won't play again sooner than this: a frenzy impaling five at once makes one sound, not five) and 'chance' (how often it plays at all, 1 = always).",
   "effects": {
-    "stake_burst":  { "volume": 0.75, "pitch": [0.94, 1.06], "priority": 3, "cooldownMs": 90 },
-    "impale":       { "volume": 1,    "pitch": [0.92, 1.08], "priority": 4, "cooldownMs": 90 },
-    "scream_1":     { "volume": 0.5,  "pitch": [0.9, 1.1],   "priority": 2 },
-    "scream_2":     { "volume": 0.5,  "pitch": [0.9, 1.1],   "priority": 2 },
-    "scream_3":     { "volume": 0.45, "pitch": [0.9, 1.1],   "priority": 2 },
-    "blood_splash": { "volume": 0.35, "pitch": [0.9, 1.1],   "priority": 1, "cooldownMs": 900, "chance": 0.6 },
-    "clang":        { "volume": 0.9,  "pitch": [0.95, 1.05], "priority": 4, "cooldownMs": 150 },
-    "dagger":       { "volume": 0.8,  "pitch": [0.97, 1.03], "priority": 5, "cooldownMs": 600 },
-    "gold":         { "volume": 0.7,  "pitch": [0.97, 1.03], "priority": 3, "cooldownMs": 200 },
-    "dismiss":      { "volume": 0.6,  "pitch": [0.97, 1.03], "priority": 3, "cooldownMs": 200 },
-    "swipe":        { "volume": 0.35, "pitch": [0.9, 1.1],   "priority": 0, "cooldownMs": 120 },
-    "drink":        { "volume": 0.9,  "pitch": [1, 1],       "priority": 6 },
-    "frenzy":       { "volume": 0.9,  "pitch": [1, 1],       "priority": 6 },
-    "transform":    { "volume": 0.7,  "pitch": [1, 1],       "priority": 6 },
-    "ring":         { "volume": 0.8,  "pitch": [1, 1],       "priority": 6 },
-    "combo":        { "volume": 0.5,  "pitch": [1, 1],       "priority": 3, "cooldownMs": 4000 },
-    "thunder":      { "volume": 0.45, "pitch": [0.85, 1.05], "priority": 1, "cooldownMs": 4000 },
-    "gate_crack":   { "volume": 1,    "pitch": [0.97, 1.03], "priority": 6 },
-    "gate_smash":   { "volume": 1,    "pitch": [1, 1],       "priority": 6 },
-    "chop":         { "volume": 1,    "pitch": [1, 1],       "priority": 6 },
-    "crows":        { "volume": 0.6,  "pitch": [1, 1],       "priority": 5 },
-    "click":        { "volume": 0.5,  "pitch": [1, 1],       "priority": 6, "cooldownMs": 80 }
+    "stake_burst": {
+      "volume": 0.75,
+      "pitch": [
+        0.94,
+        1.06
+      ],
+      "priority": 3,
+      "cooldownMs": 90
+    },
+    "impale": {
+      "volume": 1,
+      "pitch": [
+        0.92,
+        1.08
+      ],
+      "priority": 4,
+      "cooldownMs": 90
+    },
+    "scream_1": {
+      "volume": 0.5,
+      "pitch": [
+        0.9,
+        1.1
+      ],
+      "priority": 2
+    },
+    "scream_2": {
+      "volume": 0.5,
+      "pitch": [
+        0.9,
+        1.1
+      ],
+      "priority": 2
+    },
+    "scream_3": {
+      "volume": 0.45,
+      "pitch": [
+        0.9,
+        1.1
+      ],
+      "priority": 2
+    },
+    "blood_splash": {
+      "volume": 0.35,
+      "pitch": [
+        0.9,
+        1.1
+      ],
+      "priority": 1,
+      "cooldownMs": 900,
+      "chance": 0.6
+    },
+    "clang": {
+      "volume": 0.9,
+      "pitch": [
+        0.95,
+        1.05
+      ],
+      "priority": 4,
+      "cooldownMs": 150
+    },
+    "dagger": {
+      "volume": 0.8,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "priority": 5,
+      "cooldownMs": 600
+    },
+    "gold": {
+      "volume": 0.7,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "priority": 3,
+      "cooldownMs": 200
+    },
+    "dismiss": {
+      "volume": 0.6,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "priority": 3,
+      "cooldownMs": 200
+    },
+    "swipe": {
+      "volume": 0.35,
+      "pitch": [
+        0.9,
+        1.1
+      ],
+      "priority": 0,
+      "cooldownMs": 120
+    },
+    "drink": {
+      "volume": 0.9,
+      "pitch": [
+        1,
+        1
+      ],
+      "priority": 6
+    },
+    "frenzy": {
+      "volume": 0.9,
+      "pitch": [
+        1,
+        1
+      ],
+      "priority": 6
+    },
+    "transform": {
+      "volume": 0.7,
+      "pitch": [
+        1,
+        1
+      ],
+      "priority": 6
+    },
+    "ring": {
+      "volume": 0.8,
+      "pitch": [
+        1,
+        1
+      ],
+      "priority": 6
+    },
+    "combo": {
+      "volume": 0.5,
+      "pitch": [
+        1,
+        1
+      ],
+      "priority": 3,
+      "cooldownMs": 4000
+    },
+    "thunder": {
+      "volume": 0.45,
+      "pitch": [
+        0.85,
+        1.05
+      ],
+      "priority": 1,
+      "cooldownMs": 4000
+    },
+    "gate_crack": {
+      "volume": 1,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "priority": 6
+    },
+    "gate_smash": {
+      "volume": 1,
+      "pitch": [
+        1,
+        1
+      ],
+      "priority": 6
+    },
+    "chop": {
+      "volume": 1,
+      "pitch": [
+        1,
+        1
+      ],
+      "priority": 6
+    },
+    "crows": {
+      "volume": 0.6,
+      "pitch": [
+        1,
+        1
+      ],
+      "priority": 5
+    },
+    "click": {
+      "volume": 0.5,
+      "pitch": [
+        1,
+        1
+      ],
+      "priority": 6,
+      "cooldownMs": 80
+    }
   },
-
   "_groups": "A group plays one of its effects at random (never the same one twice in a row). 'chance': how often it plays at all; 'cooldownMs': not again sooner than this, whichever effect it picks.",
   "groups": {
-    "scream_male": { "effects": ["scream_1", "scream_2"], "chance": 0.5, "cooldownMs": 1800 },
-    "scream_female": { "effects": ["scream_3"], "chance": 0.5, "cooldownMs": 1800 }
+    "scream_male": {
+      "effects": [
+        "scream_1",
+        "scream_2"
+      ],
+      "chance": 0.5,
+      "cooldownMs": 1800
+    },
+    "scream_female": {
+      "effects": [
+        "scream_3"
+      ],
+      "chance": 0.5,
+      "cooldownMs": 1800
+    }
   },
-
   "_on": "Which effects each game event plays (event names: src/game/gameEvents.js). An entry is an effect or group name, or { \"play\": name, \"afterMs\": wait } to start it a moment later. Only a swipe that hits nobody (or sends the wrong man away) whooshes: an impaling, a dismissal or a bribe has its own sound. Drinking spreads out its three sounds so each is heard: the gulp, the frenzy's roar, then the change.",
   "on": {
-    "miss":         [ "swipe" ],
-    "release":      [ "swipe" ],
-    "impale":       [ { "play": "stake_burst", "afterMs": 30 }, { "play": "impale", "afterMs": 80 }, { "play": "scream_male", "afterMs": 140, "when": { "female": false } },
-      { "play": "scream_female", "afterMs": 140, "when": { "female": true } } ],
-    "bloodLands":   [ "blood_splash" ],
-    "clang":        [ "clang" ],
-    "draw":         [ "dagger" ],
-    "glint":        [ "dagger" ],
-    "daggerStrike": [ "chop" ],
-    "bribe":        [ "gold" ],
-    "dismiss":      [ "dismiss" ],
-    "drink":        [ "drink" ],
-    "frenzy":       [ { "play": "frenzy", "afterMs": 450 } ],
-    "stage":        [ { "play": "transform", "afterMs": 1600 } ],
-    "ringPicked":   [ "ring" ],
-    "multi":        [ { "play": "combo", "afterMs": 200 } ],
-    "streak":       [ { "play": "combo", "afterMs": 200 } ],
-    "thunder":      [ "thunder" ],
-    "gateCracks":   [ "gate_crack" ],
-    "gateBreaks":   [ "gate_smash" ],
-    "blade":        [ "chop" ],
-    "headOnStake":  [ { "play": "crows", "afterMs": 500 } ],
-    "click":        [ "click" ]
+    "miss": [
+      "swipe"
+    ],
+    "release": [
+      "swipe"
+    ],
+    "impale": [
+      {
+        "play": "stake_burst",
+        "afterMs": 30
+      },
+      {
+        "play": "impale",
+        "afterMs": 80
+      },
+      {
+        "play": "scream_male",
+        "afterMs": 140,
+        "when": {
+          "female": false
+        }
+      },
+      {
+        "play": "scream_female",
+        "afterMs": 140,
+        "when": {
+          "female": true
+        }
+      }
+    ],
+    "bloodLands": [
+      "blood_splash"
+    ],
+    "clang": [
+      "clang"
+    ],
+    "draw": [
+      "dagger"
+    ],
+    "glint": [
+      "dagger"
+    ],
+    "daggerStrike": [
+      "chop"
+    ],
+    "bribe": [
+      "gold"
+    ],
+    "dismiss": [
+      "dismiss"
+    ],
+    "drink": [
+      "drink"
+    ],
+    "frenzy": [
+      {
+        "play": "frenzy",
+        "afterMs": 450
+      }
+    ],
+    "stage": [
+      {
+        "play": "transform",
+        "afterMs": 1600
+      }
+    ],
+    "ringPicked": [
+      "ring"
+    ],
+    "multi": [
+      {
+        "play": "combo",
+        "afterMs": 200
+      }
+    ],
+    "streak": [
+      {
+        "play": "combo",
+        "afterMs": 200
+      }
+    ],
+    "thunder": [
+      "thunder"
+    ],
+    "gateCracks": [
+      "gate_crack"
+    ],
+    "gateBreaks": [
+      "gate_smash"
+    ],
+    "blade": [
+      "chop"
+    ],
+    "headOnStake": [
+      {
+        "play": "crows",
+        "afterMs": 500
+      }
+    ],
+    "click": [
+      "click"
+    ],
+    "heapLand": [
+      "impale",
+      {
+        "play": "blood_splash",
+        "when": {
+          "gore": true
+        }
+      }
+    ]
   },
-
   "_loops": "Sounds that repeat without a gap while a scene is on. 'scenes': where it plays (it stops when another scene starts; it fades in over 'fadeInMs'). The heartbeat starts silent and follows the danger (below).",
   "loops": {
-    "rain_loop":      { "volume": 0.2,  "scenes": [ "Title", "Story", "Day" ], "fadeInMs": 1500 },
-    "torch_loop":     { "volume": 0.1,  "scenes": [ "Day" ], "fadeInMs": 1500 },
-    "heartbeat_loop": { "volume": 0,    "scenes": [ "Day" ], "fadeInMs": 0 }
+    "rain_loop": {
+      "volume": 0.2,
+      "scenes": [
+        "Title",
+        "Story",
+        "Day"
+      ],
+      "fadeInMs": 1500
+    },
+    "torch_loop": {
+      "volume": 0.1,
+      "scenes": [
+        "Day"
+      ],
+      "fadeInMs": 1500
+    },
+    "heartbeat_loop": {
+      "volume": 0,
+      "scenes": [
+        "Day"
+      ],
+      "fadeInMs": 0
+    }
   },
-
   "_armyMarch": "The army's marching loop: starts when its horns sound (it reaches the gate) and stops at the blade.",
-  "armyMarch": { "sound": "army_march", "volume": 0.7, "startOn": "hornsSound", "stopOn": "blade" },
-
+  "armyMarch": {
+    "sound": "army_march",
+    "volume": 0.7,
+    "startOn": "hornsSound",
+    "stopOn": "blade"
+  },
   "_danger": "How much danger Vlad is in, from 0 to 1 (the biggest of these): the army past 'armyFrom' of the way to the gate (1 at the gate), an assassin lunging (how far he has come), 'lastSeconds' in the last 10 seconds, 'withered' while the chalice is dry. The heartbeat is silent below 'quietBelow', then rises to 'maxVolume' and speeds up from pitch 'pitch'[0] to 'pitch'[1]. It eases to a new level in about 'easeMs'.",
   "danger": {
     "armyFrom": 0.6,
@@ -86,7 +384,10 @@
     "withered": 0.4,
     "quietBelow": 0.3,
     "maxVolume": 0.9,
-    "pitch": [ 1, 1.12 ],
+    "pitch": [
+      1,
+      1.12
+    ],
     "easeMs": 600
   }
 }

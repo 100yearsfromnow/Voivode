@@ -694,5 +694,48 @@
     },
     "silhouette": "#0a0606",
     "drips": 3
+  },
+  "pile": {
+    "at": [
+      -1.72,
+      0,
+      -3.65
+    ],
+    "radius": 0.73,
+    "skullRadius": 0.115,
+    "initialSkulls": 12,
+    "skullsPerVictim": 3,
+    "maxSkulls": 100,
+    "maxBodies": 12,
+    "reducedBodies": 3,
+    "bodyLayer": 0.14,
+    "bodyScale": 0.82,
+    "maxHeight": 1.18,
+    "haulShare": 0.63,
+    "throwHeight": 0.36,
+    "shotMs": 1250,
+    "bone": "#b3a28b",
+    "socket": "#302a29",
+    "reducedBone": "#71655d",
+    "blood": "#421e1b",
+    "floor": "#352e2b",
+    "light": "#b6c7e3",
+    "warm": "#d9b58c",
+    "thudShake": [
+      110,
+      0.004
+    ],
+    "tumbling": 3,
+    "shotCamera": [
+      0.55,
+      1.8,
+      -0.45
+    ],
+    "shotLook": [
+      -1.72,
+      0.52,
+      -3.65
+    ],
+    "shotFov": 46
   }
 }

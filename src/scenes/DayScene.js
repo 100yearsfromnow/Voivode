@@ -31,6 +31,7 @@ import { listenForSwipes } from './day/swipe.js';
 import { daggerDeath } from './day/deathFall.js';
 import { showArrow, doneArrow } from './day/tutorial.js';
 import { showStageSigns, darkFlash } from './day/stageSigns.js';
+import { buildDeadPile, updateDeadPile, disposeDeadPile } from './day/deadPile3d.js';
 import { buildHall, flickerHall, blueCandles, showCoins } from './day/hall3d.js';
 import { buildWindow, updateWindow, moveArmy, addEyes, showBloodMoon } from './day/window3d.js';
 import { measureKneelLine, addView, syncViews, shout, addDagger, glintDagger, kneelDown } from './day/prisoners3d.js';
@@ -104,6 +105,8 @@ export class DayScene extends Phaser.Scene
         showWorld((w) =>
         {
             this.hall = buildHall(w, this.run.stage);
+            this.deadHeap = buildDeadPile(w.scene, this.run);
+            this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { disposeDeadPile(this.deadHeap); this.deadHeap=null; });
             this.view3d = buildWindow(w, this.run);
             this.blood = createBlood(w.scene, [ deskSurface() ]);
             this.blood.onLand = () => fire(this, 'bloodLands');
@@ -192,6 +195,7 @@ export class DayScene extends Phaser.Scene
 
         syncViews(this, dt);
         updateImpales(this, dt);
+        updateDeadPile(this.deadHeap, dt);
         updateClangs(this, dt);
         updateBlood(this.blood, dt);
         updateBlood(this.sparks, dt);
