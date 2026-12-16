@@ -35,15 +35,16 @@ jobs:
           import {execFileSync} from 'node:child_process';
           const d=JSON.parse(fs.readFileSync('src/data/days.json')),a=JSON.parse(fs.readFileSync('src/data/army.json')),c=JSON.parse(fs.readFileSync('src/data/dracula.json'));
           const candidates=[];
-          for(const escape of [.14,.19,.24]){
-            for(const early of [0.92,1.08]){
-              candidates.push({escape,lurch:escape*1.5,early,late:1,knock:.12,size:[7,11,15,22],drain:.15});
-            }
+          // Screen around the best previous run: vary mistake cost, final cup size
+          // and the pressure after transformation independently.
+          for(const escape of [.24,.27])for(const last of [24,27,30])for(const late of [.72,.88]){
+            candidates.push({escape,lurch:escape*1.5,late,last,early:1.08,knock:.12,post:.002});
           }
           function apply(p){
             d.days.forEach((v,i)=>v.creep=[.006,.010,.017,.023,.033,.041][i]*(i<4?p.early:p.late));
             a.knock=p.knock;a.escape=p.escape;a.lurch=p.lurch;
-            p.size.forEach((v,i)=>c.chalice.size[String(i+1)]=v);c.chalice.drain=p.drain;
+            c.chalice.size={'1':8,'2':12,'3':17,'4':p.last,'5':1500};c.chalice.drain=.15;
+            d.draculaEscalation.creepGrowth=p.post;
             for(const [name,v] of [['days',d],['army',a],['dracula',c]])fs.writeFileSync('src/data/'+name+'.json',JSON.stringify(v,null,2)+'\n');
           }
           function measure(n){
@@ -56,10 +57,10 @@ jobs:
           }
           function loss(r){return Math.abs(r.NOVICE.days-3)*2+Math.max(0,r.NOVICE.dracula-14)/4+Math.abs(r.AVERAGE.days-7)*2+Math.abs(r.AVERAGE.dracula-50)/5+Math.abs(r.AVERAGE.day-6)*2+Math.abs(r.SHARP.days-11)*1.5+Math.abs(r.SHARP.dracula-85)/5;}
           let best=null;
-          function tryCandidate(p){apply(p);const r=measure(200);const score=loss(r.rows);if(!best||score<best.score)best={p,score,rows:r.rows};}
+          function tryCandidate(p){apply(p);const r=measure(150);const score=loss(r.rows);if(!best||score<best.score)best={p,score,rows:r.rows};}
           for(const p of candidates)tryCandidate(p);
           const anchor=best.p;
-          for(const late of [.78,1.18])for(const multiplier of [.90,1.10])tryCandidate({...anchor,late,size:anchor.size.map(x=>Math.round(x*multiplier))});
+          for(const post of [.0015,.003])for(const last of [anchor.last-2,anchor.last+2])tryCandidate({...anchor,post,last});
           apply(best.p);const final=measure(1000);fs.writeFileSync('/tmp/after.txt',final.output);
           JS
           git config user.name 'github-actions[bot]'
