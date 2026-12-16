@@ -30,6 +30,7 @@ export async function prepareScene(scene,key)
 export async function startScene(scene,key,data)
 {
     try {
+        if(key==='Story')startupLoading('Opening the chronicle…');
         if(key==='Day')startupLoading('Opening the royal court…');
         await prepareScene(scene,key);
         if(scene.sys.isActive()) scene.scene.start(key,data);
