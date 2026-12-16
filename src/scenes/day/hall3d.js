@@ -126,6 +126,9 @@ function addLights (scene, hall, stage)
     key.target.position.set(0, 0, -1);
     scene.add(key, key.target);
     hall.key = key;
+    const fill = new THREE.PointLight(color(L.wallFill.color), L.wallFill.intensity, 0, 1.1);
+    fill.position.fromArray(L.wallFill.position);
+    scene.add(fill);
 
     // The cold light from the window, behind the prisoners: it outlines them.
     const rim = new THREE.DirectionalLight(color(L.rim.color), L.rim.intensity);
@@ -243,8 +246,8 @@ function addDesk (scene, hall)
     // The top: dark polished planks, lit by Vlad's own desk candle (below), so it never goes
     // muddy in the hall's shadows.
     const planks = woodTexture(d.wood);
-    planks.repeat.set(d.width / d.plank, depth / d.plank);
-    const wood = new THREE.MeshStandardMaterial({ map: planks, roughness: .53, metalness: 0 });
+    planks.repeat.set(...d.finish.grainScale);
+    const wood = new THREE.MeshPhysicalMaterial({ map: planks, roughness: d.finish.roughness, metalness: 0, clearcoat:.38, clearcoatRoughness:.25, emissive:color(d.finish.emissive), emissiveIntensity:d.finish.emissiveIntensity });
     const edge = new THREE.MeshStandardMaterial({ color: color(d.edge), roughness: 0.8 });
 
     // A box: its sides are the dark edge, its top the wood.
@@ -274,6 +277,7 @@ function addDesk (scene, hall)
     candle.position.fromArray(c.at);
     candle.userData.phase = 4;
     candle.userData.base = c.intensity;
+    candle.userData.desk = true;
     scene.add(candle);
     hall.candles.push(candle);
 
@@ -312,6 +316,6 @@ export function flickerHall (hall, dim = 0)
 // From stage 4 the candle flames burn blue.
 export function blueCandles (hall)
 {
-    hall.candles.forEach((light) => light.color.set(L.candle.blue));
+    hall.candles.forEach((light) => {if(!light.userData.desk)light.color.set(L.candle.blue);});
     turnCourtFlamesBlue(hall);
 }

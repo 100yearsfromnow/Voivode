@@ -42,7 +42,7 @@ export function color (hex)
 // `look`: { base, dark, light, mortar } colours. Repeat it to cover a wall or floor.
 export function stoneTexture (look, seed = 1)
 {
-    const size = 64;
+    const size = 128;
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
@@ -109,15 +109,19 @@ export function woodTexture (look, seed = 7)
         ctx.fillStyle = next() < 0.5 ? look.base : look.light;
         ctx.fillRect(0, row * plank, size, plank);
 
-        // Grain: broken dark lines along the plank.
-        ctx.fillStyle = look.dark;
-        for (let line = 0; line < 4; line++)
-        {
-            const y = row * plank + 2 + Math.floor(next() * (plank - 3));
-            const start = Math.floor(next() * size);
-            const length = 10 + Math.floor(next() * 30);
-            for (let x = 0; x < length; x++) ctx.fillRect((start + x) % size, y, 1, 1);
+        // Long, slightly wavering grain with fine highlights and shadow lines.
+        for (let line=0;line<22;line++){
+            const y=row*plank+2+Math.floor(next()*(plank-4));
+            const phase=next()*Math.PI*2, amplitude=.25+next()*1.6;
+            ctx.fillStyle=line%4===0?look.light:look.dark;
+            ctx.globalAlpha=.18+next()*.50;
+            for(let x=0;x<size;x++){
+                const yy=Math.round(y+Math.sin(x/size*Math.PI*4+phase)*amplitude);
+                ctx.fillRect(x,Math.max(row*plank+1,Math.min((row+1)*plank-1,yy)),1,1);
+            }
         }
+        ctx.globalAlpha=1;
+        ctx.fillStyle=look.dark;
 
         // The gap between planks, and a knot.
         ctx.fillRect(0, row * plank, size, 1);
