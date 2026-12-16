@@ -29,3 +29,6 @@ export function departurePose(start,side,progress,P){
     const facing=Math.atan2(tangent(...xs,u),tangent(...zs,u));
     return {x:curve(...xs,u),z:curve(...zs,u),turn:angleTowards(start.turn,facing,smooth(clamp(t/.22))),opacity:1-smooth(clamp((t-.87)/.13))};
 }
+
+// Escaped runners finish outside the screen, never curve back in.
+export function runnerExitPose(start,side,progress){const t=clamp(progress);return {x:start.x+side*.65*t,z:start.z,turn:angleTowards(start.turn,side*Math.PI/2,smooth(t)),opacity:1-smooth(t)};}

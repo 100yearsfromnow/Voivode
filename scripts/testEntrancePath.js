@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {entrancePose,departurePose} from '../src/game/entrancePath.js';
+import {entrancePose,departurePose,runnerExitPose} from '../src/game/entrancePath.js';
 const P=JSON.parse(readFileSync(new URL('../src/data/juice.json',import.meta.url))).prisoner;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 for(const x of [72,112,180,248,288])for(const side of [-1,1]){
@@ -24,3 +24,9 @@ for(const x of [72,112,180,248,288])for(const side of [-1,1]){
  }
 }
 console.log('Continuous arrivals and departures, exact kneel target and smooth door exit.');
+
+for(const side of [-1,1]){
+ const start={x:side*2,z:P.kneelZ,turn:side*Math.PI/2};
+ let prev=start;for(let i=0;i<=100;i++){const at=runnerExitPose(start,side,i/100);assert.ok((at.x-prev.x)*side>=-1e-9);prev=at;}
+ assert.equal(prev.opacity,0);
+}

@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import Phaser from 'phaser';
 import { makeCharacter, modelForType, applyCharacterCloth } from '../../three/models.js';
 import { characterHeight, characterLook } from '../../game/characterLooks.js';
-import {departurePose,angleTowards} from '../../game/entrancePath.js';
+import {departurePose,runnerExitPose,angleTowards} from '../../game/entrancePath.js';
 import { entrancePose, makeEscort, updateEscort, removeEscort } from './entrance3d.js';
 import { roleEquipment } from './characterEquipment.js';
 import { addRoleWardrobe } from './roleWardrobe.js';
@@ -178,10 +178,11 @@ function syncView (scene, view, dt)
     if(p.state==='leaving'||p.state==='gone'){
         beginExit(view);
         const exit=view.exit;exit.time=Math.min(exit.duration,exit.time+dt);
-        const at=departurePose(exit.start,exit.side,exit.time/exit.duration,P);
+        const u=exit.time/exit.duration;
+        const at=exit.runner?runnerExitPose(exit.start,exit.side,u):departurePose(exit.start,exit.side,u,P);
         root.position.set(at.x,exit.y*(1-Math.min(1,exit.time/.25)),at.z);
         root.rotation.y=at.turn;
-        play(view,view.clips.walk?'walk':'flee',P.entrance.walkSpeed*.85);
+        play(view,exit.runner?'flee':view.clips.walk?'walk':'flee',exit.runner?P.fleeSpeed:P.entrance.walkSpeed*.85);
         if(at.opacity<1)fadeView(view,at.opacity);
         if(exit.time>=exit.duration){removeView(scene,view);return;}
         return;
@@ -241,7 +242,8 @@ function syncView (scene, view, dt)
 function beginExit(view){
     if(view.exit)return;
     const p=view.prisoner,r=view.root;
-    view.exit={start:{x:r.position.x,z:r.position.z,turn:r.rotation.y},y:r.position.y,side:p.runDir||(r.position.x<0?-1:1),time:0,duration:P.entrance.exitSeconds??2.4};
+    const runner=p.state==='gone'&&p.kind==='runner';
+    view.exit={start:{x:r.position.x,z:r.position.z,turn:r.rotation.y},y:r.position.y,side:p.runDir||(r.position.x<0?-1:1),time:0,runner,duration:runner?.35:(P.entrance.exitSeconds??2.4)};
     view.shout?.destroy();view.shout=null;
 }
 function fadeView(view,alpha){
