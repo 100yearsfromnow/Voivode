@@ -521,8 +521,8 @@
     "frenzyChainMs": 85,
     "entryBack": 0.12,
     "exitHeight": 0.65,
-    "exitForward": 0.28,
-    "tipOut": 0.12,
+    "exitForward": 0.32,
+    "tipOut": 0.15,
     "shoulder": 0.065,
     "stakeLength": 2.74,
     "startBelow": 3.2,
@@ -531,9 +531,9 @@
       0.1
     ],
     "tipLength": 0.3,
-    "wood": "#49392f",
-    "tip": "#573d31",
-    "gore": "#421713",
+    "wood": "#896a48",
+    "tip": "#bc9c72",
+    "gore": "#6d2924",
     "flash": 0.28,
     "shake": [
       150,
@@ -562,7 +562,7 @@
       "neck": -0.4,
       "head": -0.65
     },
-    "goreGrow": 0.9,
+    "goreGrow": 1.37,
     "hangSeconds": 1.2,
     "haulTip": -0.35,
     "haulDistance": 7.5,
@@ -581,7 +581,16 @@
     "basePool": [
       0.09,
       0.32
-    ]
+    ],
+    "splinter": "#d1b18a",
+    "rim": "#c6d9ef",
+    "exitSpray": 100,
+    "exitPower": 3.7,
+    "stakeRimIntensity": 0.22,
+    "punchIn": 0.15,
+    "punchOut": 0.38,
+    "punchDistance": 0.29,
+    "punchAim": 0.18
   },
   "_blood": "Blood drops are one instanced mesh of 'most' little cubes (one draw for all of them), falling with 'gravity'. A drop that hits the floor or the desk may leave a pool ('poolChance', 'poolSize' [smallest, biggest] radius). Pools are one instanced mesh too, at most 'mostPools' (the oldest goes first), cleaned at dawn. With GORE: REDUCED the colours are the 'dust' ones.",
   "blood": {

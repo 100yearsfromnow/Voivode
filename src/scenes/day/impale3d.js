@@ -12,9 +12,9 @@
 // shoulder, so the shaft runs inside him from his seat to his shoulder.
 // A frenzy's impalings go off one after another (a fast chain), not all at once.
 import * as THREE from 'three';
-import { world, toScreen } from '../../three/world.js';
+import { world, toScreen, punchAt } from '../../three/world.js';
 import { color } from '../../three/textures.js';
-import { spray, drip, addPool, growPool } from '../../three/blood.js';
+import { spray, exitBurst, drip, addPool, growPool } from '../../three/blood.js';
 import { crowBurst } from '../../effects/crows.js';
 import { batBurst } from '../../effects/bats.js';
 import { showBlood } from '../../settings.js';
@@ -73,6 +73,7 @@ function startImpale (scene, view, event)
         spasm,
         stakeEnd: aim.stakeEnd,
         entry: aim.entry.clone(),
+        exit: aim.exit.clone(),
         orientation: pivot.quaternion.clone(),
         streamIn: 0,
         pool: null,
@@ -99,7 +100,7 @@ function makeStake (clean = !showBlood())
 {
     const group = new THREE.Group();
     const shaftLength = I.stakeLength - I.tipLength;
-    const wood = new THREE.MeshStandardMaterial({ color: color(I.wood), roughness: .88, flatShading: true });
+    const wood = new THREE.MeshStandardMaterial({ color: color(I.wood), roughness: .74, flatShading: true, vertexColors:true, emissive:color(I.rim), emissiveIntensity:I.stakeRimIntensity*.25 });
     // Uneven radial edges and subtle longitudinal splinters, not a smooth red cone.
     const shaftGeo = new THREE.CylinderGeometry(I.radius[0], I.radius[1], shaftLength, 11, 5);
     const points = shaftGeo.attributes.position;
@@ -108,18 +109,33 @@ function makeStake (clean = !showBlood())
         const variation=1+.13*Math.sin(Math.atan2(z,x)*5+y*3);
         points.setXYZ(i,x*variation,y,z*variation);
     }
+    const colors=[];
+    const dark=new THREE.Color(1,1,1), pale=color(I.splinter);
+    for(let i=0;i<points.count;i++){
+        const angle=Math.atan2(points.getZ(i),points.getX(i));
+        const stripe=Math.pow(Math.abs(Math.sin(angle*5.5+points.getY(i)*.35)),12);
+        const tint=dark.clone().multiplyScalar(.62+.38*stripe).lerp(pale,stripe*.22);
+        colors.push(tint.r,tint.g,tint.b);
+    }
+    shaftGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
     shaftGeo.computeVertexNormals();
     const shaft = new THREE.Mesh(shaftGeo, wood);
     shaft.position.y = shaftLength / 2;
     shaft.castShadow = true;
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(I.radius[0], I.tipLength, 11), wood);
+    const tipWood = new THREE.MeshStandardMaterial({color:color(I.tip),roughness:.51,flatShading:true,emissive:color(I.rim),emissiveIntensity:.065});
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(I.radius[0], I.tipLength, 11), tipWood);
     tip.position.y = shaftLength + I.tipLength / 2;
-    const goreMat = new THREE.MeshStandardMaterial({color:color(I.gore),roughness:.46,metalness:0,flatShading:true});
+    const goreMat = new THREE.MeshStandardMaterial({color:color(I.gore),roughness:.21,metalness:.04,flatShading:true,emissive:color(I.gore),emissiveIntensity:.08});
     const gore = new THREE.Mesh(new THREE.CylinderGeometry(I.radius[0]*1.025,I.radius[0]*1.16,1,11),goreMat);
     gore.scale.y = .001;
     gore.position.y = shaftLength;
     gore.visible = !clean;
-    if (!clean) tip.material = goreMat;
+    if (!clean) {tip.material = goreMat;tipWood.dispose();}
+    // A narrow pale sliver catches the cool court light along the wood edge.
+    const edgeMat=new THREE.MeshStandardMaterial({color:color(I.splinter),roughness:.65,emissive:color(I.rim),emissiveIntensity:I.stakeRimIntensity});
+    const edge=new THREE.Mesh(new THREE.BoxGeometry(.014,shaftLength*.92,.014),edgeMat);
+    edge.position.set(I.radius[0]*.78,shaftLength*.48,I.radius[0]*.56);
+    group.add(edge);
 
     group.add(shaft, tip, gore);
     group.userData = { gore, shaftLength };
@@ -186,12 +202,13 @@ function impact (scene, view, im)
     scene.freeze(im.frenzy ? I.frenzyHitStopMs : I.hitStopMs);
     world.fx.flash = I.flash;
     world.fx.red = I.red;
-    world.fx.punch = I.punch;
+    punchAt(im.exit, I.punchIn, I.punchOut, I.punchDistance, I.punchAim);
     const [ ms, strength ] = im.frenzy ? I.frenzyShake : I.shake;
     scene.cameras.main.shake(ms, strength);
 
     const times = (im.noble ? I.nobleTimes : 1) * (im.frenzy ? I.frenzyTimes : 1);
-    spray(scene.blood, tipOf(im), Math.round(I.spray * times * (showBlood() ? 1 : .28)), I.sprayPower * (showBlood() ? 1 : .65), view);
+    spray(scene.blood, im.exit, Math.round(I.spray * times * (showBlood() ? 1 : .28)), I.sprayPower * (showBlood() ? 1 : .65), view);
+    if(showBlood()) exitBurst(scene.blood,im.exit,I.exitSpray,I.exitPower);
     im.pool = addPool(scene.blood, im.entry.x, 0, im.entry.z, I.basePool[0]);
 
     // Crows burst off (and bats from stage 4), from where he is on the screen.
@@ -225,7 +242,7 @@ function hang (scene, view, im, dt)
     }
 
     const gore = im.stake.userData.gore;
-    gore.scale.y = Math.max(I.tipOut, Math.min(I.goreGrow, I.tipOut + u * I.goreGrow));
+    gore.scale.y = Math.max(I.goreGrow*.75, Math.min(I.goreGrow, I.goreGrow*.75 + u * I.goreGrow*.25));
     gore.position.y = im.stake.userData.shaftLength - gore.scale.y / 2;
 
     im.limp = Math.min(1, Math.max(0, (im.t - I.spasmSeconds) / I.limpSeconds));
