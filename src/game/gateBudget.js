@@ -9,6 +9,6 @@ export function gateCrowdBudget(active, samples, settings)
 }
 export function gateDuration(timing)
 {
-    const hits=timing.pictures.length-1;
+    const hits=timing.hits ?? timing.pictures.length-1;
     return timing.hornsMs+hits*timing.chargeMs+Math.max(0,hits-1)*timing.recoilMs+timing.afterMs;
 }
