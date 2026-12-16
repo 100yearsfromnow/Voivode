@@ -1,7 +1,6 @@
 // Vlad's hands on the near desk, with his rings, at the stage he has reached:
 //   stage 1 PRINCE: his own hands (hand_...)
-//   stage 2 PALE:   the same hands turned deathly white (pale_..., made by npm run art)
-//   stage 3+ CLAWS: the vampire hands (vamp_..., from hands_vampire.png)
+//   stage 2+ PALE / CLAWS: vampire hands (vamp_..., fallback only)
 // The right hand reaches out while a finger is on the screen. The rings sit on the
 // fingers (LAYOUT.ringSpots); a new one slides on with a glint. The ring screen
 // (SunsetScene) and the end screen draw the hands too.
@@ -14,7 +13,7 @@ import { LAYOUT, DEPTH } from './layout.js';
 // The pictures for a stage: { left, right, reach }.
 export function handPictures (stage)
 {
-    const prefix = stage >= 3 ? 'vamp' : stage === 2 ? 'pale' : 'hand';
+    const prefix = stage >= 2 ? 'vamp' : 'hand';
 
     return { left: `${prefix}_left`, right: `${prefix}_right`, reach: `${prefix}_reach` };
 }
@@ -60,7 +59,7 @@ export function drawRings (scene)
     scene.handRings = scene.add.container(0, 0).setDepth(scene.handDepth + 0.1);
 
     const run = scene.run;
-    const spots = LAYOUT.ringSpots[run.stage >= 3 ? 'claws' : 'own'];
+    const spots = LAYOUT.ringSpots[run.stage >= 2 ? 'claws' : 'own'];
     run.ringsOnHand = run.ringsOnHand ?? [];
     let newOnes = 0;
     scene.rightHandRings = [];

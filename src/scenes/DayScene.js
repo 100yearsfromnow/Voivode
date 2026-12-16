@@ -384,6 +384,8 @@ DayScene.prototype.shows = {
     {
         scoreStage(event.stage);
         if (event.stage === 3) darkFlash(this);
+        // Visual confirmation: the first drink already transforms the hands in 3D.
+        if(event.stage===2) slamBanner(this, 'THE CURSE AWAKENS', 0, palette.bone);
         drawHands(this);
         refreshCourtHand(this);
         playCourtGesture(this, 'drink', 180);

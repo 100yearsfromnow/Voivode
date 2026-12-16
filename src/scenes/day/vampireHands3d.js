@@ -57,7 +57,8 @@ function makeHand(left,run,owned,skins){
     mesh.geometry=cut.geo;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false;
     skins.push(mesh.skeleton);
     const materials=[].concat(mesh.material).map(m=>{
-        const c=m.clone();c.roughness=.66;c.metalness=.04;owned.push(c);return c;
+        const c=m.clone();c.roughness=.85;c.metalness=0;
+        if(c.color)c.color.set(run.stage===2?0xe4e8ef:0xffffff);owned.push(c);return c;
     });
     mesh.material=Array.isArray(mesh.material)?materials:materials[0];
 
@@ -84,13 +85,13 @@ function makeHand(left,run,owned,skins){
     const aligned=new THREE.Group();aligned.quaternion.copy(orientation);aligned.add(body);
     // Place the cuff at the origin; both arms emerge from beyond the lower edge.
     const offset=new THREE.Group();offset.position.copy(cut.anchor).negate();offset.add(aligned);
-    const root=new THREE.Group();const scale=178/cut.length;
+    const root=new THREE.Group();const scale=190/cut.length;
     offset.scale.setScalar(scale); // scale the cuff offset and the model together
     offset.position.multiplyScalar(scale);
     root.add(offset);
     // Mirror the complete calibrated rig, never a flattened sprite.
     root.scale.x=left?1:-1;
-    return {root,body,digits,left,triangles:cut.triangles};
+    return {root,body,digits,left,stage:run.stage,triangles:cut.triangles};
 }
 
 export function createVampireHands(run,owned,skins){
@@ -104,9 +105,9 @@ export function poseVampireHand(hand,reach,time,gesture=null){
     const r=Math.max(hand.left?reach*.24:reach,a.reach);
     const intro=smooth(Math.min(1,time/.42));
     const idle=Math.sin(time*2+(hand.left?0:1.2))*1.6;
-    hand.root.position.set((hand.left?58:302)+side*(r*19+a.inward*.62),-22+intro*12+idle+30*r+a.lift*.78-(1-intro)*45,25+8*r);
+    hand.root.position.set((hand.left?58:302)+side*(r*19+a.inward*.62),-12+intro*20+idle+30*r+a.lift*.78-(1-intro)*45,25+8*r);
     hand.root.rotation.set(-.13-r*.16,.05*side,-side*(.19+.11*r+a.roll*.55));
-    const curl=THREE.MathUtils.clamp(.08+(1-r)*.11+a.curl*.5, -.12,.35);
+    const curl=THREE.MathUtils.clamp((hand.stage===2?.035:.12)+(1-r)*.11+a.curl*.5, -.12,.35);
     hand.digits.forEach(({bone,rest,axis},i)=>{
         bone.quaternion.copy(rest).multiply(new THREE.Quaternion().setFromAxisAngle(axis,-(curl+Math.sin(time*2.2+i*.55)*.025)));
     });

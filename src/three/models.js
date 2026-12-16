@@ -85,7 +85,7 @@ export function streamCourtModels()
     if(!stream) stream=(async()=>{for(let i=0;i<characters.length;i+=2){const names=characters.slice(i,i+2);await loadModels([...names,...names.map(n=>'lod/'+n)]);}})().finally(()=>{stream=null;});
     return stream;
 }
-export function loadSunsetModels(){return Promise.all([loadCrowdLods(),loadModels([...heroes,cast.models.fallback.male,'char_e','char_h','char_i','char_d',cast.types.thief.model,cast.types.boyar.model]),loadRegisteredModels(['skull_pile','crow','bat','horse','wolf','tent','ladder','skull_stake'])]);}
+export function loadSunsetModels(){return Promise.all([loadCrowdLods(),loadModels([...heroes,cast.models.fallback.male,'char_e','char_h','char_i','char_d',cast.types.thief.model,cast.types.boyar.model]),loadRegisteredModels(['skull_pile','crow','bat','horse','wolf','tent','ladder','skull_stake','vampire_hands'])]);}
 export function loadEndingModels(){return Promise.all([loadSunsetModels(),loadModels(['gate','severed_head','block_axe']),loadRegisteredModels(['janissary'])]);}
 
 // Textures with hard pixels (no smoothing) and matte surfaces: the retro look.
