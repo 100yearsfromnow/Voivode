@@ -668,9 +668,9 @@
       "banner": "#61302c",
       "gold": "#b8995a",
       "cloth": [
-        "#c0aba0",
-        "#a5aaa2",
-        "#b5a3a1"
+        "#a77a67",
+        "#b6a58a",
+        "#89968d"
       ],
       "dust": "#9b9286",
       "spark": "#ffc675",
@@ -695,8 +695,17 @@
       "interiorFov": 57,
       "breachZ": -6.85,
       "breachFlash": 0.38,
-      "torchIntensity": 13,
-      "lightningEvery": 0.85
+      "torchIntensity": 22,
+      "lightningEvery": 0.85,
+      "gateLightIntensity": 18,
+      "wallWarm": "#d9ae7b",
+      "turban": "#b6a48a",
+      "turbanBand": "#ded0b3",
+      "spearMetal": "#42464d",
+      "cameraPush": 0.85,
+      "ramContact": 0.02,
+      "torchParticles": 12,
+      "leadZ": -7.04
     }
   },
   "_head": "Vlad's head on a stake under the blood moon (src/scenes/end/head3d.js): the severed_head model ('headSize' metres) on a stake 'stakeHeight' tall at 'at', the block and axe beside it ('block'). The camera slowly creeps in ('creep' metres over the scene). 'eyes' are the red eyes that open at stage 5 (on the face, from the head's middle). With GORE: REDUCED the head is a dark 'silhouette' on a clean stake.",
