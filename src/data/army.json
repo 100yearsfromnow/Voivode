@@ -3,8 +3,8 @@
   "start": 0.2,
   "knock": 0.12,
   "nobleKnock": 2,
-  "escape": 0.15,
-  "lurch": 0.23,
+  "escape": 0.24,
+  "lurch": 0.36,
   "witherSpeed": 2.2,
   "_soldiers": "Which soldiers march in the army (pictures from soldiers_march.png): the list from a day on. 'count' is how many are drawn in the window.",
   "soldiers": [
