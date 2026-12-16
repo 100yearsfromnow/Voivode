@@ -13,13 +13,16 @@ Open that link on your phone. Every change merged into `main` is published there
 - **Getting a new version:** close and reopen the game. If it still looks old, reload the page once more.
 
 ## What's in it right now
+
+- The main title uses a live 3D fortress and an extruded original Voivode emblem, with a painted fallback if WebGL is unavailable.
+- The court, villages, fortified church, siege and sunset use shared batched 3D architecture and animated characters.
 ## How to play
 
 - **Swipe up** on a prisoner to impale him. Every stake knocks the army in the window back.
 - **Swipe aside** only for your own man (the eagle banner) and bribers (take the gold).
 - Runners bolt and assassins lunge: impale them first.
 - The **chalice** fills with blood. When it glows, **tap it to drink**: a Dracula frenzy, and Vlad changes a little more.
-- Survive until the hourglass runs out, pick a ring, and face a harder day.
+- Survive until the hourglass runs out, explore the town at sunset for as long as you like, then tap Continue, pick a ring, and face a harder day.
 
 Where to change things (no code needed): the JSON files in `src/data` (see CLAUDE.md for what each one holds). `npm run sim` checks the balance; `npm run check` checks the files fit together.
 
@@ -37,3 +40,4 @@ npm run dev     # starts the game; open the address it prints
 ## How it is deployed
 
 `.github/workflows/deploy.yml` builds the game and publishes it to GitHub Pages on every push to `main`. You can watch each run in the repository's **Actions** tab.
+

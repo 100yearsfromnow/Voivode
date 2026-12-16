@@ -1,0 +1,40 @@
+{
+  "_about": "Static Wallachian architecture palette and detail tuning. Castles, villages, interiors and countryside use the same stone, timber, iron and carmine materials.",
+  "village": {
+    "plaster": ["#9b8267", "#af9474", "#847969", "#c0a28a"],
+    "foundation": "#615b52",
+    "timber": "#42312a",
+    "roofs": ["#513436", "#654238", "#493a3e"],
+    "roofEdge": "#785144",
+    "window": "#e7ad62",
+    "church": "#c3ab8d",
+    "gold": "#c4a16a"
+  },
+  "landscape": {
+    "bark": "#372c2a",
+    "pines": ["#333e3d", "#414943", "#253738"],
+    "rocks": ["#48424a", "#5c5353", "#65594e"],
+    "grass": ["#6f6950", "#555640", "#85734f"],
+    "road": ["#776453", "#a28665", "#634e42"]
+  },
+  "fortress": {
+    "stone": ["#746d71", "#625b62", "#8d807b", "#544d55"],
+    "trim": "#8b786a",
+    "deep": "#29252c",
+    "roof": "#543a3c",
+    "tile": "#855744",
+    "wood": "#503228",
+    "iron": "#39363a",
+    "gold": "#c69b55",
+    "cloth": "#601d26",
+    "light": "#f0b56d"
+  },
+  "court": {
+    "stone": ["#67564c", "#7b6955", "#54463e"],
+    "trim": "#8b745d",
+    "shadow": "#302724",
+    "gold": "#b68c4b",
+    "wood": "#4d3326",
+    "crimson": "#631f26"
+  }
+}

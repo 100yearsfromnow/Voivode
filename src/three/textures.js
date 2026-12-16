@@ -67,12 +67,20 @@ export function stoneTexture (look, seed = 1)
             ctx.fillStyle = shade < 0.3 ? look.dark : shade > 0.75 ? look.light : look.base;
             ctx.fillRect(col * blockW + shift + 1, row * blockH + 1, blockW - 2, blockH - 2);
 
-            // A few darker specks so a block isn't one flat colour.
-            ctx.fillStyle = look.dark;
-            for (let i = 0; i < 6; i++)
-            {
-                ctx.fillRect(Math.floor(col * blockW + shift + 2 + next() * (blockW - 4)), Math.floor(row * blockH + 2 + next() * (blockH - 4)), 1, 1);
+            // Recessed mortar, chipped edges, and small patches of mineral variation.
+            const x0=col*blockW+shift,y0=row*blockH;
+            ctx.fillStyle=look.light;ctx.globalAlpha=.52;
+            ctx.fillRect(x0+2,y0+2,blockW-5,2);
+            ctx.fillRect(x0+2,y0+3,1,blockH-6);
+            ctx.fillStyle=look.dark;ctx.globalAlpha=.64;
+            ctx.fillRect(x0+2,y0+blockH-4,blockW-4,2);
+            ctx.fillRect(x0+blockW-4,y0+2,2,blockH-4);
+            for(let i=0;i<26;i++){
+                ctx.globalAlpha=.10+next()*.34;
+                ctx.fillStyle=i%3===0?look.light:look.dark;
+                ctx.fillRect(Math.floor(x0+3+next()*(blockW-8)),Math.floor(y0+3+next()*(blockH-8)),1+Math.floor(next()*4),1+Math.floor(next()*2));
             }
+            ctx.globalAlpha=1;
         }
     }
 
@@ -148,3 +156,4 @@ export function warmPictures ()
 
     names.forEach(picture);
 }
+

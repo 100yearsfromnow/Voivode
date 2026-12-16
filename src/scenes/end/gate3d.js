@@ -13,6 +13,8 @@ import {buildDebris,burstDebris,breakDoor,stepDebris,buildRain,stepRain} from '.
 import ending from '../../data/ending.json';
 import juice from '../../data/juice.json';
 import {makeFittedProp} from '../../three/models.js';
+import {masonry,pine} from '../../three/architecture.js';
+import style from '../../data/architecture.json';
 const G=juice.gate,T=ending.gate,S=G.siege;
 
 export function gateFalls(scene,run,then)
@@ -50,6 +52,13 @@ export function gateFalls(scene,run,then)
         const torch=new THREE.PointLight(color(S.torch),S.torchIntensity,0,1.6);parent.add(torch);
         const wallLight=new THREE.PointLight(color(S.wallWarm),S.gateLightIntensity,0,1.4);wallLight.position.set(0,2.5,G.at[2]+G.door.z+1.7);parent.add(wallLight);
         const architecture=buildGatehouse(parent,owned);
+        const detail=masonry(parent);
+        for(let i=0;i<18;i++){
+            const side=i%2?1:-1,x=side*(2.8+(i%5)*.43),z=1.4+Math.floor(i/2)*.57;
+            detail.add('rock',style.landscape.rocks[i%3],x,.07,z,.25+(i%3)*.19,.19,.34,0,i*.4,0);
+        }
+        for(let i=0;i<6;i++)pine(detail,(i%2?1:-1)*(5.4+i%3),0,-5+i*.82,2.2+i*.16,i);
+        detail.finish();
         // Real siege ladders against the flanking walls; no extra animated rigs.
         for(const side of [-1,1]){
             const ladder=makeFittedProp('ladder',S.wallHeight*.83,'y');
@@ -95,6 +104,12 @@ export function gateFalls(scene,run,then)
             }else{
                 fire(scene,'gateCracks');scene.cameras.main.shake(T.shakeMs,T.shake);
                 gate.lean=-G.rock*phase.hit;
+                // Each strike opens more cracks and dislodges the boards around impact.
+                gate.cracks.forEach(({mesh,hit})=>{mesh.visible=hit<=phase.hit;});
+                gate.pieces.slice(0,S.planks*2).forEach((piece,i)=>{
+                    piece.position.z=-.027*phase.hit*(1+Math.sin(i*2.8)*.8);
+                    piece.rotation.x=-.018*phase.hit*Math.cos(i*3.2);
+                });
             }
         }
         if(!next){finish();return;}
@@ -132,3 +147,4 @@ function stepGate(scene,gate,dt)
     }
     gate.moon.intensity=1.9+gate.world.fx.lightning*2.1;
 }
+
