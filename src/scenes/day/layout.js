@@ -16,7 +16,9 @@ export const LAYOUT = {
     deskTop: 300,
     deskFront: 395,
     deskNear: 523,
-    shoutY: 351,           // a prisoner's shout shows in front of him, just above the desk (clear of the window)
+    // Evidence cards rest on a shared baseline over the hall, away from the chalice.
+    testimony: { bottom: 342, margin: 8, gap: 8, maxWidth: 224, padding: 6,
+        nameSize: 12, bodySize: 15, warningSize: 12, lineGap: 4, notchInset: 10, notchHalf: 5, notchHeight: 7 },
 
     chalice: { x: 30, bottom: 440, mouthY: 5, mouthRadius: 16, mouthHeight: 2, tap: { width: 70, height: 96 } },
     coins: { x: 62, bottom: 392, perStack: 6, stacks: 6, gap: 12, rise: 3 },
@@ -55,3 +57,4 @@ export const DEPTH = {
     objects: -3, frenzy: -1.5, hands: -1, rings: -0.9, sleeveBlood: -0.8, flyers: 2, shout: 5, spray: 20,
     crack: 32, banner: 40, edge: 45, tutorial: 46, flash: 60
 };
+
