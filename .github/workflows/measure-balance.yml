@@ -41,10 +41,11 @@ jobs:
           const a=JSON.parse(fs.readFileSync('src/data/army.json'));
           const c=JSON.parse(fs.readFileSync('src/data/dracula.json'));
           const candidates=[
-            {knock:.13,late:[.022,.027],growth:.001,size:[7,11,15,22],drain:.14},
-            {knock:.16,late:[.019,.024],growth:.0008,size:[7,10,14,19],drain:.10},
-            {knock:.19,late:[.017,.021],growth:.0008,size:[6,9,13,18],drain:.10},
-            {knock:.22,late:[.018,.022],growth:.0008,size:[6,9,12,16],drain:.09}
+            {knock:.13,late:[.032,.040],growth:.001,size:[7,11,15,22],drain:.14},
+            {knock:.13,late:[.036,.044],growth:.001,size:[7,11,15,22],drain:.14},
+            {knock:.13,late:[.030,.037],growth:.001,size:[7,11,15,22],drain:.14},
+            {knock:.12,late:[.029,.036],growth:.001,size:[7,11,15,22],drain:.14},
+            {knock:.13,late:[.022,.027],growth:.001,size:[7,11,15,22],drain:.14}
           ];
           function apply(x){
             d.days[4].creep=x.late[0];d.days[5].creep=x.late[1];d.creepGrowth=x.growth;
@@ -61,7 +62,7 @@ jobs:
           }
           const meets=r=>r.NOVICE.days>=2&&r.AVERAGE.days>=5&&r.AVERAGE.dracula>=40&&r.SHARP.days>=8&&r.SHARP.dracula>=75;
           let best=null;
-          for(const x of candidates){apply(x);const {rows}=measure(160);const score=Math.min(rows.NOVICE.days/2,1)+Math.min(rows.AVERAGE.days/5,1)+Math.min(rows.AVERAGE.dracula/40,1)+Math.min(rows.SHARP.days/8,1)+Math.min(rows.SHARP.dracula/75,1);if(!best||score>best.score)best={x,score};if(meets(rows)){best={x,score};break;}}
+          for(const x of candidates){apply(x);const {rows}=measure(200);const minimum=Math.min(rows.NOVICE.days/2,1)+Math.min(rows.AVERAGE.days/5,1)+Math.min(rows.AVERAGE.dracula/40,1)+Math.min(rows.SHARP.days/8,1)+Math.min(rows.SHARP.dracula/75,1);const challenge=Math.abs(rows.AVERAGE.days-9)/10+Math.abs(rows.SHARP.days-15)/15+Math.max(0,rows.NOVICE.days-6)/10;const score=minimum*10-challenge+(meets(rows)?10:0);if(!best||score>best.score)best={x,score};}
           apply(best.x);const result=measure(1000);fs.writeFileSync('/tmp/after.txt',result.output);fs.writeFileSync('/tmp/targets.txt',meets(result.rows)?'All numeric survival and stage-5 targets passed.':'One or more numerical targets did not pass; review the table before merging.');
           JS
           git config user.name 'github-actions[bot]'
