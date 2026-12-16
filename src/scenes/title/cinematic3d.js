@@ -46,7 +46,7 @@ export function startCinematicTitle (scene)
             const sculpt=makeFittedProp('logo',1,'x');
             if(sculpt.children.length){
                 const size=new THREE.Box3().setFromObject(sculpt,true).getSize(new THREE.Vector3());
-                sculpt.position.y=-size.y/2;logo.add(sculpt);
+                sculpt.position.y=-size.y/2;sculpt.visible=false;logo.add(sculpt);
                 // Preserve the highly legible original title; the sculpt is a brief, polished intro.
                 const gold=[];
                 sculpt.traverse(o=>{if(!o.isMesh)return;const polish=source=>{const m=source.clone();m.color.set(0xf3c878);m.metalness=.48;m.roughness=.26;m.emissive.set(0x9c5a19);m.emissiveIntensity=.42;m.transparent=true;m.opacity=0;m.depthWrite=false;materials.add(m);gold.push(m);return m;};o.material=Array.isArray(o.material)?o.material.map(polish):polish(o.material);});
@@ -95,15 +95,20 @@ export function startCinematicTitle (scene)
                 logo.rotateY(Math.sin(time * C.logoSpeed) * C.logoTurn*.4);
                 if(intro){
                     intro.elapsed+=dt;const u=Math.min(1,intro.elapsed/2),smooth=x=>x*x*(3-2*x);
-                    const alpha=smooth(Math.min(1,u/.22))*smooth(Math.min(1,(1-u)/.24));
+                    // Two exclusive silhouettes. A short warm white glint masks each hard switch.
+                    const sculptOn=u>=.22&&u<.76;
+                    const flash=Math.max(0,1-Math.abs(u-.22)/.075,1-Math.abs(u-.76)/.075);
+                    const alpha=sculptOn?1:0;
+                    w.fx.flash=Math.max(w.fx.flash,flash*.98);
+                    flatLogo.visible=!sculptOn;
                     scene.logoIntroProgress=u;
-                    intro.sculpt.visible=u<1;intro.sculpt.position.y=intro.baseY+(1-smooth(Math.min(1,u/.5)))*.30;
+                    intro.sculpt.visible=sculptOn;intro.sculpt.position.y=intro.baseY+(1-smooth(Math.min(1,u/.5)))*.30;
                     intro.sculpt.position.z=.04;
                     intro.sculpt.scale.copy(intro.scale).multiplyScalar(.82+.18*smooth(Math.min(1,u/.5)));
                     intro.gold.forEach(m=>m.opacity=alpha);
-                    intro.flat.forEach(m=>{m.opacity=1-alpha*.78;m.depthWrite=alpha<.01;});
+                    intro.flat.forEach(m=>{m.opacity=1;m.depthWrite=true;});
                     intro.glint.position.set(-.6+1.2*u,.08,.15);intro.glint.intensity=alpha*1.4;
-                    if(u>=1){intro.sculpt.removeFromParent();intro.glint.removeFromParent();intro.flat.forEach(m=>{m.opacity=1;m.depthWrite=true;});intro=null;}
+                    if(u>=1){flatLogo.visible=true;intro.sculpt.removeFromParent();intro.glint.removeFromParent();intro.flat.forEach(m=>{m.opacity=1;m.depthWrite=true;});intro=null;}
                 }
                 flyers.forEach((f,i)=>{
                     const a=time*(.30+i*.08)+i*2.5;
