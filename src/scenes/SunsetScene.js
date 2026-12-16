@@ -3,7 +3,10 @@
 // gold frame): 1 of 3, tap one, plus one
 // more pick for every 3 coins on the desk. Each ring slides onto his finger. Then dawn.
 import Phaser from 'phaser';
-import { playSceneLoops } from '../sound/sound.js';
+import { startScene } from './sceneLoader.js';
+import { loadSunsetModels } from '../three/models.js';
+import { warmOffline } from '../pwa/offline.js';
+import { playSceneLoops, loadSounds, readySounds } from '../sound/sound.js';
 import { ringOffer, spendCoinsOnPicks } from '../game/run.js';
 import { fire } from '../game/gameEvents.js';
 import { royalText, royalParagraph, royalPanel, ink } from '../ui/royalUI.js';
@@ -26,8 +29,17 @@ export class SunsetScene extends Phaser.Scene
         super('Sunset');
     }
 
+    preload () { loadSounds(this,'Sunset'); }
+
     create (data)
     {
+        readySounds(this.game);
+        loadSunsetModels().then(() => { if(this.sys.isActive()) this.build(data); });
+    }
+
+    build (data)
+    {
+        warmOffline();
         // The loops sound.json lists for this scene, if any (src/sound/sound.js).
         this.run = data.run;
         playSceneLoops(this);
@@ -210,6 +222,6 @@ export class SunsetScene extends Phaser.Scene
         if (this.leaving) return;
         this.leaving = true;
         this.run.day += 1;
-        this.scene.start('Day', { run: this.run });
+        startScene(this,'Day', { run: this.run });
     }
 }
