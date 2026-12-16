@@ -67,6 +67,20 @@ export function spray (blood, at, count, power, tag = null)
     }
 }
 
+// Small downward drops released along the blood-coated shaft, never sprayed upward.
+export function drip(blood, at, count, power)
+{
+    for (let i=0;i<count;i++)
+    {
+        const q=blood.particles[blood.nextDrop];
+        blood.nextDrop=(blood.nextDrop+1)%B.most;
+        q.life=B.life;
+        q.p.copy(at);
+        q.v.set((Math.random()-.5)*power*.18,-power*(.7+Math.random()*.3),(Math.random()-.5)*power*.18);
+        q.tag=null;
+    }
+}
+
 // A pool of `size` metres at (x, y, z), on the floor or the desk.
 export function addPool (blood, x, y, z, size)
 {
