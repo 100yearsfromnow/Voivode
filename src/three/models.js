@@ -23,6 +23,8 @@ loader.setMeshoptDecoder(MeshoptDecoder);
 const { folder, characters, props, heroes = [] } = cast.models;
 const registered=new Set([...characters,...props,...heroes]);
 export function hasModel(name){return loaded.has(name);}
+// Preserve the native axes and bind pose for bespoke first-person rigs.
+export function makeModelInstance(name){const model=loaded.get(name);return model?SkeletonUtils.clone(model.scene):null;}
 export function loadRegisteredModels(names){return loadModels(names.filter(name=>registered.has(name)));}
 
 // Cache in-flight promises, so parallel scene requests never fetch a model twice.
@@ -73,7 +75,7 @@ export async function loadCourtModels(run)
     // Use the already-generated lightweight hall meshes first; full background
     // meshes are unnecessary when their LOD is present.
     const requiredLods=[...distantProps,'char_e',...first,cast.models.fallback.male,cast.models.fallback.female,...(run.deadPile?.recent??[]).map(p=>cast.types[p.typeId]?.model).filter(Boolean)].map(n=>'lod/'+n);
-    await Promise.all([loadModels([...heroes,...hallProps.filter(n=>!distantProps.includes(n)),...first,cast.models.fallback.male,cast.models.fallback.female,...requiredLods]),loadRegisteredModels(['stake_bloody','stake_clean','skull_pile','desk','chalice','hourglass'])]);
+    await Promise.all([loadModels([...heroes,...hallProps.filter(n=>!distantProps.includes(n)),...first,cast.models.fallback.male,cast.models.fallback.female,...requiredLods]),loadRegisteredModels(['stake_bloody','stake_clean','skull_pile','desk','chalice','hourglass','vampire_hands'])]);
     if(!modelsReady()) throw new Error('No court character could be loaded');
 }
 // Two downloads at a time, after the first court is visible. End-only props are deferred.
