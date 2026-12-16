@@ -34,11 +34,18 @@ let danger = 0;                // the heartbeat's danger, eased towards the cour
 let prepared = false;
 
 // Asks Phaser to load every sound file. Call it from a scene's preload().
-export function loadSounds (scene)
+export function loadSounds (scene, scope = 'all')
 {
+    const title = new Set(['click','thunder','rain_loop']);
+    const ending = new Set(['gate_crack','gate_smash','army_march','crows']);
     Object.entries(FILES).forEach(([ path, url ]) =>
     {
         const name = path.split('/').pop().replace('.mp3', '');
+        if (scene.cache.audio.exists(name)) return;
+        if (scope === 'Title' && !title.has(name)) return;
+        if (scope === 'Day' && ending.has(name)) return;
+        if (scope === 'Sunset' && name !== 'ring') return;
+        if (scope === 'End' && !ending.has(name) && name !== 'chop') return;
         scene.load.audio(name, url);
     });
 }
@@ -59,11 +66,8 @@ export function startSound (game)
 // Trims and levels the loaded files and puts the limiter on the mix (once per game).
 export function readySounds (game)
 {
-    if (prepared) return;
-    prepared = true;
-
     prepareSounds(game);
-    addLimiter(game);
+    if (!prepared) { prepared = true; addLimiter(game); }
 }
 
 // The whole mix goes through a limiter, so many sounds at once never crackle.

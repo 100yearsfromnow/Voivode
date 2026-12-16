@@ -1,0 +1,38 @@
+// Only import the next scene when it is actually needed. Phaser adds it to
+// the existing scene manager, so returning to it keeps the same cached assets.
+const scenes = {
+    Story: () => import('./StoryScene.js').then(m => m.StoryScene),
+    Day: () => import('./DayScene.js').then(m => m.DayScene),
+    Sunset: () => import('./SunsetScene.js').then(m => m.SunsetScene),
+    End: () => import('./EndScene.js').then(m => m.EndScene),
+    Trophies: () => import('./TrophyScene.js').then(m => m.TrophyScene)
+};
+const registered = new Set(['Title']);
+const pending = new Map();
+
+export async function prepareScene(scene,key)
+{
+    if (registered.has(key)) return;
+    if (!pending.has(key))
+    {
+        const job = scenes[key]().then(Scene => {
+            scene.scene.add(key,Scene,false);
+            registered.add(key);
+        }).finally(()=>pending.delete(key));
+        pending.set(key,job);
+    }
+    await pending.get(key);
+}
+
+export async function startScene(scene,key,data)
+{
+    try {
+        await prepareScene(scene,key);
+        if(scene.sys.isActive()) scene.scene.start(key,data);
+    } catch(error) {
+        console.warn('Could not load scene '+key,error);
+        // Leave the current screen available so the player can try again.
+        scene.starting=false;
+        scene.started=false;
+    }
+}

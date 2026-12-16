@@ -3,6 +3,7 @@
 // flies across the sky now and then. Its pieces live in src/scenes/title/;
 // its numbers in src/data/title.json.
 import Phaser from 'phaser';
+import { startScene } from './sceneLoader.js';
 import { playSceneLoops, loadSounds, muteAll, readySounds } from '../sound/sound.js';
 import { fire } from '../game/gameEvents.js';
 import { chooseScore, restoreScore } from '../sound/score.js';
@@ -30,8 +31,8 @@ export class TitleScene extends Phaser.Scene
     // themselves from the moment the game starts: src/three/models.js.)
     preload ()
     {
-        loadArt(this);
-        loadSounds(this);
+        loadArt(this,'Title');
+        loadSounds(this,'Title');
     }
 
     create ()
@@ -68,7 +69,7 @@ export class TitleScene extends Phaser.Scene
         this.drawGoreButton();
         this.drawSoundButton();
         this.drawScoreButton(false);
-        addButton(this, 256, 617, 'TROPHIES', () => this.scene.start('Trophies'), 2, { width: 144, height: 36, primary: false }).setDepth(DEPTH.text);
+        addButton(this, 256, 617, 'TROPHIES', () => startScene(this,'Trophies'), 2, { width: 144, height: 36, primary: false }).setDepth(DEPTH.text);
         restoreScore(this.game, (loaded) => { if (this.sys.isActive()) this.drawScoreButton(loaded); });
     }
 
@@ -81,7 +82,7 @@ export class TitleScene extends Phaser.Scene
         {
             if (this.starting) return;
             this.starting = true;
-            this.scene.start('Story');
+            startScene(this,'Story');
         }, 3, { width: 280, height: 54 });
         start.setDepth(DEPTH.text);
         this.starting = false;

@@ -7,7 +7,10 @@
 // never dies." Then the end screen: his forest on the hill, the tally (a stake for each
 // day survived, a pile of skulls for the dead: src/scenes/end/tally.js), his hands, and PLAY AGAIN. Words and times in src/data/ending.json.
 import Phaser from 'phaser';
-import { playSceneLoops } from '../sound/sound.js';
+import { startScene } from './sceneLoader.js';
+import { loadEndingModels } from '../three/models.js';
+import { warmOffline } from '../pwa/offline.js';
+import { playSceneLoops, loadSounds, readySounds } from '../sound/sound.js';
 import { newRun } from '../game/run.js';
 import { fire } from '../game/gameEvents.js';
 import { royalText, royalParagraph, royalPanel, ink } from '../ui/royalUI.js';
@@ -35,8 +38,17 @@ export class EndScene extends Phaser.Scene
     }
 
     // data.run: the run that ended; data.cause: 'assassin' or 'army'.
+    preload () { loadSounds(this,'End'); }
+
     create (data)
     {
+        readySounds(this.game);
+        loadEndingModels().then(() => { if(this.sys.isActive()) this.build(data); });
+    }
+
+    build (data)
+    {
+        warmOffline();
         // The loops sound.json lists for this scene, if any (src/sound/sound.js).
         this.run = data.run;
         playSceneLoops(this);
@@ -150,7 +162,7 @@ export class EndScene extends Phaser.Scene
         const again = addPlaqueButton(this, screen.buttonX, screen.buttonY, screen.button, ending.playAgain, () =>
         {
             fire(this, 'playAgain');
-            this.scene.start('Day', { run: newRun() });
+            startScene(this,'Day', { run: newRun() });
         }, 3, screen.textDrop);
         again.setDepth(10);
     }

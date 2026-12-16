@@ -1,6 +1,8 @@
 // The story at the start of a new run from the title screen: two short cards. Tap
 // anywhere for the next card; SKIP goes straight to the court. Words in src/data/story.json.
 import Phaser from 'phaser';
+import { prepareScene, startScene } from './sceneLoader.js';
+import { loadCourtModels } from '../three/models.js';
 import { playSceneLoops } from '../sound/sound.js';
 import { toNumber } from '../ui/colors.js';
 import { royalText, royalParagraph, royalPanel, ink } from '../ui/royalUI.js';
@@ -38,6 +40,8 @@ export class StoryScene extends Phaser.Scene
         this.card = null;
         this.cardIndex = -1;
         this.showCard(0);
+        prepareScene(this,'Day').catch(console.warn);
+        loadCourtModels(newRun()).catch(console.warn);
     }
 
     // Shows card number `index` (0 = the first). After the last card, the reign begins.
@@ -83,6 +87,6 @@ export class StoryScene extends Phaser.Scene
         }
 
         this.started = true;
-        this.scene.start('Day', { run: newRun() });
+        startScene(this,'Day', { run: newRun() });
     }
 }

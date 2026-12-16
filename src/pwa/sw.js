@@ -10,9 +10,23 @@ const FILES = __FILES__;
 //    stores the new pictures and icons, not ones the browser fetched minutes ago.
 self.addEventListener('install', (event) =>
 {
-    const fresh = FILES.map((file) => new Request(file, { cache: 'reload' }));
+    const fresh = ['./','index.html'].map(file=>new Request(file,{cache:'reload'}));
     event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(fresh)));
     self.skipWaiting();
+});
+
+// The first full session asks for all remaining files in small batches. Avoid competing
+// with title downloads, and skip files that were already cached while playing.
+self.addEventListener('message',event=>{
+    if(event.data?.type!=='CACHE_FULL_GAME')return;
+    event.waitUntil((async()=>{
+        const cache=await caches.open(CACHE);
+        for(let i=0;i<FILES.length;i+=3){
+            await Promise.all(FILES.slice(i,i+3).map(async file=>{
+                try{if(!await cache.match(file))await cache.add(file);}catch(error){console.warn('Offline cache retry needed',file,error);}
+            }));
+        }
+    })());
 });
 
 // 2. Activate: delete files from older versions of the game.
@@ -57,6 +71,6 @@ self.addEventListener('fetch', (event) =>
                 }
                 return response;
             })
-            .catch(() => caches.match(event.request, { ignoreSearch: true }))
+            .catch(async () => (await caches.match(event.request, { ignoreSearch: true })) ?? Response.error())
     );
 });

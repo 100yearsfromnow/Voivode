@@ -15,60 +15,49 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import cast from '../data/cast.json';
 
 const loaded = new Map();     // file name -> { scene, clips }
-let ready = null;             // a promise: every model loaded
+const pending = new Map();
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+const { folder, characters, props, heroes = [] } = cast.models;
 
-// Starts loading every model (once). Returns a promise that ends when all are in.
-// A file that fails to load is skipped (a warning in the console), never a crash.
-export function loadModels ()
+// Cache in-flight promises, so parallel scene requests never fetch a model twice.
+function loadModel(name)
 {
-    if (ready) return ready;
-
-    const loader = new GLTFLoader();
-    loader.setMeshoptDecoder(MeshoptDecoder);
-
-    const { folder, characters, props, heroes = [] } = cast.models;
-    const names = [ ...characters, ...props, ...heroes ];
-
-    ready = Promise.all(names.map((name) =>
-        loader.loadAsync(`${folder}/${name}.glb`)
-            .then((gltf) =>
-            {
-                makeRetro(gltf.scene);
-                const clips = {};
-                gltf.animations.forEach((clip) => { clips[clip.name] = clip; });
-                const legacy = cast.models.legacy?.[name];
-                if (legacy)
-                {
-                    Object.entries(legacy.clips).forEach(([current, original]) =>
-                    {
-                        if (clips[original]) clips[current] = clips[original];
-                    });
-                }
-                let height = 1;
-                if (legacy?.normalize || heroes.includes(name))
-                {
-                    const box = new THREE.Box3().setFromObject(gltf.scene, true);
-                    height = Math.max(0.001, box.max.y - box.min.y);
-                }
-                loaded.set(name, { scene: gltf.scene, clips, height });
-            })
-            .catch((error) => console.warn(`Model ${name} did not load`, error))
-    ));
-
-    return ready;
+    if (loaded.has(name)) return Promise.resolve();
+    if (pending.has(name)) return pending.get(name);
+    const job=loader.loadAsync(`${folder}/${name}.glb`).then(gltf=>{
+        makeRetro(gltf.scene);
+        const clips=Object.fromEntries(gltf.animations.map(clip=>[clip.name,clip]));
+        const legacy=cast.models.legacy?.[name];
+        if(legacy) Object.entries(legacy.clips).forEach(([alias,original])=>{if(clips[original])clips[alias]=clips[original];});
+        const height=legacy?.normalize||heroes.includes(name)?Math.max(.001,new THREE.Box3().setFromObject(gltf.scene,true).getSize(new THREE.Vector3()).y):1;
+        loaded.set(name,{scene:gltf.scene,clips,height});
+    }).catch(error=>console.warn('Model '+name+' did not load',error)).finally(()=>pending.delete(name));
+    pending.set(name,job);
+    return job;
 }
+export function loadModels(names=[]) { return Promise.all([...new Set(names)].map(loadModel)); }
+export function modelsReady() { return characters.some(name=>loaded.has(name)); }
+export function whenModelsReady(fn) { loadModels([...characters,...props,...heroes]).then(fn); }
 
-// True once every model has loaded (or failed).
-export function modelsReady ()
+const hallProps=['window','throne','pillar','banner','candelabra','brazier','cage','coins','quill_scroll'];
+export async function loadCourtModels(run)
 {
-    return Boolean(ready) && loaded.size > 0;
+    // Story encounters are known before dawn. Always load two fallback rigs too.
+    const {caseFor}=await import('../game/campaign.js');
+    const first=Array.from({length:3},(_,i)=>caseFor(run,i)?.type).map(type=>cast.types[type]?.model).filter(Boolean);
+    await loadModels([...heroes,...hallProps,...first,cast.models.fallback.male,cast.models.fallback.female]);
+    if(!modelsReady()) throw new Error('No court character could be loaded');
 }
-
-// Calls `fn` once the models are in (at once if they already are).
-export function whenModelsReady (fn)
+// Two downloads at a time, after the first court is visible. End-only props are deferred.
+let stream=null;
+export function streamCourtModels()
 {
-    loadModels().then(fn);
+    if(!stream) stream=(async()=>{for(let i=0;i<characters.length;i+=2)await loadModels(characters.slice(i,i+2));})().finally(()=>{stream=null;});
+    return stream;
 }
+export function loadSunsetModels(){return loadModels([...heroes,cast.models.fallback.male,'char_e','char_h','char_i','char_d']);}
+export function loadEndingModels(){return Promise.all([loadSunsetModels(),loadModels(['gate','severed_head','block_axe'])]);}
 
 // Textures with hard pixels (no smoothing) and matte surfaces: the retro look.
 function makeRetro (root)
@@ -170,7 +159,9 @@ export function modelForType (typeId)
     if (wanted && loaded.has(wanted)) return wanted;
 
     const fallback = cast.models.fallback;
-    return cast.types[typeId]?.female ? fallback.female : fallback.male;
+    const preferred = cast.types[typeId]?.female ? fallback.female : fallback.male;
+    if (loaded.has(preferred)) return preferred;
+    return characters.find(name=>loaded.has(name)) ?? preferred;
 }
 
 // The animations of the character a prisoner type uses.
