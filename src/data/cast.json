@@ -138,7 +138,8 @@
       "char_h",
       "char_g",
       "char_f",
-      "char_l"
+      "char_l",
+      "char_m"
     ],
     "legacy": {
       "char_d": {
@@ -266,7 +267,8 @@
       "char_l",
       "janissary",
       "horse",
-      "wolf"
+      "wolf",
+      "char_m"
     ]
   },
   "_commonTypes": "The everyday prisoners kneelers, runners, assassins and bribers are made from.",
