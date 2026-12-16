@@ -39,7 +39,7 @@ import { measureKneelLine, addView, syncViews, shout, addDagger, glintDagger, kn
 import { playImpale, updateImpales, playClang, updateClangs, impaledHeight } from './day/impale3d.js';
 import { showWorld, world, toScreen } from '../three/world.js';
 import { loadCourtModels, streamCourtModels, clipsOf } from '../three/models.js';
-import { createBlood, updateBlood } from '../three/blood.js';
+import { createBlood, updateBlood, disposeBlood } from '../three/blood.js';
 import { crowBurst } from '../effects/crows.js';
 import { batBurst } from '../effects/bats.js';
 import juice from '../data/juice.json';
@@ -114,6 +114,7 @@ export class DayScene extends Phaser.Scene
             this.blood = createBlood(w.scene, [ deskSurface() ]);
             this.blood.onLand = () => fire(this, 'bloodLands');
             this.sparks = createBlood(w.scene, [ deskSurface() ], { drop: juice.impale.clang.spark, poolChance: 0 });
+            this.events.once('shutdown',()=>{disposeBlood(this.blood);disposeBlood(this.sparks);this.hall?.desk?.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))m.dispose();});});
         });
         measureKneelLine(this);
         // Measure each character's pose on the stake now, so the first impaling never stutters.

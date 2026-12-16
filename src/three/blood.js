@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { color } from './textures.js';
 import { showBlood } from '../settings.js';
 import juice from '../data/juice.json';
+import {createDeskDecals,stampDesk,ageDesk,disposeDesk} from './deskDecals.js';
 
 const B = juice.blood;
 const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -40,6 +41,7 @@ export function createBlood (scene, surfaces = [], look = {})
         drops,
         pools,
         surfaces,
+        decals:!reduced&&surfaces.length&&look.poolChance!==0?createDeskDecals(scene):null,
         particles: Array.from({ length: B.most }, () => ({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), tag: null })),
         nextDrop: 0,
         nextPool: 0,
@@ -95,6 +97,8 @@ export function drip(blood, at, count, power)
 // A pool of `size` metres at (x, y, z), on the floor or the desk.
 export function addPool (blood, x, y, z, size)
 {
+    const surface=blood.surfaces.find(s=>Math.abs(y-s.y)<.001&&x>s.minX&&x<s.maxX&&z>s.minZ&&z<s.maxZ);
+    if(surface&&blood.decals){stampDesk(blood.decals,x,y,z,size,surface);return null;}
     const i = blood.nextPool;
     const token = ++blood.poolSerial;
     blood.poolTokens[i] = token;
@@ -127,6 +131,7 @@ export function growPool(blood, pool, size)
 export function updateBlood (blood, dt)
 {
     if (dt <= 0) return;
+    if(blood.decals)ageDesk(blood.decals,dt);
 
     blood.particles.forEach((q, i) =>
     {
@@ -169,3 +174,5 @@ function groundUnder (blood, p)
     }
     return 0;
 }
+
+export function disposeBlood(blood){if(!blood)return;disposeDesk(blood.decals);for(const m of [blood.drops,blood.pools]){m.removeFromParent();m.geometry.dispose();m.material.dispose();m.dispose();}}

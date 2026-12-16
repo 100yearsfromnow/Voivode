@@ -19,6 +19,7 @@ const L = juice.lights;
 export function buildHall (world, stage)
 {
     const scene = world.scene;
+    world.deskGrade=true;
     scene.background = color(juice.render.background);
     aimCamera(juice.camera.position, juice.camera.lookAt);
 
@@ -288,7 +289,9 @@ function addDesk (scene, hall)
         if(size.y>0&&size.z>0){
             carved.scale.y*=d.top/size.y;carved.scale.z*=depth/size.z;
             carved.position.set(0,0,(d.far+d.near)/2);
-            scene.add(carved);front.visible=false;
+            // Darken the imported wood only on this instance; keep the cached model intact.
+            carved.traverse(o=>{if(!o.isMesh)return;const shade=source=>{const m=source.clone();m.color.multiplyScalar(.56);m.roughness=.52;m.emissive?.setHex(0x000000);return m;};o.material=Array.isArray(o.material)?o.material.map(shade):shade(o.material);});
+            scene.add(carved);front.visible=false;hall.desk=carved;
         }
     }
 

@@ -373,15 +373,15 @@
       "thickness": 0.09,
       "plank": 0.9,
       "wood": {
-        "base": "#614026",
-        "dark": "#352113",
-        "light": "#93603a"
+        "base": "#3e291e",
+        "dark": "#20150f",
+        "light": "#6b4831"
       },
       "candle": {
         "color": "#ffe1b2",
-        "intensity": 7.8,
+        "intensity": 2.8,
         "distance": 0,
-        "decay": 1.4,
+        "decay": 1.7,
         "at": [
           0.9,
           1.35,
@@ -390,9 +390,9 @@
       },
       "edge": "#3b2417",
       "finish": {
-        "roughness": 0.36,
+        "roughness": 0.43,
         "emissive": "#593720",
-        "emissiveIntensity": 0.19,
+        "emissiveIntensity": 0.025,
         "grainScale": [
           1.7,
           1.25
