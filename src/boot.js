@@ -71,8 +71,10 @@ function fitWholePixels ()
 
 // Fit once the game has started, and again whenever the window changes size (turning the
 // phone, resizing the browser, zooming the page, moving to another screen).
-game.events.once(Phaser.Core.Events.READY, fitWholePixels);
-game.canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();startupFailed('Graphics memory was interrupted. Reload to restart Voivode.');});
+game.events.once(Phaser.Core.Events.READY,()=>{
+    fitWholePixels();
+    game.canvas?.addEventListener('webglcontextlost',event=>{event.preventDefault();startupFailed('Graphics memory was interrupted. Reload to restart Voivode.');});
+});
 
 // Sound: every game event plays its effects from now on (src/sound/sound.js).
 game.events.once(Phaser.Core.Events.READY, () => startSound(game));
