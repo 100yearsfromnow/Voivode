@@ -78,7 +78,7 @@ export function makePrisoner (kind, homeX, fromSide, run, storyCase = null)
         testimony: storyCase?.line ?? testimonyFor(run, kind),
         noble: Boolean(cast.types[typeId].noble),
         homeX,
-        x: homeX + fromSide * 240,
+        x: homeX,
         fromSide,
         state: 'arriving',
         t: 0,
@@ -154,7 +154,7 @@ export function stepPrisoner (prisoner, dt, day)
 function stepArriving (prisoner)
 {
     const share = Math.min(1, prisoner.t / prisoner.wait);
-    prisoner.x = prisoner.homeX + prisoner.fromSide * 240 * (1 - share * share * (3 - 2 * share));
+    prisoner.x = prisoner.homeX; // the view approaches from the rear; the reserved verdict slot stays fixed
 
     if (share < 1)
     {

@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import Phaser from 'phaser';
 import { makeCharacter, modelForType, applyCharacterCloth } from '../../three/models.js';
+import { entrancePosition } from '../../game/entrancePath.js';
 import { characterHeight, characterLook } from '../../game/characterLooks.js';
 import { roleEquipment } from './characterEquipment.js';
 import { addRoleWardrobe } from './roleWardrobe.js';
@@ -66,7 +67,7 @@ export function addView (scene, prisoner)
         walkX: null
     };
 
-    view.root.position.set(worldX(scene, prisoner.x), 0, P.kneelZ);
+    view.root.position.fromArray(entrancePosition(0,worldX(scene,prisoner.homeX),P.kneelZ,P.entrance));
     world.scene.add(view.root);
     // Only add procedural hats to the fallback model. Unique Tripo sculpts already
     // have their own fitted clothing, headwear and texture details.
@@ -76,7 +77,7 @@ export function addView (scene, prisoner)
     if (prisoner.kind === 'armoured') view.root.add(roleEquipment('shield'));
     if (prisoner.kind === 'messenger') view.root.add(roleEquipment('pennant'));
 
-    play(view, 'flee', 0.75);
+    play(view, view.clips.walk ? 'walk' : 'flee', P.entrance.walkSpeed);
     scene.views.set(prisoner.id, view);
     return view;
 }
@@ -174,10 +175,15 @@ function syncView (scene, view, dt)
     switch (p.state)
     {
         case 'arriving':
-            play(view, 'flee', 0.75);
-            turn = -p.fromSide * (1 - Math.min(1, Math.max(0, (p.t / p.wait - 0.65) / 0.35)));
-            z = P.kneelZ - 1.2 * (1 - Math.min(1, p.t / p.wait)) ** 2;
+        {
+            const u=Math.min(1,p.t/p.wait);
+            const route=entrancePosition(u,worldX(scene,p.homeX),P.kneelZ,P.entrance);
+            const next=entrancePosition(Math.min(1,u+.015),worldX(scene,p.homeX),P.kneelZ,P.entrance);
+            [x,y,z]=route;
+            turn=Math.atan2(next[0]-x,next[2]-z)/(Math.PI/2)*(1-Math.max(0,(u-P.entrance.blend)/(1-P.entrance.blend)));
+            play(view,view.clips.walk?'walk':'flee',P.entrance.walkSpeed);
             break;
+        }
 
         case 'kneeling':
             play(view, 'kneel_beg', P.kneelSpeed * view.look.idle);

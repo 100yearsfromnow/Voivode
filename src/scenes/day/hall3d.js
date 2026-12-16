@@ -27,6 +27,7 @@ export function buildHall (world, stage)
     addRoom(scene);
     addLights(scene, hall, stage);
     addThrone(scene);
+    addEntrance(scene);
     addPillarsAndBanners(scene);
     addWallArt(scene);
     addCandelabras(scene, hall, stage);
@@ -109,6 +110,29 @@ function addBackWall (scene)
     addWindowMasonry(scene);
 }
 
+// A recessed dark arch at the rear, away from the throne and the skull heap.
+function addEntrance(scene)
+{
+    const e=juice.prisoner.entrance;
+    const [x,,z]=e.door;
+    const arch=new THREE.Shape(),r=e.doorWidth/2,h=e.doorHeight-r;
+    arch.moveTo(-r,0);arch.lineTo(r,0);arch.lineTo(r,h);
+    arch.absarc(0,h,r,0,Math.PI,false);arch.lineTo(-r,0);
+    const recess=new THREE.Mesh(new THREE.ShapeGeometry(arch),new THREE.MeshBasicMaterial({color:color(e.dark)}));
+    recess.position.set(x,0,H.back+.055);scene.add(recess);
+    const frame=new THREE.MeshStandardMaterial({color:color(e.stone),roughness:.92});
+    for(const side of [-1,1]){
+        const post=new THREE.Mesh(new THREE.BoxGeometry(.17,h,.21),frame);
+        post.position.set(x+side*(r+.08),h/2,H.back+.10);scene.add(post);
+    }
+    for(let i=0;i<9;i++){
+        const a=(i+.5)*Math.PI/9;
+        const block=new THREE.Mesh(new THREE.BoxGeometry(.21,.24,.23),frame);
+        block.position.set(x+Math.cos(a)*(r+.10),h+Math.sin(a)*(r+.10),H.back+.10);
+        block.rotation.z=a-Math.PI/2;scene.add(block);
+    }
+}
+
 // ---------------------------------------------------------------- Lights
 
 function addLights (scene, hall, stage)
@@ -173,6 +197,7 @@ function addWallArt (scene)
 
     a.panels.forEach(({ at, crop, turn = 0 }) =>
     {
+        if(at[0]>2 && at[2]<H.back+.2)return; // the rear right panel is now the entrance
         const group = new THREE.Group();
         group.position.fromArray(at);
         group.rotation.y = THREE.MathUtils.degToRad(turn);
