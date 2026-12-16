@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, rmSync, copyFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const models = [
@@ -29,7 +30,7 @@ const models = [
  ['01a27a6b-8810','ladder','Ladder.glb'],
  ['01a27ae4-056e','logo','Logo_3D.glb']
 ];
-const root=resolve(new URL('..',import.meta.url).pathname);
+const root=resolve(fileURLToPath(new URL('..',import.meta.url)));
 const folder=join(root,'public/models');
 const castPath=join(root,'src/data/cast.json');
 const inputs=[root,join(root,'incoming')].filter(existsSync).flatMap(dir=>readdirSync(dir,{withFileTypes:true}).filter(e=>e.isFile()&&/\.glb$/i.test(e.name)).map(e=>({name:e.name,path:join(dir,e.name)})));

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { aimCamera, showWorld, hideWorld, world } from '../../three/world.js';
 import { hardPixels, stoneMaterial } from '../../three/textures.js';
+import { loadRegisteredModels, makeFittedProp } from '../../three/models.js';
 import title from '../../data/title.json';
 
 const C = title.cinematic;
@@ -32,7 +33,24 @@ export function startCinematicTitle (scene)
     {
         // Phaser has already loaded this PNG. The silhouette becomes actual metal edges.
         const source = scene.textures.get('title_logo').getSourceImage();
-        const logo = buildLogo(source, mesh, textures);
+        const logo = new THREE.Group();
+        const flatLogo=buildLogo(source,mesh,textures);logo.add(flatLogo);
+        let active=true,flyers=[];
+        scene.events.once('shutdown',()=>{active=false;});
+        // Keep the original title visible immediately. Upgrade only while this
+        // title is still active; no first-render wait for the GLB downloads.
+        loadRegisteredModels(['logo','crow','bat']).then(()=>{
+            if(!active||!scene.sys.isActive())return;
+            const sculpt=makeFittedProp('logo',1,'x');
+            if(sculpt.children.length){
+                const size=new THREE.Box3().setFromObject(sculpt,true).getSize(new THREE.Vector3());
+                sculpt.position.y=-size.y/2;logo.add(sculpt);flatLogo.visible=false;
+            }
+            for(const [name,size] of [['crow',.24],['bat',.19]]){
+                const f=makeFittedProp(name,size);
+                if(f.children.length){world.scene.add(f);flyers.push(f);}
+            }
+        });
         const sky = makeSky(textures);
         let time = 0;
         showWorld((w) =>
@@ -65,6 +83,11 @@ export function startCinematicTitle (scene)
                     .addScaledVector(up, halfH * (1 - 2 * C.logoCenter / 640));
                 logo.quaternion.copy(framing.quaternion);
                 logo.rotateY(Math.sin(time * C.logoSpeed) * C.logoTurn);
+                flyers.forEach((f,i)=>{
+                    const a=time*(.30+i*.08)+i*2.5;
+                    f.position.set(Math.sin(a)*5,4.2+i*.6+Math.sin(a*3)*.15,-4+Math.cos(a)*1.5);
+                    f.rotation.y=a;f.rotation.z=Math.sin(a*3)*.10;
+                });
             };
             w.onFrame = frame;
             frame(0);

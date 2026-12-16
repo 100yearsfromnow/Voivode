@@ -1,7 +1,7 @@
 // Real skinned soldiers, each with independent clip phase and movement.
 import * as THREE from 'three';
 import juice from '../../data/juice.json';
-import {makeCharacter} from '../../three/models.js';
+import {makeCharacter,hasModel} from '../../three/models.js';
 import {color} from '../../three/textures.js';
 import {gateCrowdBudget} from '../../game/gateBudget.js';
 const G=juice.gate,S=G.siege;
@@ -35,7 +35,7 @@ export function buildCrowd(parent,owned)
     }
     for(let i=0;i<S.soldiers;i++)
     {
-        const model=i%5===0?'char_i':'char_e';
+        const model=hasModel('janissary')?'janissary':i%5===0?'char_i':'char_e';
         let c=makeCharacter(model,G.soldierSize*(.92+(i%5)*.035));
         if(!c.body)c=makeCharacter('nobleman',G.soldierSize);
         if(!c.body)continue;

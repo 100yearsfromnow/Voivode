@@ -19,6 +19,9 @@ const pending = new Map();
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 const { folder, characters, props, heroes = [] } = cast.models;
+const registered=new Set([...characters,...props,...heroes]);
+export function hasModel(name){return loaded.has(name);}
+export function loadRegisteredModels(names){return loadModels(names.filter(name=>registered.has(name)));}
 
 // Cache in-flight promises, so parallel scene requests never fetch a model twice.
 function loadModel(name)
@@ -30,7 +33,7 @@ function loadModel(name)
         const clips=Object.fromEntries(gltf.animations.map(clip=>[clip.name,clip]));
         const legacy=cast.models.legacy?.[name];
         if(legacy) Object.entries(legacy.clips).forEach(([alias,original])=>{if(clips[original])clips[alias]=clips[original];});
-        const height=legacy?.normalize||heroes.includes(name)?Math.max(.001,new THREE.Box3().setFromObject(gltf.scene,true).getSize(new THREE.Vector3()).y):1;
+        const height=legacy?.normalize||heroes.includes(name)||cast.models.normalize?.includes(name)?Math.max(.001,new THREE.Box3().setFromObject(gltf.scene,true).getSize(new THREE.Vector3()).y):1;
         loaded.set(name,{scene:gltf.scene,clips,height});
     }).catch(error=>console.warn('Model '+name+' did not load',error)).finally(()=>pending.delete(name));
     pending.set(name,job);
@@ -46,7 +49,7 @@ export async function loadCourtModels(run)
     // Story encounters are known before dawn. Always load two fallback rigs too.
     const {caseFor}=await import('../game/campaign.js');
     const first=Array.from({length:3},(_,i)=>caseFor(run,i)?.type).map(type=>cast.types[type]?.model).filter(Boolean);
-    await loadModels([...heroes,...hallProps,...first,cast.models.fallback.male,cast.models.fallback.female]);
+    await Promise.all([loadModels([...heroes,...hallProps,...first,cast.models.fallback.male,cast.models.fallback.female]),loadRegisteredModels(['stake_bloody','stake_clean','skull_pile','desk','chalice','hourglass','sconce','chains','crow','bat'])]);
     if(!modelsReady()) throw new Error('No court character could be loaded');
 }
 // Two downloads at a time, after the first court is visible. End-only props are deferred.
@@ -56,8 +59,8 @@ export function streamCourtModels()
     if(!stream) stream=(async()=>{for(let i=0;i<characters.length;i+=2)await loadModels(characters.slice(i,i+2));})().finally(()=>{stream=null;});
     return stream;
 }
-export function loadSunsetModels(){return loadModels([...heroes,cast.models.fallback.male,'char_e','char_h','char_i','char_d']);}
-export function loadEndingModels(){return Promise.all([loadSunsetModels(),loadModels(['gate','severed_head','block_axe'])]);}
+export function loadSunsetModels(){return Promise.all([loadModels([...heroes,cast.models.fallback.male,'char_e','char_h','char_i','char_d']),loadRegisteredModels(['skull_pile','crow','bat','horse','wolf','tent','ladder','skull_stake'])]);}
+export function loadEndingModels(){return Promise.all([loadSunsetModels(),loadModels(['gate','severed_head','block_axe']),loadRegisteredModels(['janissary'])]);}
 
 // Textures with hard pixels (no smoothing) and matte surfaces: the retro look.
 function makeRetro (root)
@@ -211,6 +214,29 @@ export function makeProp (name, size = 1)
     copy.scale.setScalar(size);
     copy.rotation.y = -Math.PI / 2;
     root.add(copy);
+    return root;
+}
+
+// New Tripo props do not necessarily share the old assets' unit scale. Fit their
+// actual bounds without altering the shared cached scene, and keep the base at y=0.
+// Axis 'y' is for tall props; 'x' is for the title logo; 'longY' aligns a stake.
+export function makeFittedProp(name,size=1,axis='max')
+{
+    const root=makeProp(name,1);
+    if(!root.children.length)return root;
+    const body=root.children[0];
+    let box=new THREE.Box3().setFromObject(root,true);
+    if(axis==='longY'){
+        const s=box.getSize(new THREE.Vector3());
+        if(s.x>s.y&&s.x>=s.z)body.rotateOnWorldAxis(new THREE.Vector3(0,0,1),Math.PI/2);
+        else if(s.z>s.y)body.rotateOnWorldAxis(new THREE.Vector3(1,0,0),Math.PI/2);
+        box=new THREE.Box3().setFromObject(root,true);
+    }
+    const s=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+    const length=axis==='x'?s.x:axis==='y'||axis==='longY'?s.y:Math.max(s.x,s.y,s.z);
+    if(!Number.isFinite(length)||length<.00001){root.clear();return root;}
+    body.position.sub(new THREE.Vector3(c.x,box.min.y,c.z));
+    root.scale.setScalar(size/length);
     return root;
 }
 

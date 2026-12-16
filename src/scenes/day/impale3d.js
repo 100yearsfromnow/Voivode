@@ -21,7 +21,7 @@ import { showBlood } from '../../settings.js';
 import juice from '../../data/juice.json';
 import { DEPTH } from './layout.js';
 import { play } from './prisoners3d.js';
-import { posedHeight, modelForType } from '../../three/models.js';
+import { posedHeight, modelForType, makeFittedProp } from '../../three/models.js';
 import { characterHeight } from '../../game/characterLooks.js';
 import { heapLanding, landVictim } from './deadPile3d.js';
 import { impaleAim } from '../../game/impaleAim.js';
@@ -121,7 +121,14 @@ function makeStake (clean = !showBlood())
     gore.visible = !clean;
     if (!clean) tip.material = goreMat;
 
-    group.add(shaft, tip, gore);
+    const sculpt=makeFittedProp(clean?'stake_clean':'stake_bloody',I.stakeLength,'longY');
+    if(sculpt.children.length){
+        // The point still ends at the exact y used by tipOf/impaleAim. Imported
+        // mesh resources are shared; only the procedural parts are disposable.
+        sculpt.traverse(part=>{if(part.isMesh)part.userData.sharedTripo=true;});
+        group.add(sculpt,gore);
+        shaftGeo.dispose();tip.geometry.dispose();wood.dispose();
+    }else group.add(shaft, tip, gore);
     group.userData = { gore, shaftLength };
     return group;
 }
@@ -281,7 +288,7 @@ function haul (scene, view, im)
         im.pivot.removeFromParent();
         // The stake is unique to this execution. Its shared wood material is disposed once.
         const materials=new Set();
-        im.stake.traverse(part=>{if(part.isMesh){part.geometry.dispose();materials.add(part.material);}});
+        im.stake.traverse(part=>{if(part.isMesh&&!part.userData.sharedTripo){part.geometry.dispose();for(const m of [].concat(part.material))materials.add(m);}});
         for(const material of materials)material.dispose();
         if(heap&&record&&im.landing)landVictim(scene,view,record,im.landing);
         else view.root.removeFromParent();

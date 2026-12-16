@@ -5,7 +5,7 @@
 // and the quill and scroll on it. The window and what shows through it are in window3d.js.
 // Every place and size is in juice.json "hall"; the lights are juice.json "lights".
 import * as THREE from 'three';
-import { makeProp } from '../../three/models.js';
+import { makeProp, makeFittedProp } from '../../three/models.js';
 import { color, stoneMaterial, woodTexture, picture } from '../../three/textures.js';
 import { aimCamera } from '../../three/world.js';
 import juice from '../../data/juice.json';
@@ -32,6 +32,13 @@ export function buildHall (world, stage)
     addCandelabras(scene, hall, stage);
     addBrazier(scene, hall);
     addCage(scene);
+    for(const side of [-1,1]){
+        const sconce=makeFittedProp('sconce',.65,'y');
+        if(sconce.children.length){
+            sconce.position.set(side*(H.width/2-.22),2.05,-2.25);
+            sconce.rotation.y=-side*Math.PI/2;scene.add(sconce);
+        }
+    }
     addDesk(scene, hall);
 
     return hall;
@@ -229,9 +236,12 @@ function addCage (scene)
     place(scene, 'cage', c.at, c.size);
 
     const top = c.at[1] + c.size;
-    const chain = new THREE.Mesh(new THREE.BoxGeometry(0.03, H.height - top, 0.03), new THREE.MeshStandardMaterial({ color: color(c.chain) }));
-    chain.position.set(c.at[0], (top + H.height) / 2, c.at[2]);
-    scene.add(chain);
+    const chain=makeFittedProp('chains',H.height-top,'longY');
+    if(chain.children.length){chain.position.set(c.at[0],top,c.at[2]);scene.add(chain);}
+    else{
+        const fallback=new THREE.Mesh(new THREE.BoxGeometry(.03,H.height-top,.03),new THREE.MeshStandardMaterial({color:color(c.chain)}));
+        fallback.position.set(c.at[0],(top+H.height)/2,c.at[2]);scene.add(fallback);
+    }
 }
 
 // Vlad's desk: a thick wooden top in front of the camera, with the coins and the quill and
@@ -267,6 +277,17 @@ function addDesk (scene, hall)
     const front = new THREE.Mesh(new THREE.BoxGeometry(d.width, d.top, 0.08), edge);
     front.position.set(0, d.top / 2, d.far + 0.04);
     scene.add(front);
+    // Retain the calibrated top and interaction plane; dress the front with the
+    // imported desk only if its bounds are usable.
+    const carved=makeFittedProp('desk',d.width,'x');
+    if(carved.children.length){
+        const size=new THREE.Box3().setFromObject(carved,true).getSize(new THREE.Vector3());
+        if(size.y>0&&size.z>0){
+            carved.scale.y*=d.top/size.y;carved.scale.z*=depth/size.z;
+            carved.position.set(0,0,(d.far+d.near)/2);
+            scene.add(carved);front.visible=false;
+        }
+    }
 
     // Vlad's candle by the hourglass: it lights the desk and the faces of the prisoners.
     const c = d.candle;
