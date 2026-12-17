@@ -31,6 +31,93 @@
   "powerColor": "bone",
   "flyMs": 380,
   "nextOfferMs": 700,
-  "leaveMs": 500
+  "leaveMs": 500,
+  "landscape": {
+    "textureSize": 512,
+    "roadHalfWidth": 1.2,
+    "wheelTrack": 0.62,
+    "gravelVariation": 18,
+    "grassVariation": 25,
+    "ground": {
+      "meadow": "#565b38",
+      "dryGrass": "#837750",
+      "earth": "#a28a6d",
+      "rut": "#786348"
+    },
+    "lighting": {
+      "sky": "#ffd5a4",
+      "ground": "#807580",
+      "ambient": 1.65,
+      "sun": "#ffc38b",
+      "sunIntensity": 3.0,
+      "rim": "#bfc6df",
+      "rimIntensity": 1.15
+    },
+    "ridgeStep": 2.4,
+    "ridges": [
+      {
+        "z": -36,
+        "base": 0,
+        "depth": 5,
+        "heights": [
+          7.2,
+          7.8,
+          8.3,
+          7.5,
+          6.7,
+          7.3,
+          7.8,
+          6.4,
+          5.8,
+          4.9,
+          5.4,
+          5.6,
+          7.4,
+          7.7,
+          8.1,
+          6.8,
+          7.2,
+          6.1,
+          5.4
+        ],
+        "shadow": "#695661",
+        "light": "#967474"
+      },
+      {
+        "z": -29,
+        "base": 0,
+        "depth": 5,
+        "heights": [
+          5.4,
+          5.8,
+          6.4,
+          6.8,
+          5.8,
+          5.0,
+          4.4,
+          3.7,
+          3.5,
+          3.0,
+          3.6,
+          4.4,
+          5.0,
+          5.3,
+          6.6,
+          5.5,
+          6.1,
+          5.0,
+          4.6
+        ],
+        "shadow": "#524852",
+        "light": "#6f5b62"
+      }
+    ],
+    "groves": {
+      "nearX": 4.35,
+      "spacingX": 0.83,
+      "nearZ": -16.6,
+      "spacingZ": 1.23,
+      "count": 46
+    }
+  }
 }
-

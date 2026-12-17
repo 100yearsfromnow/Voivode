@@ -8,7 +8,9 @@ import { kingdomState } from '../../game/kingdom.js';
 import { showBlood } from '../../settings.js';
 import {masonry,cottage,monastery,pine,fence} from '../../three/architecture.js';
 import style from '../../data/architecture.json';
-import { terrainSize, terrainSegments, terrainVertex, terrainHeight as terrain } from '../../game/sunsetTerrain.js';
+import { terrainHeight as terrain } from '../../game/sunsetTerrain.js';
+import { buildSunsetLandscape } from './sunsetLandscape3d.js';
+import sunset from '../../data/sunset.json';
 
 export function showSunsetBattlefield (scene, run, retreat = true)
 {
@@ -27,34 +29,21 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         const skyTexture=own(new THREE.CanvasTexture(canvas));skyTexture.colorSpace=THREE.SRGBColorSpace;
         w.scene.background=skyTexture;w.scene.fog=new THREE.FogExp2(sky,.018);
         aimCamera([0,3.5,10.6],[0,2.25,-9],48);
-        w.scene.add(new THREE.HemisphereLight(0xffb28a,0x39222c,1.3));
-        const sun = new THREE.DirectionalLight(0xffa153,4.0);
+        const lighting=sunset.landscape.lighting;
+        w.scene.add(new THREE.HemisphereLight(lighting.sky,lighting.ground,lighting.ambient));
+        const sun = new THREE.DirectionalLight(lighting.sun,lighting.sunIntensity);
         sun.position.set(-5,5,-29);w.scene.add(sun);
-        const rim = new THREE.DirectionalLight(0xffb88a,.55);rim.position.set(6,4,8);w.scene.add(rim);
+        const rim = new THREE.DirectionalLight(lighting.rim,lighting.rimIntensity);rim.position.set(6,4,8);w.scene.add(rim);
         const mat = (color,roughness=1) => own(new THREE.MeshStandardMaterial({color,roughness}));
         const box = own(new THREE.BoxGeometry(1,1,1));
         const cone = own(new THREE.ConeGeometry(1,1,4));
         const sphere = own(new THREE.SphereGeometry(1,9,6));
         const cyl = own(new THREE.CylinderGeometry(1,1,1,8));
-        const field=mat(0x655340), road=mat(0x917252);
         function mesh(g,m,x,y,z,sx,sy,sz,parent=w.scene)
         {
             const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o;
         }
-        const landscape=own(new THREE.PlaneGeometry(terrainSize,terrainSize,terrainSegments,terrainSegments));
-        landscape.rotateX(-Math.PI/2);
-        const points=landscape.attributes.position;
-        for(let i=0;i<points.count;i++)points.setY(i,terrainVertex(points.getX(i),points.getZ(i)));
-        landscape.computeVertexNormals();mesh(landscape,field,0,0,0,1,1,1);
-        // Road follows the terrain instead of floating above it.
-        const track=own(new THREE.PlaneGeometry(2.4,28,4,40));track.rotateX(-Math.PI/2);
-        const tp=track.attributes.position;for(let i=0;i<tp.count;i++){const z=tp.getZ(i)-3;tp.setZ(i,z);tp.setY(i,terrain(tp.getX(i),z)+.018);}track.computeVertexNormals();mesh(track,road,0,0,0,1,1,1);
-        // Layered Carpathian ridgelines.
-        for(let i=0;i<11;i++)
-        {
-            const x=(i-5)*5.5,z=-25-(i%3)*4;
-            mesh(sphere,mat(i%2?0x46434e:0x51505a),x,1.2,z,7.8,3.2+(i%4)*.8,6.3);
-        }
+        buildSunsetLandscape(w.scene,own);
         const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=128;
         const gc=glowCanvas.getContext('2d'),glow=gc.createRadialGradient(64,64,0,64,64,64);
         glow.addColorStop(0,'rgba(255,255,214,1)');glow.addColorStop(.17,'rgba(255,240,171,1)');
@@ -91,8 +80,10 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         }
         monastery(detail,-2.15,terrain(-2.15,-15),-15,1.38,.12);
         // Rocky slopes, pine groves, field edges and scattered stones, all real geometry.
-        for(let i=0;i<46;i++){
-            const side=i%2?1:-1,x=side*(7.5+(i%6)*.92+Math.sin(i)*.5),z=-4-Math.floor(i/2)*.95;
+        const grove=sunset.landscape.groves;
+        for(let i=0;i<grove.count;i++){
+            const side=i%2?1:-1,j=Math.floor(i/2),x=side*(grove.nearX+(j%4)*grove.spacingX+Math.sin(i)*.38),
+                z=grove.nearZ-Math.floor(j/4)*grove.spacingZ-(j%4)*.58;
             pine(detail,x,terrain(x,z),z,1.2+(i%4)*.30,i);
         }
         for(let i=0;i<60;i++){
@@ -116,13 +107,13 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         let rider=null;
         if(mount){
             const c=makeLodCharacter('janissary',1.45);
-            if(c.body){
-                const clip=c.clips.kneel_beg??c.clips.idle;
-                if(clip){c.mixer.clipAction(clip).play();c.mixer.update(clip.duration*.45);}
+            const clip=c.clips.kneel_beg??c.clips.idle;
+            if(c.body&&clip){
+                c.mixer.clipAction(clip).play();c.mixer.update(clip.duration*.45);
                 c.root.updateMatrixWorld(true);
                 const b=new THREE.Box3().setFromObject(c.root,true);
                 rider={c,offset:1.15-b.min.y};w.scene.add(c.root);
-            }
+            }else disposeAmbient(c);
         }
         // Every visible stake has a human silhouette. A few close figures reuse the
         // original clothed character sculpts; farther figures are batched anatomically
@@ -182,6 +173,7 @@ export function showSunsetBattlefield (scene, run, retreat = true)
                         w.scene.add(c.root);figures.push(c);detailed=true;
                     }
                 }
+                if(!detailed)disposeAmbient(c);
             }
             if(!detailed)
             {
@@ -213,27 +205,31 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         const spearGeo=own(new THREE.CylinderGeometry(.022,.025,1.48,6));
         const shieldMat=mat(0x754831),iron=mat(0x777274,.5);
         if(retreat)for(let i=0;i<10;i++){
-            const c=makeLodCharacter('janissary',1.55+(i%4)*.04),clip=c.clips.flee;
-            if(!c.body||!clip)continue;
+            // The janissary rig may have walk but no flee clip. Use its real walk,
+            // sped up, rather than silently rendering an empty retreat.
+            const height=1.55+(i%4)*.04;
+            let c=makeLodCharacter('janissary',height),clip=c.clips.flee??c.clips.walk;
+            if(!c.body||!clip){
+                disposeAmbient(c);
+                c=makeLodCharacter('char_h',height);clip=c.clips.flee??c.clips.walk;
+            }
+            if(!c.body||!clip){disposeAmbient(c);continue;}
+            // models.js already removes planar motion from both clips.
+            const action=c.mixer.clipAction(clip);
+            action.play();action.time=clip.duration*(i/10);action.paused=true;
+            c.mixer.update(0);
+            action.setEffectiveTimeScale(1.30+(i%5)*.11);
             const x=(i%5-2)*.60+Math.sin(i*4)*.19,z=-2.2-Math.floor(i/5)*1.28-i*.14;
             c.root.updateMatrixWorld(true);
             const bounds=new THREE.Box3().setFromObject(c.root,true);
             const footOffset=Number.isFinite(bounds.min.y)?-bounds.min.y:0;
             c.root.position.set(x,terrain(x,z)+footOffset,z);
-            const tracks=clip.tracks.map(track=>{
-                const t=track.clone();
-                if(/(?:^|[./])(?:Root|Hips|Pelvis|Hip|Armature)\.position$/i.test(t.name))
-                    for(let k=0;k<t.values.length;k+=3){t.values[k]=t.values[0];t.values[k+2]=t.values[2];}
-                return t;
-            });
-            const action=c.mixer.clipAction(new THREE.AnimationClip(clip.name+'-retreat',clip.duration,tracks));
-            action.play();action.time=clip.duration*(i/10);action.paused=true;
-            action.setEffectiveTimeScale(1.10+(i%5)*.11);
             c.root.rotation.y=0;
+            c.root.name='retreat-soldier';
             w.scene.add(c.root);
             const item=mesh(i%2?shieldGeo:spearGeo,i%2?shieldMat:iron,x,0,z,1,1,1);
             item.visible=false;
-            runners.push({c,action,item,footOffset,speed:2.0+(i%5)*.24,drift:(i%2?1:-1)*(.29+i%3*.24),delay:.16+(i%5)*.13+i*.035,dropped:false});
+            runners.push({c,action,item,shield:i%2===1,footOffset,speed:2.0+(i%5)*.24,drift:(i%2?1:-1)*(.29+i%3*.24),delay:.16+(i%5)*.13+i*.035,dropped:false});
         }
         // A few circling birds as small dark wing silhouettes.
         const birdMat=own(new THREE.MeshBasicMaterial({color:0x211d26,side:THREE.DoubleSide}));
@@ -269,7 +265,9 @@ export function showSunsetBattlefield (scene, run, retreat = true)
                 if(!r.dropped&&age>.62+r.delay){
                     r.dropped=true;item.visible=true;item.position.copy(c.root.position);
                     item.position.y=terrain(item.position.x,item.position.z)+.10;
-                    item.rotation.set(Math.PI/2,.4+r.delay,.8+r.delay);
+                    // A shield lands face-up; a spear lies along the track.
+                    if(r.shield)item.rotation.set(.08,.4+r.delay,.12);
+                    else item.rotation.set(Math.PI/2,.4+r.delay,.8+r.delay);
                 }
                 if(c.root.position.z<-24)c.root.visible=false;
             });
@@ -283,11 +281,12 @@ export function showSunsetBattlefield (scene, run, retreat = true)
         };
         scene.events.once('shutdown',()=>{
             scene.battlefield3d=false;
-            [...figures,...runners.map(r=>r.c),...(rider?[rider.c]:[])].forEach(c=>{c.mixer.stopAllAction();c.mixer.uncacheRoot(c.body);});
-            [...scenery,...animals.map(a=>a.c),...birds].forEach(disposeAmbient);
+            [...figures,...runners.map(r=>r.c),...(rider?[rider.c]:[]),
+                ...scenery,...animals.map(a=>a.c),...birds].forEach(disposeAmbient);
             owned.forEach(r=>r.dispose());
             poles.dispose();bodies.dispose();heads.dispose();marks.dispose();
         });
     });
 }
+
 

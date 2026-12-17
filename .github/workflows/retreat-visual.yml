@@ -1,0 +1,38 @@
+name: Mobile sunset retreat
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/scenes/hill/sunset*.js'
+      - 'src/game/sunsetTerrain.js'
+      - 'src/data/sunset.json'
+      - 'scripts/captureRetreat.js'
+      - 'scripts/testSunsetLandscape.js'
+      - '.github/workflows/retreat-visual.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: retreat-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium webkit
+      - run: |
+          npm run dev -- --host 127.0.0.1 --port 4173 >/tmp/vite.log 2>&1 &
+          for i in $(seq 1 45); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/captureRetreat.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-sunset-retreat
+          path: artifacts/retreat/
