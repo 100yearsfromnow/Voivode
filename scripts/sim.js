@@ -39,6 +39,7 @@ const { newRun, ringOffer, spendCoinsOnPicks } = await load('/src/game/run.js');
 const { newDay, updateDay, swipeUp, swipeAside, drink } = await load('/src/game/day.js');
 const { isAlive } = await load('/src/game/prisoner.js');
 const { newLegend, plantReign, ranksWon } = await load('/src/game/legend.js');
+const { bossFor } = await load('/src/game/boss.js');
 const { default: legendData } = await load('/src/data/legend.json');
 const { default: daysData } = await load('/src/data/days.json');
 await vite.close();
@@ -57,7 +58,7 @@ function urgency (prisoner)
 // What the player does to this prisoner: 'up', 'aside' or 'wait'.
 function decide (player, prisoner, mind)
 {
-    if ([ 'drawing', 'glint', 'lunging', 'bolting' ].includes(prisoner.state)) return 'up';
+    if ([ 'drawing', 'glint', 'lunging', 'bolting' ].includes(prisoner.state) || prisoner.kind === 'boss') return 'up';
 
     if (!mind.has(prisoner.id))
     {
@@ -148,7 +149,7 @@ function playRun (player, legend = null)
 
         if (end !== 'sunset')
         {
-            return { days: run.day - 1, stage: run.stage, draculaDay: run.stageDays[5] ?? null, cause: end, impaled: run.impaled, stageDays: run.stageDays };
+            return { days: run.day - 1, stage: run.stage, draculaDay: run.stageDays[5] ?? null, cause: end, impaled: run.impaled, stageDays: run.stageDays, slain: run.bossesSlain ?? [], diedTo: bossFor(run.day)?.id ?? null };
         }
 
         const picks = spendCoinsOnPicks(run);
@@ -161,7 +162,7 @@ function playRun (player, legend = null)
         run.day += 1;
     }
 
-    return { days: LAST_DAY, stage: run.stage, draculaDay: run.stageDays[5] ?? null, cause: 'lasted', impaled: run.impaled, stageDays: run.stageDays };
+    return { days: LAST_DAY, stage: run.stage, draculaDay: run.stageDays[5] ?? null, cause: 'lasted', impaled: run.impaled, stageDays: run.stageDays, slain: run.bossesSlain ?? [], diedTo: null };
 }
 
 const median = (list) => { const s = [ ...list ].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
@@ -188,6 +189,15 @@ Object.entries(PLAYERS).forEach(([ name, player ]) =>
     const stageDay = (s) => median(results.map((r) => r.stageDays[s]).filter(Boolean)) ?? '-';
     console.log(`         | impaled a day: ${(results.reduce((a, r) => a + r.impaled, 0) / Math.max(1, days.reduce((a, b) => a + b + 1, 0))).toFixed(1)}` +
         ` | median day each stage is reached: 2 on ${stageDay(2)}, 3 on ${stageDay(3)}, 4 on ${stageDay(4)}, 5 on ${stageDay(5)}`);
+    // Boss days (bosses.json): of the runs that reached each boss, how many slew him.
+    const bossLine = [ 5, 10, 15, 20 ].map((d) =>
+    {
+        const id = bossFor(d).id;
+        const faced = results.filter((r) => r.days >= d - 1);
+        const won = faced.filter((r) => r.slain.includes(id)).length;
+        return `${id} ${faced.length ? Math.round(100 * won / faced.length) + '%' : '-'} of ${share(faced.length).trim()}`;
+    });
+    console.log(`         | bosses slain, of the runs that met them: ${bossLine.join(', ')}`);
 });
 
 console.log('\nDays survived = days won before the fall. "reach day 6" = survived 5+ days; "day 15" = 14+.');

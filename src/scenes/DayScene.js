@@ -29,6 +29,7 @@ import { createChalice, drawChalice, drinkAnimation, createHourglass, drawHourgl
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
 import { listenForSwipes } from './day/swipe.js';
 import { daggerDeath } from './day/deathFall.js';
+import { bossArrives, bossHit, bossSlain } from './day/bossFx.js';
 import { showArrow, doneArrow } from './day/tutorial.js';
 import { showStageSigns, darkFlash } from './day/stageSigns.js';
 import { buildEntranceDoors, removeEscort } from './day/entrance3d.js';
@@ -78,6 +79,7 @@ export class DayScene extends Phaser.Scene
         this.dying = false;
         this.ready = false;
         this.clangs = [];
+        this.bossMarks = [];     // the boss's marks (src/scenes/day/bossFx.js), destroyed with yesterday's hall
         this.chainAt = -1;
         this.chainCount = 0;
         this.grey = 0;
@@ -127,7 +129,9 @@ export class DayScene extends Phaser.Scene
         createChalice(this, () => this.handle(drink(this.day)));
         createHourglass(this);
         const chapter = chapterFor(this.run.day);
-        royalText(this, 180, 20, `DAY ${this.run.day}${chapter ? ' · ' + chapter.title : ''}`, { size: 15, maxWidth: 328, color: ink.gold }).setDepth(DEPTH.shout);
+        // A boss day names its boss (src/game/boss.js); the story's first days name their chapter.
+        const subtitle = this.day.fight ? this.day.fight.boss.title : chapter?.title;
+        royalText(this, 180, 20, `DAY ${this.run.day}${subtitle ? ' · ' + subtitle : ''}`, { size: 15, maxWidth: 328, color: ink.gold }).setDepth(DEPTH.shout);
         this.kingdomStatus = royalText(this, 180, 40, '', { size: 12, maxWidth: 300, color: ink.ivory }).setDepth(DEPTH.shout);
         this.kingdomSeverity = -1;
         drawHands(this);
@@ -277,7 +281,7 @@ DayScene.prototype.shows = {
     {
         const p = event.prisoner;
         view = addView(this, p);
-        const disguise = { runner: 'kneeler', assassin: 'assassin' }[p.kind] ?? p.kind;
+        const disguise = { runner: 'kneeler', assassin: 'assassin', boss: 'assassin' }[p.kind] ?? p.kind;
         // Reveal testimony when the character reaches the judgement position.
         view.arrivalDisguise = disguise;
 
@@ -315,6 +319,17 @@ DayScene.prototype.shows = {
         this.chainAt = this.time.now;
         playImpale(this, view, event, this.chainCount);
     },
+
+    bossArrives (event) { bossArrives(this, event.boss); },
+
+    bossHit (event, view)
+    {
+        playCourtGesture(this, 'clang', event.prisoner?.homeX);
+        if (view) playClang(this, view);
+        bossHit(this);
+    },
+
+    bossSlain (event) { bossSlain(this, event.boss); },
 
     clang (event, view) { playCourtGesture(this, 'clang', event.prisoner?.homeX); if (view) { playClang(this, view); shout(this, view, 'clang'); } },
 

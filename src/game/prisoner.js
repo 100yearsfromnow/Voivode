@@ -3,7 +3,8 @@
 // uses the same rules.
 //
 // A prisoner is a plain object:
-//   kind      'kneeler', 'runner', 'assassin', 'armoured', 'noble', 'messenger' or 'briber'
+//   kind      'kneeler', 'runner', 'assassin', 'armoured', 'noble', 'messenger', 'briber'
+//             or 'boss' (a great enemy on a boss day: src/game/boss.js; `boss` holds his numbers)
 //   typeId    which painted character he is (cast.json "types")
 //   x         where his middle is now (screen pixels); homeX is where he kneels
 //   state     'arriving'  being dragged in from the side
@@ -43,6 +44,7 @@ function typesForKind (kind)
     if (kind === 'civilian') return cast.civilianTypes;
     if (kind === 'briber') return cast.briberTypes;
     if (kind === 'assassin') return cast.assassinTypes;
+    if (kind === 'boss') return Object.keys(cast.types);   // the boss's own character (bosses.json)
     return cast.commonTypes;
 }
 
@@ -166,6 +168,7 @@ function stepArriving (prisoner)
     const waits = {
         runner: () => inRange(settings.boltAfter),
         assassin: () => inRange(settings.drawAfter),
+        boss: () => inRange(prisoner.boss.drawAfter),
         messenger: () => settings.leaveAfter,
         civilian: () => settings.leaveAfter,
         briber: () => (prisoner.disguised ? inRange(settings.revealAfter) : settings.leaveAfter)
@@ -191,6 +194,7 @@ function stepKneeling (prisoner)
             setState(prisoner, 'bolting');
             return [ 'bolt' ];
         case 'assassin':
+        case 'boss':
             setState(prisoner, 'drawing', cast.kinds.assassin.drawSeconds);
             return [ 'draw' ];
         case 'briber':
@@ -242,7 +246,7 @@ function startLunge (prisoner)
 // stage 4, SHADOW). At 1 he reaches the desk and strikes.
 function stepLunging (prisoner, dt, day)
 {
-    let seconds = cast.kinds.assassin.lungeSeconds;
+    let seconds = prisoner.boss?.lungeSeconds ?? cast.kinds.assassin.lungeSeconds;
 
     if (day.run.stage >= 4)
     {

@@ -351,6 +351,34 @@
         "play": "ring",
         "afterMs": 160
       }
+    ],
+    "bossArrives": [
+      {
+        "play": "thunder"
+      },
+      {
+        "play": "gate_crack",
+        "afterMs": 120
+      }
+    ],
+    "bossHit": [
+      {
+        "play": "clang"
+      },
+      {
+        "play": "chop",
+        "afterMs": 40
+      }
+    ],
+    "bossSlain": [
+      {
+        "play": "gate_smash",
+        "afterMs": 250
+      },
+      {
+        "play": "crows",
+        "afterMs": 500
+      }
     ]
   },
   "_loops": "Sounds that repeat without a gap while a scene is on. 'scenes': where it plays (it stops when another scene starts; it fades in over 'fadeInMs'). The heartbeat starts silent and follows the danger (below).",

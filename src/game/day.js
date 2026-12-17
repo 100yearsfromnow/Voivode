@@ -14,6 +14,7 @@ import { inRange, pickWeighted } from './random.js';
 import { caseFor, rememberCase, campaignAid } from './campaign.js';
 import { ringAmount, nextStage } from './run.js';
 import { boon } from './legend.js';
+import { newBossFight, bossAlive, bossDue, bossPlaces, bossCase, makeBoss, hitBoss, bossDown, escortMix } from './boss.js';
 import { makePrisoner, stepPrisoner, isAlive, shouldDie, setState, leave, reveal, impaleSeconds } from './prisoner.js';
 import { armyCreeps, knockArmyBack, bringArmyCloser } from './army.js';
 import { pourIntoChalice, drainChalice, frenzySeconds } from './chalice.js';
@@ -53,6 +54,7 @@ export function newDay (run)
         impaledToday: 0,
         judgement: { spared: 0, wrong: 0, drinks: 0 },
         lastImpaleAt: -99,       // game time of the last impaling
+        fight: newBossFight(run.day),   // a boss day's fight (src/game/boss.js), or null
         over: null               // 'sunset', 'assassin' or 'army' once the day ends
     };
 }
@@ -174,7 +176,9 @@ function mistake (day, events, armyStep)
 // Where a new prisoner may kneel: a place of today's layout that nobody is near.
 function freePlace (day)
 {
-    const most = Math.min(day.run.stage >= 5 ? 3 : 2, day.plan.atOnce + (day.frenzyLeft > 0 ? 1 : 0));
+    let most = Math.min(day.run.stage >= 5 ? 3 : 2, day.plan.atOnce + (day.frenzyLeft > 0 ? 1 : 0));
+    // While a lone boss kneels in the middle, his men take the places either side of him.
+    if (day.fight?.state === 'here') most = day.fight.boss.count === 1 ? 3 : 0;
     // Never introduce a new face while a verdict is still leaving the hall.
     if (day.prisoners.some(p => ['arriving', 'impaled', 'leaving'].includes(p.state))) return null;
     const taken = day.prisoners.map((p) => p.homeX);
@@ -192,6 +196,9 @@ function freePlace (day)
 // Which kind the next prisoner is. On day 1 the first runner comes at a set number.
 function nextKind (day)
 {
+    const escorts = escortMix(day);
+    if (escorts) return pickWeighted(escorts);
+
     if (day.run.day === 1 && day.count + 1 === days.firstRunnerAt)
     {
         return 'runner';
@@ -211,6 +218,16 @@ function spawnPrisoners (day, dt, events)
 {
     day.spawnIn -= dt;
 
+    // A boss day: nobody new comes in the seconds before him, so the court clears; then
+    // he is dragged in (and while he lives, only his men come).
+    if (day.fight?.state === 'waiting' && day.time >= day.fight.boss.arriveAt - 3)
+    {
+        if (bossDue(day)) spawnBoss(day, events);
+        return;
+    }
+
+    if (day.fight?.state === 'here' && !day.fight.boss.escorts) return;
+
     if (day.spawnIn > 0 || day.time > days.daySeconds - 1)
     {
         return;
@@ -224,13 +241,29 @@ function spawnPrisoners (day, dt, events)
     }
 
     const fromSide = x < 180 ? -1 : x > 180 ? 1 : (Math.random() < 0.5 ? -1 : 1);
-    const storyCase = caseFor(day.run, day.count);
+    const storyCase = day.fight?.state === 'here' ? null : caseFor(day.run, day.count);
     const prisoner = makePrisoner(storyCase?.kind ?? nextKind(day), x, fromSide, day.run, storyCase);
 
     day.prisoners.push(prisoner);
     day.count += 1;
     day.spawnIn = day.frenzyLeft > 0 ? 0.65 : 1.0;
     events.push({ type: 'arrive', prisoner });
+}
+
+// The boss (or the three envoys) dragged in to kneel in the middle of the court.
+function spawnBoss (day, events)
+{
+    bossPlaces(day).forEach((x, i) =>
+    {
+        const fromSide = x < 180 ? -1 : x > 180 ? 1 : (i % 2 === 0 ? -1 : 1);
+        const prisoner = makeBoss(makePrisoner('boss', x, fromSide, day.run, bossCase(day)), day);
+        day.prisoners.push(prisoner);
+        day.count += 1;
+        events.push({ type: 'arrive', prisoner });
+    });
+
+    day.spawnIn = 2.5;
+    events.push({ type: 'bossArrives', boss: day.fight.boss });
 }
 
 // ---------------------------------------------------------------- The chalice, the army, the sun
@@ -261,6 +294,9 @@ function stepChaliceAndArmy (day, dt, events)
 
 function stepClock (day, events)
 {
+    // The sun will not set while the boss lives: the last grains hang in the hourglass.
+    if (bossAlive(day)) day.time = Math.min(day.time, days.daySeconds - 0.5);
+
     if (!day.lastSecondsSaid && day.time >= days.daySeconds - days.lastSeconds)
     {
         day.lastSecondsSaid = true;
@@ -316,6 +352,10 @@ export function swipeUp (day, x)
             {
                 spare(day, prisoner, events);
             }
+            else if (prisoner.boss && prisoner.hitsLeft > 1)
+            {
+                strikeBoss(day, prisoner, events);
+            }
             else
             {
                 impale(day, prisoner, events);
@@ -333,6 +373,12 @@ export function swipeUp (day, x)
         return events;
     }
 
+    if (prisoner.boss && prisoner.hitsLeft > 1)
+    {
+        strikeBoss(day, prisoner, events);
+        return events;
+    }
+
     if (prisoner.hitsLeft > 1)
     {
         prisoner.hitsLeft -= 1;
@@ -342,6 +388,30 @@ export function swipeUp (day, x)
 
     impale(day, prisoner, events);
     return events;
+}
+
+// A swipe lands on the boss but he still stands: he reels (back on his knees if he was
+// coming at Vlad), the court shakes, and with some bosses one of his men rushes in.
+function strikeBoss (day, prisoner, events)
+{
+    if (hitBoss(prisoner)) day.spawnIn = 0;
+    events.push({ type: 'bossHit', prisoner, hitsLeft: prisoner.hitsLeft, hitsMax: prisoner.hitsMax });
+}
+
+// The last of them is on a stake: the army reels back, the chalice brims over, and his
+// soldiers go on stakes on the hill (they count in the lifetime forest).
+function slayBoss (day, prisoner, events)
+{
+    const run = day.run;
+    const b = prisoner.boss;
+    const wasFull = run.chalice >= 1;
+
+    day.army = Math.max(0, day.army - b.knock);
+    if (day.frenzyLeft <= 0) run.chalice = 1;
+    run.bossStakes = (run.bossStakes ?? 0) + b.stakes;
+    run.bossesSlain = [ ...(run.bossesSlain ?? []), b.id ];
+    events.push({ type: 'bossSlain', prisoner, boss: b });
+    if (!wasFull && run.chalice >= 1) events.push({ type: 'chaliceFull' });
 }
 
 // Puts him on a stake: blood into the chalice, the army knocked back, the streak grows.
@@ -399,6 +469,7 @@ function impale (day, prisoner, events)
 
     if (multi >= 2) events.push({ type: 'multi', count: multi });
     if (!wasFull && run.chalice >= 1) events.push({ type: 'chaliceFull' });
+    if (prisoner.boss && bossDown(day)) slayBoss(day, prisoner, events);
 }
 
 function startSlowMotion (day, speed, seconds)
@@ -415,7 +486,8 @@ export function swipeAside (day, x, direction)
     const events = [];
     const prisoner = day.over ? null : prisonerAt(day, x);
 
-    if (!prisoner || [ 'drawing', 'glint', 'lunging' ].includes(prisoner.state))
+    // A boss will not be sent away.
+    if (!prisoner || prisoner.boss || [ 'drawing', 'glint', 'lunging' ].includes(prisoner.state))
     {
         return events;
     }

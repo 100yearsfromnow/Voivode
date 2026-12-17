@@ -27,7 +27,7 @@ export function drawForestPanel (scene, run, legend, depth)
     const from = Math.min(run.legendStart ?? 0, legend.forest);
     const to = legend.forest;
     const number = royalText(scene, 180, top + 48, count(from), { size: 30, color: ink.ivory }).setDepth(depth + 1);
-    const gained = `+${count(run.forest)} condemned  ·  +${count(run.captives ?? 0)} captives`;
+    const gained = `+${count(run.forest)} condemned  ·  +${count((run.captives ?? 0) + (run.bossStakes ?? 0))} captives`;
     royalText(scene, 180, top + 74, gained, { size: 12, bold: false, color: ink.muted }).setDepth(depth + 1);
 
     // The bar towards the next rank: a dark trough and a blood-red fill.

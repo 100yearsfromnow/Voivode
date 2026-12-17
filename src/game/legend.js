@@ -113,13 +113,15 @@ export function captivesFor (number)
 }
 
 // Plants this reign's new stakes in the lifetime forest: every impaling not planted yet,
+// the soldiers of every boss slain (src/game/boss.js),
 // plus the captives of the day if he survived it (`survived`). Called at every sunset and
 // once more when he falls, so nothing is lost if the game is closed mid-reign. Safe to
 // call twice: the run remembers what it has already planted. Returns how many were planted.
 export function plantReign (legend, run, survived)
 {
-    let planted = run.forest - (run.plantedForest ?? 0);
+    let planted = run.forest - (run.plantedForest ?? 0) + (run.bossStakes ?? 0) - (run.plantedBoss ?? 0);
     run.plantedForest = run.forest;
+    run.plantedBoss = run.bossStakes ?? 0;
 
     if (survived && (run.plantedDay ?? 0) < run.day)
     {
