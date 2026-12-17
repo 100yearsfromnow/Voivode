@@ -1,0 +1,43 @@
+name: Mobile court testimony
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/scenes/DayScene.js'
+      - 'src/scenes/day/courtTestimony.js'
+      - 'src/scenes/day/testimonyLayout.js'
+      - 'src/scenes/day/prisoners3d.js'
+      - 'src/scenes/day/layout.js'
+      - 'src/ui/royalUI.js'
+      - 'src/data/campaign.json'
+      - 'scripts/captureCourtTestimony.js'
+      - 'scripts/testTestimonyLayout.js'
+      - '.github/workflows/court-testimony.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: court-testimony-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/testTestimonyLayout.js
+      - run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium webkit
+      - run: |
+          npm run dev -- --host 127.0.0.1 --port 4173 >/tmp/vite.log 2>&1 &
+          for i in $(seq 1 45); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/captureCourtTestimony.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-court-testimony
+          path: artifacts/court/

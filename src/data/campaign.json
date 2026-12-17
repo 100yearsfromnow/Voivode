@@ -196,6 +196,12 @@
       ]
     }
   ],
+  "warnings": {
+    "runner": "FLEEING",
+    "draw": "DAGGER DRAWN",
+    "reveal": "DAGGER DRAWN",
+    "clang": "ARMOUR · STRIKE AGAIN"
+  },
   "testimony": {
     "kneeler": [
       "I opened our gates to the enemy.",
@@ -283,4 +289,5 @@
     ]
   }
 }
+
 

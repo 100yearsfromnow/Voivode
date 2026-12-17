@@ -61,6 +61,7 @@ export class DayScene extends Phaser.Scene
         this.run = data.run;
         this.day = newDay(this.run);
         this.views = new Map();
+        this.testimonySignature = '';
         this.freezeLeft = 0;
         this.realTimers = [];
         this.frenzyOn = false;
@@ -300,7 +301,7 @@ DayScene.prototype.shows = {
     bolt (event, view) { if (view) shout(this, view, 'runner'); },
     escape () { this.cameras.main.shake(150, 0.006); },
     draw (event, view) { if (view) { addDagger(view); shout(this, view, 'draw'); } },
-    glint (event, view) { if (view) glintDagger(view); },
+    glint (event, view) { if (view) { glintDagger(view); shout(this, view, 'reveal'); } },
     reveal (event, view) { if (view) { glintDagger(view); shout(this, view, 'reveal'); } },
 
     impale (event, view)
@@ -459,3 +460,4 @@ function flyCoin (scene, view)
         }
     });
 }
+
