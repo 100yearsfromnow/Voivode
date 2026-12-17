@@ -11,6 +11,7 @@ import { outlineTexture } from '../../ui/outline.js';
 import effects from '../../data/effects.json';
 import palette from '../../data/palette.json';
 import { LAYOUT, DEPTH } from './layout.js';
+import { listenForChaliceTap } from './swipe.js';
 
 // ---------------------------------------------------------------- The chalice
 
@@ -31,17 +32,8 @@ export function createChalice (scene, onDrink)
             .setOrigin(0, 0).setDepth(DEPTH.objects - 0.01).setVisible(false);
     });
 
-    // A big invisible box over it catches the tap (a finger is bigger than a cup).
-    const tap = scene.add.zone(c.x, c.bottom - c.tap.height / 2, c.tap.width, c.tap.height).setInteractive();
-    tap.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer) =>
-    {
-        if (scene.run.chalice >= 1)
-        {
-            pointer.event?.stopPropagation?.();
-            scene.tappedChalice = true;
-            onDrink();
-        }
-    });
+    // Keep the generous control area, but drink only on a completed tap.
+    listenForChaliceTap(scene, onDrink);
 
     scene.chaliceLook = null;
     scene.chaliceLift = { y: 0 };
@@ -257,3 +249,4 @@ function fillBulb (scene, bulb, grains)
 
     return topRow;
 }
+
