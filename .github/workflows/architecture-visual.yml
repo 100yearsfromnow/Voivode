@@ -2,6 +2,27 @@ name: Architecture and mobile cinematics
 on:
   push:
     branches: ['chatgpt/voivode-3d-world']
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/scenes/end/gate*.js'
+      - 'src/scenes/day/hall3d.js'
+      - 'src/scenes/day/window3d.js'
+      - 'src/scenes/day/windowLandscape3d.js'
+      - 'src/scenes/day/village3d.js'
+      - 'src/scenes/day/palaceDetails3d.js'
+      - 'src/scenes/title/castle3d.js'
+      - 'src/scenes/title/cinematic3d.js'
+      - 'src/scenes/hill/sunsetBattlefield3d.js'
+      - 'src/three/architecture.js'
+      - 'src/three/textures.js'
+      - 'src/data/architecture.json'
+      - 'src/data/juice.json'
+      - 'src/data/title.json'
+      - 'src/data/sunset.json'
+      - 'scripts/captureArchitecture.js'
+      - 'scripts/testGateWallGeometry.js'
+      - '.github/workflows/architecture-visual.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,3 +51,4 @@ jobs:
         with:
           name: architecture-and-cinematics
           path: artifacts/architecture/
+
