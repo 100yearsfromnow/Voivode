@@ -24,6 +24,7 @@ import { showSunsetBattlefield } from './hill/sunsetBattlefield3d.js';
 import { drawHands, drawRings } from './day/hands.js';
 import { refreshCourtHand, updateCourtHand, removeCourtHand } from './day/courtHand3d.js';
 import { LAYOUT } from './day/layout.js';
+import { loadLegend, saveLegend, plantReign, captivesFor } from '../game/legend.js';
 
 export class SunsetScene extends Phaser.Scene
 {
@@ -61,6 +62,13 @@ export class SunsetScene extends Phaser.Scene
         this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
         fire(this, 'sunset');
 
+        // The day's impalings and its captured soldiers go into the lifetime Forest of the
+        // Impaled (src/game/legend.js), saved now so a closed game loses nothing.
+        const legend = loadLegend();
+        plantReign(legend, this.run, true);
+        saveLegend(legend);
+        const captivesLine = `${captivesFor(this.run.day)} captives impaled for the forest`;
+
         const hasHeap = (this.run.deadPile?.count ?? 0) > 0;
         const closeHeap = hasHeap ? showHeapShot(this,this.run) : null;
         if (!hasHeap) showSunsetBattlefield(this, this.run);
@@ -69,7 +77,7 @@ export class SunsetScene extends Phaser.Scene
         const panel = royalPanel(this, 180, 55, 326, 82, {alpha:0.84}).setDepth(10);
         const title = royalText(this, 180, 31, `DAY ${this.run.day} SURVIVED`, { size: 23, color: ink.gold }).setDepth(11);
         const status = royalText(this, 180, 56, realm.mood, { size: 16, color: ink.ivory }).setDepth(11);
-        const hint = royalText(this, 180, 79, hasHeap ? 'The cost of the reign' : 'The enemy retreats', { size: 15, bold: false, color: ink.muted }).setDepth(11);
+        const hint = royalText(this, 180, 79, hasHeap ? 'The cost of the reign' : captivesLine, { size: 15, bold: false, color: ink.muted }).setDepth(11);
         const tally = royalPanel(this, 180, 580, 326, 94, {alpha:0.86}).setDepth(10);
         const condemned = royalText(this, 95, 558, String(report.condemned ?? 0), { size: 34, color: ink.gold }).setDepth(11);
         const spared = royalText(this, 265, 558, String(report.spared ?? 0), { size: 34, color: ink.gold }).setDepth(11);
@@ -88,7 +96,7 @@ export class SunsetScene extends Phaser.Scene
         if(hasHeap) this.time.delayedCall(Math.min(juice.pile.shotMs,sunset.victoryMs*.4),()=>{
             closeHeap();
             showSunsetBattlefield(this,this.run);
-            hint.setText('The enemy retreats');
+            hint.setText(captivesLine);
             showContinue();
         });
         else showContinue();

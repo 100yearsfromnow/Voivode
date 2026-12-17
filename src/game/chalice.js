@@ -2,6 +2,7 @@
 // Numbers in src/data/dracula.json "chalice" and "frenzy".
 import dracula from '../data/dracula.json';
 import { ringAmount } from './run.js';
+import { boon } from './legend.js';
 
 const c = dracula.chalice;
 
@@ -32,11 +33,12 @@ export function drainChalice (run, dt)
     run.chalice = Math.max(0, run.chalice - c.drain * ringAmount(run, 'drain', 1) * dt / c.size[String(run.stage)]);
 }
 
-// How long a frenzy lasts: longer at stage 5 (DRACULA) and with the crown ring.
+// How long a frenzy lasts: longer at stage 5 (DRACULA), with the crown ring and with the
+// Rank of the Dragon 'Night Terror'.
 export function frenzySeconds (run)
 {
     const f = dracula.frenzy;
     const base = run.stage >= 5 ? f.draculaSeconds : f.seconds;
 
-    return base + ringAmount(run, 'frenzySeconds', 0);
+    return base + ringAmount(run, 'frenzySeconds', 0) + boon(run, 'frenzySeconds');
 }

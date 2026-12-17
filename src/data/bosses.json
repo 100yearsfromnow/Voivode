@@ -1,0 +1,97 @@
+{
+  "_about": "Boss days, loosely after the war of 1462 (embellished freely). Every 'every' days (day 5, 10, 15, 20) a great enemy is dragged before Vlad 'arriveAt' seconds into the day: the court clears, a banner slams his name, and the sun will not set until he is on a stake. Each needs 'hits' swipes up (the last one impales him); every hit that lands while he draws or lunges staggers him back to his knees. He draws his dagger after 'drawAfter' seconds on his knees and lunges at the desk over 'lungeSeconds': if he reaches it, Vlad falls. 'count' of them come at once (the envoys). While he lives, his men keep coming ('escorts': which kinds and how often, like days.json 'mix'), and with 'escortOnHit' a hit makes one rush in. When the last one dies: the army is knocked back 'knock', the chalice fills to the brim, and 'stakes' of his soldiers go on the hill (the lifetime forest). 'type' is the painted character (cast.json types); 'name' and 'line' show on his card; 'title' and 'slain' are the banners. After the last boss the list starts again, each round with 'hitsPerRound' more hits.",
+  "every": 5,
+  "hitsPerRound": 2,
+  "bosses": [
+    {
+      "id": "envoys",
+      "title": "THE SULTAN'S ENVOYS",
+      "slain": "TURBANS NAILED",
+      "type": "ottoman_envoy",
+      "name": "Envoy of the Sultan",
+      "line": "We bow to no Christian prince.",
+      "count": 3,
+      "hits": 2,
+      "arriveAt": 18,
+      "drawAfter": [
+        3.2,
+        4.2
+      ],
+      "lungeSeconds": 2.2,
+      "escorts": null,
+      "escortOnHit": false,
+      "knock": 0.5,
+      "stakes": 100
+    },
+    {
+      "id": "hamza",
+      "title": "HAMZA PASHA",
+      "slain": "HAMZA PASHA IMPALED",
+      "type": "ottoman_envoy",
+      "name": "Hamza Pasha · Bey of Nicopolis",
+      "line": "Your throne for your life.",
+      "count": 1,
+      "hits": 6,
+      "arriveAt": 18,
+      "drawAfter": [
+        2.4,
+        3.2
+      ],
+      "lungeSeconds": 2.4,
+      "escorts": {
+        "assassin": 2,
+        "armoured": 1
+      },
+      "escortOnHit": false,
+      "knock": 0.7,
+      "stakes": 200
+    },
+    {
+      "id": "radu",
+      "title": "RADU THE HANDSOME",
+      "slain": "BROTHER, FORGIVE ME",
+      "type": "boyar",
+      "name": "Radu · your brother",
+      "line": "The Sultan loves me, brother.",
+      "count": 1,
+      "hits": 8,
+      "arriveAt": 16,
+      "drawAfter": [
+        2.0,
+        2.8
+      ],
+      "lungeSeconds": 2.2,
+      "escorts": {
+        "armoured": 2,
+        "noble": 1,
+        "assassin": 1
+      },
+      "escortOnHit": true,
+      "knock": 0.8,
+      "stakes": 400
+    },
+    {
+      "id": "sultan",
+      "title": "THE NIGHT ATTACK",
+      "slain": "THE SULTAN BLEEDS",
+      "type": "ottoman_envoy",
+      "name": "Mehmed II · the Conqueror",
+      "line": "I took Constantinople. You are nothing.",
+      "count": 1,
+      "hits": 12,
+      "arriveAt": 14,
+      "drawAfter": [
+        1.8,
+        2.5
+      ],
+      "lungeSeconds": 2.0,
+      "escorts": {
+        "assassin": 2,
+        "armoured": 2
+      },
+      "escortOnHit": true,
+      "knock": 1,
+      "stakes": 1000
+    }
+  ]
+}

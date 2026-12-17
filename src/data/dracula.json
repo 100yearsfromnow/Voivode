@@ -75,5 +75,12 @@
         ]
       }
     }
+  },
+  "_rise": "DRACULA NEVER DIES: once per reign, when Vlad (at 'stage' or beyond) would fall to a dagger or to the army at the gate, he rises instead. Everyone in the court who should die goes on a stake (a boss only reels), the army is hurled back to 'armyBackTo' (0 far, 1 the gate), the chalice fills, and time runs at 'slow' for 'slowSeconds'. Shown by src/scenes/day/riseAgain.js.",
+  "rise": {
+    "stage": 5,
+    "armyBackTo": 0.25,
+    "slow": 0.3,
+    "slowSeconds": 1.2
   }
 }

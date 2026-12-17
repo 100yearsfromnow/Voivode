@@ -149,7 +149,7 @@
     "background": "siege_hill",
     "button": "button_red",
     "buttonX": 180,
-    "buttonY": 440,
+    "buttonY": 454,
     "textDrop": 6
   },
   "_tally": "The end screen's tally (src/scenes/end/tally.js), on a dark band from 'bandY', 'bandHeight' tall. 'days': one small stake for each day survived ('picture', blown up 'scale' times), 'perRow' to a row, 'gap' apart, the first row's feet at 'y', each row 'rowGap' lower, at most 'most'; they pop up 'growMs' apart. 'skulls': one skull for each prisoner impaled (at most 'most'), piled up with the bottom row's feet at 'bottom', 'gapX' apart and each row 'gapY' higher; each drops 'drop' pixels into place, 'dropMs' after the last, starting 'firstAfterMs' in. 'number': how many he impaled, the one number on the screen (text size and colour), 'gap' pixels right of the pile and shown once the pile is done; the pile and the number together are centred on the screen. The pictures are rows of letters; 'colors' says which palette colour each letter is ('.' is see-through).",
