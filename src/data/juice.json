@@ -546,6 +546,24 @@
       "doorStone": "#84715d",
       "doorWidth": 1,
       "doorHeight": 2.65,
+      "portal": {
+        "frontOffset": 0.15,
+        "depth": 0.78,
+        "rimWidth": 0.22,
+        "rimDepth": 0.22,
+        "moulding": 0.035,
+        "joint": 0.014,
+        "blocks": 11,
+        "jambCourses": 6,
+        "depthCourses": 4,
+        "stone": ["#756655", "#82715f", "#6b5e52", "#8b7865", "#796c5a"],
+        "trim": "#92816b",
+        "mortar": "#493c33",
+        "revealNear": "#82725f",
+        "revealFar": "#473b33",
+        "floorNear": "#776657",
+        "floorFar": "#483e36"
+      },
       "guardRetreat": 0.6,
       "exitSeconds": 2.4
     }
@@ -848,3 +866,4 @@
     "shotFov": 46
   }
 }
+
