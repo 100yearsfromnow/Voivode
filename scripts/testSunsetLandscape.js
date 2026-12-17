@@ -41,7 +41,7 @@ try {
         assert.ok(g.attributes.position.array.every(Number.isFinite));
         triangles+=(g.index?.count??g.attributes.position.count)/3;
     }
-    assert.ok(triangles<=terrainSegments**2*2+60);
+    assert.ok(triangles<=terrainSegments**2*2+160);
     // Every new object owns exactly its geometry/material and one map.
     assert.equal(owned.length,7);
     let disposed=0;

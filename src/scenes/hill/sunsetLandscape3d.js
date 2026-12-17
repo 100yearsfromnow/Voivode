@@ -30,7 +30,7 @@ export function groundTexture()
         const x=(col+.5)/n*terrainSize-terrainSize/2, z=terrainSize/2-(row+.5)/n*terrainSize;
         const m=roadMask(x,z);
         const patch=clamp(.5+.26*Math.sin(x*.81+Math.sin(z*.42))+.24*Math.cos(z*.52-x*.19),0,1);
-        const grain=noise(col,row);
+        const grain=mix(noise(col,row),noise(Math.floor(col/2),Math.floor(row/2)),.36);
         const rut=clamp(1-Math.abs(Math.abs(x)-P.wheelTrack)/.20,0,1);
         // Olive meadow, dusty edges, two old wagon ruts and small gravel flecks.
         const k=(row*n+col)*4;
@@ -69,6 +69,7 @@ export function buildSunsetLandscape(scene,own)
         const shade = new THREE.Color(ridge.shadow), lit = new THREE.Color(ridge.light);
         const crest = ridge.heights.map((y,i)=>[i*P.ridgeStep-P.ridgeStep*(ridge.heights.length-1)/2,y,ridge.z+(i%2)*1.4]);
         const foot=([x,,z],i)=>[x+(i%2?1.2:-.8),ridge.base,z+ridge.depth];
+        const shoulder=([x,y,z],i)=>[x+(i%2?.42:-.3),mix(ridge.base,y,.54+.12*noise(i,17)),z+ridge.depth*.48];
         function tri(a,b,c,t){
             vertices.push(...a,...b,...c);
             const tint=shade.clone().lerp(lit,t);
@@ -76,8 +77,11 @@ export function buildSunsetLandscape(scene,own)
         }
         for(let i=0;i<crest.length-1;i++){
             const a=crest[i],b=crest[i+1],c=foot(a,i),d=foot(b,i+1);
-            tri(c,d,a,.28+.32*noise(i,41));
-            tri(a,d,b,.46+.35*noise(i,65));
+            const e=shoulder(a,i),f=shoulder(b,i+1);
+            tri(c,d,e,.22+.20*noise(i,41));
+            tri(e,d,f,.30+.21*noise(i,65));
+            tri(e,f,a,.42+.22*noise(i,92));
+            tri(a,f,b,.48+.25*noise(i,114));
         }
         const g=own(new THREE.BufferGeometry());
         g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));

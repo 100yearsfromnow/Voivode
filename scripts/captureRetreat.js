@@ -29,15 +29,16 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
                 if(index)s.scene.restart({run});
                 else await (await import('/src/scenes/sceneLoader.js')).startScene(s,'Sunset',{run});
             },{index});
-            await page.waitForFunction(()=>window.game.scene.isActive('Sunset')&&window.game.scene.getScene('Sunset').battlefield3d===true,{},{timeout:90000});
+            await page.waitForFunction(()=>window.game.scene.isActive('Sunset')&&window.game.scene.getScene('Sunset').battlefield3d===true&&!!window.game.scene.getScene('Sunset').battlefieldReport,{},{timeout:90000});
             await page.waitForFunction(()=>window.world.scene.children.filter(o=>o.name==='retreat-soldier').length===10,{},{timeout:20000});
             const snapshot=()=>page.evaluate(()=>window.world.scene.children.filter(o=>o.name==='retreat-soldier').map(o=>({x:o.position.x,y:o.position.y,z:o.position.z,visible:o.visible})));
             const initial=await snapshot();
-            await page.waitForFunction(()=>window.world.base.position.z<10.46,{},{timeout:90000});
-            await page.screenshot({path:out+'/'+name+'-'+scenario+'.png'});
+            await page.waitForFunction(()=>window.world.base.position.z<10.36,{},{timeout:90000});
             const later=await snapshot();
+            await page.screenshot({path:out+'/'+name+'-'+scenario+'.png'});
             assert.equal(later.length,10);
-            assert.ok(later.every((s,i)=>Number.isFinite(s.y)&&s.z<initial[i].z-.1),'every soldier moves away along the ground');
+            assert.ok(later.every((s,i)=>Number.isFinite(s.y)&&s.z<initial[i].z-.1),
+                'every soldier moves away along the ground: '+JSON.stringify({initial,later}));
             assert.ok(later.every(s=>s.visible),'soldiers must still be in the active shot');
             await page.waitForFunction(()=>window.world.base.position.z<=9.65,{},{timeout:90000});
             await page.screenshot({path:out+'/'+name+'-'+scenario+'-settled.png'});

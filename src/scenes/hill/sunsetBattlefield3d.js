@@ -173,6 +173,7 @@ export function showSunsetBattlefield (scene, run, retreat = true)
                         w.scene.add(c.root);figures.push(c);detailed=true;
                     }
                 }
+                if(!detailed)disposeAmbient(c);
             }
             if(!detailed)
             {
@@ -228,7 +229,7 @@ export function showSunsetBattlefield (scene, run, retreat = true)
             w.scene.add(c.root);
             const item=mesh(i%2?shieldGeo:spearGeo,i%2?shieldMat:iron,x,0,z,1,1,1);
             item.visible=false;
-            runners.push({c,action,item,footOffset,speed:2.0+(i%5)*.24,drift:(i%2?1:-1)*(.29+i%3*.24),delay:.16+(i%5)*.13+i*.035,dropped:false});
+            runners.push({c,action,item,shield:i%2===1,footOffset,speed:2.0+(i%5)*.24,drift:(i%2?1:-1)*(.29+i%3*.24),delay:.16+(i%5)*.13+i*.035,dropped:false});
         }
         // A few circling birds as small dark wing silhouettes.
         const birdMat=own(new THREE.MeshBasicMaterial({color:0x211d26,side:THREE.DoubleSide}));
@@ -264,7 +265,9 @@ export function showSunsetBattlefield (scene, run, retreat = true)
                 if(!r.dropped&&age>.62+r.delay){
                     r.dropped=true;item.visible=true;item.position.copy(c.root.position);
                     item.position.y=terrain(item.position.x,item.position.z)+.10;
-                    item.rotation.set(Math.PI/2,.4+r.delay,.8+r.delay);
+                    // A shield lands face-up; a spear lies along the track.
+                    if(r.shield)item.rotation.set(.08,.4+r.delay,.12);
+                    else item.rotation.set(Math.PI/2,.4+r.delay,.8+r.delay);
                 }
                 if(c.root.position.z<-24)c.root.visible=false;
             });

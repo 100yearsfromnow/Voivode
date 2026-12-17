@@ -36,8 +36,8 @@
     "textureSize": 512,
     "roadHalfWidth": 1.2,
     "wheelTrack": 0.62,
-    "gravelVariation": 27,
-    "grassVariation": 38,
+    "gravelVariation": 18,
+    "grassVariation": 25,
     "ground": {
       "meadow": "#565b38",
       "dryGrass": "#837750",
@@ -53,7 +53,7 @@
       "rim": "#bfc6df",
       "rimIntensity": 1.15
     },
-    "ridgeStep": 3.6,
+    "ridgeStep": 2.4,
     "ridges": [
       {
         "z": -36,
@@ -61,21 +61,27 @@
         "depth": 5,
         "heights": [
           7.2,
-          8.3,
-          6.7,
           7.8,
+          8.3,
+          7.5,
+          6.7,
+          7.3,
+          7.8,
+          6.4,
           5.8,
           4.9,
+          5.4,
           5.6,
           7.4,
+          7.7,
           8.1,
           6.8,
           7.2,
           6.1,
           5.4
         ],
-        "shadow": "#65505e",
-        "light": "#9f7374"
+        "shadow": "#695661",
+        "light": "#967474"
       },
       {
         "z": -29,
@@ -83,21 +89,27 @@
         "depth": 5,
         "heights": [
           5.4,
-          6.1,
+          5.8,
+          6.4,
           6.8,
           5.8,
+          5.0,
           4.4,
+          3.7,
           3.5,
           3.0,
+          3.6,
           4.4,
+          5.0,
           5.3,
           6.6,
           5.5,
           6.1,
+          5.0,
           4.6
         ],
-        "shadow": "#48434e",
-        "light": "#756068"
+        "shadow": "#524852",
+        "light": "#6f5b62"
       }
     ],
     "groves": {
