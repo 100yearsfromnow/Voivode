@@ -60,11 +60,18 @@ for(const [name,engine,opts] of [['chromium',chromium,{args:['--use-angle=swifts
             assert.equal(cards.length,expected);
             for(let i=0;i<cards.length;i++){
                 const c=cards[i],left=c.x-c.w/2,right=c.x+c.w/2;
-                assert.ok(left>=7&&right<=353&&c.top>=175&&c.bottom<=342,JSON.stringify(c));
+                assert.ok(left>=7&&right<=353&&c.top>=230&&c.bottom<=445,JSON.stringify(c));
+                if(c.bottom>342){
+                    assert.equal(expected,3);assert.equal(i,1);
+                    assert.ok(c.top>=352&&left>=67&&right<=293,JSON.stringify(c));
+                }
                 for(const t of c.lines){
                     assert.ok(t.w<=c.w-10&&t.y>=c.top-c.bottom&&t.y+t.h<=0,JSON.stringify([c,t]));
                 }
-                if(i)assert.ok(left>=cards[i-1].x+cards[i-1].w/2+6,JSON.stringify(cards));
+                for(let j=0;j<i;j++){
+                    const other=cards[j];
+                    assert.ok(left>=other.x+other.w/2+6||c.top>=other.bottom+8||other.top>=c.bottom+8,JSON.stringify(cards));
+                }
             }
             return cards;
         };
@@ -101,13 +108,35 @@ for(const [name,engine,opts] of [['chromium',chromium,{args:['--use-angle=swifts
             const {swipeAside}=await import('/src/game/day.js');
             s.handle(swipeAside(s.day,72,-1));
         });
-        await page.waitForFunction(()=>[...window.game.scene.getScene('Day').views.values()].filter(v=>v.shout?.active).length===2);
+        await page.waitForFunction(()=>{
+            const cards=[...window.game.scene.getScene('Day').views.values()].filter(v=>v.shout?.active);
+            return cards.length===2&&cards.every(v=>v.shout.list[0].width===168&&v.shout.y===342);
+        });
         const remaining=await check(2);
         assert.ok(!remaining.some(c=>c.id==='mara'));
+        assert.ok(remaining.every(c=>c.w===168&&c.bottom===342));
         assert.equal(await page.evaluate(()=>window.game.scene.getScene('Day').run.spared),1);
         await page.screenshot({path:out+'/'+name+'-released.png'});
+
+        await fixture(['grain_runner','tribute','mara']);
+        await page.evaluate(async()=>{
+            const s=window.game.scene.getScene('Day');
+            const {swipeAside}=await import('/src/game/day.js');
+            const runner=s.day.prisoners.find(p=>p.kind==='runner');
+            const briber=s.day.prisoners.find(p=>p.kind==='briber');
+            runner.state='bolting';runner.runDir=-1;
+            s.handle([{type:'bolt',prisoner:runner}]);
+            briber.disguised=true;
+            s.handle(swipeAside(s.day,briber.homeX,1));
+        });
+        const threats=await check(3);
+        assert.ok(threats.find(c=>c.id==='grain_runner').lines.some(t=>t.text==='FLEEING'));
+        assert.ok(threats.find(c=>c.id==='grain_runner').lines.some(t=>t.text==='I carried their orders.'));
+        assert.ok(threats.find(c=>c.id==='tribute').lines.some(t=>t.text==='DAGGER DRAWN'));
+        assert.ok(threats.find(c=>c.id==='tribute').lines.some(t=>t.text==='Silver for safe passage.'));
+        await page.screenshot({path:out+'/'+name+'-runner-briber.png'});
         assert.deepEqual(errors,[]);
-        reports.push({name,passed:true,dual,triple,warnings,remaining,errors});
+        reports.push({name,passed:true,dual,triple,warnings,remaining,threats,errors});
     }catch(error){
         reports.push({name,passed:false,error:String(error),errors});
         writeFileSync(out+'/report.json',JSON.stringify(reports,null,2));throw error;

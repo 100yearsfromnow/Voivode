@@ -45,7 +45,7 @@ export function syncTestimony(scene)
 
 function makeCard(scene,card,lane)
 {
-    const {width,x,notch}=lane;
+    const {width,x,notch,row}=lane;
     const options={maxWidth:width-2*C.padding,lineSpacing:2};
     const label=card.name?royalParagraph(scene,0,0,card.name,{...options,size:C.nameSize,bold:true,color:ink.gold}):null;
     const words=royalParagraph(scene,0,0,card.message,{...options,size:C.bodySize,color:card.protected?ink.gold:ink.ivory});
@@ -63,5 +63,6 @@ function makeCard(scene,card,lane)
     const pointer=scene.add.graphics();
     pointer.fillStyle(toNumber(border),1);
     pointer.fillTriangle(notch-C.notchHalf,-height,notch+C.notchHalf,-height,notch,-height-C.notchHeight);
-    return scene.add.container(x,C.bottom,[backdrop,pointer,...lines]).setDepth(DEPTH.shout);
+    const bottom=row===1?C.lowerTop+height:C.bottom;
+    return scene.add.container(x,bottom,[backdrop,pointer,...lines]).setDepth(DEPTH.shout);
 }

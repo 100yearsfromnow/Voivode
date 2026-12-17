@@ -16,10 +16,16 @@ for(let mask=1;mask<(1<<homes.length);mask++){
     for(let i=0;i<lanes.length;i++){
         const lane=lanes[i],left=lane.x-lane.width/2,right=lane.x+lane.width/2;
         assert.ok(left>=config.margin-1&&right<=360-config.margin+1);
-        assert.ok(lane.width>=100);
+        assert.ok(lane.width>=168);
+        if(lane.row===1){
+            assert.equal(selected.length,3);assert.equal(i,1);
+            assert.ok(left>LAYOUT.chalice.x+LAYOUT.chalice.tap.width/2);
+            assert.ok(right<LAYOUT.hourglass.x-30);
+        }
         assert.ok(Math.abs(lane.notch)<=lane.width/2-config.notchInset);
         assert.ok(Math.abs(lane.x+lane.notch-selected[i])<=20);
-        if(i)assert.ok(left-(lanes[i-1].x+lanes[i-1].width/2)>=config.gap-1);
+        for(let j=0;j<i;j++)if(lanes[j].row===lane.row)
+            assert.ok(left-(lanes[j].x+lanes[j].width/2)>=config.gap-1);
     }
     combinations++;
 }

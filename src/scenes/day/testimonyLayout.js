@@ -1,16 +1,21 @@
-// Allocate a separate readable lane for each living prisoner, in left-to-right
-// order. The notch still points towards the actual kneeling place, even when
-// a growing card has to slide away from an edge or a neighbouring prisoner.
+// Separate readable lanes in a 360px court. When three prisoners are present,
+// the outer pair stay by the hall; the middle card sits on the clear central
+// desk surface. Three narrow columns would hide faces behind tall text panels.
 export function testimonyLanes(homes, {margin,gap,maxWidth,notchInset}, screenWidth=360)
 {
     const count=homes.length;
     if(!count)return [];
-    const zone=(screenWidth-2*margin-(count-1)*gap)/count;
+    const columns=count===3?2:count;
+    const zone=(screenWidth-2*margin-(columns-1)*gap)/columns;
     const width=Math.floor(Math.min(zone,maxWidth));
-    return homes.map((home,i)=>{
+    function lane(home,i){
         const left=margin+i*(zone+gap),right=left+zone;
         const x=Math.round(Math.max(left+width/2,Math.min(right-width/2,home)));
-        const notch=Math.max(-width/2+notchInset,Math.min(width/2-notchInset,home-x));
-        return {x,width,notch};
-    });
+        return {x,width,row:0,notch:Math.max(-width/2+notchInset,Math.min(width/2-notchInset,home-x))};
+    }
+    if(count===3){
+        const x=screenWidth/2;
+        return [lane(homes[0],0),{x,width:maxWidth,row:1,notch:homes[1]-x},lane(homes[2],1)];
+    }
+    return homes.map(lane);
 }

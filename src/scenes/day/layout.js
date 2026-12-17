@@ -17,7 +17,7 @@ export const LAYOUT = {
     deskFront: 395,
     deskNear: 523,
     // Evidence cards rest on a shared baseline over the hall, away from the chalice.
-    testimony: { bottom: 342, margin: 8, gap: 8, maxWidth: 224, padding: 6,
+    testimony: { bottom: 342, lowerTop: 354, margin: 8, gap: 8, maxWidth: 224, padding: 6,
         nameSize: 12, bodySize: 15, warningSize: 12, lineGap: 4, notchInset: 10, notchHalf: 5, notchHeight: 7 },
 
     chalice: { x: 30, bottom: 440, mouthY: 5, mouthRadius: 16, mouthHeight: 2, tap: { width: 70, height: 96 } },
