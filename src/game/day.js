@@ -316,9 +316,47 @@ function endDay (day, why, events, prisoner)
         return;
     }
 
+    // DRACULA never dies: the first fall of a reign at stage 5 is not the end.
+    if (why !== 'sunset' && canRise(day.run))
+    {
+        rise(day, why, events);
+        return;
+    }
+
     day.over = why;
     day.run.lastCourtDay = { ...day.judgement, pressure: Math.max(0, Math.min(1, day.army)), condemned: day.impaledToday };
     events.push(why === 'sunset' ? { type: 'sunset' } : { type: 'gameOver', cause: why, prisoner });
+}
+
+// ---------------------------------------------------------------- Dracula never dies
+
+// True if Vlad can still cheat death this reign: he is DRACULA (stage 5) and has not yet
+// risen (dracula.json "rise").
+export function canRise (run)
+{
+    return run.stage >= dracula.rise.stage && !run.risen;
+}
+
+// He should have fallen ('assassin' or 'army'), but rises again: the shadows put everyone
+// in the court on stakes, the army is hurled back, and the chalice brims with blood.
+function rise (day, why, events)
+{
+    const r = dracula.rise;
+    const run = day.run;
+    run.risen = true;
+    events.push({ type: 'rise', cause: why });
+
+    day.prisoners.filter((p) => isAlive(p) && shouldDie(p) && !(p.boss && p.hitsLeft > 1)).forEach((p) => impale(day, p, events));
+    day.prisoners.filter((p) => isAlive(p) && p.boss).forEach((p) =>
+    {
+        p.lunge = 0;
+        setState(p, 'kneeling', inRange(p.boss.drawAfter));
+    });
+
+    day.army = Math.min(day.army, r.armyBackTo);
+    run.chalice = 1;
+    events.push({ type: 'chaliceFull' });
+    startSlowMotion(day, r.slow, r.slowSeconds);
 }
 
 // ---------------------------------------------------------------- Swipes

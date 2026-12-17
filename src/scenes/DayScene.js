@@ -30,6 +30,7 @@ import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/s
 import { listenForSwipes } from './day/swipe.js';
 import { daggerDeath } from './day/deathFall.js';
 import { bossArrives, bossHit, bossSlain } from './day/bossFx.js';
+import { riseAgain } from './day/riseAgain.js';
 import { showArrow, doneArrow } from './day/tutorial.js';
 import { showStageSigns, darkFlash } from './day/stageSigns.js';
 import { buildEntranceDoors, removeEscort } from './day/entrance3d.js';
@@ -330,6 +331,8 @@ DayScene.prototype.shows = {
     },
 
     bossSlain (event) { bossSlain(this, event.boss); },
+
+    rise () { riseAgain(this); },
 
     clang (event, view) { playCourtGesture(this, 'clang', event.prisoner?.homeX); if (view) { playClang(this, view); shout(this, view, 'clang'); } },
 

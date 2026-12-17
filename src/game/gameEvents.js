@@ -32,6 +32,7 @@
 //   playAgain: the ending
 //   bossArrives   a boss is dragged in (data.boss)     bossHit    a swipe landed, he still stands
 //   bossSlain     the boss is on the stake (data.boss)
+//   rise          DRACULA NEVER DIES: he should have fallen, and rose (data.cause)
 //   rankUp        a Rank of the Dragon won on the end screen (data.rank)
 
 // Fires event `type` with `data`.
