@@ -18,7 +18,7 @@ for(let mask=1;mask<(1<<homes.length);mask++){
         assert.ok(left>=config.margin-1&&right<=360-config.margin+1);
         assert.ok(lane.width>=168);
         if(lane.row===1){
-            assert.equal(selected.length,3);assert.equal(i,1);
+            assert.ok(selected.length>=2);assert.equal(selected[i],180);
             assert.ok(left>LAYOUT.chalice.x+LAYOUT.chalice.tap.width/2);
             assert.ok(right<LAYOUT.hourglass.x-30);
         }
@@ -30,5 +30,8 @@ for(let mask=1;mask<(1<<homes.length);mask++){
     combinations++;
 }
 assert.deepEqual(testimonyLanes([],config),[]);
+const three=testimonyLanes([72,180,288],config);
+assert.deepEqual(testimonyLanes([180,288],config),three.slice(1));
+assert.deepEqual(testimonyLanes([72,180],config),three.slice(0,2));
 assert.ok(combinations>=10);
 console.log('Testimony lanes: '+combinations+' legal slot combinations, clear and separated on a 360px court.');

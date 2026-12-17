@@ -62,7 +62,7 @@ for(const [name,engine,opts] of [['chromium',chromium,{args:['--use-angle=swifts
                 const c=cards[i],left=c.x-c.w/2,right=c.x+c.w/2;
                 assert.ok(left>=7&&right<=353&&c.top>=230&&c.bottom<=445,JSON.stringify(c));
                 if(c.bottom>342){
-                    assert.equal(expected,3);assert.equal(i,1);
+                    assert.ok(expected>=2);assert.equal(c.x,180);
                     assert.ok(c.top>=352&&left>=67&&right<=293,JSON.stringify(c));
                 }
                 for(const t of c.lines){
@@ -102,7 +102,7 @@ for(const [name,engine,opts] of [['chromium',chromium,{args:['--use-angle=swifts
         await page.screenshot({path:out+'/'+name+'-warnings.png'});
 
         // A released subject's card disappears; unaffected evidence reflows and
-        // the normal swipe/mercy rules still account for the verdict.
+        // surviving cards stay with their owners; the normal swipe/mercy rules still account for the verdict.
         await page.evaluate(async()=>{
             const s=window.game.scene.getScene('Day');
             const {swipeAside}=await import('/src/game/day.js');
@@ -110,11 +110,11 @@ for(const [name,engine,opts] of [['chromium',chromium,{args:['--use-angle=swifts
         });
         await page.waitForFunction(()=>{
             const cards=[...window.game.scene.getScene('Day').views.values()].filter(v=>v.shout?.active);
-            return cards.length===2&&cards.every(v=>v.shout.list[0].width===168&&v.shout.y===342);
+            return cards.length===2&&cards.some(v=>v.shout.x===180&&v.shout.list[0].width===224)&&cards.some(v=>v.shout.x===268&&v.shout.list[0].width===168);
         });
         const remaining=await check(2);
         assert.ok(!remaining.some(c=>c.id==='mara'));
-        assert.ok(remaining.every(c=>c.w===168&&c.bottom===342));
+        assert.deepEqual(remaining.map(c=>[c.id,c.x,c.w]),warnings.slice(1).map(c=>[c.id,c.x,c.w]));
         assert.equal(await page.evaluate(()=>window.game.scene.getScene('Day').run.spared),1);
         await page.screenshot({path:out+'/'+name+'-released.png'});
 

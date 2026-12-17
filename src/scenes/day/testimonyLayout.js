@@ -5,7 +5,11 @@ export function testimonyLanes(homes, {margin,gap,maxWidth,notchInset}, screenWi
 {
     const count=homes.length;
     if(!count)return [];
-    const columns=count===3?2:count;
+    const centre=screenWidth/2;
+    // If one outer prisoner departs, keep the centre card under the centre
+    // prisoner rather than shifting it all the way to the newly empty flank.
+    const stagger=count>=2&&homes.includes(centre);
+    const columns=stagger?2:count;
     const zone=(screenWidth-2*margin-(columns-1)*gap)/columns;
     const width=Math.floor(Math.min(zone,maxWidth));
     function lane(home,i){
@@ -13,9 +17,7 @@ export function testimonyLanes(homes, {margin,gap,maxWidth,notchInset}, screenWi
         const x=Math.round(Math.max(left+width/2,Math.min(right-width/2,home)));
         return {x,width,row:0,notch:Math.max(-width/2+notchInset,Math.min(width/2-notchInset,home-x))};
     }
-    if(count===3){
-        const x=screenWidth/2;
-        return [lane(homes[0],0),{x,width:maxWidth,row:1,notch:homes[1]-x},lane(homes[2],1)];
-    }
+    if(stagger)return homes.map(home=>home===centre?
+        {x:centre,width:maxWidth,row:1,notch:0}:lane(home,home<centre?0:1));
     return homes.map(lane);
 }
