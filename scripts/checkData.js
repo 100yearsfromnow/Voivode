@@ -12,6 +12,7 @@
 //   - every sound named in sound.json has its file in audio/raw, and every file there is used
 // Run it after editing any of those files. It prints what is wrong, or "All good".
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { isPlayerOnlyModel, npcCharacterNames } from '../src/game/castModels.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../src/data/${name}`, import.meta.url)));
 const artJson = read('art.json');
@@ -121,6 +122,14 @@ const ending = read('ending.json');
 // has each animation in "animations", and every .glb in the folder is listed.
 // A GLB file starts with 20 bytes of header, then its description as JSON.
 const models = cast.models;
+const npcModels=new Set(npcCharacterNames(cast));
+for(const [id,type] of Object.entries(cast.types)){
+    for(const key of ['model','fallbackModel']){
+        if(type[key]&&(!npcModels.has(type[key])||isPlayerOnlyModel(cast,type[key]))) problems.push(`cast.json type '${id}' has invalid NPC ${key} '${type[key]}'`);
+    }
+}
+for(const [role,name] of Object.entries(models.fallback))if(!npcModels.has(name)||isPlayerOnlyModel(cast,name))problems.push(`cast.json ${role} fallback cannot be a player model: ${name}`);
+for(const name of models.playerOnly??[])if(!models.characters.includes(name)&&!models.heroes?.includes(name))problems.push(`Unknown reserved player model: ${name}`);
 const modelFolder = new URL(`../public/${models.folder}/`, import.meta.url);
 const modelFiles = existsSync(modelFolder) ? readdirSync(modelFolder).filter((file) => file.endsWith('.glb')).map((file) => file.slice(0, -4)) : [];
 const readGlbJson = (name) =>

@@ -15,6 +15,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import cast from '../data/cast.json';
+import {isPlayerOnlyModel,npcCharacterNames,selectPrisonerModel} from '../game/castModels.js';
 
 const loaded = new Map();     // file name -> { scene, clips }
 const pending = new Map();
@@ -22,6 +23,8 @@ const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 const { folder, characters, props, heroes = [] } = cast.models;
 const registered=new Set([...characters,...props,...heroes]);
+const npcCharacters=npcCharacterNames(cast);
+const armFallback='nobleman';
 export function hasModel(name){return loaded.has(name);}
 // Preserve the native axes and bind pose for bespoke first-person rigs.
 export function makeModelInstance(name){const model=loaded.get(name);return model?SkeletonUtils.clone(model.scene):null;}
@@ -59,33 +62,37 @@ function pump(){
     }
 }
 export function loadModels(names=[]) { return Promise.all([...new Set(names)].map(scheduledLoad)); }
-export function modelsReady() { return characters.some(name=>loaded.has(name)); }
+export function modelsReady() { return npcCharacters.some(name=>loaded.has(name)); }
 export function whenModelsReady(fn) { loadModels([...characters,...props,...heroes]).then(fn); }
 
 const distantProps=["window","throne","pillar","banner","candelabra","brazier","cage","sconce","chains"];
-const lodNames=[...characters,'janissary',...distantProps].map(n=>'lod/'+n);
+const lodNames=[...npcCharacters,'janissary',...distantProps].map(n=>'lod/'+n);
 export function loadCrowdLods(){return loadModels(lodNames);}
-export function makeLodCharacter(name,height){const fallback='lod/'+cast.models.fallback.male;return makeCharacter(loaded.has('lod/'+name)?'lod/'+name:fallback,height);}
+export function makeLodCharacter(name,height){
+    const fallback='lod/'+cast.models.fallback.male;
+    const wanted=isPlayerOnlyModel(cast,name)?fallback:'lod/'+name;
+    return makeCharacter(loaded.has(wanted)?wanted:loaded.has(fallback)?fallback:selectPrisonerModel(cast,null,n=>loaded.has(n)),height);
+}
 const hallProps=['window','throne','pillar','banner','candelabra','brazier','cage','coins','quill_scroll'];
 export async function loadCourtModels(run)
 {
     // Story encounters are known before dawn. Always load two fallback rigs too.
     const {caseFor}=await import('../game/campaign.js');
-    const first=Array.from({length:3},(_,i)=>caseFor(run,i)?.type).map(type=>cast.types[type]?.model).filter(Boolean);
+    const first=Array.from({length:3},(_,i)=>caseFor(run,i)?.type).map(type=>selectPrisonerModel(cast,type,()=>false)).filter(Boolean);
     // Use the already-generated lightweight hall meshes first; full background
     // meshes are unnecessary when their LOD is present.
-    const requiredLods=[...distantProps,'char_e',...first,cast.models.fallback.male,cast.models.fallback.female,...(run.deadPile?.recent??[]).map(p=>cast.types[p.typeId]?.model).filter(Boolean)].map(n=>'lod/'+n);
-    await Promise.all([loadModels([...heroes,...hallProps.filter(n=>!distantProps.includes(n)),...first,cast.models.fallback.male,cast.models.fallback.female,...requiredLods]),loadRegisteredModels(['stake_bloody','stake_clean','skull_pile','desk','chalice','hourglass','vampire_hands'])]);
+    const requiredLods=[...distantProps,'char_e',...first,cast.models.fallback.male,cast.models.fallback.female,...(run.deadPile?.recent??[]).map(p=>selectPrisonerModel(cast,p.typeId,()=>false)).filter(Boolean)].map(n=>'lod/'+n);
+    await Promise.all([loadModels([...heroes,armFallback,...hallProps.filter(n=>!distantProps.includes(n)),...first,cast.models.fallback.male,cast.models.fallback.female,...requiredLods]),loadRegisteredModels(['stake_bloody','stake_clean','skull_pile','desk','chalice','hourglass','vampire_hands'])]);
     if(!modelsReady()) throw new Error('No court character could be loaded');
 }
 // Two downloads at a time, after the first court is visible. End-only props are deferred.
 let stream=null;
 export function streamCourtModels()
 {
-    if(!stream) stream=(async()=>{for(let i=0;i<characters.length;i+=2){const names=characters.slice(i,i+2);await loadModels([...names,...names.map(n=>'lod/'+n)]);}})().finally(()=>{stream=null;});
+    if(!stream) stream=(async()=>{for(let i=0;i<npcCharacters.length;i+=2){const names=npcCharacters.slice(i,i+2);await loadModels([...names,...names.map(n=>'lod/'+n)]);}})().finally(()=>{stream=null;});
     return stream;
 }
-export function loadSunsetModels(){return Promise.all([loadCrowdLods(),loadModels([...heroes,cast.models.fallback.male,'char_e','char_h','char_i','char_d',cast.types.thief.model,cast.types.boyar.model]),loadRegisteredModels(['skull_pile','crow','bat','horse','wolf','tent','ladder','skull_stake','vampire_hands'])]);}
+export function loadSunsetModels(){return Promise.all([loadCrowdLods(),loadModels([...heroes,armFallback,cast.models.fallback.male,'char_e','char_h','char_i','char_d',cast.types.thief.model,cast.types.boyar.model]),loadRegisteredModels(['skull_pile','crow','bat','horse','wolf','tent','ladder','skull_stake','vampire_hands'])]);}
 export function loadEndingModels(){return Promise.all([loadSunsetModels(),loadModels(['gate','severed_head','block_axe']),loadRegisteredModels(['janissary'])]);}
 
 // Textures with hard pixels (no smoothing) and matte surfaces: the retro look.
@@ -184,15 +191,7 @@ export function applyCharacterCloth (body, typeId, seed)
 // The character model for a prisoner type (cast.json types.<id>.model, or the fallback).
 export function modelForType (typeId)
 {
-    const wanted = cast.types[typeId]?.model;
-    if (wanted && loaded.has(wanted)) return wanted;
-
-    const alternate=cast.types[typeId]?.fallbackModel;
-    if(alternate&&loaded.has(alternate))return alternate;
-    const fallback = cast.models.fallback;
-    const preferred = cast.types[typeId]?.female ? fallback.female : fallback.male;
-    if (loaded.has(preferred)) return preferred;
-    return characters.find(name=>loaded.has(name)) ?? preferred;
+    return selectPrisonerModel(cast,typeId,name=>loaded.has(name));
 }
 
 // The animations of the character a prisoner type uses.
@@ -207,6 +206,8 @@ export function clipsOf (typeId)
 // Each copy has its own skeleton (SkeletonUtils.clone) but shares the mesh and textures.
 export function makeCharacter (name, height)
 {
+    // Hero meshes can only be instantiated via makeModelInstance, not the NPC path.
+    if(isPlayerOnlyModel(cast,name))name=selectPrisonerModel(cast,null,n=>loaded.has(n));
     const model = loaded.get(name);
     const root = new THREE.Group();
 
