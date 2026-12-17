@@ -25,7 +25,8 @@ try {
     for(const x of [-r-P.rimWidth*.5,r+P.rimWidth*.5])assert.ok(hit(x,1).point.z>=0);
     assert.ok(hit(0,E.doorHeight+P.rimWidth*.5).point.z>=0);
     assert.ok(P.depth>0.55-P.frontOffset,'rear wall is in front of the exit fade');
-    assert.ok(E.doorZ-P.frontOffset-P.depth>juice.hall.back,'portal protrudes through back wall');
+    // The portal must end before the window's projecting masonry and gilded trim.
+    assert.ok(E.doorZ-P.frontOffset-P.depth>juice.hall.back+.48,'portal intersects window masonry');
     // Preserve centreline for both entrances, and the final retreat through the arch:
     // no change to the motion, kneel targets, or swipe positions.
     const front=E.doorZ-P.frontOffset;
