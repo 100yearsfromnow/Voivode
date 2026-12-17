@@ -29,6 +29,26 @@
     "cloth": "#601d26",
     "light": "#f0b56d"
   },
+  "titleFortress": {
+    "stone": ["#716b68", "#77716c", "#6c6663", "#7c746d", "#6a6562"],
+    "mortar": "#554f4d",
+    "trim": "#83776b",
+    "courseHeight": 0.25,
+    "blockWidth": 0.49,
+    "joint": 0.023,
+    "relief": 0.028,
+    "roof": {
+      "base": "#574445",
+      "course": "#695251",
+      "eaves": "#4a3938",
+      "pitch": 1.10,
+      "overhang": 0.36,
+      "eaveDepth": 0.10,
+      "courseHeight": 0.27,
+      "ribHeight": 0.028,
+      "projection": 0.025
+    }
+  },
   "court": {
     "stone": ["#67564c", "#7b6955", "#54463e"],
     "trim": "#8b745d",
@@ -38,3 +58,4 @@
     "crimson": "#631f26"
   }
 }
+

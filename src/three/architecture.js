@@ -12,6 +12,8 @@ export function masonry(parent, {unlit=false}={})
         round:()=>new THREE.CylinderGeometry(.5,.5,1,12),
         taper:()=>new THREE.CylinderGeometry(.29,.5,1,10),
         cone:()=>new THREE.ConeGeometry(.5,1,10),
+        // Square base aligns exactly with the four faces of a tower.
+        hip:()=>new THREE.ConeGeometry(Math.SQRT1_2,1,4,1).rotateY(Math.PI/4),
         rock:()=>new THREE.IcosahedronGeometry(.5,1),
         diamond:()=>new THREE.OctahedronGeometry(.5)
     };
@@ -131,3 +133,4 @@ export function fence(batch,x,y,z,length,turn=0)
     for(let t=-length/2;t<=length/2+.01;t+=.35) a('box',p.timber,t,.33,0,.07,.66,.075);
     for(const h of [.20,.48])a('box',p.roofEdge,0,h,0,length,.055,.065);
 }
+
