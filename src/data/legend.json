@@ -1,0 +1,30 @@
+{
+  "_about": "The Forest of the Impaled, which lasts forever: every stake from every reign stays on the hill, saved in the browser. 'goal' is the lifetime target: 20,000, the number of impaled bodies Mehmed II is said to have found outside Targoviste in 1462 before he turned back. A reign adds one stake per impaling, and at every sunset the captured enemy soldiers are impaled too: 'captivesPerDay' times the day's number (day 1 = 12, day 5 = 60), so a long reign feeds the forest far more than a short one. 'ranks' are the Ranks of the Dragon: when the lifetime forest reaches 'at', the boon is won for every reign after it. 'boon' says what it does (the code reads it in src/game/legend.js) and 'amount' how much; 'name' and 'power' (at most 4 short words) are shown on the end screen. The last rank is the true ending.",
+  "goal": 20000,
+  "captivesPerDay": 12,
+  "saveKey": "voivode.legend.v1",
+  "ranks": [
+    { "at": 100,   "name": "A WHISPERED NAME",    "power": "The army starts further away", "boon": "armyStart",    "amount": 0.06 },
+    { "at": 300,   "name": "THE WARM CUP",        "power": "The chalice starts fuller",    "boon": "chaliceStart", "amount": 0.3 },
+    { "at": 650,   "name": "THE DRAGON'S PURSE",  "power": "Begin with 3 coins",           "boon": "coins",        "amount": 3 },
+    { "at": 1100,  "name": "ORDER OF THE DRAGON", "power": "Begin wearing a ring",         "boon": "rings",        "amount": 1 },
+    { "at": 1800,  "name": "IRON STAKES",         "power": "Impalings drive armies back",  "boon": "knock",        "amount": 1.12 },
+    { "at": 2800,  "name": "NIGHT TERROR",        "power": "Frenzies last longer",         "boon": "frenzySeconds","amount": 1 },
+    { "at": 4200,  "name": "DREAD OF THE FOREST", "power": "The army marches slower",      "boon": "creep",        "amount": 0.92 },
+    { "at": 6000,  "name": "THE SECOND RING",     "power": "Begin wearing two rings",      "boon": "rings",        "amount": 1 },
+    { "at": 8500,  "name": "MERCY OF THE DEAD",   "power": "First escape forgiven daily",  "boon": "forgiveEscape","amount": 1 },
+    { "at": 12000, "name": "THE IMPALER",         "power": "The army starts further away", "boon": "armyStart",    "amount": 0.06 },
+    { "at": 16000, "name": "LORD OF THE FOREST",  "power": "The chalice starts full",      "boon": "chaliceStart", "amount": 0.4 },
+    { "at": 20000, "name": "THE SULTAN TURNS BACK", "power": "The Sultan flees Wallachia",     "boon": "ending",       "amount": 1 }
+  ],
+  "endScreen": {
+    "_about": "Where the forest's count-up sits on the end screen (game pixels), how long it counts (ms), and the rank-up banner.",
+    "panelY": 248,
+    "panelHeight": 150,
+    "countMs": 1800,
+    "barWidth": 260,
+    "barHeight": 8,
+    "rankHoldMs": 2600
+  },
+  "endingText": "Mehmed saw the forest of the impaled, and turned his army home."
+}

@@ -13,6 +13,7 @@ import { recordVictim } from './deadPile.js';
 import { inRange, pickWeighted } from './random.js';
 import { caseFor, rememberCase, campaignAid } from './campaign.js';
 import { ringAmount, nextStage } from './run.js';
+import { boon } from './legend.js';
 import { makePrisoner, stepPrisoner, isAlive, shouldDie, setState, leave, reveal, impaleSeconds } from './prisoner.js';
 import { armyCreeps, knockArmyBack, bringArmyCloser } from './army.js';
 import { pourIntoChalice, drainChalice, frenzySeconds } from './chalice.js';
@@ -40,7 +41,7 @@ export function newDay (run)
         prisoners: [],
         spawnIn: 1.0,            // seconds until the next prisoner may be dragged in
         count: 0,                // prisoners dragged in today
-        army: Math.max(0, Math.min(0.95, armyData.start + aid.pressure)),    // 0 far away ... 1 at the gate (src/game/army.js)
+        army: Math.max(0, Math.min(0.95, armyData.start + aid.pressure - boon(run, 'armyStart'))),    // 0 far away ... 1 at the gate (src/game/army.js)
         streak: 0,
         recentImpales: [],       // real times of the last impalings (DOUBLE, TRIPLE)
         frenzyLeft: 0,
@@ -132,7 +133,7 @@ function react (day, prisoner, what, events)
     {
         rememberCase(day.run, prisoner, 'escaped');
         events.push({ type: 'escape', prisoner });
-        const forgive = day.forgiven < ringAmount(day.run, 'forgiveEscape', 0);
+        const forgive = day.forgiven < ringAmount(day.run, 'forgiveEscape', 0) + boon(day.run, 'forgiveEscape');
         mistake(day, events, forgive ? 0 : 'escape');
         return;
     }

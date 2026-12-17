@@ -24,10 +24,10 @@
     "color": "bone"
   },
   "layout": {
-    "bandY": 362,
-    "bandHeight": 94,
-    "titleY": 330,
-    "bodyY": 354,
+    "bandY": 373,
+    "bandHeight": 82,
+    "titleY": 345,
+    "bodyY": 368,
     "bodyWidth": 322,
     "titleSize": 3,
     "bodySize": 2

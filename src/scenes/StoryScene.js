@@ -1,5 +1,6 @@
 // The story at the start of a new run from the title screen: two short cards. Tap
 // anywhere for the next card; SKIP goes straight to the court. Words in src/data/story.json.
+import { loadLegend } from '../game/legend.js';
 import Phaser from 'phaser';
 import { startScene } from './sceneLoader.js';
 import { playSceneLoops } from '../sound/sound.js';
@@ -88,6 +89,6 @@ export class StoryScene extends Phaser.Scene
         }
 
         this.started = true;
-        startScene(this,'Day', { run: newRun() });
+        startScene(this,'Day', { run: newRun(loadLegend()) });
     }
 }

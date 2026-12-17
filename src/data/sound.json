@@ -342,6 +342,15 @@
           "gore": true
         }
       }
+    ],
+    "rankUp": [
+      {
+        "play": "combo"
+      },
+      {
+        "play": "ring",
+        "afterMs": 160
+      }
     ]
   },
   "_loops": "Sounds that repeat without a gap while a scene is on. 'scenes': where it plays (it stops when another scene starts; it fades in over 'fadeInMs'). The heartbeat starts silent and follows the danger (below).",

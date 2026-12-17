@@ -2,6 +2,8 @@
 // VOIVODE logo dripping blood, a bright pulsing "TAP TO BEGIN", and the SOUND and GORE options. A bat
 // flies across the sky now and then. Its pieces live in src/scenes/title/;
 // its numbers in src/data/title.json.
+import { loadLegend } from '../game/legend.js';
+import legendData from '../data/legend.json';
 import Phaser from 'phaser';
 import { startScene } from './sceneLoader.js';
 import { playSceneLoops, loadSounds, muteAll, readySounds } from '../sound/sound.js';
@@ -77,7 +79,12 @@ export class TitleScene extends Phaser.Scene
         }
 
         this.add.rectangle(180, 540, 360, 200, 0x100d12, 0.92).setDepth(DEPTH.text - 0.1);
-        royalText(this, width / 2, 453, 'WALLACHIA  ·  1462', { size: 13, color: ink.gold }).setDepth(DEPTH.text);
+        // Once the lifetime Forest of the Impaled has stakes, show how far it is to 20,000.
+        const legend = loadLegend();
+        const motto = legend.forest > 0
+            ? `FOREST OF THE IMPALED  ·  ${legend.forest.toLocaleString('en-US')} / ${legendData.goal.toLocaleString('en-US')}`
+            : 'WALLACHIA  ·  1462';
+        royalText(this, width / 2, 453, motto, { size: 13, maxWidth: 330, color: ink.gold }).setDepth(DEPTH.text);
         this.drawTapToBegin();
         this.drawGoreButton();
         this.drawSoundButton();

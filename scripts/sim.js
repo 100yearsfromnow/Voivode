@@ -38,6 +38,9 @@ const load = (path) => vite.ssrLoadModule(path);
 const { newRun, ringOffer, spendCoinsOnPicks } = await load('/src/game/run.js');
 const { newDay, updateDay, swipeUp, swipeAside, drink } = await load('/src/game/day.js');
 const { isAlive } = await load('/src/game/prisoner.js');
+const { newLegend, plantReign, ranksWon } = await load('/src/game/legend.js');
+const { default: legendData } = await load('/src/data/legend.json');
+const { default: daysData } = await load('/src/data/days.json');
 await vite.close();
 
 const between = ([ low, high ]) => low + Math.random() * (high - low);
@@ -132,13 +135,16 @@ function playDay (run, player)
 }
 
 // Plays one run to the end. Returns { days, stage, draculaDay, cause, impaled }.
-function playRun (player)
+// With a `legend` (the lifetime forest) the run gets its boons and feeds the forest.
+function playRun (player, legend = null)
 {
-    const run = newRun();
+    const run = newRun(legend);
 
     while (run.day <= LAST_DAY)
     {
         const end = playDay(run, player);
+
+        if (legend) plantReign(legend, run, end === 'sunset');
 
         if (end !== 'sunset')
         {
@@ -185,3 +191,46 @@ Object.entries(PLAYERS).forEach(([ name, player ]) =>
 });
 
 console.log('\nDays survived = days won before the fall. "reach day 6" = survived 5+ days; "day 15" = 14+.');
+
+// ---------------------------------------------------------------- The lifetime forest
+// Each pretend player plays reign after reign with the Forest of the Impaled carried over
+// (src/game/legend.js), until the forest is complete or LIFETIME_REIGNS have been played.
+// Shown: in which reign each Rank of the Dragon is won (median of 30 lifetimes), the
+// minutes of play that takes (days only, 'daySeconds' each), and how long the reigns get.
+const LIFETIMES = 30;
+const LIFETIME_REIGNS = 150;
+const shown = legendData.ranks.filter((rank, i) => [ 0, 1, 3, 5, 7, 9 ].includes(i) || rank.boon === 'ending');
+
+console.log(`\nTHE LIFETIME FOREST (${LIFETIMES} lifetimes each): the reign in which each rank is won (median), minutes of play to get there`);
+console.log('PLAYER   | ' + shown.map((rank) => String(rank.at).padStart(12)).join('') + ' | days a reign: first 5  reigns 20-25');
+
+Object.entries(PLAYERS).forEach(([ name, player ]) =>
+{
+    const reached = shown.map(() => []);
+    const minutes = shown.map(() => []);
+    const early = [], late = [];
+
+    for (let life = 0; life < LIFETIMES; life++)
+    {
+        const legend = newLegend();
+        let seconds = 0;
+
+        for (let reign = 1; reign <= LIFETIME_REIGNS && !legend.ended; reign++)
+        {
+            const result = playRun(player, legend);
+            seconds += (result.days + 1) * daysData.daySeconds;
+            if (reign <= 5) early.push(result.days);
+            if (reign >= 20 && reign <= 25) late.push(result.days);
+
+            shown.forEach((rank, i) =>
+            {
+                if (legend.forest >= rank.at && reached[i].length === life) { reached[i].push(reign); minutes[i].push(seconds / 60); }
+            });
+        }
+    }
+
+    const cell = (i) => reached[i].length < LIFETIMES / 2 ? '-' : `${median(reached[i])} (${Math.round(median(minutes[i]))}m)`;
+    const mean = (list) => (list.reduce((a, b) => a + b, 0) / Math.max(1, list.length)).toFixed(1);
+    console.log(`${name.padEnd(8)} | ` + shown.map((rank, i) => cell(i).padStart(12)).join('') + ` | ${mean(early).padStart(19)} ${mean(late).padStart(12)}`);
+});
+console.log('A dash: fewer than half the lifetimes got there in ' + LIFETIME_REIGNS + ' reigns.');

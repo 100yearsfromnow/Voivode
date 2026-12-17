@@ -4,9 +4,30 @@ import dracula from '../data/dracula.json';
 import ringData from '../data/rings.json';
 import { pickSome } from './random.js';
 import { newPile } from './deadPile.js';
+import { boonsFor } from './legend.js';
 
-// A brand new run.
-export function newRun ()
+// A brand new run. `legend` is the lifetime Forest of the Impaled (src/game/legend.js):
+// the boons of every Rank of the Dragon won so far are put on the run. Without one
+// (the sim's ordinary runs) the run has no boons.
+export function newRun (legend = null)
+{
+    const run = makeRun();
+    run.legendStart = legend?.forest ?? 0;    // the lifetime forest when this reign began
+    run.boons = boonsFor(run.legendStart);
+    run.chalice = Math.min(0.95, run.chalice + run.boons.chaliceStart);
+    run.coins += run.boons.coins;
+
+    for (let i = 0; i < run.boons.rings; i++)
+    {
+        const offer = ringOffer(run);
+        if (offer.length > 0) run.rings.push(offer[0].id);
+    }
+
+    return run;
+}
+
+// A run with no boons at all.
+function makeRun ()
 {
     return {
         day: 1,

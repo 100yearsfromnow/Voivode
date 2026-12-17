@@ -30,6 +30,7 @@
 //   daggerStrike, deathSplash (blood over his eyes), vladFalls, vladHitsFloor (the assassin's
 //   kill, src/scenes/day/deathFall.js), hornsSound, gateCracks, gateBreaks, blade, headOnStake, draculaEyes,
 //   playAgain: the ending
+//   rankUp        a Rank of the Dragon won on the end screen (data.rank)
 
 // Fires event `type` with `data`.
 export function fire (scene, type, data = {})

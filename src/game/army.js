@@ -4,6 +4,7 @@ import army from '../data/army.json';
 import dracula from '../data/dracula.json';
 import days from '../data/days.json';
 import { ringAmount } from './run.js';
+import { boon } from './legend.js';
 
 // How far it creeps each second by itself (days.json 'creep', growing each day), faster
 // while Vlad withers, slower once he is DRACULA (the army is afraid).
@@ -11,6 +12,7 @@ export function creepPerSecond (day)
 {
     let creep = day.plan.creep + days.creepGrowth * (day.run.day - day.plan.from);
 
+    creep *= boon(day.run, 'creep');    // the Rank of the Dragon 'Dread of the Forest'
     if (day.withered) creep *= army.witherSpeed;
     if (day.run.stage >= 5) creep = creep * dracula.stages.armyCreepTimes + (day.plan.escalation ?? 0);
 
@@ -22,10 +24,11 @@ export function armyCreeps (day, dt)
     day.army += creepPerSecond(day) * dt;
 }
 
-// An impaling knocks it back (a noble twice as far, further with the gold dragon ring).
+// An impaling knocks it back (a noble twice as far, further with the gold dragon ring
+// and the Rank of the Dragon 'Iron Stakes').
 export function knockArmyBack (day, noble)
 {
-    const knock = army.knock * (noble ? army.nobleKnock : 1) * ringAmount(day.run, 'knock', 1);
+    const knock = army.knock * (noble ? army.nobleKnock : 1) * ringAmount(day.run, 'knock', 1) * boon(day.run, 'knock');
     day.army = Math.max(0, day.army - knock);
 }
 
