@@ -331,6 +331,15 @@
       "priority": 1,
       "cooldownMs": 60,
       "streakNotes": true
+    },
+    "bats_swarm": {
+      "volume": 0.7,
+      "pitch": [
+        0.94,
+        1.08
+      ],
+      "priority": 3,
+      "cooldownMs": 350
     }
   },
   "_groups": "A group plays one of its effects at random (never the same one twice in a row). 'chance': how often it plays at all; 'cooldownMs': not again sooner than this, whichever effect it picks. 'impact_layer': every kill adds one of five different impact sounds (never the same twice in a row), so no two kills sound the same.",
@@ -559,6 +568,9 @@
         "play": "crows",
         "afterMs": 350
       }
+    ],
+    "batSwarm": [
+      "bats_swarm"
     ]
   },
   "_loops": "Sounds that repeat without a gap while a scene is on. 'scenes': where it plays (it stops when another scene starts; it fades in over 'fadeInMs'). The heartbeat starts silent and follows the danger (below).",
