@@ -4,7 +4,7 @@
 // renderer or texture download. Both hands retain independent skeletons.
 import * as THREE from 'three';
 import {makeModelInstance} from '../../three/models.js';
-import {gesturePose} from '../../game/courtGestures.js';
+import juice from '../../data/juice.json';
 
 const model='vampire_hands';
 const ringBones=['bone_12','bone_9','bone_6','bone_15','bone_18'];
@@ -13,7 +13,12 @@ const cached=new WeakMap();
 const axis=new THREE.Vector3(0,1,0);
 const basis=new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0));
 const orientation=new THREE.Quaternion().setFromRotationMatrix(basis);
-const smooth=t=>t*t*(3-2*t);
+// The rig's six digits as [knuckle, last joint] bone numbers, from the outer edge of the
+// hand to the thumb (juice.json "hands" "claws" lists its bends in this order). Their
+// first bones (2, 5, 8, 11, 14, 17) all start at the middle of the palm, so bending those
+// would fold the palm: the fingers bend at the knuckle and the last joint. bone_1 is the wrist.
+const chains=[[3,4],[6,7],[9,10],[12,13],[15,16],[18,19]];
+const Q=new THREE.Quaternion(),M=new THREE.Matrix4(),V=new THREE.Vector3();
 
 // Select the actual skinned lower hand, retaining UVs and bone indices. Compact
 // the vertex buffers so the unused sculpture never uploads to the GPU.
@@ -62,36 +67,53 @@ function makeHand(left,run,owned,skins){
     });
     mesh.material=Array.isArray(mesh.material)?materials:materials[0];
 
-    // Joint axes are calibrated in the native bind pose, before mirroring.
-    const digits=[3,6,9,12,15,18].map(n=>body.getObjectByName('bone_'+n)).filter(Boolean).map(bone=>({
-        bone,rest:bone.quaternion.clone(),axis:axis.clone().applyQuaternion(bone.getWorldQuaternion(new THREE.Quaternion()).invert())
-    }));
-    if(digits.length!==6)throw Error('Vampire finger rig incomplete');
+    // Each finger bends round its own axis, calibrated in the native bind pose (before
+    // mirroring, so the mirrored hand bends the same way): `axis` curls it towards the palm,
+    // `fan` (across the finger and its curl axis) spreads it sideways.
+    const curlAxis=bone=>axis.clone().applyQuaternion(bone.getWorldQuaternion(new THREE.Quaternion()).invert());
+    const digits=chains.map(([b,t])=>{
+        const bone=body.getObjectByName('bone_'+b),tip=body.getObjectByName('bone_'+t);
+        if(!bone||!tip)return null;
+        const local=curlAxis(bone),along=tip.position.clone().normalize();
+        return {bone,tip,rest:bone.quaternion.clone(),tipRest:tip.quaternion.clone(),axis:local,tipAxis:curlAxis(tip),
+            fan:new THREE.Vector3().crossVectors(along,local).normalize()};
+    });
+    if(digits.some(d=>!d))throw Error('Vampire finger rig incomplete');
 
     // Retain gameplay rings: attach bands to finger joints rather than the old
     // painted positions. The bone names are generic, so this is a calibrated map.
     run.rings.slice(left?0:5,left?5:9).forEach((id,i)=>{
         const bone=body.getObjectByName(ringBones[i]);if(!bone)return;
-        const bandGeo=new THREE.TorusGeometry(.018,.0035,6,16),gemGeo=new THREE.OctahedronGeometry(.009);
+        const R=juice.hands.claws.ring;
+        const bandGeo=new THREE.TorusGeometry(R.band,R.thick,6,16),gemGeo=new THREE.OctahedronGeometry(R.gem);
         const metal=new THREE.MeshStandardMaterial({color:0xcaa35d,metalness:.55,roughness:.3});
         const stone=new THREE.MeshStandardMaterial({color:colors[id]??0xd8c38a,roughness:.28});
         owned.push(bandGeo,gemGeo,metal,stone);
-        const band=new THREE.Mesh(bandGeo,metal);band.rotation.x=Math.PI/2;
+        // Slid part-way along the finger (juice.json "hands" "claws" "ringAlong"): at the
+        // knuckle itself the ring would be buried in the back of the flat hand.
+        // The band's hole runs along the finger bone, so the ring wraps the finger.
+        const next=bone.children.find(c=>c.isBone)?.position.clone()??new THREE.Vector3(0,1,0);
+        const along=next.clone().multiplyScalar(juice.hands.claws.ringAlong);
+        const band=new THREE.Mesh(bandGeo,metal);band.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),next.normalize());band.position.copy(along);
         bone.add(band);
         const gem=new THREE.Mesh(gemGeo,stone);
-        gem.position.copy(new THREE.Vector3(.023,0,0).applyQuaternion(bone.getWorldQuaternion(new THREE.Quaternion()).invert()));
+        gem.position.copy(new THREE.Vector3(R.gemOut,0,0).applyQuaternion(bone.getWorldQuaternion(new THREE.Quaternion()).invert())).add(along);
         bone.add(gem);
     });
     const aligned=new THREE.Group();aligned.quaternion.copy(orientation);aligned.add(body);
     // Place the cuff at the origin; both arms emerge from beyond the lower edge.
     const offset=new THREE.Group();offset.position.copy(cut.anchor).negate();offset.add(aligned);
-    const root=new THREE.Group();const scale=190/cut.length;
+    const root=new THREE.Group();const scale=juice.hands.claws.length/cut.length;
     offset.scale.setScalar(scale); // scale the cuff offset and the model together
     offset.position.multiplyScalar(scale);
     root.add(offset);
     // Mirror the complete calibrated rig, never a flattened sprite.
     root.scale.x=left?1:-1;
-    return {root,body,digits,left,stage:run.stage,triangles:cut.triangles};
+    // Where the wrist is from the root (mirror included, before any turn): the pose puts
+    // this point on the desk. The native hand has its fingers along +y and its back on +z.
+    root.updateMatrixWorld(true);
+    const wrist=root.worldToLocal(body.getObjectByName('bone_1').getWorldPosition(new THREE.Vector3())).multiply(root.scale);
+    return {root,body,digits,left,wrist,stage:run.stage,triangles:cut.triangles};
 }
 
 export function createVampireHands(run,owned,skins){
@@ -100,16 +122,34 @@ export function createVampireHands(run,owned,skins){
     return {left,right,model,mode:'vampire'};
 }
 
-export function poseVampireHand(hand,reach,time,gesture=null){
-    const a=gesturePose(gesture,hand.left),side=hand.left?1:-1;
-    const r=Math.max(hand.left?reach*.24:reach,a.reach);
-    const intro=smooth(Math.min(1,time/.42));
-    const idle=Math.sin(time*2+(hand.left?0:1.2))*1.6;
-    hand.root.position.set((hand.left?58:302)+side*(r*19+a.inward*.62),-12+intro*20+idle+30*r+a.lift*.78-(1-intro)*45,25+8*r);
-    hand.root.rotation.set(-.13-r*.16,.05*side,-side*(.19+.11*r+a.roll*.55));
-    const curl=THREE.MathUtils.clamp((hand.stage===2?.035:.12)+(1-r)*.11+a.curl*.5, -.12,.35);
-    hand.digits.forEach(({bone,rest,axis},i)=>{
-        bone.quaternion.copy(rest).multiply(new THREE.Quaternion().setFromAxisAngle(axis,-(curl+Math.sin(time*2.2+i*.55)*.025)));
+// Lays one claw hand on the desk as `place` (handRest.js restPlace) says: the back of the
+// hand up along N, the fingers along F, the wrist on place.wrist; then bends the fingers.
+export function poseVampireHand(hand,place){
+    // The turn that takes the native +y (fingers) to F and +z (back of the hand) to N.
+    const x=new THREE.Vector3().crossVectors(place.F,place.N);
+    hand.root.quaternion.setFromRotationMatrix(M.makeBasis(x,place.F,place.N));
+    hand.root.position.copy(place.wrist).sub(V.copy(hand.wrist).applyQuaternion(hand.root.quaternion));
+    hand.digits.forEach((d,i)=>{
+        d.bone.quaternion.copy(d.rest)
+            .multiply(Q.setFromAxisAngle(d.fan,place.spread[i]))
+            .multiply(Q.setFromAxisAngle(d.axis,-place.curl[i]));
+        // The last joint bends a share more, so the claw tips come down to the wood.
+        d.tip.quaternion.copy(d.tipRest).multiply(Q.setFromAxisAngle(d.tipAxis,-place.curl[i]*place.tipShare));
     });
     hand.root.updateMatrixWorld(true);
+}
+
+// The points that must stay clear of the prisoners and the desk things: each fingertip
+// and knuckle, in foreground units.
+export function vampirePoints(hand){
+    return vampireBones(hand).flat();
+}
+
+// [knuckle, tip] of each finger, for the contact shadow.
+// The claw's point is beyond the last joint: as far again as the knuckle-to-joint bone.
+export function vampireBones(hand){
+    return hand.digits.map(d=>{
+        const knuckle=d.bone.getWorldPosition(new THREE.Vector3()),joint=d.tip.getWorldPosition(new THREE.Vector3());
+        return [knuckle,joint.clone().lerp(knuckle,-1)];
+    });
 }
