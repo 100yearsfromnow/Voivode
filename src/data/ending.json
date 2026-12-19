@@ -3,6 +3,8 @@
   "sentText": "Your head was sent to the Sultan.",
   "draculaText": "But Dracula never dies.",
   "playAgain": "PLAY AGAIN",
+  "_modelWaitMs": "The gate and the head are fetched during the day; wait at most this long for any still downloading, then go on with what has arrived.",
+  "modelWaitMs": 2000,
   "strikeMs": 500,
   "gateMs": 1600,
   "blackMs": 450,
