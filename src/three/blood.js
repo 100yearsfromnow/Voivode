@@ -11,6 +11,7 @@ import {createDeskDecals,stampDesk,ageDesk,disposeDesk} from './deskDecals.js';
 const B = juice.blood;
 const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
 const spot = new THREE.Object3D();
+const UP = new THREE.Vector3(0, 1, 0);
 
 // Makes the drops and pools in `scene`. `surfaces` says where a drop can land besides the
 // floor: a list of { minX, maxX, minZ, maxZ, y } boxes (the desk top).
@@ -20,10 +21,17 @@ export function createBlood (scene, surfaces = [], look = {})
 {
     const reduced = !showBlood();
 
+    // Real blood gets a shade per drop (fresh to dark); dust and sparks stay one colour.
+    const shades = !reduced && !look.drop;
     const drops = new THREE.InstancedMesh(
         new THREE.BoxGeometry(B.size, B.size, B.size),
-        new THREE.MeshBasicMaterial({ color: color(look.drop ?? (reduced ? B.dustDrop : B.drop)) }),
+        new THREE.MeshBasicMaterial({ color: shades ? new THREE.Color(1, 1, 1) : color(look.drop ?? (reduced ? B.dustDrop : B.drop)) }),
         B.most);
+    if (shades)
+    {
+        FRESH.set(color(B.drop)); DARK.set(color(B.dropDark));
+        for (let i = 0; i < B.most; i++) drops.setColorAt(i, FRESH);
+    }
     drops.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     drops.frustumCulled = false;
 
@@ -42,16 +50,37 @@ export function createBlood (scene, surfaces = [], look = {})
         pools,
         surfaces,
         decals:!reduced&&surfaces.length&&look.poolChance!==0?createDeskDecals(scene):null,
-        particles: Array.from({ length: B.most }, () => ({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), tag: null })),
+        particles: Array.from({ length: B.most }, () => ({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), tag: null, size: 1 })),
         nextDrop: 0,
         nextPool: 0,
         poolCount: 0,
         poolTokens: new Uint32Array(B.mostPools),
         poolSerial: 0,
         onLand: null,
-        poolChance: look.poolChance ?? B.poolChance
+        poolChance: look.poolChance ?? B.poolChance,
+        shades
     };
     return blood;
+}
+
+// The next free drop, made ready to fly from `at`: its life, a size (`bigger` times a random
+// 'dropSize') and its own shade of red, from fresh bright to almost black (one draw for all).
+const SHADE = new THREE.Color(), FRESH = new THREE.Color(), DARK = new THREE.Color();
+function newDrop (blood, at, bigger = 1)
+{
+    const i = blood.nextDrop;
+    const q = blood.particles[i];
+    blood.nextDrop = (i + 1) % B.most;
+    q.life = B.life;
+    q.size = dropSize() * bigger;
+    q.p.copy(at);
+    q.tag = null;
+    if (blood.shades)
+    {
+        blood.drops.setColorAt(i, SHADE.lerpColors(FRESH, DARK, Math.random() ** 1.5));
+        blood.drops.instanceColor.needsUpdate = true;
+    }
+    return q;
 }
 
 // Throws `count` drops from `at`, `power` metres a second, mostly up and towards the camera.
@@ -60,38 +89,50 @@ export function spray (blood, at, count, power, tag = null)
 {
     for (let i = 0; i < count; i++)
     {
-        const q = blood.particles[blood.nextDrop];
-        blood.nextDrop = (blood.nextDrop + 1) % B.most;
-        q.life = B.life;
-        q.p.copy(at);
+        const q = newDrop(blood, at);
         q.v.set((Math.random() - 0.5) * power, Math.random() * power * 1.1 + 0.5, (Math.random() - 0.3) * power);
         q.tag = i === 0 ? tag : null;
     }
 }
 
 // Directional impact particles start at the exit point rather than above the tip.
-export function exitBurst(blood,at,count,power)
+export function exitBurst (blood, at, count, power)
 {
-    for(let i=0;i<count;i++){
-        const q=blood.particles[blood.nextDrop];blood.nextDrop=(blood.nextDrop+1)%B.most;
-        q.life=B.life;q.p.copy(at);
-        q.v.set((Math.random()-.5)*power*.62,Math.random()*power*.65,power*(.48+Math.random()*.52));
-        q.tag=null;
+    for (let i = 0; i < count; i++)
+    {
+        const q = newDrop(blood, at);
+        q.v.set((Math.random() - .5) * power * .62, Math.random() * power * .65, power * (.48 + Math.random() * .52));
     }
 }
 
 // Small downward drops released along the blood-coated shaft, never sprayed upward.
-export function drip(blood, at, count, power)
+export function drip (blood, at, count, power)
 {
-    for (let i=0;i<count;i++)
+    for (let i = 0; i < count; i++)
     {
-        const q=blood.particles[blood.nextDrop];
-        blood.nextDrop=(blood.nextDrop+1)%B.most;
-        q.life=B.life;
-        q.p.copy(at);
-        q.v.set((Math.random()-.5)*power*.18,-power*(.7+Math.random()*.3),(Math.random()-.5)*power*.18);
-        q.tag=null;
+        const q = newDrop(blood, at, .8);
+        q.v.set((Math.random() - .5) * power * .18, -power * (.7 + Math.random() * .3), (Math.random() - .5) * power * .18);
     }
+}
+
+// A spurt of blood: `count` drops thrown along `direction` (spreading by 'spread'), as from an
+// artery or out of a mouth. Big, heavy drops: this is where the gore comes from.
+const DIR = new THREE.Vector3();
+export function gush (blood, at, direction, count, power, spread)
+{
+    for (let i = 0; i < count; i++)
+    {
+        const q = newDrop(blood, at, 1.2);
+        DIR.set(direction.x + (Math.random() - .5) * spread, direction.y + (Math.random() - .5) * spread, direction.z + (Math.random() - .5) * spread).normalize();
+        q.v.copy(DIR).multiplyScalar(power * (.6 + Math.random() * .6));
+    }
+}
+
+// How big a new drop is: mostly small, now and then a big gobbet ('dropSize' [smallest, biggest]).
+function dropSize ()
+{
+    const [ small, big ] = B.dropSize;
+    return small + (big - small) * Math.random() ** 2.2;
 }
 
 // A pool of `size` metres at (x, y, z), on the floor or the desk.
@@ -144,7 +185,7 @@ export function updateBlood (blood, dt)
         const ground = groundUnder(blood, q.p);
         if (q.p.y <= ground && q.v.y < 0)
         {
-            if (Math.random() < blood.poolChance) addPool(blood, q.p.x, ground, q.p.z, B.poolSize[0] + Math.random() * (B.poolSize[1] - B.poolSize[0]));
+            if (Math.random() < blood.poolChance) addPool(blood, q.p.x, ground, q.p.z, (B.poolSize[0] + Math.random() * (B.poolSize[1] - B.poolSize[0])) * Math.sqrt(q.size));
             if (q.tag && blood.onLand) blood.onLand(q.tag);
             q.life = 0;
         }
@@ -155,9 +196,12 @@ export function updateBlood (blood, dt)
             return;
         }
 
+        // Stretched along its flight (a falling drop is a streak, not a cube).
         spot.position.copy(q.p);
-        spot.rotation.set(0, 0, 0);
-        spot.scale.setScalar(1);
+        const speed = q.v.length();
+        if (speed > 0.001) spot.quaternion.setFromUnitVectors(UP, DIR.copy(q.v).divideScalar(speed));
+        else spot.quaternion.identity();
+        spot.scale.set(q.size, q.size * (1 + Math.min(B.stretchMost, speed * B.stretch)), q.size);
         spot.updateMatrix();
         blood.drops.setMatrixAt(i, spot.matrix);
     });

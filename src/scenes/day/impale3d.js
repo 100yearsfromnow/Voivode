@@ -1,27 +1,28 @@
 // The impaling in 3D, as in 3d/prototype_3d.html (every number in juice.json "impale"):
-//   1 BURST   a stake aimed from under his hips to the front of his chest shoots up through
-//             him in 0.11 s, its point visible at the front of his chest
+//   1 BURST   a barbed stake aimed from under his pelvis to his mouth shoots up through him
+//             in 0.11 s, its iron point bursting out of his mouth
 //   2 IMPACT  a hit-stop, a white flash, a shake, a punch-in, red edges, a spray of blood from
 //             the wound that leaves pools on the floor and the desk, crows burst off
 //   3 HANG    he plays the first half of impaled_spasm while he is jerked up the stake, blood
 //             gushes and runs down the shaft, then he goes limp
 //   4 HAUL    the stake tips back and is hauled off into the dark, leaving a trail, while
 //             the next prisoner is dragged in; his stake pops up on the hill in the window
-// The stake goes THROUGH him: it is aimed at his own body (his place and his height, never his
-// bones: Tripo's bones sit away from the drawn mesh) from below the floor under his hips to his
-// shoulder, so the shaft runs inside him from his seat to his shoulder.
+// The stake goes THROUGH him: it is aimed at his own drawn body (never his bones: Tripo's bones
+// sit away from the drawn mesh) from below the floor under his pelvis, in between his legs, up
+// through him and out of his mouth, so the shaft runs inside him all the way.
 // A frenzy's impalings go off one after another (a fast chain), not all at once.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { world, toScreen, punchAt } from '../../three/world.js';
 import { color } from '../../three/textures.js';
-import { spray, exitBurst, drip, addPool, growPool } from '../../three/blood.js';
+import { spray, exitBurst, drip, gush, addPool, growPool } from '../../three/blood.js';
 import { crowBurst } from '../../effects/crows.js';
 import { batBurst } from '../../effects/bats.js';
 import { showBlood } from '../../settings.js';
 import juice from '../../data/juice.json';
 import { DEPTH } from './layout.js';
 import { play } from './prisoners3d.js';
-import { posedHeight, modelForType, makeFittedProp } from '../../three/models.js';
+import { posedHeight, posedShape, modelForType, makeFittedProp } from '../../three/models.js';
 import { characterHeight } from '../../game/characterLooks.js';
 import { heapLanding, landVictim } from './deadPile3d.js';
 import { impaleAim } from '../../game/impaleAim.js';
@@ -46,21 +47,24 @@ export function playImpale (scene, view, event, chain = 0)
 function startImpale (scene, view, event)
 {
     const root = view.root;
-    // How tall he really is in his spasm at the moment the point comes out (measured once
-    // per model from the drawn mesh), so the point always bursts out at his shoulder.
-    const H = impaledHeight(view);
-
-    const aim = impaleAim(root.position, H, I, Math.random() < .5 ? -1 : 1);
+    // Where his pelvis and mouth are in his spasm at the moment the point comes out
+    // (measured once per model from the drawn mesh), so the stake goes in between his legs
+    // and its point always bursts out of his mouth.
+    const shape = impaledShape(view);
+    const aim = impaleAim(root.position, shape, I);
     const pivot = new THREE.Group();
     pivot.position.copy(aim.entry);
     pivot.quaternion.setFromUnitVectors(UP, aim.direction);
-    const stake = makeStake();
+    const stake = makeStake(!showBlood(), visibleShaft(aim, shape));
     stake.position.y = -I.startBelow;
     pivot.add(stake);
     world.scene.add(pivot);
 
     // Face the camera square on, and start the spasm (its first half, sped up).
     root.rotation.set(0, 0, 0);
+    // Only the spasm from now on: anything still playing (his kneeling, his flight) would blend
+    // in and move his body off the line the stake was aimed along.
+    view.mixer?.stopAllAction();
     view.playing = null;
     const spasm = play(view, 'impaled_spasm', 1, true);
     if (spasm) spasm.setEffectiveTimeScale((spasm.getClip().duration / 2) / I.spasmSeconds);
@@ -76,6 +80,10 @@ function startImpale (scene, view, event)
         exit: aim.exit.clone(),
         orientation: pivot.quaternion.clone(),
         streamIn: 0,
+        crotchIn: 0,
+        nextPulse: 0,
+        // where the stake goes into him, between his legs (blood pours from here)
+        crotch: new THREE.Vector3(root.position.x + shape.pelvis.x, root.position.y + shape.pelvis.y - I.spikes.belowPelvis, root.position.z + shape.pelvis.z),
         pool: null,
         startY: root.position.y,
         startZ: root.position.z,
@@ -86,17 +94,46 @@ function startImpale (scene, view, event)
     };
 }
 
+// The moment of impact: how far into his spasm the point comes out.
+function impactTime (view)
+{
+    const clip = view.clips.impaled_spasm;
+    return clip ? (clip.duration / 2) * (I.riseSeconds / I.spasmSeconds) : 0;
+}
+
 // His height in the spasm, at the moment of impact.
 export function impaledHeight (view)
 {
-    const clip = view.clips.impaled_spasm;
-    const at = clip ? (clip.duration / 2) * (I.riseSeconds / I.spasmSeconds) : 0;
-    return posedHeight(modelForType(view.prisoner.typeId), 'impaled_spasm', at, characterHeight(view.prisoner.typeId));
+    return posedHeight(modelForType(view.prisoner.typeId), 'impaled_spasm', impactTime(view), characterHeight(view.prisoner.typeId));
 }
 
-// The stake: a rough wooden shaft, a blood-red point, and a sleeve of gore that grows down
-// the shaft from the point while he hangs.
-function makeStake (clean = !showBlood())
+// Where his pelvis and mouth are in the spasm, at the moment of impact. His build (a stout
+// man is drawn wider and deeper, src/scenes/day/prisoners3d.js addView) moves them out too.
+export function impaledShape (view)
+{
+    const shape = posedShape(modelForType(view.prisoner.typeId), 'impaled_spasm', impactTime(view), characterHeight(view.prisoner.typeId));
+    const wide = view.look?.build ?? 1, deep = Math.sqrt(wide);
+    const place = (p) => ({ x: p.x * wide, y: p.y, z: p.z * deep });
+    return { tall: shape.tall, mouth: place(shape.mouth), neck: place(shape.neck), pelvis: place(shape.pelvis) };
+}
+
+// The part of the shaft that shows between the floor and his body, along the stake from its
+// foot (0) to its point (stakeLength): the spikes go there, never inside him, where they
+// would poke out through his clothes.
+function visibleShaft (aim, shape)
+{
+    const S = I.spikes;
+    const foot = -aim.stakeEnd;                       // the stake's foot is this far below the pivot
+    const up = Math.max(0.2, aim.direction.y);        // how steeply it climbs
+    const floor = foot + I.entryDrop / up;            // where it comes out of the floor
+    const crotch = foot + (I.entryDrop + shape.pelvis.y - S.belowPelvis) / up;
+    return [ floor + S.fromFloor, crotch - S.clearBody ];
+}
+
+// The stake: a rough wooden shaft bound with iron bands and bristling with iron spikes where it
+// shows, a long barbed iron point that bursts out of his mouth, and a sleeve of gore that grows
+// down the shaft from the point while he hangs.
+function makeStake (clean = !showBlood(), spikesAlong = null)
 {
     const group = new THREE.Group();
     const shaftLength = I.stakeLength - I.tipLength;
@@ -120,16 +157,16 @@ function makeStake (clean = !showBlood())
     const shaft = new THREE.Mesh(shaftGeo, wood);
     shaft.position.y = shaftLength / 2;
     shaft.castShadow = true;
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(I.radius[0], I.tipLength, 11), wood);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(I.radius[0] * I.spikes.pointWidth, I.tipLength, 4), wood);
     tip.position.y = shaftLength + I.tipLength / 2;
     const goreMat = new THREE.MeshPhysicalMaterial({color:0x9d1510,roughness:.19,metalness:.04,clearcoat:1,clearcoatRoughness:.12,emissive:0x8f0e09,emissiveIntensity:.18,flatShading:true});
     const gore = new THREE.Mesh(new THREE.CylinderGeometry(I.radius[0]*1.025,I.radius[0]*1.16,1,11),goreMat);
     gore.scale.y = I.stakeLength/3-I.tipLength;
     gore.position.y = shaftLength-gore.scale.y/2;
     gore.visible = !clean;
-    const pointMat=new THREE.MeshStandardMaterial({color:0xeac18c,roughness:.55,flatShading:true,emissive:0xa65f30,emissiveIntensity:.26});
-    tip.material=pointMat;
-    group.add(shaft, tip, gore);
+    const iron = new THREE.MeshStandardMaterial({ color: color(I.spikes.iron), roughness: .38, metalness: .75, flatShading: true, emissive: color(I.spikes.glint), emissiveIntensity: .35 });
+    tip.material = iron;
+    group.add(shaft, tip, gore, makeSpikes(shaftLength, spikesAlong, iron, goreMat));
     // Thin warm highlight along the camera-facing edge and irregular wet streaks.
     const rimMat=new THREE.MeshBasicMaterial({color:0xb77a46});
     const rim=new THREE.Mesh(new THREE.CylinderGeometry(.004,.007,shaftLength*.65,4),rimMat);
@@ -151,6 +188,51 @@ function makeStake (clean = !showBlood())
     return group;
 }
 
+// The iron: barbs round the point (pointing back down, so nothing slides off), bands round the
+// shaft and rings of spikes along the stretch that shows below him. All one mesh per material,
+// so the spikes cost two draws, not fifty. The upper spikes are wet with blood.
+function makeSpikes (shaftLength, along, iron, bloody)
+{
+    const S = I.spikes;
+    const dry = [], wet = [];
+    const r = I.radius[0];
+
+    // A spike sticking out of the shaft at height `y`, turned `angle` round it, tilted `tilt`.
+    const spike = (list, y, angle, length, width, tilt) =>
+    {
+        const cone = new THREE.ConeGeometry(width, length, 4);
+        cone.translate(0, length / 2, 0);                                   // its base at the shaft
+        cone.applyMatrix4(new THREE.Matrix4().makeRotationZ(-Math.PI / 2 + tilt)); // point outwards
+        cone.applyMatrix4(new THREE.Matrix4().makeTranslation(r * .85, y, 0));
+        cone.applyMatrix4(new THREE.Matrix4().makeRotationY(angle));
+        list.push(cone);
+    };
+
+    // Barbs round the iron point, swept back like a harpoon's.
+    for (let i = 0; i < S.barbs; i++)
+        spike(wet, shaftLength + I.tipLength * S.barbAt, (i / S.barbs) * Math.PI * 2, S.barbLength, S.barbWidth, -S.barbSweep);
+
+    // Rings of spikes along the stretch below him, each ring turned a little from the last.
+    if (along && along[1] > along[0])
+    {
+        for (let y = along[0], ring = 0; y <= along[1]; y += S.ringEvery, ring++)
+        {
+            const list = (y - along[0]) / Math.max(.01, along[1] - along[0]) > S.wetFrom ? wet : dry;
+            for (let i = 0; i < S.perRing; i++)
+                spike(list, y, ring * S.ringTurn + (i / S.perRing) * Math.PI * 2, S.length * (.8 + .4 * ((ring + i) % 3) / 2), S.width, -S.sweep);
+            const band = new THREE.CylinderGeometry(r * 1.13, r * 1.13, S.bandHeight, 8);
+            band.translate(0, y, 0);
+            dry.push(band);
+        }
+    }
+
+    const group = new THREE.Group();
+    if (dry.length) group.add(new THREE.Mesh(mergeGeometries(dry), iron));
+    if (wet.length) group.add(new THREE.Mesh(mergeGeometries(wet), bloody));
+    [ ...dry, ...wet ].forEach((geometry) => geometry.dispose());
+    return group;
+}
+
 // Where the stake's point is in the world now.
 function tipOf (impale)
 {
@@ -161,7 +243,11 @@ function tipOf (impale)
 function findBones (body)
 {
     const bone = (name) => body?.getObjectByName(name);
-    const bones = { spine: [ bone('Spine01'), bone('Spine02') ], neck: [ bone('NeckTwist01') ], head: [ bone('Head') ] };
+    const bones = {
+        spine: [ bone('Spine01'), bone('Spine02') ], neck: [ bone('NeckTwist01') ], head: [ bone('Head') ],
+        arms: [ bone('L_Upperarm'), bone('R_Upperarm'), bone('L_Forearm'), bone('R_Forearm') ],
+        legs: [ bone('L_Calf'), bone('R_Calf') ]
+    };
     const rest = Object.values(bones).flat().filter(Boolean).map((b) => [ b, b.quaternion.clone() ]);
     return { ...bones, rest };
 }
@@ -177,6 +263,7 @@ export function updateImpales (scene, dt)
 
         const im = view.impale;
         im.t += dt;
+        if (im.state !== 'rise') im.age = (im.age ?? 0) + dt;
 
         // The bones start from their rest pose, the animation poses them, then the limp
         // bends them further: nothing piles up from frame to frame.
@@ -186,9 +273,9 @@ export function updateImpales (scene, dt)
 
         if (im.state === 'rise') rise(scene, view, im);
         else if (im.state === 'hang') hang(scene, view, im, dt);
-        else if (im.state === 'haul') { limpPose(im); haul(scene, view, im); return; }
+        else if (im.state === 'haul') { onStakePose(im); haul(scene, view, im); return; }
 
-        limpPose(im);
+        onStakePose(im);
     });
 }
 
@@ -208,6 +295,9 @@ function rise (scene, view, im)
 // The moment the point bursts out of him.
 function impact (scene, view, im)
 {
+    // From now on he is held in this pose: the stake was aimed at it (pelvis and mouth), so
+    // his body can't drift off the shaft. He writhes on it instead (see onStakePose).
+    if (im.spasm) { im.spasm.time = impactTime(view); im.spasm.paused = true; }
     scene.freeze(im.frenzy ? I.frenzyHitStopMs : I.hitStopMs);
     world.fx.flash = I.flash;
     world.fx.red = I.red;
@@ -251,6 +341,7 @@ function hang (scene, view, im, dt)
             drip(scene.blood, wet, I.streamDrops, I.gushPower);
         }
         growPool(scene.blood, im.pool, I.basePool[0] + (I.basePool[1]-I.basePool[0])*Math.min(1,im.t/I.hangSeconds));
+        mouthAndCrotch(scene, view, im, dt);
     }
 
     const flashMaterial=im.stake.userData.flashMaterial;
@@ -269,6 +360,41 @@ function hang (scene, view, im, dt)
         im.t = 0;
         im.haulStart = view.root.position.clone();
         im.haulRotation = view.root.quaternion.clone();
+        // Where his body sits on the stake, so the haul carries him on it.
+        im.pivot.updateMatrixWorld(true);
+        im.onStake = im.pivot.worldToLocal(view.root.position.clone());
+        im.onStakeTurn = im.pivot.quaternion.clone().invert().multiply(view.root.quaternion);
+    }
+}
+
+// The gore while he hangs: blood spurts out of his mouth round the point in heartbeat pulses
+// and drools down his chin between them, and pours from where the stake went in between his
+// legs (juice.json "impale" "mouthGush"). Nobles bleed more.
+const MOUTH = new THREE.Vector3(), CROTCH = new THREE.Vector3();
+const GUSH_DIR = new THREE.Vector3(...I.mouthGush.direction).normalize();
+function mouthAndCrotch (scene, view, im, dt)
+{
+    const G = I.mouthGush;
+    const lifted = view.root.position.y - im.startY;
+    const more = im.noble ? I.nobleTimes : 1;
+    MOUTH.copy(im.exit); MOUTH.y += lifted;
+
+    while (im.nextPulse < G.pulses.length && im.age >= G.pulses[im.nextPulse])
+    {
+        const weaker = 1 - im.nextPulse / (G.pulses.length + 1);   // each pulse a little weaker
+        gush(scene.blood, MOUTH, GUSH_DIR, Math.round(G.drops * more * weaker), G.power * (0.7 + 0.3 * weaker), G.spread);
+        im.nextPulse++;
+    }
+    const drool = G.drool * dt;          // drops this frame (a fraction becomes a chance)
+    const drops = Math.floor(drool) + (Math.random() < drool % 1 ? 1 : 0);
+    if (drops) drip(scene.blood, MOUTH, drops, I.gushPower);
+
+    im.crotchIn -= dt;
+    if (im.crotchIn <= 0)
+    {
+        im.crotchIn = G.crotchEvery;
+        CROTCH.copy(im.crotch); CROTCH.y += lifted;
+        drip(scene.blood, CROTCH, Math.round(G.crotchDrops * more), I.gushPower);
     }
 }
 
@@ -286,7 +412,7 @@ function haul (scene, view, im)
         im.pivot.position.copy(im.entry).add(view.root.position.clone().sub(im.haulStart));
         im.pivot.position.y+=view.root.position.y-im.startY;
         im.pivot.quaternion.copy(im.orientation).premultiply(new THREE.Quaternion().setFromAxisAngle(AXIS,I.haulTip*ease));
-        view.root.quaternion.copy(im.haulRotation).premultiply(new THREE.Quaternion().setFromAxisAngle(AXIS,I.haulTip*ease));
+        if(u<share)rideStake(view,im);
         if(u>=share)
         {
             if(!im.landing)
@@ -305,7 +431,8 @@ function haul (scene, view, im)
     }
     else
     {
-        view.root.position.z=im.startZ-u*I.haulDistance;
+        im.pivot.position.z=im.entry.z-u*I.haulDistance;
+        rideStake(view,im);
     }
     if(showBlood()&&u<share&&Math.random()<I.trailChance)
         addPool(scene.blood,view.root.position.x,0,view.root.position.z+.2,.06);
@@ -323,25 +450,55 @@ function haul (scene, view, im)
     }
 }
 
-// Limp: the spine sags forward, the head drops (bent on top of the animation's pose).
+// Puts his body back where it sits on the stake, after the stake has moved.
+function rideStake (view, im)
+{
+    im.pivot.updateMatrixWorld(true);
+    view.root.position.copy(im.pivot.localToWorld(im.onStake.clone()));
+    view.root.quaternion.copy(im.pivot.quaternion).multiply(im.onStakeTurn);
+}
+
+// On the stake: his arms and legs jerk in fading spasms (juice.json "impale" "writhe"), then
+// he goes limp (the spine sags a little; the head stays on the stake). Bent on top of the held
+// pose every frame, never piling up.
 const BEND = new THREE.Quaternion();
 const AXIS = new THREE.Vector3(1, 0, 0);
-function limpPose (im)
+const SIDEWAYS = new THREE.Vector3(0, 0, 1);
+const HEAD_BACK = 1;   // the sign that tips the head backwards on Tripo's skeleton
+function onStakePose (im)
 {
-    const k = im.limp;
-    if (!k) return;
-
-    const e = k * k * (3 - 2 * k);
-    const bend = (bones, angle) => bones.forEach((bone) =>
+    const bend = (bones, angle, axis = AXIS) => bones.forEach((bone, i) =>
     {
-        if (!bone) return;
-        BEND.setFromAxisAngle(AXIS, angle * e);
+        if (!bone || !angle) return;
+        BEND.setFromAxisAngle(axis, angle * (i % 2 ? -1 : 1));
         bone.quaternion.multiply(BEND);
     });
 
-    bend(im.bones.spine, I.limp.spine);
-    bend(im.bones.neck, I.limp.neck);
-    bend(im.bones.head, I.limp.head);
+    // The writhe: strong at first, fading, each limb on its own beat.
+    const W = I.writhe;
+    const fade = im.state === 'rise' ? 0 : Math.exp(-im.age / W.fadeSeconds);
+    if (fade > 0.01)
+    {
+        const jerk = (speed, phase) => Math.sin(im.age * speed + phase) * Math.sin(im.age * speed * 0.37 + phase * 2);
+        bend(im.bones.arms.slice(0, 2), W.arms * fade * jerk(W.speed, 0), SIDEWAYS);
+        bend(im.bones.arms.slice(2), W.forearms * fade * jerk(W.speed * 1.3, 1.7));
+        bend(im.bones.legs, W.legs * fade * jerk(W.speed * 0.8, 0.6));
+    }
+
+    // His head thrown back onto the point, so it comes out of his mouth.
+    const back = im.state === 'rise' ? 0 : Math.min(1, im.age / I.headBack.seconds);
+    if (back > 0)
+    {
+        bend(im.bones.neck, I.headBack.neck * back * HEAD_BACK);
+        bend(im.bones.head, I.headBack.head * back * HEAD_BACK);
+    }
+
+    const k = im.limp;
+    if (!k) return;
+    const e = k * k * (3 - 2 * k);
+    bend(im.bones.spine.slice(0, 1), I.limp.spine * e);
+    bend(im.bones.neck, I.limp.neck * e);
+    bend(im.bones.head, I.limp.head * e);
 }
 
 // ---------------------------------------------------------------- The armoured soldier

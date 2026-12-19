@@ -15,6 +15,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import cast from '../data/cast.json';
+import juice from '../data/juice.json';
 import {isPlayerOnlyModel,npcCharacterNames,selectPrisonerModel} from '../game/castModels.js';
 
 const loaded = new Map();     // file name -> { scene, clips }
@@ -287,4 +288,91 @@ export function posedHeight (name, clipName, time, height)
 
     posed.set(key, tall);
     return tall;
+}
+
+// Where his pelvis and his mouth are in one frame of an animation, measured from the drawn
+// mesh like posedHeight (never from bones), relative to his feet (his root at 0, 0, 0, facing
+// the camera on +z). The stake is aimed from under his pelvis, up through him, out of his mouth.
+// `height` is how tall he stands. Worked out once per model and pose and kept.
+const shapes = new Map();
+export function posedShape (name, clipName, time, height)
+{
+    const key = `${name}:${clipName}:${time.toFixed(2)}:${height}`;
+    if (shapes.has(key)) return shapes.get(key);
+
+    const character = makeCharacter(name, height);
+    if (character.mixer && character.clips[clipName])
+    {
+        character.mixer.clipAction(character.clips[clipName]).play();
+        character.mixer.update(time);
+    }
+    character.root.updateMatrixWorld(true);
+
+    // A sample of the posed (skinned) points of the mesh: a few thousand are plenty.
+    const points = [];
+    const v = new THREE.Vector3();
+    character.root.traverse((part) =>
+    {
+        if (!part.isMesh) return;
+        const count = part.geometry.attributes.position.count;
+        const step = Math.max(1, Math.floor(count / 8000));
+        for (let i = 0; i < count; i += step)
+        {
+            part.getVertexPosition(i, v);
+            v.applyMatrix4(part.matrixWorld);
+            points.push(v.clone());
+        }
+    });
+
+    // Only a real measurement is kept: a model still loading is measured again next time.
+    if (!points.length) return fallbackShape(height);
+    const shape = measureShape(points, height, name);
+    shapes.set(key, shape);
+    return shape;
+}
+
+// The numbers posedShape returns, from the posed points (see juice.json "impale" "body").
+function measureShape (points, height, name)
+{
+    const B = juice.impale.body;
+    const tall = Math.max(...points.map((p) => p.y));
+    const mean = (list, axis) => list.reduce((sum, p) => sum + p[axis], 0) / Math.max(1, list.length);
+
+    // The head: everything near the top. Its middle (x) is where the stake comes out.
+    const head = points.filter((p) => p.y > tall - B.headBand * height);
+    const headX = mean(head, 'x');
+    // How high his mouth is, as a part of his posed height, read off each model once (a hat, a
+    // turban or a hood would fool any rule based on the top of his head); its front (the lips,
+    // or his beard) is the furthest-forward point of the mesh at that height.
+    const mouthY = tall * (B.mouth[name] ?? B.mouth.default);
+    const face = points.filter((p) => Math.abs(p.y - mouthY) < B.mouthBand * height && Math.abs(p.x - headX) < B.faceWidth * height);
+    const mouthZ = face.length ? Math.max(...face.map((p) => p.z)) : mean(head, 'z') + B.faceWidth * height;
+
+    // The neck: the middle of the body a little under the mouth. The stake runs up the middle of
+    // him to here, and his head is thrown back onto it (src/scenes/day/impale3d.js).
+    const neckY = mouthY - B.neckBelowMouth * height;
+    const neck = points.filter((p) => Math.abs(p.y - neckY) < B.mouthBand * height && Math.abs(p.x - headX) < 2 * B.faceWidth * height);
+
+    // The pelvis: the middle of the body at seat height.
+    const seatY = tall * B.seat;
+    const seat = points.filter((p) => Math.abs(p.y - seatY) < B.seatBand * height && Math.abs(p.x - headX) < B.hipsWidth * height);
+
+    return {
+        tall,
+        mouth: { x: headX, y: mouthY, z: mouthZ },
+        neck: { x: headX, y: neckY, z: neck.length ? mean(neck, 'z') : mouthZ - B.faceWidth * height },
+        pelvis: { x: seat.length ? mean(seat, 'x') : headX, y: seatY, z: seat.length ? mean(seat, 'z') : 0 }
+    };
+}
+
+// When a model has not loaded: a body of the usual proportions.
+function fallbackShape (height)
+{
+    const B = juice.impale.body;
+    return {
+        tall: height,
+        mouth: { x: 0, y: height * B.mouth.default, z: B.faceWidth * height },
+        neck: { x: 0, y: height * (B.mouth.default - B.neckBelowMouth), z: 0 },
+        pelvis: { x: 0, y: height * B.seat, z: 0 }
+    };
 }

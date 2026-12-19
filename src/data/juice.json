@@ -568,16 +568,16 @@
       "exitSeconds": 2.4
     }
   },
-  "_impale": "The impaling (src/scenes/day/impale3d.js). The stake enters from under his hips ('entryBack' behind his middle) and runs up inside his body to burst out at one shoulder ('exitHeight' of his height up, 'exitForward' in front of his middle, 'shoulder' metres to the left or right), its bloody tip 'tipOut' past the shoulder, beside his head, so it is plainly THROUGH him and never in front of him. It rises in 'riseSeconds', then a hit-stop of 'hitStopMs', a white 'flash', a 'shake' ([ms, strength] of a Phaser shake), the red edges, a punch-in. 'spray' drops burst from the chest at 'sprayPower' (nobles 'nobleTimes' more), then 'gush' drops a frame while he hangs. He plays the first half of impaled_spasm (sped up to last 'spasmSeconds'), is lifted 'lift' up the stake, then goes limp over 'limpSeconds' (bones bent from their animated pose every frame, never piling up: 'limp'). After 'hangSeconds' the stake tips back 'haulTip' radians and is hauled 'haulDistance' metres into the dark over 'haulSeconds', leaving a trail. The armoured soldier's first hit: the stake rises only 'clang.rise' of the way, sparks fly, and it drops back. In a frenzy the impalings go off one after another, 'frenzyChainMs' apart, each with a shorter hit-stop.",
+  "_impale": "The impaling (src/scenes/day/impale3d.js). The stake comes up out of the floor straight under his pelvis (between his legs), runs up the middle of him through his neck and bursts out of his mouth ('mouthForward' from the middle of his neck), its barbed iron point 'tipOut' past it; his head is thrown back onto the point ('headBack'). Where his pelvis, neck and mouth are is measured from his drawn mesh ('body'), never his bones, and he is held in that pose once he is pierced, so the shaft stays inside him. It rises in 'riseSeconds', then a hit-stop of 'hitStopMs', a white 'flash', a 'shake' ([ms, strength] of a Phaser shake), the red edges, a punch-in. 'spray' drops burst from the wound at 'sprayPower' (nobles 'nobleTimes' more), blood spurts from his mouth ('mouthGush'), and the gore sleeve grows 'goreGrow' down the shaft while he hangs. He writhes ('writhe'), is lifted 'lift' up the stake, then goes limp over 'limpSeconds' ('limp'). After 'hangSeconds' the stake tips back 'haulTip' radians and is hauled off with him on it over 'haulSeconds', leaving a trail. The armoured soldier's first hit: the stake rises only 'clang.rise' of the way ('exitHeight', 'exitForward', 'shoulder' place it), sparks fly, and it drops back. In a frenzy the impalings go off one after another, 'frenzyChainMs' apart, each with a shorter hit-stop.",
   "impale": {
     "riseSeconds": 0.11,
     "hitStopMs": 90,
     "frenzyHitStopMs": 35,
     "frenzyChainMs": 85,
-    "entryBack": 0.12,
+    "entryBack": 0,
     "exitHeight": 0.65,
     "exitForward": 0.32,
-    "tipOut": 0.15,
+    "tipOut": 0.3,
     "shoulder": 0.065,
     "stakeLength": 2.74,
     "startBelow": 3.2,
@@ -585,7 +585,7 @@
       0.08,
       0.1
     ],
-    "tipLength": 0.3,
+    "tipLength": 0.36,
     "wood": "#896a48",
     "tip": "#bc9c72",
     "gore": "#6d2924",
@@ -600,7 +600,7 @@
     ],
     "red": 1,
     "punch": 1,
-    "spray": 260,
+    "spray": 360,
     "sprayPower": 2.3,
     "nobleTimes": 1.5,
     "frenzyTimes": 1.4,
@@ -613,11 +613,13 @@
     "spasmSeconds": 0.7,
     "limpSeconds": 0.7,
     "limp": {
-      "spine": 0.28,
-      "neck": -0.4,
-      "head": -0.65
+      "spine": 0.06,
+      "neck": 0,
+      "head": 0
     },
-    "goreGrow": 1.37,
+    "_headBack": "His head is thrown back onto the stake's point the moment it bursts out of his mouth: the neck bones 'neck' and the head 'head' radians, over 'seconds'.",
+    "headBack": { "neck": 0.35, "head": 0.45, "seconds": 0.08 },
+    "goreGrow": 1.2,
     "hangSeconds": 1.2,
     "haulTip": -0.35,
     "haulDistance": 7.5,
@@ -632,10 +634,10 @@
     },
     "entryDrop": 0.1,
     "streamEvery": 0.075,
-    "streamDrops": 4,
+    "streamDrops": 7,
     "basePool": [
-      0.09,
-      0.32
+      0.12,
+      0.5
     ],
     "splinter": "#d1b18a",
     "rim": "#c6d9ef",
@@ -645,21 +647,37 @@
     "punchIn": 0.15,
     "punchOut": 0.38,
     "punchDistance": 0.29,
-    "punchAim": 0.18
+    "punchAim": 0.18,
+    "mouthForward": -0.015,
+    "_mouthGush": "Blood spurts out of his mouth round the point in pulses, like a heartbeat: at each of 'pulses' (seconds after the stake bursts out) 'drops' drops at 'power' metres a second, up and towards the camera ('direction'), spreading 'spread'. 'drool': drops a second running down his chin and the shaft between pulses. From where the stake goes into him between his legs, 'crotchDrops' drops pour down every 'crotchEvery' seconds. With GORE: REDUCED, none of it.",
+    "mouthGush": { "pulses": [0, 0.3, 0.58, 0.85, 1.1], "drops": 38, "power": 2.4, "direction": [0, 0.75, 0.65], "spread": 0.55, "drool": 40, "crotchEvery": 0.06, "crotchDrops": 3 },
+    "_writhe": "On the stake his arms and legs jerk in fading spasms: upper arms 'arms', forearms 'forearms' and calves 'legs' radians at most, about 'speed' jerks a second, fading over 'fadeSeconds'.",
+    "writhe": { "arms": 0.32, "forearms": 0.42, "legs": 0.18, "speed": 17, "fadeSeconds": 0.9 },
+    "_spikes": "The iron on the stake (src/scenes/day/impale3d.js makeSpikes). Its point is a four-sided iron head 'pointWidth' times the shaft's top, with 'barbs' barbs 'barbAt' of the way up it, 'barbLength' long and 'barbWidth' thick, swept back 'barbSweep' (radians). Along the shaft that shows between the floor and his body (from 'fromFloor' above the floor to 'clearBody' below his crotch, which is 'belowPelvis' under his pelvis), a ring of 'perRing' spikes every 'ringEvery', each ring turned 'ringTurn' from the last, 'length' long, 'width' thick, swept down 'sweep', on an iron band 'bandHeight' tall; the rings above 'wetFrom' of the way up are wet with blood.",
+    "spikes": { "iron": "#6b625a", "glint": "#5c2414", "pointWidth": 1.3, "barbs": 4, "barbAt": 0.4, "barbLength": 0.1, "barbWidth": 0.022, "barbSweep": 0.75, "fromFloor": 0.06, "belowPelvis": 0.06, "clearBody": 0.06, "ringEvery": 0.1, "perRing": 4, "ringTurn": 0.8, "length": 0.12, "width": 0.02, "sweep": 0.4, "bandHeight": 0.024, "wetFrom": 0.5 },
+    "_body": "How the impaled body is measured from its drawn mesh (src/three/models.js posedShape), in the frame the stake bursts out. 'mouth': how high each model's mouth is, as a part of its posed height (read off close-ups once; 'default' for a new model); the front of the mouth is the furthest-forward point within 'mouthBand' (of his height) up or down and 'faceWidth' either side of the middle of his head (the top 'headBand'). The pelvis is at 'seat' of his posed height, the middle of the points within 'seatBand' and 'hipsWidth'.",
+    "body": {
+      "headBand": 0.13, "neckBelowMouth": 0.06, "mouthBand": 0.015, "faceWidth": 0.035, "seat": 0.5, "seatBand": 0.04, "hipsWidth": 0.09,
+      "mouth": { "default": 0.847, "char_k": 0.864, "char_l": 0.842, "char_j": 0.836, "char_i": 0.851, "char_h": 0.827, "char_g": 0.864, "peasant_woman": 0.842, "char_e": 0.836, "char_d": 0.854, "noblewoman": 0.858, "char_f": 0.842 }
+    }
   },
-  "_blood": "Blood drops are one instanced mesh of 'most' little cubes (one draw for all of them), falling with 'gravity'. A drop that hits the floor or the desk may leave a pool ('poolChance', 'poolSize' [smallest, biggest] radius). Pools are one instanced mesh too, at most 'mostPools' (the oldest goes first), cleaned at dawn. With GORE: REDUCED the colours are the 'dust' ones.",
+  "_blood": "Blood drops are one instanced mesh of 'most' little cubes (one draw for all of them), falling with 'gravity'. Each drop is 'size' times a random 'dropSize' [smallest, biggest] (mostly small, now and then a big gobbet) and stretched along its flight by 'stretch' per metre a second (at most 'stretchMost' times longer), so it reads as liquid; each real drop is a shade between 'drop' (fresh) and 'dropDark'. A drop that hits the floor or the desk may leave a pool ('poolChance', 'poolSize' [smallest, biggest] radius). Pools are one instanced mesh too, at most 'mostPools' (the oldest goes first), cleaned at dawn. With GORE: REDUCED the colours are the 'dust' ones.",
   "blood": {
-    "most": 600,
+    "most": 1200,
     "size": 0.02,
+    "dropSize": [0.7, 1.9],
+    "stretch": 0.16,
+    "stretchMost": 1.3,
     "life": 2.5,
     "gravity": 9.8,
-    "poolChance": 0.35,
+    "poolChance": 0.5,
     "poolSize": [
-      0.03,
-      0.1
+      0.04,
+      0.13
     ],
-    "mostPools": 180,
+    "mostPools": 300,
     "drop": "#e01810",
+    "dropDark": "#5e0605",
     "pool": "#7a0a08",
     "dustDrop": "#4a4038",
     "dustPool": "#2a2420"
