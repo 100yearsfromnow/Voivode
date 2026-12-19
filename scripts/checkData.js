@@ -221,6 +221,11 @@ Object.entries(sound.groups).forEach(([ group, { effects } ]) =>
 {
     effects.forEach((name) => { if (!sound.effects[name]) problems.push(`sound.json group ${group}: '${name}' is not in "effects"`); });
 });
+// Every voice belongs to a kind of prisoner in cast.json (a typo would leave him at the plain pitch).
+Object.keys(sound.voices ?? {}).forEach((typeId) =>
+{
+    if (!cast.types[typeId]) problems.push(`sound.json voices: '${typeId}' is not a type in cast.json`);
+});
 Object.entries(sound.on).forEach(([ event, entries ]) =>
 {
     entries.forEach((entry) =>
