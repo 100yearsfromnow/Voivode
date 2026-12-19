@@ -210,7 +210,7 @@ modelFiles.forEach((name) =>
 const sound = read('sound.json');
 const audioFolder = new URL('../audio/raw/', import.meta.url);
 const audioFiles = existsSync(audioFolder) ? readdirSync(audioFolder).filter((file) => file.endsWith('.mp3')).map((file) => file.slice(0, -4)) : [];
-const soundNames = [ ...Object.keys(sound.effects), ...Object.keys(sound.loops), sound.armyMarch.sound ];
+const soundNames = [ ...Object.entries(sound.effects).map(([ name, settings ]) => settings.file ?? name), ...Object.keys(sound.loops), sound.armyMarch.sound ];
 
 // A missing file is only a warning: the game skips that sound and plays on.
 soundNames.forEach((name) =>

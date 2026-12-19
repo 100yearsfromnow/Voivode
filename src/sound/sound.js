@@ -38,12 +38,14 @@ export function loadSounds (scene, scope = 'all')
 {
     const title = new Set(['click','thunder','rain_loop']);
     const ending = new Set(['gate_crack','gate_smash','army_march','crows']);
+    // The court needs everything but the army's march: boss days crack, smash and call the crows too.
+    const notInCourt = new Set(['army_march']);
     Object.entries(FILES).forEach(([ path, url ]) =>
     {
         const name = path.split('/').pop().replace('.mp3', '');
         if (scene.cache.audio.exists(name)) return;
         if (scope === 'Title' && !title.has(name)) return;
-        if (scope === 'Day' && ending.has(name)) return;
+        if (scope === 'Day' && notInCourt.has(name)) return;
         if (scope === 'Sunset' && name !== 'ring') return;
         if (scope === 'End' && !ending.has(name) && name !== 'chop') return;
         scene.load.audio(name, url);
@@ -152,12 +154,13 @@ export function playEffect (game, name, afterMs = 0)
     }
 
     const settings = sound.effects[name];
-    if (!settings || !game.cache.audio.exists(name)) return;
+    const file = settings?.file ?? name;   // the recording it plays (usually its own name)
+    if (!settings || !game.cache.audio.exists(file)) return;
     if (Math.random() > (settings.chance ?? 1) || coolingDown(name, settings.cooldownMs)) return;
     if (!makeRoom(game, settings.priority ?? 0)) return;
 
     const [ low, high ] = settings.pitch ?? [ 1, 1 ];
-    const effect = game.sound.add(name, { volume: settings.volume ?? 1, rate: Phaser.Math.FloatBetween(low, high) });
+    const effect = game.sound.add(file, { volume: settings.volume ?? 1, rate: Phaser.Math.FloatBetween(low, high) });
     const entry = { effect, priority: settings.priority ?? 0 };
 
     playing.push(entry);
@@ -169,6 +172,8 @@ export function playEffect (game, name, afterMs = 0)
 // taken, the oldest effect with a lower priority fades out quickly to make room.
 function makeRoom (game, priority)
 {
+    // A sound that ended without telling us (or was destroyed with its scene) frees its place.
+    playing = playing.filter((entry) => entry.effect.manager && entry.effect.isPlaying);
     if (playing.length < sound.maxEffects) return true;
 
     const weaker = playing.find((entry) => entry.priority < priority);
@@ -267,8 +272,14 @@ export function setDanger (scene, level, dtSeconds)
     danger += (level - danger) * Math.min(1, dtSeconds * 1000 / settings.easeMs);
 
     const loud = Math.max(0, (danger - settings.quietBelow) / (1 - settings.quietBelow));
-    heart.setVolume(settings.maxVolume * loud);
-    heart.setRate(settings.pitch[0] + (settings.pitch[1] - settings.pitch[0]) * loud);
+    const volume = settings.maxVolume * loud;
+    const rate = settings.pitch[0] + (settings.pitch[1] - settings.pitch[0]) * loud;
+
+    // Only touch the loop when the change can be heard. Phaser restarts a looping sound's
+    // buffer and remembers every speed change, so calling setRate every frame (60 times a
+    // second) made the heartbeat click and slowly ate the phone's time over a long reign.
+    if (Math.abs(volume - heart.volume) > 0.01 || (volume === 0 && heart.volume !== 0)) heart.setVolume(volume);
+    if (Math.abs(rate - heart.rate) >= settings.rateStep) heart.setRate(rate);
 }
 
 // How much danger the day is in, from 0 to 1 (sound.json "danger").

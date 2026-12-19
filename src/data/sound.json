@@ -21,7 +21,7 @@
   },
   "_maxEffects": "No more than this many effects (not loops) at once. A new one with a higher 'priority' fades out the oldest lower-priority one; otherwise it is skipped.",
   "maxEffects": 4,
-  "_effects": "Every effect: 'volume', 'pitch' range, 'priority' (bigger = more important), 'cooldownMs' (it won't play again sooner than this: a frenzy impaling five at once makes one sound, not five) and 'chance' (how often it plays at all, 1 = always).",
+  "_effects": "Every effect: 'volume', 'pitch' range, 'priority' (bigger = more important), 'cooldownMs' (it won't play again sooner than this: a frenzy impaling five at once makes one sound, not five) and 'chance' (how often it plays at all, 1 = always). 'file' (optional) plays another recording under this name, so one file can make two different sounds (the heap's thud is the blood splash played low).",
   "effects": {
     "stake_burst": {
       "volume": 0.75,
@@ -42,7 +42,7 @@
       "cooldownMs": 90
     },
     "scream_1": {
-      "volume": 0.5,
+      "volume": 0.6,
       "pitch": [
         0.9,
         1.1
@@ -50,7 +50,7 @@
       "priority": 2
     },
     "scream_2": {
-      "volume": 0.5,
+      "volume": 0.6,
       "pitch": [
         0.9,
         1.1
@@ -58,7 +58,7 @@
       "priority": 2
     },
     "scream_3": {
-      "volume": 0.45,
+      "volume": 0.55,
       "pitch": [
         0.9,
         1.1
@@ -210,6 +210,67 @@
       ],
       "priority": 6,
       "cooldownMs": 80
+    },
+    "crows_impale": {
+      "file": "crows",
+      "volume": 0.3,
+      "pitch": [
+        0.95,
+        1.1
+      ],
+      "priority": 1,
+      "cooldownMs": 7000,
+      "chance": 0.35
+    },
+    "body_thud": {
+      "file": "blood_splash",
+      "volume": 0.7,
+      "pitch": [
+        0.55,
+        0.65
+      ],
+      "priority": 2,
+      "cooldownMs": 400
+    },
+    "chalice_ready": {
+      "file": "ring",
+      "volume": 0.55,
+      "pitch": [
+        0.78,
+        0.82
+      ],
+      "priority": 5,
+      "cooldownMs": 1500
+    },
+    "escape_whoosh": {
+      "file": "swipe",
+      "volume": 0.65,
+      "pitch": [
+        0.68,
+        0.74
+      ],
+      "priority": 4,
+      "cooldownMs": 600
+    },
+    "glass_crack": {
+      "file": "clang",
+      "volume": 0.9,
+      "pitch": [
+        1.35,
+        1.45
+      ],
+      "priority": 6,
+      "cooldownMs": 600
+    },
+    "lunge_sting": {
+      "file": "dagger",
+      "volume": 0.7,
+      "pitch": [
+        0.8,
+        0.86
+      ],
+      "priority": 5,
+      "cooldownMs": 900
     }
   },
   "_groups": "A group plays one of its effects at random (never the same one twice in a row). 'chance': how often it plays at all; 'cooldownMs': not again sooner than this, whichever effect it picks.",
@@ -219,15 +280,15 @@
         "scream_1",
         "scream_2"
       ],
-      "chance": 0.5,
-      "cooldownMs": 1800
+      "chance": 0.85,
+      "cooldownMs": 1100
     },
     "scream_female": {
       "effects": [
         "scream_3"
       ],
-      "chance": 0.5,
-      "cooldownMs": 1800
+      "chance": 0.85,
+      "cooldownMs": 1100
     }
   },
   "_on": "Which effects each game event plays (event names: src/game/gameEvents.js). An entry is an effect or group name, or { \"play\": name, \"afterMs\": wait } to start it a moment later. Only a swipe that hits nobody (or sends the wrong man away) whooshes: an impaling, a dismissal or a bribe has its own sound. Drinking spreads out its three sounds so each is heard: the gulp, the frenzy's roar, then the change.",
@@ -260,6 +321,10 @@
         "when": {
           "female": true
         }
+      },
+      {
+        "play": "crows_impale",
+        "afterMs": 420
       }
     ],
     "bloodLands": [
@@ -335,7 +400,7 @@
       "click"
     ],
     "heapLand": [
-      "impale",
+      "body_thud",
       {
         "play": "blood_splash",
         "when": {
@@ -392,6 +457,27 @@
         "play": "frenzy",
         "afterMs": 420
       }
+    ],
+    "chaliceFull": [
+      "chalice_ready"
+    ],
+    "escape": [
+      "escape_whoosh"
+    ],
+    "wrongImpale": [
+      "glass_crack"
+    ],
+    "lunge": [
+      "lunge_sting"
+    ],
+    "sunset": [
+      {
+        "play": "combo"
+      },
+      {
+        "play": "crows",
+        "afterMs": 350
+      }
     ]
   },
   "_loops": "Sounds that repeat without a gap while a scene is on. 'scenes': where it plays (it stops when another scene starts; it fades in over 'fadeInMs'). The heartbeat starts silent and follows the danger (below).",
@@ -427,7 +513,7 @@
     "startOn": "hornsSound",
     "stopOn": "blade"
   },
-  "_danger": "How much danger Vlad is in, from 0 to 1 (the biggest of these): the army past 'armyFrom' of the way to the gate (1 at the gate), an assassin lunging (how far he has come), 'lastSeconds' in the last 10 seconds, 'withered' while the chalice is dry. The heartbeat is silent below 'quietBelow', then rises to 'maxVolume' and speeds up from pitch 'pitch'[0] to 'pitch'[1]. It eases to a new level in about 'easeMs'.",
+  "_danger": "How much danger Vlad is in, from 0 to 1 (the biggest of these): the army past 'armyFrom' of the way to the gate (1 at the gate), an assassin lunging (how far he has come), 'lastSeconds' in the last 10 seconds, 'withered' while the chalice is dry. The heartbeat is silent below 'quietBelow', then rises to 'maxVolume' and speeds up from pitch 'pitch'[0] to 'pitch'[1]. It eases to a new level in about 'easeMs'. The heartbeat's speed is only changed when it moves by at least 'rateStep' (changing it every frame made it click).",
   "danger": {
     "armyFrom": 0.6,
     "lastSeconds": 0.55,
@@ -438,6 +524,7 @@
       1,
       1.12
     ],
-    "easeMs": 600
+    "easeMs": 600,
+    "rateStep": 0.02
   }
 }
