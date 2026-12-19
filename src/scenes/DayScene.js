@@ -387,6 +387,9 @@ DayScene.prototype.shows = {
 
     streak (event) { slamBanner(this, event.words, event.shake); },
 
+    // A PERFECT KILL: its banner (its flash, blood and shake come with the stake's impact).
+    perfect (event) { slamBanner(this, event.words, 0); },
+
     chaliceFull ()
     {
         if (this.day.frenzyLeft <= 0) showArrow(this, 'drink', LAYOUT.chalice.x + 8, LAYOUT.chalice.bottom - 94, 'down');

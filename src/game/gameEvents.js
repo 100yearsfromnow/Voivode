@@ -16,6 +16,7 @@
 //   release       you sent away someone who should die  leave      someone walked off by himself
 //   forgiven      the silver skull forgave an escape    miss       a swipe hit nobody
 //   multi         DOUBLE / TRIPLE (data.count)          streak     BLOODBATH... (data.words)
+//   perfect       a PERFECT KILL: an assassin impaled in the last split-second before his blade lands
 //   chaliceFull   the chalice can be drunk              drink      Vlad drinks
 //   frenzy        a DRACULA FRENZY starts               frenzyEnd  it ends
 //   stage         one stage further (data.stage)        wither     the chalice ran dry

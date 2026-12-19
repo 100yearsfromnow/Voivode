@@ -18,6 +18,7 @@ import { crowBurst } from '../../effects/crows.js';
 import { batBurst } from '../../effects/bats.js';
 import { showBlood } from '../../settings.js';
 import juice from '../../data/juice.json';
+import feel from '../../data/feel.json';
 import { DEPTH } from './layout.js';
 import { play } from './prisoners3d.js';
 import { posedHeight, posedShape, modelForType } from '../../three/models.js';
@@ -28,6 +29,7 @@ import { stumbleArmy, addWindowStake } from './window3d.js';
 import { makeStake, runBlood, flashBlood, disposeStake } from './stake3d.js';
 
 const I = juice.impale;
+const P = feel.perfect;   // a PERFECT KILL (an assassin taken just before his blade lands)
 const UP = new THREE.Vector3(0, 1, 0);
 const TIP = new THREE.Vector3();
 
@@ -88,6 +90,7 @@ function startImpale (scene, view, event)
         startZ: root.position.z,
         noble: Boolean(event.prisoner?.noble),
         frenzy: Boolean(event.frenzy),
+        perfect: Boolean(event.perfect),
         limp: 0,
         bones: findBones(view.body)
     };
@@ -198,13 +201,19 @@ function impact (scene, view, im)
     world.fx.flash = I.flash;
     world.fx.red = I.red;
     punchAt(im.exit, I.punchIn, I.punchOut, I.punchDistance, I.punchAim);
-    const [ ms, strength ] = im.frenzy ? I.frenzyShake : I.shake;
-    scene.cameras.main.shake(ms, strength);
+    const [ ms, strength ] = im.perfect ? P.shake : im.frenzy ? I.frenzyShake : I.shake;
+    scene.cameras.main.shake(ms, strength, im.perfect);   // a PERFECT KILL's heavier shake wins over any shake still running
+    // A PERFECT KILL: a big white flash, then a red one a moment later.
+    if (im.perfect)
+    {
+        world.fx.flash = P.flash;
+        scene.realLater(P.redAfterMs, () => { world.fx.redFlash = P.red; });
+    }
 
-    const times = (im.noble ? I.nobleTimes : 1) * (im.frenzy ? I.frenzyTimes : 1);
+    const times = bloodTimes(im) * (im.frenzy ? I.frenzyTimes : 1);
     spray(scene.blood, im.exit, Math.round(I.spray * times * (showBlood() ? 1 : .28)), I.sprayPower * (showBlood() ? 1 : .65), view);
     if(showBlood()) {
-        exitBurst(scene.blood,im.exit,Math.round(I.exitSpray*1.65),I.exitPower*1.18);
+        exitBurst(scene.blood,im.exit,Math.round(I.exitSpray*1.65*(im.perfect?P.blood:1)),I.exitPower*1.18);
         flashBlood(im.stake, 1);
     }
     im.pool = addPool(scene.blood, im.entry.x, 0, im.entry.z, I.basePool[0]);
@@ -216,6 +225,13 @@ function impact (scene, view, im)
 
     if (scene.view3d) stumbleArmy(scene.view3d, im.noble ? 2 : 1);
     if (navigator.vibrate) try { navigator.vibrate([ 30, 20, 60 ]); } catch (error) { /* no vibration here */ }
+}
+
+// How much more he bleeds than an ordinary prisoner: a noble more, and a PERFECT KILL
+// three times as much (feel.json "perfect" "blood").
+function bloodTimes (im)
+{
+    return (im.noble ? I.nobleTimes : 1) * (im.perfect ? P.blood : 1);
 }
 
 // He is jerked up the stake, twitches, gushes, then goes limp.
@@ -261,14 +277,14 @@ function hang (scene, view, im, dt)
 
 // The gore while he hangs: blood spurts out of his mouth round the point in heartbeat pulses
 // and drools down his chin between them, and pours from where the stake went in between his
-// legs (juice.json "impale" "mouthGush"). Nobles bleed more.
+// legs (juice.json "impale" "mouthGush"). Nobles bleed more, and a PERFECT KILL more again.
 const MOUTH = new THREE.Vector3(), CROTCH = new THREE.Vector3();
 const GUSH_DIR = new THREE.Vector3(...I.mouthGush.direction).normalize();
 function mouthAndCrotch (scene, view, im, dt)
 {
     const G = I.mouthGush;
     const lifted = view.root.position.y - im.startY;
-    const more = im.noble ? I.nobleTimes : 1;
+    const more = bloodTimes(im);
     MOUTH.copy(im.exit); MOUTH.y += lifted;
 
     while (im.nextPulse < G.pulses.length && im.age >= G.pulses[im.nextPulse])

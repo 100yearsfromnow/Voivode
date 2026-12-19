@@ -7,7 +7,8 @@
 // The pretend players see a prisoner, take a moment to react, then swipe. They watch one
 // thing at a time, most urgent first: a lunging assassin, then one pulling a dagger, a
 // runner, then whoever kneels longest. They drink the chalice when it is full and pick a
-// random ring after each day.
+// random ring after each day. Some hold their swipe on a lunging assassin for a PERFECT
+// KILL (feel.json "perfect"): the better the player, the more often and the surer.
 //
 //   NOVICE   slow, and gets the messenger and the bribers wrong quite often
 //   AVERAGE  an ordinary player (target: survives about 5-8 days, reaches stage 3 or 4)
@@ -26,10 +27,13 @@ const TICK = 1 / 30;  // steps of game time (the game itself runs at 60 frames a
 //   kneeler by mistake; miss: chance a swipe goes wide; takeGold: chance to take a bribe;
 // drinkDelay: seconds before tapping a full chalice; lapse: chance of not noticing something
 //   new at once (looking elsewhere), for lapseSeconds
+// perfect: 'tries' is the chance to hold the swipe on a lunging assassin for a PERFECT KILL;
+//   then they swipe once his lunge reaches a value picked from 'aim' (0..1; past 1 is too
+//   late: his blade lands first)
 const PLAYERS = {
-    NOVICE: { reaction: [ 0.55, 1.1 ], swipeGap: [ 0.3, 0.55 ], slipMessenger: 0.25, slipAside: 0.04, miss: 0.1, takeGold: 0.5, drinkDelay: 2.5, lapse: 0.12, lapseSeconds: [ 0.6, 1.8 ] },
-    AVERAGE: { reaction: [ 0.38, 0.8 ], swipeGap: [ 0.22, 0.4 ], slipMessenger: 0.14, slipAside: 0.02, miss: 0.06, takeGold: 0.6, drinkDelay: 1.5, lapse: 0.08, lapseSeconds: [ 0.5, 1.4 ] },
-    SHARP: { reaction: [ 0.22, 0.45 ], swipeGap: [ 0.15, 0.25 ], slipMessenger: 0.03, slipAside: 0.005, miss: 0.02, takeGold: 0.7, drinkDelay: 0.6, lapse: 0.03, lapseSeconds: [ 0.3, 0.8 ] }
+    NOVICE: { reaction: [ 0.55, 1.1 ], swipeGap: [ 0.3, 0.55 ], slipMessenger: 0.25, slipAside: 0.04, miss: 0.1, takeGold: 0.5, drinkDelay: 2.5, lapse: 0.12, lapseSeconds: [ 0.6, 1.8 ], perfect: { tries: 0.1, aim: [ 0.7, 1.02 ] } },
+    AVERAGE: { reaction: [ 0.38, 0.8 ], swipeGap: [ 0.22, 0.4 ], slipMessenger: 0.14, slipAside: 0.02, miss: 0.06, takeGold: 0.6, drinkDelay: 1.5, lapse: 0.08, lapseSeconds: [ 0.5, 1.4 ], perfect: { tries: 0.3, aim: [ 0.76, 0.98 ] } },
+    SHARP: { reaction: [ 0.22, 0.45 ], swipeGap: [ 0.15, 0.25 ], slipMessenger: 0.03, slipAside: 0.005, miss: 0.02, takeGold: 0.7, drinkDelay: 0.6, lapse: 0.03, lapseSeconds: [ 0.3, 0.8 ], perfect: { tries: 0.6, aim: [ 0.8, 0.94 ] } }
 };
 
 // The game code imports JSON the way Vite allows, which plain Node can't, so Vite loads it.
@@ -58,6 +62,16 @@ function urgency (prisoner)
 // What the player does to this prisoner: 'up', 'aside' or 'wait'.
 function decide (player, prisoner, mind)
 {
+    // An assassin with his dagger out: take him at once (aim 0), or hold the swipe for a
+    // PERFECT KILL, letting him draw and spring, until his lunge reaches the aim.
+    if ([ 'drawing', 'glint', 'lunging' ].includes(prisoner.state) && prisoner.kind !== 'boss')
+    {
+        const key = `perfect:${prisoner.id}`;
+        if (!mind.has(key)) mind.set(key, Math.random() < player.perfect.tries ? between(player.perfect.aim) : 0);
+        const aim = mind.get(key);
+        return aim === 0 || (prisoner.state === 'lunging' && prisoner.lunge >= aim) ? 'up' : 'wait';
+    }
+
     if ([ 'drawing', 'glint', 'lunging', 'bolting' ].includes(prisoner.state) || prisoner.kind === 'boss') return 'up';
 
     if (!mind.has(prisoner.id))
@@ -135,7 +149,7 @@ function playDay (run, player)
     return day.over;
 }
 
-// Plays one run to the end. Returns { days, stage, draculaDay, cause, impaled }.
+// Plays one run to the end. Returns { days, stage, draculaDay, cause, impaled, perfects }.
 // With a `legend` (the lifetime forest) the run gets its boons and feeds the forest.
 function playRun (player, legend = null)
 {
@@ -149,7 +163,7 @@ function playRun (player, legend = null)
 
         if (end !== 'sunset')
         {
-            return { days: run.day - 1, stage: run.stage, draculaDay: run.stageDays[5] ?? null, cause: end, impaled: run.impaled, stageDays: run.stageDays, slain: run.bossesSlain ?? [], diedTo: bossFor(run.day)?.id ?? null };
+            return { days: run.day - 1, stage: run.stage, draculaDay: run.stageDays[5] ?? null, cause: end, impaled: run.impaled, perfects: run.perfects, stageDays: run.stageDays, slain: run.bossesSlain ?? [], diedTo: bossFor(run.day)?.id ?? null };
         }
 
         const picks = spendCoinsOnPicks(run);
@@ -162,7 +176,7 @@ function playRun (player, legend = null)
         run.day += 1;
     }
 
-    return { days: LAST_DAY, stage: run.stage, draculaDay: run.stageDays[5] ?? null, cause: 'lasted', impaled: run.impaled, stageDays: run.stageDays, slain: run.bossesSlain ?? [], diedTo: null };
+    return { days: LAST_DAY, stage: run.stage, draculaDay: run.stageDays[5] ?? null, cause: 'lasted', impaled: run.impaled, perfects: run.perfects, stageDays: run.stageDays, slain: run.bossesSlain ?? [], diedTo: null };
 }
 
 const median = (list) => { const s = [ ...list ].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
@@ -188,7 +202,8 @@ Object.entries(PLAYERS).forEach(([ name, player ]) =>
     );
     const stageDay = (s) => median(results.map((r) => r.stageDays[s]).filter(Boolean)) ?? '-';
     console.log(`         | impaled a day: ${(results.reduce((a, r) => a + r.impaled, 0) / Math.max(1, days.reduce((a, b) => a + b + 1, 0))).toFixed(1)}` +
-        ` | median day each stage is reached: 2 on ${stageDay(2)}, 3 on ${stageDay(3)}, 4 on ${stageDay(4)}, 5 on ${stageDay(5)}`);
+        ` | median day each stage is reached: 2 on ${stageDay(2)}, 3 on ${stageDay(3)}, 4 on ${stageDay(4)}, 5 on ${stageDay(5)}` +
+        ` | PERFECT KILLS a run: ${(results.reduce((a, r) => a + r.perfects, 0) / RUNS).toFixed(1)}`);
     // Boss days (bosses.json): of the runs that reached each boss, how many slew him.
     const bossLine = [ 5, 10, 15, 20 ].map((d) =>
     {
