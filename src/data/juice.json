@@ -581,10 +581,7 @@
     "shoulder": 0.065,
     "stakeLength": 2.74,
     "startBelow": 3.2,
-    "radius": [
-      0.08,
-      0.1
-    ],
+    "radius": [0.075, 0.12],
     "tipLength": 0.36,
     "wood": "#896a48",
     "tip": "#bc9c72",
@@ -653,8 +650,34 @@
     "mouthGush": { "pulses": [0, 0.3, 0.58, 0.85, 1.1], "drops": 38, "power": 2.4, "direction": [0, 0.75, 0.65], "spread": 0.55, "drool": 40, "crotchEvery": 0.06, "crotchDrops": 3 },
     "_writhe": "On the stake his arms and legs jerk in fading spasms: upper arms 'arms', forearms 'forearms' and calves 'legs' radians at most, about 'speed' jerks a second, fading over 'fadeSeconds'.",
     "writhe": { "arms": 0.32, "forearms": 0.42, "legs": 0.18, "speed": 17, "fadeSeconds": 0.9 },
-    "_spikes": "The iron on the stake (src/scenes/day/impale3d.js makeSpikes). Its point is a four-sided iron head 'pointWidth' times the shaft's top, with 'barbs' barbs 'barbAt' of the way up it, 'barbLength' long and 'barbWidth' thick, swept back 'barbSweep' (radians). Along the shaft that shows between the floor and his body (from 'fromFloor' above the floor to 'clearBody' below his crotch, which is 'belowPelvis' under his pelvis), a ring of 'perRing' spikes every 'ringEvery', each ring turned 'ringTurn' from the last, 'length' long, 'width' thick, swept down 'sweep', on an iron band 'bandHeight' tall; the rings above 'wetFrom' of the way up are wet with blood.",
-    "spikes": { "iron": "#6b625a", "glint": "#5c2414", "pointWidth": 1.3, "barbs": 4, "barbAt": 0.4, "barbLength": 0.1, "barbWidth": 0.022, "barbSweep": 0.75, "fromFloor": 0.06, "belowPelvis": 0.06, "clearBody": 0.06, "ringEvery": 0.1, "perRing": 4, "ringTurn": 0.8, "length": 0.12, "width": 0.02, "sweep": 0.4, "bandHeight": 0.024, "wetFrom": 0.5 },
+    "_spikes": "The iron on the stake (src/scenes/day/stake3d.js makeIron; rusted, see 'stake' 'iron'). Its point is a four-sided iron head 'pointWidth' times the shaft's top, with 'barbs' barbs 'barbAt' of the way up it, 'barbLength' long and 'barbWidth' thick, swept back 'barbSweep' (radians). Along the shaft that shows between the floor and his body (from 'fromFloor' above the floor to 'clearBody' below his crotch, which is 'belowPelvis' under his pelvis), a ring of 'perRing' spikes every 'ringEvery', each ring turned 'ringTurn' from the last, 'length' long, 'width' thick, swept down 'sweep', driven straight into the wood; the rings above 'wetFrom' of the way up are wet with blood.",
+    "spikes": { "pointWidth": 1.3, "barbs": 4, "barbAt": 0.4, "barbLength": 0.1, "barbWidth": 0.022, "barbSweep": 0.75, "fromFloor": 0.06, "belowPelvis": 0.06, "clearBody": 0.06, "ringEvery": 0.1, "perRing": 4, "ringTurn": 0.8, "length": 0.12, "width": 0.02, "sweep": 0.4, "wetFrom": 0.5 },
+    "_stake": "The execution stake's look (src/scenes/day/stake3d.js; its pictures are made in src/three/textures.js). It is built once and every impaling reuses it. 'radius' (above) is [top, bottom]: the shaft keeps its bottom radius up to 'taperFrom' of its length, then tapers to the top, unevenly ring by ring by up to 'unevenTaper'. Fractions along the shaft below are 0 at its foot (far under the floor) and 1 at its top (in his mouth); the floor meets it about 0.6 up and his crotch about 0.78. 'segments' [round, along] of the shaft. 'lumps' how lumpy its outline is (a share of the radius), over 'lumpCells' [round, along] bumps. It bends sideways by 'bend' metres in the middle of the part above 'bendFrom', with a 'wobble'; the point stays on the aimed line. 'bark': strips of bark still on where the noise over 'cells' passes 'threshold', standing out 'thick' (a share of the radius). 'knots' are [where along, where round 0..1, size], 'knotSize' across, 'knotAround' how round-the-shaft distance counts against along, standing out 'knotHeight'. 'split': a crack near the foot 'turn' round, from 'from' to 'to' along, 'width' round at its bottom, cutting 'depth' of the radius in. 'texture' [round, along] pixels, the last 'ropeRows' of them the rope's fibres. 'look': 'dirt' and 'streaks' how much dark grime and rot (higher = less), grey-green mould below 'mouldTo' (thickening over 'mouldSpan'), mud from 'mudFrom' to 'mudTo' ('mud' how thick), dried blood patches from 'dryFrom' to 'dryTo' ('dry' higher = fewer) and old runs ('runs' higher = fewer), old crust above 'crustFrom'. 'roughness' 1 = no shine; 'emissive' and 'emissiveIntensity' a faint warmth so it never vanishes in the dark hall. 'fresh': the wet blood running down from the mouth end (a sleeve over the top 'goreGrow' of the shaft, standing 'out' metres off the wood): its 'texture' size, the 'shortest' streak (a share of the sleeve), 'gaps' the share of columns that stay short so the runs come apart in streaks, 'roughness' (a faint wet shine), 'glow' [resting, at the hit] how bright it lights, how far down it has run when the stake bursts up ('start') and when he starts to hang ('hangFrom'), running to the full length while he hangs. 'iron': the rusted point, spikes, band and nails: 'texture' size, 'pits' and 'rust' shares, 'roughness', 'metalness', 'glow' the same faint warmth as the wood; the wide 'band' [where along, height], 'bandOut' off the wood; the point is wet with blood up to 'wetTo' of its height, then bare rust to the tip; 'nails' [where along, where round] with square heads 'nailHead' wide and 'nailOut' standing out. 'rope': a lashing of 'turns' turns 'gap' apart from 'at' along, 'thick', each tipped by up to 'tilt'. Each stake is turned round its own length by up to 'turnRange' radians, so no two look the same. The spikes along the part below him are made once for every 'alongStep' of where that part starts and ends. 'colours': every colour of the wood, the mould, mud, blood, rope and iron. GORE: REDUCED: the same stake, with no blood on the wood or the iron and no fresh blood.",
+    "stake": {
+      "taperFrom": 0.6, "unevenTaper": 0.07, "segments": [18, 44], "lumps": 0.15, "lumpCells": [6, 12],
+      "bend": 0.035, "bendFrom": 0.5, "wobble": 0.006,
+      "bark": { "cells": [5, 9], "threshold": 0.62, "thick": 0.14 },
+      "knots": [[0.46, 0.1, 1.0], [0.64, 0.55, 0.8], [0.71, 0.08, 1.1], [0.75, 0.8, 0.7], [0.88, 0.35, 0.9]],
+      "knotSize": 0.035, "knotAround": 0.25, "knotHeight": 0.5,
+      "split": { "turn": 0.15, "from": 0.5, "to": 0.7, "width": 0.07, "depth": 0.45 },
+      "texture": [64, 256], "ropeRows": 16,
+      "look": { "dirt": 0.68, "streaks": 0.82, "mouldTo": 0.64, "mouldSpan": 0.1, "mudFrom": 0.5, "mudTo": 0.76, "mud": 0.75, "dryFrom": 0.6, "dryTo": 0.82, "dry": 0.6, "runs": 0.72, "crustFrom": 0.8 },
+      "roughness": 1, "emissive": "#2a170d", "emissiveIntensity": 0.12,
+      "fresh": { "texture": [32, 64], "out": 0.006, "shortest": 0.12, "gaps": 0.35, "roughness": 0.55, "glow": [0.12, 2.2], "start": 0.45, "hangFrom": 0.75 },
+      "iron": { "texture": 32, "pits": 0.08, "rust": 0.45, "roughness": 0.9, "metalness": 0.3, "glow": 0.25, "band": [0.72, 0.05], "bandOut": 0.004, "wetTo": 0.5, "nails": [[0.67, 0.4], [0.7, 0.62], [0.76, 0.48], [0.83, 0.3]], "nailHead": 0.028, "nailOut": 0.012 },
+      "rope": { "at": 0.62, "turns": 5, "gap": 0.016, "thick": 0.009, "tilt": 0.12 },
+      "turnRange": 0.6, "alongStep": 0.05,
+      "colours": {
+        "woodDark": "#120c09", "wood": "#21170f", "woodLight": "#3a3127", "rot": "#080605",
+        "bark": "#191512", "barkDark": "#0b0908", "crack": "#030202",
+        "mould": "#272b23", "mouldLight": "#373d30",
+        "mud": "#3a2f22", "mudDark": "#241b12",
+        "dryBlood": "#220a07", "crust": "#3a0d09", "crustDark": "#1c0605",
+        "fresh": "#7d0b08", "freshBright": "#a5140e", "freshDark": "#4a0605", "freshGlow": "#8f0e09",
+        "rope": "#4e3f2b", "ropeLight": "#6b5a3e", "ropeDark": "#2a2117",
+        "iron": "#48403b", "ironDark": "#2a2522", "rust": "#924a1b", "rustBright": "#c06a2a", "pit": "#070606", "ironWet": "#b0584a"
+      }
+    },
     "_body": "How the impaled body is measured from its drawn mesh (src/three/models.js posedShape), in the frame the stake bursts out. 'mouth': how high each model's mouth is, as a part of its posed height (read off close-ups once; 'default' for a new model); the front of the mouth is the furthest-forward point within 'mouthBand' (of his height) up or down and 'faceWidth' either side of the middle of his head (the top 'headBand'). The pelvis is at 'seat' of his posed height, the middle of the points within 'seatBand' and 'hipsWidth'.",
     "body": {
       "headBand": 0.13, "neckBelowMouth": 0.06, "mouthBand": 0.015, "faceWidth": 0.035, "seat": 0.5, "seatBand": 0.04, "hipsWidth": 0.09,

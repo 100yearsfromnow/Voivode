@@ -12,9 +12,7 @@
 // through him and out of his mouth, so the shaft runs inside him all the way.
 // A frenzy's impalings go off one after another (a fast chain), not all at once.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { world, toScreen, punchAt } from '../../three/world.js';
-import { color } from '../../three/textures.js';
 import { spray, exitBurst, drip, gush, addPool, growPool } from '../../three/blood.js';
 import { crowBurst } from '../../effects/crows.js';
 import { batBurst } from '../../effects/bats.js';
@@ -22,11 +20,12 @@ import { showBlood } from '../../settings.js';
 import juice from '../../data/juice.json';
 import { DEPTH } from './layout.js';
 import { play } from './prisoners3d.js';
-import { posedHeight, posedShape, modelForType, makeFittedProp } from '../../three/models.js';
+import { posedHeight, posedShape, modelForType } from '../../three/models.js';
 import { characterHeight } from '../../game/characterLooks.js';
 import { heapLanding, landVictim } from './deadPile3d.js';
 import { impaleAim } from '../../game/impaleAim.js';
 import { stumbleArmy, addWindowStake } from './window3d.js';
+import { makeStake, runBlood, flashBlood, disposeStake } from './stake3d.js';
 
 const I = juice.impale;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -130,109 +129,6 @@ function visibleShaft (aim, shape)
     return [ floor + S.fromFloor, crotch - S.clearBody ];
 }
 
-// The stake: a rough wooden shaft bound with iron bands and bristling with iron spikes where it
-// shows, a long barbed iron point that bursts out of his mouth, and a sleeve of gore that grows
-// down the shaft from the point while he hangs.
-function makeStake (clean = !showBlood(), spikesAlong = null)
-{
-    const group = new THREE.Group();
-    const shaftLength = I.stakeLength - I.tipLength;
-    const sculpt=clean?makeFittedProp('stake_clean',I.stakeLength,'longY'):new THREE.Group();
-    if(clean&&sculpt.children.length){
-        sculpt.traverse(part=>{if(part.isMesh)part.userData.sharedTripo=true;});
-        group.add(sculpt);
-        group.userData={gore:null,shaftLength};
-        return group;
-    }
-    const wood = new THREE.MeshStandardMaterial({ color: color(I.wood), roughness: .74, flatShading: true, emissive:0x9c5b2e, emissiveIntensity:.22 });
-    // Uneven radial edges and subtle longitudinal splinters, not a smooth red cone.
-    const shaftGeo = new THREE.CylinderGeometry(I.radius[0], I.radius[1], shaftLength, 11, 5);
-    const points = shaftGeo.attributes.position;
-    for (let i=0;i<points.count;i++) {
-        const x=points.getX(i), z=points.getZ(i), y=points.getY(i);
-        const variation=1+.13*Math.sin(Math.atan2(z,x)*5+y*3);
-        points.setXYZ(i,x*variation,y,z*variation);
-    }
-    shaftGeo.computeVertexNormals();
-    const shaft = new THREE.Mesh(shaftGeo, wood);
-    shaft.position.y = shaftLength / 2;
-    shaft.castShadow = true;
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(I.radius[0] * I.spikes.pointWidth, I.tipLength, 4), wood);
-    tip.position.y = shaftLength + I.tipLength / 2;
-    const goreMat = new THREE.MeshPhysicalMaterial({color:0x9d1510,roughness:.19,metalness:.04,clearcoat:1,clearcoatRoughness:.12,emissive:0x8f0e09,emissiveIntensity:.18,flatShading:true});
-    const gore = new THREE.Mesh(new THREE.CylinderGeometry(I.radius[0]*1.025,I.radius[0]*1.16,1,11),goreMat);
-    gore.scale.y = I.stakeLength/3-I.tipLength;
-    gore.position.y = shaftLength-gore.scale.y/2;
-    gore.visible = !clean;
-    const iron = new THREE.MeshStandardMaterial({ color: color(I.spikes.iron), roughness: .38, metalness: .75, flatShading: true, emissive: color(I.spikes.glint), emissiveIntensity: .35 });
-    tip.material = iron;
-    group.add(shaft, tip, gore, makeSpikes(shaftLength, spikesAlong, iron, goreMat));
-    // Thin warm highlight along the camera-facing edge and irregular wet streaks.
-    const rimMat=new THREE.MeshBasicMaterial({color:0xb77a46});
-    const rim=new THREE.Mesh(new THREE.CylinderGeometry(.004,.007,shaftLength*.65,4),rimMat);
-    rim.position.set(-I.radius[0]*.68,shaftLength*.48,I.radius[0]*.78);
-    rim.rotation.z=-.005;group.add(rim);
-    if(!clean){
-        const shine=new THREE.MeshBasicMaterial({color:0xff5c43});
-        for(let i=0;i<3;i++){
-            const a=.25+i*.72,len=.08+i*.04;
-            const streak=new THREE.Mesh(new THREE.CylinderGeometry(.004,.009,len,4),goreMat);
-            streak.position.set(Math.sin(a)*I.radius[0]*.68,shaftLength+.035-i*.025,Math.cos(a)*I.radius[0]*.68);
-            group.add(streak);
-            const highlight=new THREE.Mesh(new THREE.CylinderGeometry(.003,.005,len*1.7,4),shine);
-            highlight.position.set(Math.sin(a)*I.radius[0]*1.06,shaftLength-.10-i*.13,Math.cos(a)*I.radius[0]*1.06);
-            group.add(highlight);
-        }
-    }
-    group.userData = { gore, shaftLength, flashMaterial:clean?null:goreMat };
-    return group;
-}
-
-// The iron: barbs round the point (pointing back down, so nothing slides off), bands round the
-// shaft and rings of spikes along the stretch that shows below him. All one mesh per material,
-// so the spikes cost two draws, not fifty. The upper spikes are wet with blood.
-function makeSpikes (shaftLength, along, iron, bloody)
-{
-    const S = I.spikes;
-    const dry = [], wet = [];
-    const r = I.radius[0];
-
-    // A spike sticking out of the shaft at height `y`, turned `angle` round it, tilted `tilt`.
-    const spike = (list, y, angle, length, width, tilt) =>
-    {
-        const cone = new THREE.ConeGeometry(width, length, 4);
-        cone.translate(0, length / 2, 0);                                   // its base at the shaft
-        cone.applyMatrix4(new THREE.Matrix4().makeRotationZ(-Math.PI / 2 + tilt)); // point outwards
-        cone.applyMatrix4(new THREE.Matrix4().makeTranslation(r * .85, y, 0));
-        cone.applyMatrix4(new THREE.Matrix4().makeRotationY(angle));
-        list.push(cone);
-    };
-
-    // Barbs round the iron point, swept back like a harpoon's.
-    for (let i = 0; i < S.barbs; i++)
-        spike(wet, shaftLength + I.tipLength * S.barbAt, (i / S.barbs) * Math.PI * 2, S.barbLength, S.barbWidth, -S.barbSweep);
-
-    // Rings of spikes along the stretch below him, each ring turned a little from the last.
-    if (along && along[1] > along[0])
-    {
-        for (let y = along[0], ring = 0; y <= along[1]; y += S.ringEvery, ring++)
-        {
-            const list = (y - along[0]) / Math.max(.01, along[1] - along[0]) > S.wetFrom ? wet : dry;
-            for (let i = 0; i < S.perRing; i++)
-                spike(list, y, ring * S.ringTurn + (i / S.perRing) * Math.PI * 2, S.length * (.8 + .4 * ((ring + i) % 3) / 2), S.width, -S.sweep);
-            const band = new THREE.CylinderGeometry(r * 1.13, r * 1.13, S.bandHeight, 8);
-            band.translate(0, y, 0);
-            dry.push(band);
-        }
-    }
-
-    const group = new THREE.Group();
-    if (dry.length) group.add(new THREE.Mesh(mergeGeometries(dry), iron));
-    if (wet.length) group.add(new THREE.Mesh(mergeGeometries(wet), bloody));
-    [ ...dry, ...wet ].forEach((geometry) => geometry.dispose());
-    return group;
-}
-
 // Where the stake's point is in the world now.
 function tipOf (impale)
 {
@@ -309,7 +205,7 @@ function impact (scene, view, im)
     spray(scene.blood, im.exit, Math.round(I.spray * times * (showBlood() ? 1 : .28)), I.sprayPower * (showBlood() ? 1 : .65), view);
     if(showBlood()) {
         exitBurst(scene.blood,im.exit,Math.round(I.exitSpray*1.65),I.exitPower*1.18);
-        if(im.stake.userData.flashMaterial)im.stake.userData.flashMaterial.emissiveIntensity=2.2;
+        flashBlood(im.stake, 1);
     }
     im.pool = addPool(scene.blood, im.entry.x, 0, im.entry.z, I.basePool[0]);
 
@@ -344,13 +240,9 @@ function hang (scene, view, im, dt)
         mouthAndCrotch(scene, view, im, dt);
     }
 
-    const flashMaterial=im.stake.userData.flashMaterial;
-    if(flashMaterial)flashMaterial.emissiveIntensity=.18+2.02*Math.max(0,1-im.t/.16);
-    const gore = im.stake.userData.gore;
-    if(gore){
-        gore.scale.y = Math.max(I.goreGrow*.75, Math.min(I.goreGrow, I.goreGrow*.75 + u * I.goreGrow*.25));
-        gore.position.y = im.stake.userData.shaftLength - gore.scale.y / 2;
-    }
+    // The fresh blood flashes at the hit, then runs on down the shaft while he hangs.
+    flashBlood(im.stake, Math.max(0, 1 - im.t / .16));
+    runBlood(im.stake, I.stake.fresh.hangFrom + (1 - I.stake.fresh.hangFrom) * Math.min(1, u));
 
     im.limp = Math.min(1, Math.max(0, (im.t - I.spasmSeconds) / I.limpSeconds));
 
@@ -439,10 +331,8 @@ function haul (scene, view, im)
     if(im.t>=I.haulSeconds+.2)
     {
         im.pivot.removeFromParent();
-        // The stake is unique to this execution. Its shared wood material is disposed once.
-        const materials=new Set();
-        im.stake.traverse(part=>{if(part.isMesh&&!part.userData.sharedTripo){part.geometry.dispose();for(const m of [].concat(part.material))materials.add(m);}});
-        for(const material of materials)material.dispose();
+        // The stake's shapes and pictures are shared by every impaling: free only its own.
+        disposeStake(im.stake);
         if(heap&&record&&im.landing)landVictim(scene,view,record,im.landing);
         else view.root.removeFromParent();
         if(scene.views.get(view.prisoner.id)===view)scene.views.delete(view.prisoner.id);
