@@ -12,8 +12,7 @@ export function gesturePose (gesture, left)
     const p = Math.max(0, gesture.time / gesture.duration);
     const peak = Math.sin(Math.PI * p);
     const snap = Math.sin(Math.PI * Math.min(1, p * 1.45));
-    const active = gesture.kind === 'drink' || (gesture.x < 180 ? left : !left);
-    if (!active) return none;
+    if (!gestureUses(gesture, left)) return none;
     switch (gesture.kind)
     {
         case 'condemn': return { reach: snap, lift: 52 * snap, inward: 18 * snap, curl: -0.18 * peak, roll: -0.10 * peak };
@@ -23,4 +22,11 @@ export function gesturePose (gesture, left)
         case 'clang': return { reach: 0.35 * snap, lift: 16 * snap, inward: 8 * snap, curl: 0.22 * peak, roll: -0.15 * peak };
         default: return none;
     }
+}
+
+// Which hand a gesture moves: the drink takes both, anything else the hand on the side
+// of the prisoner (left of the middle: the left hand).
+export function gestureUses (gesture, left)
+{
+    return gesture.kind === 'drink' || (gesture.x < 180 ? left : !left);
 }

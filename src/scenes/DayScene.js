@@ -25,6 +25,7 @@ import { chapterFor } from '../game/campaign.js';
 import { kingdomState } from '../game/kingdom.js';
 import { awardTrophies } from '../game/trophies.js';
 import { refreshCourtHand, updateCourtHand, removeCourtHand, playCourtGesture } from './day/courtHand3d.js';
+import { measureCourtDesk } from './day/handRest.js';
 import { createChalice, drawChalice, drinkAnimation, createHourglass, drawHourglass } from './day/deskThings.js';
 import { createScreenFx, updateScreenFx, slamBanner, crackScreen } from './day/screenFx.js';
 import { listenForSwipes } from './day/swipe.js';
@@ -123,6 +124,8 @@ export class DayScene extends Phaser.Scene
             this.events.once('shutdown',()=>{disposeBlood(this.blood);disposeBlood(this.sparks);this.hall?.desk?.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))m.dispose();});});
         });
         measureKneelLine(this);
+        // Where the desk top is on screen, for Vlad's hands to rest on (handRest.js).
+        measureCourtDesk(this);
         // Measure each character's pose on the stake now, so the first impaling never stutters.
         Object.keys(cast.types).forEach((typeId) =>
         {
