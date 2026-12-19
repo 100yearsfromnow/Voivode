@@ -96,6 +96,17 @@ export function streamCourtModels()
 export function loadSunsetModels(){return Promise.all([loadCrowdLods(),loadModels([...heroes,armFallback,cast.models.fallback.male,'char_e','char_h','char_i','char_d',cast.types.thief.model,cast.types.boyar.model]),loadRegisteredModels(['skull_pile','crow','bat','horse','wolf','tent','ladder','skull_stake','vampire_hands'])]);}
 export function loadEndingModels(){return Promise.all([loadSunsetModels(),loadModels(['gate','severed_head','block_axe']),loadRegisteredModels(['janissary'])]);}
 
+// While a day is played, fetch what the sunset and the ending will need, after the court's
+// own prisoners, so the screen never waits on a download when the day ends (on a phone's
+// mobile data that wait looked like a frozen game). Safe to call every day: loaded models
+// are skipped.
+export function prefetchLaterModels(){return streamCourtModels().then(loadSunsetModels).then(loadEndingModels).catch(console.warn);}
+
+// Waits for `job` (models loading), but never longer than `ms`: the scene then goes on with
+// whatever has arrived. A model that isn't there yet simply isn't drawn (makeCharacter gives
+// an empty figure), which is far better than a screen that seems frozen.
+export function atMost(job,ms){return Promise.race([job,new Promise(resolve=>setTimeout(resolve,ms))]);}
+
 // Textures with hard pixels (no smoothing) and matte surfaces: the retro look.
 function makeRetro (root)
 {

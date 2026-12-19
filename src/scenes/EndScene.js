@@ -9,7 +9,7 @@
 // the Impaled counting up to the next Rank of the Dragon (src/scenes/end/forestPanel.js), his hands, and PLAY AGAIN. Words and times in src/data/ending.json.
 import Phaser from 'phaser';
 import { startScene } from './sceneLoader.js';
-import { loadEndingModels } from '../three/models.js';
+import { loadEndingModels, atMost } from '../three/models.js';
 import { warmOffline } from '../pwa/offline.js';
 import { playSceneLoops, loadSounds, readySounds } from '../sound/sound.js';
 import { newRun } from '../game/run.js';
@@ -46,7 +46,8 @@ export class EndScene extends Phaser.Scene
     create (data)
     {
         readySounds(this.game);
-        loadEndingModels().then(() => { if(this.sys.isActive()) this.build(data); });
+        // Fetched during the day; never wait long for any still on their way (ending.json "modelWaitMs").
+        atMost(loadEndingModels(), ending.modelWaitMs).then(() => { if(this.sys.isActive()) this.build(data); });
     }
 
     build (data)

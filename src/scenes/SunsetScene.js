@@ -4,7 +4,7 @@
 // more pick for every 3 coins on the desk. Each ring slides onto his finger. Then dawn.
 import Phaser from 'phaser';
 import { startScene } from './sceneLoader.js';
-import { loadSunsetModels } from '../three/models.js';
+import { loadSunsetModels, atMost } from '../three/models.js';
 import { warmOffline } from '../pwa/offline.js';
 import { playSceneLoops, loadSounds, readySounds } from '../sound/sound.js';
 import { ringOffer, spendCoinsOnPicks } from '../game/run.js';
@@ -38,7 +38,9 @@ export class SunsetScene extends Phaser.Scene
     create (data)
     {
         readySounds(this.game);
-        loadSunsetModels().then(() => { if(this.sys.isActive()) this.build(data); });
+        // Its models were fetched during the day; if some are still on their way, don't wait
+        // more than a moment (sunset.json "modelWaitMs"): a long wait looked like a freeze.
+        atMost(loadSunsetModels(), sunset.modelWaitMs).then(() => { if(this.sys.isActive()) this.build(data); });
     }
 
     build (data)
