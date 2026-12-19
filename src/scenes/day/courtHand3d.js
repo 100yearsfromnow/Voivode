@@ -5,20 +5,17 @@ import * as THREE from 'three';
 import { makeCharacter, hasModel, loadRegisteredModels } from '../../three/models.js';
 import { world } from '../../three/world.js';
 import { courtGesture, gesturePose } from '../../game/courtGestures.js';
-import {createVampireHands,poseVampireHand} from './vampireHands3d.js';
+import { createVampireHands, poseVampireHand, vampirePoints, vampireBones } from './vampireHands3d.js';
+import { deskFor, newRest, stepRest, restPlace, keepClear, makeShadow, placeShadow } from './handRest.js';
+import { pose, armBones } from './ownArmPose.js';
+import juice from '../../data/juice.json';
 
+const H = juice.hands;
 const fingers = ['Index', 'Mid', 'Ring', 'Pinky', 'Thumb'];
 const ringOrder = ['Ring', 'Mid', 'Index', 'Pinky', 'Thumb'];
 const jewelColors = { ruby: 0x9b1a2a, onyx: 0x25222d, dragon: 0x927346, skull: 0xe5d5b1, blood: 0xb82b29, iron: 0x6e777d, wolf: 0xb9bbc4, crown: 0xf1d68a, serpent: 0x4b9260 };
 const geometries = new WeakMap();
-const X = new THREE.Vector3(1, 0, 0);
 const V = new THREE.Vector3();
-const A = new THREE.Vector3();
-const B = new THREE.Vector3();
-const C = new THREE.Vector3();
-const Q = new THREE.Quaternion();
-const Q2 = new THREE.Quaternion();
-const Q3 = new THREE.Quaternion();
 const armName = (name, side) => name.startsWith(side + '_') && /Upperarm|Forearm|Elbow|Hand|Index|Mid|Ring|Pinky|Thumb/.test(name);
 
 // Share the original vertex buffers and skinning attributes. Only the index buffer is
@@ -134,15 +131,17 @@ function arm (side, run, owned, model)
         if (!joint) return;
         const gold = new THREE.MeshStandardMaterial({ color: 0xcaa35d, metalness: 0.65, roughness: 0.32 });
         const gem = new THREE.MeshStandardMaterial({ color: jewelColors[id] ?? 0xd8c38a, roughness: 0.25 });
-        const bandGeometry = new THREE.TorusGeometry(0.0063, 0.0018, 6, 12);
-        const gemGeometry = new THREE.OctahedronGeometry(0.004);
+        // Sizes in the model's own units (juice.json "hands" "own" "ring").
+        const R = H.own.ring;
+        const bandGeometry = new THREE.TorusGeometry(R.band, R.thick, 6, 12);
+        const gemGeometry = new THREE.OctahedronGeometry(R.gem);
         owned.push(gold, gem, bandGeometry, gemGeometry);
         const band = new THREE.Mesh(bandGeometry, gold);
         band.rotation.x = Math.PI / 2;
-        band.position.y = 0.006;
+        band.position.y = R.along;
         joint.add(band);
         const stone = new THREE.Mesh(gemGeometry, gem);
-        stone.position.set(0, 0.006, 0.0065);
+        stone.position.set(0, R.along, R.gemOut);
         joint.add(stone);
     });
 
@@ -157,74 +156,58 @@ function arm (side, run, owned, model)
     root.updateMatrixWorld(true);
     shoulder.getWorldPosition(V);
     const left = side === 'L';
-    root.position.add(new THREE.Vector3(left ? 29 : 331, -53, 10).sub(V));
+    // The shoulder sits below the bottom corner of the screen (juice.json "hands" "own").
+    const at = H.own.shoulder;
+    root.position.add(new THREE.Vector3(left ? at[0] : 360 - at[0], at[1], at[2]).sub(V));
     root.updateMatrixWorld(true);
-    return { root, shoulder, elbow, wrist, digits, rest, left };
+    // The bone lengths again, now in game pixels, for the two-bone reach.
+    const at1 = shoulder.getWorldPosition(new THREE.Vector3()), at2 = elbow.getWorldPosition(new THREE.Vector3()), at3 = wrist.getWorldPosition(new THREE.Vector3());
+    return { root, home: root.position.clone(), shoulder, elbow, wrist, digits, rest, left, upper: at1.distanceTo(at2), lower: at2.distanceTo(at3) };
 }
 
-// Rotate a joint so its child points at a world-space target, preserving the rig's
-// original bind rotations rather than assuming that every joint starts at zero.
-function aim (joint, child, target)
+// Lays one hand of either set on the desk this frame, then nudges it clear of the
+// prisoners and the desk things. Returns where its wrist is (for its shadow).
+function layHand (view, hand, rest, dt)
 {
-    joint.getWorldPosition(A);
-    child.getWorldPosition(B);
-    B.sub(A).normalize();
-    C.copy(target).sub(A).normalize();
-    Q.setFromUnitVectors(B, C);
-    joint.getWorldQuaternion(Q2);
-    Q.multiply(Q2);
-    joint.parent.getWorldQuaternion(Q3).invert();
-    joint.quaternion.copy(Q3.multiply(Q));
-    joint.updateWorldMatrix(false, true);
-}
-
-function orientPalm (arm, reach, roll = 0)
-{
-    const mid = arm.digits[1][0];
-    arm.wrist.getWorldPosition(V);
-    aim(arm.wrist, mid, new THREE.Vector3(V.x + (arm.left ? 1 : -1) * (15 + 10 * reach), V.y + 80, V.z - 6));
-    // Roll the palm so the index finger is on the inner side of each hand.
-    arm.wrist.getWorldPosition(A);
-    mid.getWorldPosition(B).sub(A).normalize();
-    arm.digits[0][0].getWorldPosition(A);
-    arm.digits[3][0].getWorldPosition(C);
-    A.sub(C).addScaledVector(B, -A.dot(B)).normalize();
-    C.set(arm.left ? 1 : -1, 0, 0).addScaledVector(B, -(arm.left ? 1 : -1) * B.x).normalize();
-    V.crossVectors(A, C);
-    const angle = Math.atan2(B.dot(V), A.dot(C)) + roll * (arm.left ? 1 : -1);
-    Q.setFromAxisAngle(B, angle);
-    arm.wrist.getWorldQuaternion(Q2);
-    Q.multiply(Q2);
-    arm.wrist.parent.getWorldQuaternion(Q3).invert();
-    arm.wrist.quaternion.copy(Q3.multiply(Q));
-    arm.wrist.updateWorldMatrix(false, true);
-}
-
-function pose (arm, reach, time, stage, gesture = null)
-{
-    for (const [bone, rest] of arm.rest) bone.quaternion.copy(rest);
-    arm.root.updateMatrixWorld(true);
-    const side = arm.left ? 1 : -1;
-    const idle = Math.sin(time * 2.0 + (arm.left ? 0 : 1.1)) * 1.2;
-    const action = gesturePose(gesture, arm.left);
-    const r = Math.max(arm.left ? reach * 0.2 : reach, action.reach);
-    const x = arm.left ? 29 : 331;
-    aim(arm.shoulder, arm.elbow, new THREE.Vector3(x - side * 8, 25, 16));
-    aim(arm.elbow, arm.wrist, new THREE.Vector3(x + side * (32 + 28 * r + action.inward), 109 + 29 * r + idle + action.lift, 20 - 12 * r));
-    orientPalm(arm, r, action.roll);
-    // Flex the finger joints in sequence. Palm width supplies a consistent global bend
-    // axis even when the original Tripo finger bind rotations differ left and right.
-    arm.digits.forEach((chain, i) =>
+    const vampire = view.mode === 'vampire';
+    const set = vampire ? H.claws : H.own;
+    const action = gesturePose(view.gesture, hand.left);
+    const reach = hand.left ? 0 : view.reach;
+    // A hand coming back down onto the wood presses: fingers flatten, the desk jolts.
+    if (stepRest(rest, dt, action.lift) && view.scene) pressDesk(view.scene);
+    const place = restPlace(view.desk, rest, set, action, reach, view.time);
+    const put = () => vampire ? poseVampireHand(hand, place) : pose(hand, place);
+    put();
+    const shift = keepClear(view.desk, hand.left, vampire ? vampirePoints(hand) : armBones(hand).flat());
+    if (shift.x || shift.y)
     {
-        const curl = (stage >= 3 ? 0.26 : 0.14) + (1 - r) * 0.13 + Math.sin(time * 2.1 + i * 0.55) * 0.025 + action.curl;
-        chain.forEach((bone, j) =>
-        {
-            bone.getWorldQuaternion(Q2).invert();
-            A.copy(X).applyQuaternion(Q2);
-            Q.setFromAxisAngle(A, -curl * (j === 0 ? 0.65 : 0.85) * (i === 4 ? 0.55 : 1));
-            bone.quaternion.multiply(Q);
-            bone.updateWorldMatrix(false, true);
-        });
+        place.wrist.x += shift.x;
+        place.wrist.y += shift.y;
+        put();
+    }
+    return place;
+}
+
+// The 1-pixel jolt of the desk under a hand landing on it (only the 3D hall moves: the
+// hands stay where they are, so they seem to press it). Never cuts short a bigger shake.
+function pressDesk (scene)
+{
+    const P = H.press;
+    scene.cameras?.main?.shake(P.shakeMs, { x: 0, y: P.shakePx / 640 });
+}
+
+// Each hand's contact shadow, from the rest pose it was just put in (Day only: the ring
+// and end screens have no desk under the hands).
+function addShadows (view, owned)
+{
+    if (!view.scene.hall) return;
+    view.shadows = [ view.left, view.right ].map((hand, i) =>
+    {
+        const place = layHand(view, hand, view.rests[i], 0);
+        const bones = view.mode === 'vampire' ? vampireBones(hand) : armBones(hand);
+        const shadow = makeShadow(place.wrist, bones, owned);
+        view.root.add(shadow);
+        return shadow;
     });
 }
 
@@ -296,10 +279,16 @@ export function refreshCourtHand (scene)
         const rim = new THREE.DirectionalLight(0xb7c9ff, 1.1);
         rim.position.set(100, 60, -120);
         root.add(left.root, right.root, new THREE.AmbientLight(0xe2d4c9, 1.4), warm, rim);
-        if(mode==='vampire'){poseVampireHand(left,0,0);poseVampireHand(right,0,0);}
-        else{pose(left, 0, 0, scene.run.stage);pose(right, 0, 0, scene.run.stage);}
+        const view = { scene, root, owned, skins, left, right, model, mode, reach: 0, time: 0, stage: scene.run.stage,
+            desk: deskFor(scene), rests: [ newRest(true), newRest(false) ], shadows: [] };
+        // The shadows are measured from the hands at rest, then the hands start their intro.
+        view.time = 99;
+        addShadows(view, owned);
+        view.time = 0;
+        view.rests = [ newRest(true), newRest(false) ];
+        updateCourtHand(scene, 0, view);
         world.foreground.add(root);
-        scene.courtHand = { root, owned, skins, left, right, model, mode, reach: 0, time: 0, stage:scene.run.stage };
+        scene.courtHand = view;
         scene.leftHand?.setVisible(false);
         scene.rightHand?.setVisible(false);
         scene.handRings?.setVisible(false);
@@ -316,30 +305,32 @@ export function playCourtGesture (scene, kind, x)
     if (scene.courtHand) scene.courtHand.gesture = courtGesture(kind, x);
 }
 
-export function updateCourtHand (scene, dt)
+// Every frame: the gesture and the held finger move on, then both hands are laid on the
+// desk (or lifted off it) and their shadows put under them. `view` is for the first pose.
+export function updateCourtHand (scene, dt, view = scene.courtHand)
 {
     // Reconcile real run state, including ring screens and scene re-entry.
-    if(scene.run?.stage>=2&&scene.courtHand?.mode!=='vampire'&&hasModel('vampire_hands')&&!scene.vampireRigAttempted&&world.visible&&!scene.dying){
+    if(view===scene.courtHand&&scene.run?.stage>=2&&scene.courtHand?.mode!=='vampire'&&hasModel('vampire_hands')&&!scene.vampireRigAttempted&&world.visible&&!scene.dying){
         scene.vampireRigAttempted=true;
         const visible=scene.courtHand?.root.visible??scene.leftHand?.visible??true;
         refreshCourtHand(scene);if(scene.courtHand)scene.courtHand.root.visible=visible;
+        view=scene.courtHand;
     }
-    const view = scene.courtHand;
     if (!view) return;
     if (scene.dying) { removeCourtHand(scene); return; }
     view.time += dt;
     const target = scene.handReaching ? 1 : 0;
-    view.reach += (target - view.reach) * (1 - Math.exp(-dt * 16));
+    view.reach += (target - view.reach) * (1 - Math.exp(-dt * H.reach.speed));
     if (view.gesture)
     {
         view.gesture.time += dt;
         if (view.gesture.time >= view.gesture.duration) view.gesture = null;
     }
-    if(view.mode==='vampire'){
-        poseVampireHand(view.left,view.reach,view.time,view.gesture);
-        poseVampireHand(view.right,view.reach,view.time,view.gesture);
-    }else{
-        pose(view.left, view.reach, view.time, scene.run.stage, view.gesture);
-        pose(view.right, view.reach, view.time, scene.run.stage, view.gesture);
-    }
+    [ view.left, view.right ].forEach((hand, i) =>
+    {
+        const place = layHand(view, hand, view.rests[i], dt);
+        // The shadow stays on the wood under the hand: where the wrist would be unlifted.
+        const onDesk = place.wrist.clone().addScaledVector(place.N, -place.lift);
+        placeShadow(view.shadows[i], onDesk, place.lift);
+    });
 }
