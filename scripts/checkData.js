@@ -210,7 +210,7 @@ modelFiles.forEach((name) =>
 const sound = read('sound.json');
 const audioFolder = new URL('../audio/raw/', import.meta.url);
 const audioFiles = existsSync(audioFolder) ? readdirSync(audioFolder).filter((file) => file.endsWith('.mp3')).map((file) => file.slice(0, -4)) : [];
-const soundNames = [ ...Object.keys(sound.effects), ...Object.keys(sound.loops), sound.armyMarch.sound ];
+const soundNames = [ ...Object.entries(sound.effects).map(([ name, settings ]) => settings.file ?? name), ...Object.keys(sound.loops), sound.armyMarch.sound ];
 
 // A missing file is only a warning: the game skips that sound and plays on.
 soundNames.forEach((name) =>
@@ -220,6 +220,11 @@ soundNames.forEach((name) =>
 Object.entries(sound.groups).forEach(([ group, { effects } ]) =>
 {
     effects.forEach((name) => { if (!sound.effects[name]) problems.push(`sound.json group ${group}: '${name}' is not in "effects"`); });
+});
+// Every voice belongs to a kind of prisoner in cast.json (a typo would leave him at the plain pitch).
+Object.keys(sound.voices ?? {}).forEach((typeId) =>
+{
+    if (!cast.types[typeId]) problems.push(`sound.json voices: '${typeId}' is not a type in cast.json`);
 });
 Object.entries(sound.on).forEach(([ event, entries ]) =>
 {

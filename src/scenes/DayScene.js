@@ -270,7 +270,8 @@ export class DayScene extends Phaser.Scene
             if (show) show.call(this, event, view);
             // 'female' lets sound pick a woman's or a man's scream (sound.json "when").
             const female = Boolean(cast.types[event.prisoner?.typeId]?.female);
-            fire(this, event.type, { kind: event.prisoner?.kind, female, ...event, prisoner: undefined });
+            // 'typeId' gives every kind of prisoner his own voice (sound.json "voices").
+            fire(this, event.type, { kind: event.prisoner?.kind, typeId: event.prisoner?.typeId, noble: Boolean(event.prisoner?.noble), female, ...event, prisoner: undefined });
         });
     }
 }

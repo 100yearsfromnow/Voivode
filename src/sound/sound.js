@@ -38,12 +38,14 @@ export function loadSounds (scene, scope = 'all')
 {
     const title = new Set(['click','thunder','rain_loop']);
     const ending = new Set(['gate_crack','gate_smash','army_march','crows']);
+    // The court needs everything but the army's march: boss days crack, smash and call the crows too.
+    const notInCourt = new Set(['army_march']);
     Object.entries(FILES).forEach(([ path, url ]) =>
     {
         const name = path.split('/').pop().replace('.mp3', '');
         if (scene.cache.audio.exists(name)) return;
         if (scope === 'Title' && !title.has(name)) return;
-        if (scope === 'Day' && ending.has(name)) return;
+        if (scope === 'Day' && notInCourt.has(name)) return;
         if (scope === 'Sunset' && name !== 'ring') return;
         if (scope === 'End' && !ending.has(name) && name !== 'chop') return;
         scene.load.audio(name, url);
@@ -58,7 +60,7 @@ export function startSound (game)
 
     game.events.on('voivode', (event) =>
     {
-        (sound.on[event.type] ?? []).filter((entry) => matches(entry, event)).forEach((entry) => playEntry(game, entry));
+        (sound.on[event.type] ?? []).filter((entry) => matches(entry, event)).forEach((entry) => playEntry(game, entry, event));
         armyMarch(game, event.type);
     });
 }
@@ -70,7 +72,8 @@ export function readySounds (game)
     if (!prepared) { prepared = true; addLimiter(game); }
 }
 
-// The whole mix goes through a limiter, so many sounds at once never crackle.
+// The whole mix goes through a soft high cut and a limiter, so many sounds at once never crackle
+// and nothing ever spikes louder than the rest.
 function addLimiter (game)
 {
     const manager = game.sound;
@@ -85,8 +88,16 @@ function addLimiter (game)
     limiter.attack.value = settings.attackMs / 1000;
     limiter.release.value = settings.releaseMs / 1000;
 
+    // A gentle high cut first: it shaves the harsh, tiring top off screams, clangs and crunches
+    // (easier on everyone's ears, kind to players who are sensitive to noise) and keeps the body.
+    const soften = context.createBiquadFilter();
+    soften.type = 'lowpass';
+    soften.frequency.value = sound.master.softenHz;
+    soften.Q.value = 0.5;
+
     manager.masterVolumeNode.disconnect();
-    manager.masterVolumeNode.connect(limiter);
+    manager.masterVolumeNode.connect(soften);
+    soften.connect(limiter);
     limiter.connect(context.destination);
     manager.volume = sound.master.volume;
 }
@@ -107,13 +118,31 @@ function matches (entry, event)
     return Object.entries(entry.when).every(([ key, value ]) => Boolean(event[key]) === value);
 }
 
-// One entry from sound.json "on": a name, or { play: name, afterMs: wait }.
-function playEntry (game, entry)
+// One entry from sound.json "on": a name, or { play: name, afterMs: wait }. The event comes
+// along, so a kill can sound like this man's death in this streak (see `tune`).
+function playEntry (game, entry, event)
 {
     const name = typeof entry === 'string' ? entry : entry.play;
     const afterMs = typeof entry === 'string' ? 0 : entry.afterMs ?? 0;
 
-    playEffect(game, name, afterMs);
+    playEffect(game, name, afterMs, event);
+}
+
+// How much higher or lower an effect plays for this event, so no two kills sound the same:
+//   - a scream ("voice" in sound.json) is pitched to the dying man's own voice ("voices": an
+//     old priest is deep, a young thief high), on top of its random pitch;
+//   - an effect with "streakNotes" climbs the musical scale "streakScale" with every kill in a
+//     streak (a semitone is 2 to the power of 1/12), so a bloodbath rises like a tune.
+function tune (settings, event)
+{
+    let rate = 1;
+    if (settings.voice && event?.typeId) rate *= sound.voices[event.typeId] ?? 1;
+    if (settings.streakNotes && event?.streak > 0)
+    {
+        const steps = sound.streakScale;
+        rate *= Math.pow(2, steps[Math.min(event.streak, steps.length) - 1] / 12);
+    }
+    return rate;
 }
 
 // True when `name` (an effect or a group) is still cooling down; if not, marks it as played now.
@@ -141,7 +170,7 @@ function pickFromGroup (name)
 
 // Plays effect (or group) `name`, `afterMs` from now, if sound is on, audio has been allowed
 // (the first tap), the file was loaded, it isn't cooling down, and there is room.
-export function playEffect (game, name, afterMs = 0)
+export function playEffect (game, name, afterMs = 0, event = null)
 {
     if (!getSoundOn() || game.sound.locked) return;
 
@@ -152,12 +181,13 @@ export function playEffect (game, name, afterMs = 0)
     }
 
     const settings = sound.effects[name];
-    if (!settings || !game.cache.audio.exists(name)) return;
+    const file = settings?.file ?? name;   // the recording it plays (usually its own name)
+    if (!settings || !game.cache.audio.exists(file)) return;
     if (Math.random() > (settings.chance ?? 1) || coolingDown(name, settings.cooldownMs)) return;
     if (!makeRoom(game, settings.priority ?? 0)) return;
 
     const [ low, high ] = settings.pitch ?? [ 1, 1 ];
-    const effect = game.sound.add(name, { volume: settings.volume ?? 1, rate: Phaser.Math.FloatBetween(low, high) });
+    const effect = game.sound.add(file, { volume: settings.volume ?? 1, rate: Phaser.Math.FloatBetween(low, high) * tune(settings, event) });
     const entry = { effect, priority: settings.priority ?? 0 };
 
     playing.push(entry);
@@ -169,6 +199,8 @@ export function playEffect (game, name, afterMs = 0)
 // taken, the oldest effect with a lower priority fades out quickly to make room.
 function makeRoom (game, priority)
 {
+    // A sound that ended without telling us (or was destroyed with its scene) frees its place.
+    playing = playing.filter((entry) => entry.effect.manager && entry.effect.isPlaying);
     if (playing.length < sound.maxEffects) return true;
 
     const weaker = playing.find((entry) => entry.priority < priority);
@@ -267,8 +299,14 @@ export function setDanger (scene, level, dtSeconds)
     danger += (level - danger) * Math.min(1, dtSeconds * 1000 / settings.easeMs);
 
     const loud = Math.max(0, (danger - settings.quietBelow) / (1 - settings.quietBelow));
-    heart.setVolume(settings.maxVolume * loud);
-    heart.setRate(settings.pitch[0] + (settings.pitch[1] - settings.pitch[0]) * loud);
+    const volume = settings.maxVolume * loud;
+    const rate = settings.pitch[0] + (settings.pitch[1] - settings.pitch[0]) * loud;
+
+    // Only touch the loop when the change can be heard. Phaser restarts a looping sound's
+    // buffer and remembers every speed change, so calling setRate every frame (60 times a
+    // second) made the heartbeat click and slowly ate the phone's time over a long reign.
+    if (Math.abs(volume - heart.volume) > 0.01 || (volume === 0 && heart.volume !== 0)) heart.setVolume(volume);
+    if (Math.abs(rate - heart.rate) >= settings.rateStep) heart.setRate(rate);
 }
 
 // How much danger the day is in, from 0 to 1 (sound.json "danger").
