@@ -41,7 +41,7 @@ import { buildWindow, updateWindow, moveArmy, addEyes, showBloodMoon } from './d
 import { measureKneelLine, addView, syncViews, shout, addDagger, glintDagger, kneelDown, removeView } from './day/prisoners3d.js';
 import { playImpale, updateImpales, playClang, updateClangs, impaledHeight, impaledShape } from './day/impale3d.js';
 import { showWorld, world, toScreen } from '../three/world.js';
-import { loadCourtModels, streamCourtModels, clipsOf } from '../three/models.js';
+import { loadCourtModels, prefetchLaterModels, clipsOf } from '../three/models.js';
 import { createBlood, updateBlood, disposeBlood } from '../three/blood.js';
 import { crowBurst } from '../effects/crows.js';
 import { batBurst } from '../effects/bats.js';
@@ -96,7 +96,8 @@ export class DayScene extends Phaser.Scene
         }).then(() => {
             if (!this.sys.isActive()) return;
             this.build();
-            streamCourtModels();
+            // The rest of the court's prisoners, then the sunset's and the ending's models.
+            prefetchLaterModels();
             prepareScene(this,'Sunset').catch(console.warn);
         }).catch(error=>{
             console.warn(error);

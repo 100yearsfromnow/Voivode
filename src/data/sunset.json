@@ -3,6 +3,8 @@
   "background": "hill_dusk_rain",
   "shade": 0.1,
   "victoryMs": 5000,
+  "_modelWaitMs": "The sunset's 3D models are fetched during the day; if some are still downloading when the day ends, wait at most this long, then show the sunset with whatever has arrived (a long wait on mobile data looked like a frozen game).",
+  "modelWaitMs": 900,
   "forestGrowMs": 600,
   "fleeAfterMs": 300,
   "fleeWithinMs": 900,
