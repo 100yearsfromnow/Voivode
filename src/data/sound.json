@@ -22,7 +22,7 @@
   },
   "_maxEffects": "No more than this many effects (not loops) at once. A new one with a higher 'priority' fades out the oldest lower-priority one; otherwise it is skipped. A kill layers the stake, the hit, a scream, an impact and its streak note, so it needs a few places.",
   "maxEffects": 6,
-  "_effects": "Every effect: 'volume', 'pitch' range, 'priority' (bigger = more important), 'cooldownMs' (it won't play again sooner than this: a frenzy impaling five at once makes one sound, not five) and 'chance' (how often it plays at all, 1 = always). 'file' (optional) plays another recording under this name, so one file can make two different sounds (the heap's thud is the blood splash played low). 'voice': pitched to the dying man's voice ('voices'). 'streakNotes': climbs 'streakScale' with the streak.",
+  "_effects": "Every effect: 'volume', 'pitch' range, 'priority' (bigger = more important), 'cooldownMs' (it won't play again sooner than this: a frenzy impaling five at once makes one sound, not five) and 'chance' (how often it plays at all, 1 = always). 'file' (optional) plays another recording under this name, so one file can make two different sounds (the heap's thud is the blood splash played low; a PERFECT KILL's 'perfect_combo' is the combo played low, with the 'chop'). 'voice': pitched to the dying man's voice ('voices'). 'streakNotes': climbs 'streakScale' with the streak.",
   "effects": {
     "stake_burst": {
       "volume": 0.75,
@@ -164,6 +164,16 @@
       ],
       "priority": 3,
       "cooldownMs": 4000
+    },
+    "perfect_combo": {
+      "file": "combo",
+      "volume": 0.75,
+      "pitch": [
+        0.7,
+        0.73
+      ],
+      "priority": 5,
+      "cooldownMs": 800
     },
     "thunder": {
       "volume": 0.45,
@@ -466,6 +476,16 @@
       {
         "play": "combo",
         "afterMs": 200
+      }
+    ],
+    "perfect": [
+      {
+        "play": "chop",
+        "afterMs": 110
+      },
+      {
+        "play": "perfect_combo",
+        "afterMs": 180
       }
     ],
     "thunder": [

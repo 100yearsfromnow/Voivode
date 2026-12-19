@@ -9,13 +9,14 @@ import days from '../data/days.json';
 import dracula from '../data/dracula.json';
 import feel from '../data/feel.json';
 import armyData from '../data/army.json';
+import juice from '../data/juice.json';
 import { recordVictim } from './deadPile.js';
 import { inRange, pickWeighted } from './random.js';
 import { caseFor, rememberCase, campaignAid } from './campaign.js';
 import { ringAmount, nextStage } from './run.js';
 import { boon } from './legend.js';
 import { newBossFight, bossAlive, bossDue, bossPlaces, bossCase, makeBoss, hitBoss, bossDown, escortMix } from './boss.js';
-import { makePrisoner, stepPrisoner, isAlive, shouldDie, setState, leave, reveal, impaleSeconds } from './prisoner.js';
+import { makePrisoner, stepPrisoner, isAlive, shouldDie, setState, leave, reveal, impaleSeconds, isPerfectKill } from './prisoner.js';
 import { armyCreeps, knockArmyBack, bringArmyCloser } from './army.js';
 import { pourIntoChalice, drainChalice, frenzySeconds } from './chalice.js';
 
@@ -48,6 +49,7 @@ export function newDay (run)
         frenzyLeft: 0,
         slowLeft: 0,             // real seconds of slow motion left (CLAWS, DOUBLE...)
         slowSpeed: 1,
+        slowSoon: null,          // slow motion waiting to start: { in, speed, seconds } (a PERFECT KILL's)
         withered: false,
         forgiven: 0,             // escapes forgiven today (silver skull ring)
         lastSecondsSaid: false,
@@ -91,6 +93,7 @@ export function updateDay (day, realDt)
     day.clock += realDt;
     day.time += dt;
     day.slowLeft = Math.max(0, day.slowLeft - realDt);
+    startSlowMotionSoon(day, dt);
 
     stepFrenzy(day, dt, events);
     stepPrisoners(day, dt, events);
@@ -346,7 +349,7 @@ function rise (day, why, events)
     run.risen = true;
     events.push({ type: 'rise', cause: why });
 
-    day.prisoners.filter((p) => isAlive(p) && shouldDie(p) && !(p.boss && p.hitsLeft > 1)).forEach((p) => impale(day, p, events));
+    day.prisoners.filter((p) => isAlive(p) && shouldDie(p) && !(p.boss && p.hitsLeft > 1)).forEach((p) => impale(day, p, events, false));
     day.prisoners.filter((p) => isAlive(p) && p.boss).forEach((p) =>
     {
         p.lunge = 0;
@@ -453,9 +456,12 @@ function slayBoss (day, prisoner, events)
 }
 
 // Puts him on a stake: blood into the chalice, the army knocked back, the streak grows.
-// Impaling Vlad's own messenger is a mistake: the army lurches forward.
-function impale (day, prisoner, events)
+// Impaling Vlad's own messenger is a mistake: the army lurches forward. `bySwipe` is false
+// when the shadows impale them (DRACULA NEVER DIES): only Vlad's own swipe makes a PERFECT KILL.
+function impale (day, prisoner, events, bySwipe = true)
 {
+    // Asked before he is put on the stake (that ends his lunge).
+    const perfect = bySwipe && isPerfectKill(prisoner);
     setState(prisoner, 'impaled', impaleSeconds(day.run));
 
     const run = day.run;
@@ -491,7 +497,7 @@ function impale (day, prisoner, events)
     {
         day.judgement.wrong += 1;
         run.wrongfulVerdicts = (run.wrongfulVerdicts ?? 0) + 1;
-        events.push({ type: 'impale', prisoner, multi, streak: day.streak, frenzy: day.frenzyLeft > 0 });
+        events.push({ type: 'impale', prisoner, multi, streak: day.streak, frenzy: day.frenzyLeft > 0, perfect: false });
         events.push({ type: 'wrongImpale', prisoner });
         mistake(day, events, 'lurch');
     }
@@ -499,15 +505,43 @@ function impale (day, prisoner, events)
     {
         day.streak += 1;
         knockArmyBack(day, prisoner.noble);
-        events.push({ type: 'impale', prisoner, multi, streak: day.streak, frenzy: day.frenzyLeft > 0 });
+        events.push({ type: 'impale', prisoner, multi, streak: day.streak, frenzy: day.frenzyLeft > 0, perfect });
+        if (perfect) perfectKill(day);
 
         const banner = feel.streaks.find((entry) => entry.at === day.streak);
         if (banner) events.push({ type: 'streak', count: day.streak, words: banner.words, shake: banner.shake });
     }
 
     if (multi >= 2) events.push({ type: 'multi', count: multi });
+    // After the other banners (BLOODBATH, DOUBLE!), so PERFECT! is the one that shows.
+    if (perfect) events.push({ type: 'perfect', prisoner, words: feel.perfect.words });
     if (!wasFull && run.chalice >= 1) events.push({ type: 'chaliceFull' });
     if (prisoner.boss && bossDown(day)) slayBoss(day, prisoner, events);
+}
+
+// A PERFECT KILL (an assassin taken in the last split-second before his blade lands, see
+// isPerfectKill): the army is knocked back further, more blood goes into the chalice, and
+// time slows for a moment once the point is out. The streak has already gone on, as for
+// any impaling.
+function perfectKill (day)
+{
+    const P = feel.perfect;
+    day.run.perfects = (day.run.perfects ?? 0) + 1;
+    day.army = Math.max(0, day.army - P.knock);
+    if (day.frenzyLeft <= 0) day.run.chalice = Math.min(1, day.run.chalice + P.pour);
+    // The slow motion starts as the point bursts out of his mouth (the stake rises in
+    // juice.json "impale" "riseSeconds"), so the burst stays instant and the moment lingers.
+    day.slowSoon = { in: juice.impale.riseSeconds, speed: P.slow, seconds: P.slowMs / 1000 };
+}
+
+// Slow motion that was waiting (a PERFECT KILL's) starts once its moment comes.
+function startSlowMotionSoon (day, dt)
+{
+    if (!day.slowSoon) return;
+    day.slowSoon.in -= dt;
+    if (day.slowSoon.in > 0) return;
+    startSlowMotion(day, day.slowSoon.speed, day.slowSoon.seconds);
+    day.slowSoon = null;
 }
 
 function startSlowMotion (day, speed, seconds)

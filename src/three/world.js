@@ -27,7 +27,7 @@ export const world = {
     camera: new THREE.PerspectiveCamera(juice.camera.fov, R.width / R.height, juice.camera.near, juice.camera.far),
     base: { position: new THREE.Vector3(), lookAt: new THREE.Vector3(), roll: 0 },
     // Screen effects, each from 0 (none) to 1, set by the scenes and faded here.
-    fx: { flash: 0, red: 0, frenzy: 0, grey: 0, lightning: 0, punch: 0, black: 0 },
+    fx: { flash: 0, redFlash: 0, red: 0, frenzy: 0, grey: 0, lightning: 0, punch: 0, black: 0 },
     onFrame: null,      // a function (realDt) the current shot runs every frame, or null
     deskGrade: false,
     visible: false
@@ -145,6 +145,7 @@ export function renderWorld (phaserCamera, deltaMs)
 
     const u = post.uniforms;
     u.flash.value = world.fx.flash;
+    u.redFlash.value = world.fx.redFlash;
     u.red.value = Math.max(world.fx.red, world.fx.frenzy);
     u.grey.value = world.fx.grey;
     u.lightning.value = world.fx.lightning;
@@ -213,12 +214,13 @@ function fadeEffects (realDt)
     const f = juice.render.fade;
     const per60 = realDt * 60;
     world.fx.flash *= f.flash ** per60;
+    world.fx.redFlash *= f.redFlash ** per60;
     world.fx.red *= f.red ** per60;
     world.fx.punch *= f.punch ** per60;
     world.fx.lightning *= f.lightning ** per60;
 }
 
-// The post shader: grade, posterize, vignette, blood-red edges, grey, flash.
+// The post shader: grade, posterize, vignette, blood-red edges, grey, flash (white, or red).
 function makePostShader ()
 {
     const v = R.vignette;
@@ -229,6 +231,7 @@ function makePostShader ()
             t: { value: target.texture },
             red: { value: 0 },
             flash: { value: 0 },
+            redFlash: { value: 0 },
             grey: { value: 0 },
             lightning: { value: 0 },
             black: { value: 0 },
@@ -237,7 +240,7 @@ function makePostShader ()
         vertexShader: 'varying vec2 v; void main () { v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
         fragmentShader: `
             uniform sampler2D t;
-            uniform float red, flash, grey, lightning, black, desk;
+            uniform float red, flash, redFlash, grey, lightning, black, desk;
             varying vec2 v;
             void main () {
                 vec3 c = texture2D(t, v).rgb;
@@ -257,6 +260,7 @@ function makePostShader ()
                 c *= 1.0 - smoothstep(${f(v.inner)}, ${f(v.outer)}, d);
                 c = mix(c, vec3(${e.color.map(f).join(', ')}), red * ${f(e.strength)} * smoothstep(${f(e.from)}, ${f(e.to)}, d)); // blood edge
                 c = mix(c, vec3(${R.flashColor.map(f).join(', ')}), flash);                // white flash
+                c = mix(c, vec3(${R.redFlashColor.map(f).join(', ')}), redFlash);          // red flash (a PERFECT KILL)
                 c *= 1.0 - black;                                                          // fade to black
                 gl_FragColor = vec4(c, 1.0);
             }`

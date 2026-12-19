@@ -7,6 +7,9 @@
   "_multi": "2 or more impalings within 'withinMs': slow motion at 'slow' for 'slowMs', and a DOUBLE / TRIPLE banner.",
   "multi": { "withinMs": 1000, "slow": 0.3, "slowMs": 450, "words": { "2": "DOUBLE!", "3": "TRIPLE!", "4": "QUADRUPLE!" }, "moreWords": "MASSACRE!" },
 
+  "_perfect": "A PERFECT KILL: impaling an assassin in the last split-second before his blade lands, once his lunge (0 when he springs, 1 when his blade lands) is at least 'from'. The rules (src/game/day.js): the army is knocked back 'knock' further (a share of the way to the gate) on top of the usual, 'pour' more blood goes into the chalice (a share of a full chalice; not in a frenzy), and the streak goes on as usual. The feel (src/scenes/day/impale3d.js, DayScene.js): slow motion at 'slow' speed for 'slowMs' from the moment the point bursts out of his mouth (the stake's rise stays instant), 'blood' times the blood from the wound and the mouth, a white flash of 'flash' and 'redAfterMs' later a red flash of 'red' (juice.json \"render\" \"redFlashColor\"), a heavier shake ('shake': [ms, strength]) and the banner 'words'.",
+  "perfect": { "from": 0.8, "knock": 0.18, "pour": 0.2, "slow": 0.25, "slowMs": 600, "blood": 3, "flash": 1, "red": 0.8, "redAfterMs": 110, "shake": [ 450, 0.035 ], "words": "PERFECT!" },
+
   "_streaks": "Impalings in a row without a mistake (a mistake: an escape, impaling your messenger, sending away someone who should die). At each 'at', its banner slams on with a heavier shake.",
   "streaks": [
     { "at": 5, "words": "BLOODBATH", "shake": 0.03 },

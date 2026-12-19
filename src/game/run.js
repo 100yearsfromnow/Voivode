@@ -36,6 +36,7 @@ function makeRun ()
         rings: [],                          // ring ids, in the order he put them on
         coins: 0,                           // the honest bribers' gold on the desk
         impaled: 0,                         // everyone impaled this run
+        perfects: 0,                        // PERFECT KILLS this run (feel.json "perfect")
         deadPile: newPile(),                // exact total and bounded recent victims
         forest: 0,                          // stakes on the hill (one per impaling)
         drinks: 0,

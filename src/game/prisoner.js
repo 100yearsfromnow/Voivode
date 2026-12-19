@@ -20,6 +20,7 @@
 import cast from '../data/cast.json';
 import dracula from '../data/dracula.json';
 import juice from '../data/juice.json';
+import feel from '../data/feel.json';
 import { inRange, chance, pickOne } from './random.js';
 import { hasRing } from './run.js';
 import { testimonyFor } from './campaign.js';
@@ -256,4 +257,11 @@ function stepLunging (prisoner, dt, day)
     prisoner.lunge = Math.min(1, prisoner.lunge + dt / seconds);
 
     return prisoner.lunge >= 1 ? [ 'strike' ] : [];
+}
+
+// A PERFECT KILL: he is lunging and has come at least feel.json "perfect" "from" of the way
+// to the desk (his blade about to land) when the stake takes him. Ask before he is impaled.
+export function isPerfectKill (prisoner)
+{
+    return prisoner.state === 'lunging' && prisoner.lunge >= feel.perfect.from;
 }
